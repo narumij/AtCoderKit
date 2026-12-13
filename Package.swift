@@ -91,5 +91,9 @@ let package = Package(
         .product(name: "TestingUtil", package: "swift-ac-foundation"),
       ]
     ),
+    .testTarget(
+      name: "ExperimentalTests",
+      dependencies: ["AtCoderKit"]
+    ),
   ]
 )
