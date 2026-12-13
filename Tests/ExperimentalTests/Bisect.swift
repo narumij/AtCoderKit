@@ -1,6 +1,6 @@
 import Algorithms
 
-extension Collection where Index == Int, Element: Comparable {
+extension Collection where Element: Comparable {
 
   @inlinable
   @inline(__always)
@@ -15,7 +15,7 @@ extension Collection where Index == Int, Element: Comparable {
   }
 }
 
-extension Collection where Index == Int {
+extension Collection {
 
   @inlinable
   @inline(__always)
