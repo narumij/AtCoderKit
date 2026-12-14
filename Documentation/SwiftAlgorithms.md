@@ -1,0 +1,220 @@
+# Swift Algorithms 競プロ逆引き
+
+AtCoderKit では `import AtCoderKit` だけで [Swift Algorithms 1.2.1](https://github.com/apple/swift-algorithms/blob/1.2.1/Guides/README.md) を使える。表では `a` を長さ n の整数配列、`b` を昇順にソートした配列とする。添字は 0 始まり、区間は半開区間 `[l, r)` とする。
+
+## よく使う操作
+
+| 競プロ用語 | 書き方 | 覚えておくこと |
+|---|---|---|
+| 累積和 | `a.reductions(0, +)` | 先頭の 0 を含む n+1 個 |
+| 2 次元・3 次元累積和 | `reductions` と `zip` | 行や面を丸ごと累積する（転置不要） |
+| 累積 XOR | `a.reductions(0, ^)` | 区間の両端の累積値を XOR する |
+| 累積最大値 | `a.reductions(Int.min, max)` | 初期値を含めなければ `a.reductions(max)` |
+| 二分探索・lower_bound | `b.partitioningIndex { $0 >= x }` | x 以上の最初の位置 |
+| 二分探索・upper_bound | `b.partitioningIndex { $0 > x }` | x より大きい最初の位置 |
+| ランレングス圧縮（RLE） | `a.chunked(on: { $0 })` | 値と連続する部分列の組。長さは部分列の count |
+| 単調非減少区間の分割 | `a.chunked(by: <=)` | 隣同士を比較する |
+| 隣接差分 | `a.adjacentPairs().map { $1 - $0 }` | 末尾と先頭はつながらない |
+| 出現位置表 | `a.indices.grouped { a[$0] }` | 値ごとに添字が昇順に並ぶ |
+| 最終出現位置 | `a.indices.keyed { a[$0] }` | 同じキーでは最後の添字が残る |
+| 初出位置 | `a.indices.reversed().keyed { a[$0] }` | 添字を逆順にたどる |
+| 重複除去 | `a.uniqued()` | 初出順を保つ |
+| 座標圧縮 | `a.uniqued().sorted()` | 昇順の値から順位表を作る |
+| 全部分集合列挙 | `a.indices.combinations(ofCount: 0...)` | 空集合を含み、要素数の少ない順に列挙する |
+
+特に `indices` に対して `grouped` や `keyed` を使うと、配列の値から元の位置を引ける。以下のコードは上から順に実行できる。
+
+```swift
+import AtCoderKit
+
+let a = [3, 3, 1, 3, 2, 2]
+let (l, r, x) = (1, 5, 3)
+```
+
+## 出現位置表から区間内の頻度を求める
+
+配列が変化せず、値と区間を指定するクエリが多いときに使う。値そのものをグループ化すると位置が失われるので、**添字を値でグループ化する**。
+
+```swift
+let positions = a.indices.grouped { a[$0] }  // 3 → [0, 1, 3]
+let p = positions[x] ?? []
+let frequency = p.bisectLeft(r) - p.bisectLeft(l)  // 3 - 1 = 2
+```
+
+`p.bisectLeft(t)` は t 未満の位置の個数。両端とも左境界を使うと、l を含み r を除ける。未出の値や空区間の答えは 0。問題の入力が 1 始まりの閉区間 [L, R] なら `l = L - 1`、`r = R` とする。
+
+`grouped` の実装は標準の `Dictionary(grouping: a.indices, by: { a[$0] })` と同じ。
+
+辞書操作を平均 O(1) とすると、前処理は時間・空間ともに O(n)。x の出現回数を m とすると、1 問あたり O(1 + log(m + 1))。辞書のキーの列挙順には依存しない。
+
+### 初出・最終位置だけ欲しいとき
+
+```swift
+let last = a.indices.keyed { a[$0] }              // last[3] == 3
+let first = a.indices.reversed().keyed { a[$0] }  // first[3] == 0
+```
+
+同じキーの要素をすべて残すのが `grouped`、最後の一つを残すのが `keyed`。逆順にする対象は添字なので、得られるのは元の配列での位置。各表は平均 O(n) 時間、異なる値の数を u として O(u) 空間。
+
+### 逆順列と argmin・argmax
+
+```swift
+let perm = [2, 0, 1]
+let inverse = perm.indices.keyed { perm[$0] }  // 0 → 1、1 → 2、2 → 0
+let extrema = a.indices.minAndMax { a[$0] < a[$1] }
+// extrema?.min == 2、extrema?.max == 3
+```
+
+順列なら各値の出現位置が一意なので、最終位置表がそのまま逆順列になる。値が 1 始まりでも、得られる位置は 0 始まり。配列で逆順列が必要なら、値域が 0..<n の場合は `inv[perm[i]] = i` と直接書き込める。
+
+`minAndMax` は O(n) で両端を同時に探す。空なら nil。この例の最大値 3 は添字 0、1、3 にあり、最後の 3 を返す。
+
+## ランレングス圧縮（連長圧縮）と単調区間
+
+```swift
+let runs = a.chunked(on: { $0 }).map { (value, part) in
+    (value, part.count)
+}
+// [(3, 2), (1, 1), (3, 1), (2, 2)]
+
+let blocks = a.chunked(by: <=).map { Array($0) }
+// [[3, 3], [1, 3], [2, 2]]
+```
+
+`chunked(on:)` はキーと部分列の組を返す。離れた 3 は別の塊になる。長さだけなら `part.count` で十分。配列では全体で O(n)。
+
+`chunked(by:)` は左隣と現在の要素が条件を満たす間、同じ塊を延ばす。非減少なら `<=`、狭義増加なら `<`。分割は重ならないので、山の頂点を左右両方に含めたい場合は別途扱う。
+
+## 座標圧縮
+
+```swift
+let values = a.uniqued().sorted()                 // [1, 2, 3]
+let rank = values.indices.keyed { values[$0] }
+let compressed = a.map { rank[$0]! }              // [2, 2, 0, 2, 1, 1]
+```
+
+`values[i]` で元の値に戻せる。強制アンラップは a の全要素を登録済みだから使える。未知の値の挿入順位なら `values.bisectLeft(x)`。重複除去と辞書には Hashable、ソートには Comparable が必要。平均 O(n + u log u) 時間。
+
+Hashable を要求できない場合は、ソート後に隣接する同値をまとめて二分探索で順位を引ける。Comparable だけで O(n log n) 時間。
+
+```swift
+let distinct = a.sorted().chunked(on: { $0 }).map { $0.0 }
+let ranks = a.map { distinct.bisectLeft($0) }  // compressed と同じ
+```
+
+## 累積和と二分探索
+
+```swift
+let sum = a.reductions(0, +)  // [0, 3, 6, 7, 10, 12, 14]
+let rangeSum = sum[r] - sum[l]  // 9
+let xor = a.reductions(0, ^)
+let rangeXor = xor[r] ^ xor[l]
+let maxima = a.reductions(max)  // [3, 3, 3, 3, 3, 3]
+let length = sum.partitioningIndex { $0 >= 8 }  // 4
+```
+
+初期値ありなら空入力でも初期値が一つ残る。初期値なしなら先頭要素から始まり、空入力では空。前処理 O(n)、区間和・区間 XOR は O(1)。累積最大値から両端の差で区間最大値は求められない。
+
+上の length は和が 8 以上になる最短の接頭辞の長さ。全要素が非負なので累積和は単調に増加または停滞する。負数が混じると述語が true から false に戻ることがあり、この探索は保証されない。未達なら `sum.endIndex` が返るので添字アクセス前に確認する。
+
+### bisect の左右を述語で書く
+
+```swift
+let b = a.sorted()  // [1, 2, 2, 3, 3, 3]
+let lo = b.partitioningIndex { !($0 < x) }  // b.bisectLeft(x)  == 3
+let hi = b.partitioningIndex { x < $0 }     // b.bisectRight(x) == 6
+let count = hi - lo                         // 3
+```
+
+めぐる式二分探索のように単調な判定で境界を探すには `partitioningIndex` を使う。全要素が true なら startIndex、すべて false なら endIndex。返るのは元の添字で、ArraySlice では 0 始まりとは限らない。配列への途中挿入では、位置を求めた後の要素移動に O(n) かかる。
+
+## 2 次元・3 次元累積和
+
+`reductions` の初期値を 0 の行にすると、行ごとの累積和を上から順に足せる。3 次元では初期値を 0 の面にして、各面の 2 次元累積和を足す。`prefix2` と `prefix3` はこの例で定義する関数。
+
+```swift
+func prefix2(_ a: [[Int]]) -> [[Int]] {
+    let zero = Array(repeating: 0, count: (a.first?.count ?? 0) + 1)
+    return a.reductions(zero) { prev, row in
+        zip(prev, row.reductions(0, +)).map(+)
+    }
+}
+
+func prefix3(_ a: [[[Int]]]) -> [[[Int]]] {
+    let row = Array(repeating: 0, count: (a.first?.first?.count ?? 0) + 1)
+    let zero = Array(repeating: row, count: (a.first?.count ?? 0) + 1)
+    return a.reductions(zero) { prev, plane in
+        zip(prev, prefix2(plane)).map { zip($0, $1).map(+) }
+    }
+}
+
+let grid = [[1, 2, 3], [4, 5, 6]]
+let s2 = prefix2(grid)
+// [[0, 0, 0, 0],
+//  [0, 1, 3, 6],
+//  [0, 5, 12, 21]]
+let s3 = prefix3([grid, [[7, 8, 9], [10, 11, 12]]])
+// s3[2][2][3] == 78
+```
+
+各軸の先頭に 0 の境界が付く。`s2[y][x]` は先頭 y 行・先頭 x 列の和、`s3[z][y][x]` はその範囲を先頭 z 面まで足した和。たとえば行 `0..<2`、列 `1..<3` の長方形の和は `s2[2][3] - s2[0][3] - s2[2][1] + s2[0][1]` で 16 になる。
+
+前処理は 2 次元で O(HW)、3 次元で O(DHW)。`zip` は短い側で終了するので、行の長さと各面の形がそろった入力を使う。
+
+## 全部分集合列挙
+
+```swift
+var subsetCount = 0
+for subset in a.indices.combinations(ofCount: 0...) {
+    if subset.reduce(0, { $0 + a[$1] }) == 3 {
+        subsetCount += 1
+    }
+}
+// subsetCount == 5（3 が単独で 3 通り、1 と 2 の組が 2 通り）
+```
+
+同じ値でも添字が違えば別の選択になる。値だけが必要なら `a.combinations(ofCount: 0...)` でもよい。全件を配列に保存せず順次処理する。各部分集合の要素をすべて読むと合計 O(n·2ⁿ) かかる。
+
+## 知っていると便利な操作
+
+表の `v` は変更可能な配列、`predicate` は要素を受け取って Bool を返す関数とする。
+
+| 競プロ用語 | 書き方 | 覚えておくこと |
+|---|---|---|
+| 固定長スライド窓 | `a.windows(ofCount: k)` | k > 0。長さ k に満たない窓は出ない |
+| 円環の隣接ペア | `a.cycled().prefix(a.count + 1).adjacentPairs()` | 末尾と先頭も組にする |
+| k 個ごとの抽出 | `a.striding(by: k)` | k > 0。添字 0, k, 2k, … を取る |
+| 添字付き列挙 | `a.indexed()` | スライスでも元の添字を保つ |
+| 最小値・最大値の同時取得 | `a.minAndMax()` | 空なら nil |
+| argmin・argmax の同時取得 | `a.indices.minAndMax { a[$0] < a[$1] }` | 同値なら最小は先頭、最大は末尾の添字 |
+| 上位 K 件 | `a.max(count: k)` | 大きい方から k 個を選び、昇順で返す |
+| 下位 K 件 | `a.min(count: k)` | 小さい方から k 個を選び、昇順で返す |
+| 重複を除いた順列 | `a.uniquePermutations()` | 同じ値の入れ替えを重複して数えない |
+| 直積・グリッド全探索 | `product(0..<h, 0..<w)` | 行と列の組を列挙する |
+| 配列の巡回シフト | `v.rotate(toStartAt: k)` | 添字 k の要素が先頭になるように変更する |
+| 条件による二分割 | `a.partitioned(by: predicate)` | false 側と true 側の配列を返す |
+| 安定二分割 | `v.stablePartition(by: predicate)` | 各側の順序を保って配列を並べ替え、true 側の開始位置を返す |
+
+## 計算量と結果の注意点
+
+| API | 注意点 |
+|---|---|
+| `max(count:)`・`min(count:)` | どちらも昇順。1.2.1 では小さい K に対してソート済み配列に挿入するため、最悪 O(nK) 回の要素移動が起こる。配列で K が大きい場合は内部で全体をソートする |
+| `windows(ofCount:)` | 次の窓への移動は O(1)。各窓を毎回合計すると O((n−k+1)k) |
+| `uniqued()` | 初出順を保つ。昇順が必要なら別途ソートする |
+| `keyed(by:)` | 既定では同じキーの値が上書きされる。全件残すなら `grouped(by:)` |
+| `partitioningIndex(where:)` | 判定が O(1) なら RandomAccessCollection で O(log n)。それ以外では添字の移動に O(n) かかり得る |
+| `uniquePermutations()` | 長さ n の順列を一つ生成するたびに O(n) かかる |
+| `cycled()` | 非空なら無限に続く。配列化する前に `prefix` などで長さを制限する |
+
+窓の和なら `sum[i+k] - sum[i]` で全窓を O(n) で処理できる。窓の最大値なら単調キューを検討する。上位 K 件をデータの追加に合わせて更新するなら、サイズ K のヒープも候補になる。
+
+## AtCoderKit で使える既存機能との使い分け
+
+| 機能 | 選び方 |
+|---|---|
+| 1 次元累積和 | 既存の `prefixSum` は 1 次元版が非推奨。配列全体なら `reductions(0, +)` を使う |
+| 2 次元・3 次元累積和 | 多次元版の `prefixSum` が使える。上の例のように `reductions` と標準の `zip`・`map` でも書ける |
+| Bisect | 昇順配列の左右の境界には AcFoundation の `bisectLeft`・`bisectRight` が使える。両方とも上の述語で表せるため、内部実装を `partitioningIndex` に委譲する案を実験中 |
+| 高速順列 | 辞書順に重複を除いて列挙するなら `a.sorted().nextPermutations()` で内部バッファを再利用できる。結果を保持する場合は次に進む前に配列にコピーする |
+| 赤黒木の境界探索 | キーを指定できる場合は木の `lowerBound`・`upperBound` を使う。木を直接降りるので O(log n) で位置を求められる |
