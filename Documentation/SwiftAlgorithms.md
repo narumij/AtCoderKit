@@ -1,6 +1,6 @@
 # Swift Algorithms 競プロ逆引き
 
-AtCoderKit では `import AtCoderKit` だけで [Swift Algorithms 1.2.1](https://github.com/apple/swift-algorithms/blob/1.2.1/Guides/README.md) を使える。表では `a` を長さ n の整数配列、`b` を昇順にソートした配列とする。添字は 0 始まり、区間は半開区間 `[l, r)` とする。
+表では `a` を長さ n の整数配列、`b` を昇順にソートした配列とする。添字は 0 始まり、区間は半開区間 `[l, r)` とする。
 
 ## よく使う操作
 
