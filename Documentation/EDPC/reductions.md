@@ -1550,13 +1550,16 @@ main()
 
 A・B のカエルが何個先にでも跳べるようになった。高さは左から順に増え、1 回の遷移費用は高低差の 2 乗に定数 C を足したものになる。
 
-足場 i までの最小費用を $dp[i]$ とし、$dp[0]=0$ とする。最後のジャンプの出発点 j について最小値を取る。二乗を展開し、j によらない項を外に出すと、
+足場 i までの最小費用を $dp[i]$ とし、$dp[0]=0$ とする。最後のジャンプの出発点 j について最小値を取る。
 
 $$
-\begin{aligned}
-dp[i] &= \min_{0\le j<i}\bigl(dp[j]+(h_i-h_j)^2+C\bigr)\\
-      &= h_i^2+C+\min_{0\le j<i}\bigl((-2h_j)h_i+dp[j]+h_j^2\bigr).
-\end{aligned}
+dp[i] = \min_{0 \le j \lt i}\bigl(dp[j]+(h_i-h_j)^2+C\bigr)
+$$
+
+二乗を展開し、j によらない項を最小値の外に出すと、次の式になる。
+
+$$
+dp[i] = h_i^2+C+\min_{0 \le j \lt i}\bigl((-2h_j)h_i+dp[j]+h_j^2\bigr)
 $$
 
 各 j から傾き `slope` が $-2h_j$、切片 `intercept` が $dp[j]+h_j^2$ の直線を作れば、残る計算は $x=h_i$ での直線群の最小値になる。ここで Convex Hull Trick（CHT）を使う。
