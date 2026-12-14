@@ -10,6 +10,7 @@
 | 2 次元・3 次元累積和 | `reductions` と `zip` | 行や面を丸ごと累積する（転置不要） | [鉄則 A08](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_h) 長方形、[ABC366 D](https://atcoder.jp/contests/abc366/tasks/abc366_d) 直方体 |
 | 累積 XOR | `a.reductions(0, ^)` | 区間の両端の累積値を XOR する | [ABC365 E](https://atcoder.jp/contests/abc365/tasks/abc365_e) 各ビットで累積 XOR の 0 と 1 を数える |
 | 累積最大値 | `a.reductions(Int.min, max)` | 初期値を含めなければ `a.reductions(max)` | [鉄則 A10](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_j) 工事区間の左右、[ABC182 D](https://atcoder.jp/contests/abc182/tasks/abc182_d) 累積和の最大値 |
+| ダブリング | `(1..<30).reductions(next) { p, _ in p.map { p[$0] } }` | 1 回の移動先から 2、4、8、… 回の移動先を作る | [鉄則 A57](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_be) Y 日後の穴 |
 | 二分探索・lower_bound | `b.partitioningIndex { $0 >= x }` | x 以上の最初の位置 | [ABC231 C](https://atcoder.jp/contests/abc231/tasks/abc231_c) 身長 x 以上の人数 |
 | 二分探索・upper_bound | `b.partitioningIndex { $0 > x }` | x より大きい最初の位置 | [ABC172 C](https://atcoder.jp/contests/abc172/tasks/abc172_c) 残り時間で読める冊数 |
 | ランレングス圧縮（RLE） | `a.chunked(on: { $0 })` | 値と連続する部分列の組。長さは部分列の count | [ABC019 B](https://atcoder.jp/contests/abc019/tasks/abc019_2) 文字と連続数 |
@@ -160,6 +161,32 @@ let s3 = prefix3([grid, [[7, 8, 9], [10, 11, 12]]])
 各軸の先頭に 0 の境界が付く。`s2[y][x]` は先頭 y 行・先頭 x 列の和、`s3[z][y][x]` はその範囲を先頭 z 面まで足した和。たとえば行 `0..<2`、列 `1..<3` の長方形の和は `s2[2][3] - s2[0][3] - s2[2][1] + s2[0][1]` で 16 になる。
 
 前処理は 2 次元で O(HW)、3 次元で O(DHW)。`zip` は短い側で終了するので、行の長さと各面の形がそろった入力を使う。
+
+## ダブリング
+
+毎日、今いる穴から決まった次の穴へ移動する。鉄則 A57 のように出発点と日数を何度も指定される場合は、全出発点について 1、2、4、8、… 日後の移動先を先に求めておく。
+
+```swift
+// 鉄則 A57 の入力例 1。穴番号を 0 始まりに変換する。
+let next = [2, 4, 1, 7, 6, 5, 3].map { $0 - 1 }
+let jump = (1..<30).reductions(next) { p, _ in
+    p.map { p[$0] }
+}
+
+func destination(from start: Int, after days: Int) -> Int {
+    var v = start
+    for bit in jump.indices where days & (1 << bit) != 0 {
+        v = jump[bit][v]
+    }
+    return v
+}
+
+let hole = destination(from: 2 - 1, after: 13) + 1  // 3（1 始まり）
+```
+
+`p` が d 日後の移動先なら、`p[p[v]]` は 2d 日後の移動先。`p.map { p[$0] }` でこれを全出発点について計算する。`reductions` は初期値も返すので、最初の行 `jump[0]` が 1 日後、`jump[i]` が 2ⁱ 日後になる。
+
+13 日なら 13 = 1 + 4 + 8 なので、現在地を 0、2、3 行目で順に更新する。A57 の上限は 10⁹ 日で 2³⁰ 未満だから 30 行で足りる。最大日数を D（正整数）とすると必要な行数は `Int.bitWidth - D.leadingZeroBitCount`。行数を B として、前処理は時間・空間ともに O(nB)、クエリは 1 件 O(B)。
 
 ## 全部分集合列挙
 
