@@ -88,7 +88,8 @@ print(Array(totals.prefix(4)))  // [0, 3, 4, 8]
 距離は 6 個、座標は 7 個。先頭の `0` が A の座標です。
 
 ```swift
-let x = Dictionary(uniqueKeysWithValues: zip("ABCDEFG", a.reductions(0, +)))
+let positions = a.reductions(0, +)
+let x = Dictionary(uniqueKeysWithValues: zip("ABCDEFG", positions))
 print(abs(x["A"]! - x["C"]!))  // 4
 ```
 
@@ -102,10 +103,11 @@ print(abs(x["A"]! - x["C"]!))  // 4
 
 ```swift
 let arrivals = [0, 2, 10]
-let finish = arrivals.reductions(0) { previous, arrival in
-  max(previous, arrival) + 4
+let serviceTime = 4
+let finishTimes = arrivals.reductions(0) { available, arrival in
+  max(available, arrival) + serviceTime
 }
-print(Array(finish.dropFirst()))  // [4, 8, 14]
+print(Array(finishTimes.dropFirst()))  // [4, 8, 14]
 ```
 
 2 人目は到着してから 2 秒待ち、3 人目はすぐに手続きを始めます。先頭の `0` は窓口が開く時刻なので、`dropFirst()` で外します。
@@ -118,12 +120,13 @@ print(Array(finish.dropFirst()))  // [4, 8, 14]
 
 ```swift
 let same = "mississippi".adjacentPairs().reductions(0) { count, pair in
-  count + (pair.0 == pair.1 ? 1 : 0)
+  let (left, right) = pair
+  return left == right ? count + 1 : count
 }
 print(same)  // [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3]
 
-let (l, r) = (3, 9)
-print(same[r - 1] - same[l - 1])  // 2
+let (start, end) = (3, 9)
+print(same[end - 1] - same[start - 1])  // 2
 ```
 
 11 文字から `adjacentPairs()` で 10 組を作り、`reductions(0)` で 11 個の累積値に戻します。3 文字目から 9 文字目の `ssissip` には `ss` が 2 組あります。
@@ -138,7 +141,9 @@ print(same[r - 1] - same[l - 1])  // 2
 let lows = [6, 4, 7, 1, 3].reductions(10, min)
 print(lows)  // [10, 6, 4, 4, 1, 1]
 
-let changed = lows.adjacentPairs().map { $1 < $0 ? 1 : 0 }
+let changed = lows.adjacentPairs().map { before, after in
+  after < before ? 1 : 0
+}
 print(changed)  // [1, 1, 0, 1, 0]
 ```
 
@@ -152,13 +157,14 @@ print(changed)  // [1, 1, 0, 1, 0]
 
 ```swift
 let boxes = [2, 2, 2]
-let kept = boxes.reductions(0) { previous, count in
-  min(count, 3 - previous)
+let limit = 3
+let kept = boxes.reductions(0) { left, count in
+  min(count, limit - left)
 }
 print(Array(kept.dropFirst()))  // [2, 1, 2]
 ```
 
-`previous` は左の箱に**残した個数**です。今の箱で余分に 1 個減らしても、次の箱で増やせるのは高々 1 個です。そこで左から順に、残せるだけ残します。
+`left` は左の箱に**残した個数**です。今の箱で余分に 1 個減らしても、次の箱で増やせるのは高々 1 個です。そこで左から順に、残せるだけ残します。
 
 ### 累積 XOR
 
@@ -188,9 +194,9 @@ print(flips.prefix(n).reductions(^))  // [0, 1, 0, 1, 0]
 各要素の偶奇を 0 と 1 で表すと、隣り合う 2 数の和の偶奇は XOR で求まります。`x ^ y = b` なら `y = x ^ b`。先頭の偶奇を決めると、残りも決まります。
 
 ```swift
-let b = [1, 1]
-print(b.reductions(0, ^))  // [0, 1, 0]
-print(b.reductions(1, ^))  // [1, 0, 1]
+let pairParity = [1, 1]
+print(pairParity.reductions(0, ^))  // [0, 1, 0]
+print(pairParity.reductions(1, ^))  // [1, 0, 1]
 ```
 
 元の列と偶奇が違うのは、最初の候補では 2 か所、次の候補では 1 か所です。真ん中だけに 1 を足して `[1, 2, 1]` にすれば、1 回で済みます。
@@ -219,8 +225,10 @@ let atMost = exact.reductions(max)  // [0, 3, 3,  3]
 `exact[k]` は **ちょうど k 個**、`atMost[k]` は **k 個まで** 選んだときの最大値です。0 個のときの値はすでに `exact[0]` にあります。
 
 ```swift
-let black = [8, 5, -1, 3].sorted(by: >).reductions(0, +)
-let scores = black.indices.map { k in black[k] + atMost[min(k, white.count)] }
+let black = [8, 5, -1, 3].sorted(by: >)
+let scores = black.reductions(0, +).enumerated().map { k, blackValue in
+  blackValue + atMost[min(k, white.count)]
+}
 print(scores)         // [0, 11, 16, 19, 18]
 print(scores.max()!)  // 19
 ```
@@ -234,8 +242,8 @@ print(scores.max()!)  // 19
 ```swift
 let thresholds = [3, 8, 2].reductions(min)  // [3, 3, 2]
 let customers = [5, 2, 1].map { taste in
-  let i = thresholds.partitioningIndex { $0 <= taste }
-  return i == thresholds.endIndex ? -1 : i + 1
+  let first = thresholds.partitioningIndex { $0 <= taste }
+  return first == thresholds.endIndex ? -1 : first + 1
 }
 print(customers)  // [1, 3, -1]
 ```
@@ -251,23 +259,28 @@ print(customers)  // [1, 3, -1]
 ```swift
 var sums = [2, 7, 1, 8].reductions(0, +)  // [0, 2, 9, 10, 18]
 let i = 2  // 左から 2 番目と 3 番目を交換
-sums[i] = sums[i - 1] + (sums[i + 1] - sums[i])
+let right = sums[i + 1] - sums[i]
+sums[i] = sums[i - 1] + right
 print(sums)  // [0, 2, 3, 10, 18]
 ```
 
-括弧の中は交換前の右側の値 `1` です。累積和の配列だけで、隣接交換も区間和の取得も 1 回 O(1) で済みます。
+`right` は `10 - 9 = 1`、交換後の `sums[2]` は `2 + 1 = 3`。隣接交換も区間和の取得も 1 回 O(1) で済みます。
 
 ### ピラミッド
 
 [ABC336 D · Pyramid](https://atcoder.jp/contests/abc336/tasks/abc336_d?lang=ja)
 
-各位置を頂点にしたとき、左右に 1 ずつ低くなる山をどこまで高くできるか求めます。左から登ると、今の高さの上限は「直前の高さ + 1」と「その位置の元の高さ」の小さい方です。
+左右に 1 ずつ低くなる山をどこまで高くできるか求めます。どちらから登っても、高さは「直前の高さ + 1」と「その位置の元の高さ」の小さい方です。
 
 ```swift
 let heights = [2, 2, 3, 1, 1]
-let left = heights.reductions(0) { min($0 + 1, $1) }.dropFirst()
-let right = heights.reversed().reductions(0) { min($0 + 1, $1) }.dropFirst()
-let peaks = zip(left, right.reversed()).map(min)
+func climb(_ height: Int, _ limit: Int) -> Int {
+  min(height + 1, limit)
+}
+
+let fromLeft = heights.reductions(0, climb).dropFirst()
+let fromRight = heights.reversed().reductions(0, climb).dropFirst()
+let peaks = zip(fromLeft, fromRight.reversed()).map(min)
 print(peaks)         // [1, 2, 2, 1, 1]
 print(peaks.max()!)  // 2
 ```
@@ -288,34 +301,32 @@ print(peaks.max()!)  // 2
 
 ```swift
 struct Point: Hashable {
-  var r = 0
-  var c = 0
+  var row = 0
+  var col = 0
 }
 
-let path = "NNEEWS".reductions(into: Point()) { p, wind in
+let path = "NNEEWS".reductions(into: Point()) { position, wind in
   switch wind {
-  case "N": p.r -= 1
-  case "S": p.r += 1
-  case "W": p.c -= 1
-  case "E": p.c += 1
+  case "N": position.row -= 1
+  case "S": position.row += 1
+  case "W": position.col -= 1
+  case "E": position.col += 1
   default: break
   }
 }
 // (0, 0) → (-1, 0) → (-2, 0) → (-2, 1) → (-2, 2) → (-2, 1) → (-1, 1)
 ```
 
-原点に煙がなくなるたびに、新しい煙が出ます。時刻 s に原点にあった煙は、時刻 t までに `path[t]` と `path[s]` の差だけ移動します。
-
-この差が観測点の座標になるのは、`path[t]` から観測点の座標を引いた位置を、以前に通っていたときです。
+原点に煙がなくなるたびに、新しい煙が出ます。時刻 s に原点にあった煙は、時刻 t に `path[t] - path[s]` にいます。観測点に煙があるかどうかは、`path[t] - target` を以前に通ったかどうかで分かります。
 
 ```swift
-let target = Point(r: -2, c: 1)
+let target = Point(row: -2, col: 1)
 var seen: Set<Point> = [Point()]
 var answer = ""
-for p in path.dropFirst() {
-  let origin = Point(r: p.r - target.r, c: p.c - target.c)
-  answer += seen.contains(origin) ? "1" : "0"
-  seen.insert(p)
+for current in path.dropFirst() {
+  let past = Point(row: current.row - target.row, col: current.col - target.col)
+  answer += seen.contains(past) ? "1" : "0"
+  seen.insert(current)
 }
 print(answer)  // 001010
 ```
@@ -328,9 +339,9 @@ print(answer)  // 001010
 
 ```swift
 func prefix2(_ grid: [[Int]]) -> [[Int]] {
-  let zero = Array(repeating: 0, count: (grid.first?.count ?? 0) + 1)
-  return grid.reductions(zero) { previous, row in
-    zip(previous, row.reductions(0, +)).map(+)
+  let zeroRow = Array(repeating: 0, count: (grid.first?.count ?? 0) + 1)
+  return grid.reductions(zeroRow) { prev, row in
+    zip(prev, row.reductions(0, +)).map(+)
   }
 }
 
@@ -345,10 +356,11 @@ let table = prefix2(plate)
 内側の `reductions` で横に足し、外側の `reductions` で縦に足します。例えば 2 行目の累積和 `[0, 2, 4, 5]` を 1 行目の `[0, 3, 5, 6]` に足すと、`[0, 5, 9, 11]` になります。
 
 ```swift
-func rectangle(_ p: [[Int]], rows: Range<Int>, columns: Range<Int>) -> Int {
-  let (y0, y1) = (rows.lowerBound, rows.upperBound)
-  let (x0, x1) = (columns.lowerBound, columns.upperBound)
-  return p[y1][x1] - p[y0][x1] - p[y1][x0] + p[y0][x0]
+func rectangle(_ sums: [[Int]], rows: Range<Int>, columns: Range<Int>) -> Int {
+  let top = sums[rows.lowerBound]
+  let bottom = sums[rows.upperBound]
+  let (left, right) = (columns.lowerBound, columns.upperBound)
+  return (bottom[right] - bottom[left]) - (top[right] - top[left])
 }
 
 print(rectangle(table, rows: 0..<2, columns: 0..<2))  // 9
@@ -358,16 +370,16 @@ print(rectangle(table, rows: 0..<2, columns: 0..<2))  // 9
 
 ```swift
 // 面積ごとのおいしさの最大値。該当する長方形がなければ 0
-let best = [0, 3, 5, 6, 9, 0, 11, 0, 0, 14]
-let limit = best.reductions(max)
-print(limit)  // [0, 3, 5, 6, 9, 9, 11, 11, 11, 14]
+let exact = [0, 3, 5, 6, 9, 0, 11, 0, 0, 14]
+let atMost = exact.reductions(max)
+print(atMost)  // [0, 3, 5, 6, 9, 9, 11, 11, 11, 14]
 ```
 
 ### 3 次元累積和
 
 [ABC366 D · Cuboid Sum Query](https://atcoder.jp/contests/abc366/tasks/abc366_d?lang=ja)
 
-ゼロの行をゼロの面に、`row.reductions(0, +)` を `prefix2(plane)` に置き換えます。
+前節の `prefix2` と `rectangle` を使います。初期値を 0 の行から 0 の面に替え、各面の 2 次元累積和を奥行き方向に足します。
 
 ```swift
 let cube = [
@@ -375,18 +387,19 @@ let cube = [
   [[5, 6], [7, 8]]
 ]
 let side = cube.count + 1
-let zero = Array(repeating: Array(repeating: 0, count: side), count: side)
-let volume = cube.reductions(zero) { previous, plane in
-  zip(previous, prefix2(plane)).map { zip($0, $1).map(+) }
+let zeroRow = Array(repeating: 0, count: side)
+let zeroPlane = Array(repeating: zeroRow, count: side)
+let volume = cube.reductions(zeroPlane) { prev, plane in
+  zip(prev, prefix2(plane)).map { zip($0, $1).map(+) }
 }
 ```
 
 `volume[i]` は先頭 i 面を重ねた 2 次元累積和です。2 面目だけを取り出すには、2 面分の和から 1 面分の和を引きます。
 
 ```swift
-let back  = rectangle(volume[2], rows: 0..<2, columns: 0..<2)
-let front = rectangle(volume[1], rows: 0..<2, columns: 0..<2)
-print(back - front)  // 26 (= 5 + 6 + 7 + 8)
+let firstTwo = rectangle(volume[2], rows: 0..<2, columns: 0..<2)
+let first = rectangle(volume[1], rows: 0..<2, columns: 0..<2)
+print(firstTwo - first)  // 26 (= 5 + 6 + 7 + 8)
 ```
 
 2 次元でも 3 次元でも、表の作成にかかる時間と領域はマスの総数に比例し、区間の和は O(1) で求まります。
@@ -407,13 +420,16 @@ print(back - front)  // 26 (= 5 + 6 + 7 + 8)
 
 ```swift
 let marks = [[0, 0, 2], [3, 1, 0]]
-let rows = marks.map { Array($0.reversed().reductions(max).reversed()) }
-let last = rows.reversed().reductions { below, row in
+let fromRight = marks.map { row in
+  Array(row.reversed().reductions(max).reversed())
+}
+let last = fromRight.reversed().reductions { below, row in
   zip(below, row).map(max)
 }.reversed()
 
 let letters = Array("ABCD")  // 0 は初期状態の A
-print(last.map { row in String(row.map { letters[$0] }) })  // ["DCC", "DBA"]
+let grid = last.map { row in String(row.map { letters[$0] }) }
+print(grid)  // ["DCC", "DBA"]
 ```
 
 | 操作番号 | 右から `max` | 下から `max` |
@@ -431,7 +447,7 @@ print(last.map { row in String(row.map { letters[$0] }) })  // ["DCC", "DBA"]
 
 ```swift
 let digits = [3, 7, 9]
-let weighted = digits.enumerated().map { ($0.offset + 1) * $0.element }
+let weighted = zip(1..., digits).map(*)
 print(weighted)                // [3, 14, 27]
 print(weighted.reductions(+))  // [3, 17, 44]
 ```
@@ -446,8 +462,8 @@ print(weighted.reductions(+))  // [3, 17, 44]
 
 ```swift
 let next = [5, 2, 6, 3, 1, 4, 6].map { $0 - 1 }  // 0 始まり
-let powers = (1...).lazy.reductions(next) { p, _ in
-  p.map { p[$0] }
+let powers = (1...).lazy.reductions(next) { jump, _ in
+  jump.map { jump[$0] }
 }
 ```
 
@@ -458,19 +474,19 @@ let powers = (1...).lazy.reductions(next) { p, _ in
 | 4 | `[0, 1, 5, 2, 4, 3, 5]` |
 | 8 | `[0, 1, 3, 5, 4, 2, 3]` |
 
-`p.map { p[$0] }` で各位置 i の参照先を `p[p[i]]` にすると、操作回数が 2 倍になります。次の行は直前の行だけで決まるので、`1...` の各要素は `_` で受け流します。
+`jump[i]` の参照先は `jump[jump[i]]`。同じ移動をもう一度たどると、操作回数が 2 倍になります。次の行は直前の行だけで決まるので、`1...` の各要素は `_` で受け流します。
 
 ```swift
 let k = 3
 var values = [1, 2, 3, 5, 7, 9, 11]
-let bits = Int.bitWidth - k.leadingZeroBitCount
-for (i, p) in powers.prefix(bits).enumerated() where k >> i & 1 == 1 {
-  values = p.map { values[$0] }
+let bitCount = Int.bitWidth - k.leadingZeroBitCount
+for (bit, jump) in zip(0..<bitCount, powers) where k & (1 << bit) != 0 {
+  values = jump.map { values[$0] }
 }
 print(values)  // [7, 2, 3, 5, 1, 9, 3]
 ```
 
-3 回なら 1 回と 2 回、13 回なら 1 回と 4 回と 8 回。`prefix(bits)` で k のビット数だけ取り出し、ビットが立っている行を使います。0 回なら 1 行も取り出さず、元の配列が残ります。
+3 回なら 1 回と 2 回、13 回なら 1 回と 4 回と 8 回。`zip` でビット位置と行を組にして、k のビットが立っている行だけを使います。0 回なら `bitCount` も 0 で、元の配列が残ります。
 
 配列の長さを n、k のビット数を b とすると、各行の作成に O(n)、全体で O(n × b) かかります。`.lazy` で 1 行ずつ使うので、追加領域は O(n) です。
 
@@ -493,13 +509,14 @@ print(values)  // [7, 2, 3, 5, 1, 9, 3]
 // (最大値, 左端の選び方, 右端の選び方)
 let spans = [(5, 1, 4), (3, 1, 1), (4, 2, 2), (2, 1, 1)]
 var delta = Array(repeating: 0, count: spans.count + 3)
-for (v, l, r) in spans {
-  delta[1] += v
-  delta[l + 1] -= v
-  delta[r + 1] -= v
-  delta[l + r + 1] += v
+for (value, left, right) in spans {
+  delta[1] += value
+  delta[left + 1] -= value
+  delta[right + 1] -= value
+  delta[left + right + 1] += value
 }
-let totalsByWidth = delta.reductions(+).reductions(+)
+let slopes = delta.reductions(+)
+let totalsByWidth = slopes.reductions(+)
 print(Array(totalsByWidth[1...spans.count]))  // [14, 13, 9, 5]
 ```
 
@@ -511,42 +528,61 @@ print(Array(totalsByWidth[1...spans.count]))  // [14, 13, 9, 5]
 
 カエルは 1 つ先か 2 つ先の足場へ跳べます。跳ぶたびにかかる費用は、足場の高さの差の絶対値です。
 
-足場 i までの最小費用を `dp[i]` とします。最初の 2 項は出発点の費用 `0` と、隣の足場までの費用です。あとは `(dp[i - 2], dp[i - 1])` を `(dp[i - 1], dp[i])` に更新していきます。
+`Stone` は足場の高さと、そこまでの最小費用の組です。直前の 2 つの足場を `twoBack` と `oneBack` に持ち、どちらから跳ぶと安いかを比べます。
 
 ```swift
+typealias Stone = (height: Int, cost: Int)
+
 let h = [10, 30, 40, 20]
-let start = (0, abs(h[1] - h[0]))
-let costs = h.indices.dropFirst(2).reductions(start) { d, i in
-  let one = d.1 + abs(h[i] - h[i - 1])
-  let two = d.0 + abs(h[i] - h[i - 2])
-  return (d.1, min(one, two))
+let first: Stone = (h[0], 0)
+let second: Stone = (h[1], abs(h[1] - h[0]))
+let start = (twoBack: first, oneBack: second)
+
+let states = h.dropFirst(2).reductions(start) { dp, height in
+  func via(_ from: Stone) -> Int {
+    from.cost + abs(height - from.height)
+  }
+
+  // 2 つの足場から費用をもらい、安い方を選ぶ
+  let cost = min(via(dp.oneBack), via(dp.twoBack))
+  return (twoBack: dp.oneBack, oneBack: (height, cost))
 }
-print(costs)          // [(0, 20), (20, 30), (30, 30)]
-print(costs.last!.1)  // 30
+
+let costs = [first.cost] + states.map(\.oneBack.cost)
+print(costs)  // [0, 20, 30, 30]
 ```
 
-最後の足場へは、高さ 40 から跳ぶと `30 + 20 = 50`、高さ 30 から跳ぶと `20 + 10 = 30`。後者を選び、`(20, 30)` が `(30, 30)` に変わります。
+最後の足場へは、高さ 40 から跳ぶと `30 + 20 = 50`、高さ 30 から跳ぶと `20 + 10 = 30`。2 つ前から跳ぶ方が安くなります。
+
+`oneBack` は 2 つ目の足場から始まるので、先頭に出発点の費用を補います。
 
 ### 直前 K 項からの遷移
 
 [EDPC B · Frog 2](https://atcoder.jp/contests/dp/tasks/dp_b?lang=ja)
 
-今度は K 個先まで跳べます。直前の K 個の足場について、`(高さ, そこまでの最小費用)` を持っておきます。
+今度は K 個先まで跳べます。`via` はそのまま、費用を比べる式が `min(via(dp.oneBack), via(dp.twoBack))` から `prev.lazy.map(via).min()!` に変わります。
 
 ```swift
-func frog(_ h: [Int], _ k: Int) -> [Int] {
-  let states = h.dropFirst().lazy.reductions([(h[0], 0)]) { prev, x in
-    let cost = prev.lazy.map { y, d in d + abs(x - y) }.min()!
-    return prev.suffix(k - 1) + [(x, cost)]
+func frog(_ h: [Int], k: Int) -> [Int] {
+  typealias Stone = (height: Int, cost: Int)
+  let start: [Stone] = [(h[0], 0)]
+  let states = h.dropFirst().lazy.reductions(start) { prev, height in
+    func via(_ from: Stone) -> Int {
+      from.cost + abs(height - from.height)
+    }
+
+    // 最大 K 個の足場から費用をもらい、最も安いものを選ぶ
+    let cost = prev.lazy.map(via).min()!
+    return prev.suffix(k - 1) + [(height, cost)]
   }
-  return states.map { $0.last!.1 }
+  return states.map(\.last!.cost)
 }
 
-print(frog([10, 30, 40, 50, 20], 3))  // [0, 20, 30, 40, 30]
-print(frog([10, 30, 40, 20], 2))      // [0, 20, 30, 30]
+print(frog([10, 30, 40, 50, 20], k: 3))  // [0, 20, 30, 40, 30]
+print(frog([10, 30, 40, 20], k: 2))      // [0, 20, 30, 30]
 ```
 
-K = 3 のとき、最後の高さ 20 に跳ぶ直前の `prev` は `[(30, 20), (40, 30), (50, 40)]` です。高さ 10 の足場からは 4 つ先になるので、候補から外れています。K = 2 にすると、先ほどの Frog 1 も解けます。
+K = 3 で最後の高さ 20 に跳ぶ直前、`prev` は `[(30, 20), (40, 30), (50, 40)]` です。高さ 10 の足場は 4 つ前なので候補から外れます。
 
 `suffix(k - 1)` で末尾から最大 K − 1 個を残し、今の足場を加えます。`.lazy` で状態を順に作り、`map` で最新の費用だけを集めるので、時間は O(NK)、結果の配列を除く作業領域は O(K) です。
 
@@ -557,11 +593,17 @@ K = 3 のとき、最後の高さ 20 に跳ぶ直前の `prev` は `[(30, 20), (
 `1, 2, 3, 4` の並べ方のうち、隣り合う数の大小関係が `<><` となるものを数えます。最後の数が小さい方から何番目かで、通り数を分けておきます。
 
 ```swift
-let dp = "<><".reductions([1]) { row, sign in
-  let p = row.reductions(0, +)
-  return sign == "<" ? p : p.map { p.last! - $0 }
+let rows = "<><".reductions([1]) { prev, sign in
+  let prefix = prev.reductions(0, +)
+  let total = prefix.last!
+  return prefix.map { smaller in
+    let larger = total - smaller
+    // < なら新しい末尾より小さい側、> なら大きい側から通り数をもらう
+    return sign == "<" ? smaller : larger
+  }
 }
-print(dp.last!)  // [0, 1, 2, 2]
+print(rows.last!)               // [0, 1, 2, 2]
+print(rows.last!.reduce(0, +))  // 5
 ```
 
 | 読み込んだ記号 | 1 番目 | 2 番目 | 3 番目 | 4 番目 |
@@ -573,9 +615,9 @@ print(dp.last!)  // [0, 1, 2, 2]
 
 例えば最後の `<` で、末尾に 3 番目に小さい数を置くとします。直前の数は、それまでの 1 番目か 2 番目なので、前の行の先頭 2 個を足して `1 + 1 = 2` 通りです。`>` なら前の行の総和から先頭 2 個の和を引きます。
 
-新しい数を 1 個加えると、末尾に置ける順位が 1 つ増えます。内側の `reductions` が初期値を含めて返す個数とぴったり合います。外側の `reductions` で各行が並び、最終行の合計は `5` です。
+新しい数を 1 個加えると、末尾に置ける順位が 1 つ増えます。`prev.reductions(0, +)` も初期値の分だけ長くなり、次の行の長さにぴったり合います。
 
-この例では小さな数で表全体を示しました。提出時には加算のたびに 1,000,000,007 で割った余りを取り、引き算には `(total - x + mod) % mod` を使います。外側をループにして直前の行だけを残せば、追加領域は O(n) です。
+提出時は各行の値と最終行の合計を 1,000,000,007 で割った余りにします。外側を `reduce` に替えれば、直前の行だけで計算でき、追加領域は O(n) です。
 
 ### ワーシャルフロイド法
 
@@ -593,7 +635,7 @@ print(dp.last!)  // [0, 1, 2, 2]
 
 都市 2 からの最短時間は `[∞, 0, 2]` です。各要素に都市 2 までの 3 分を足すと `via` ができます。あとは行き先ごとに短い方を選ぶだけです。
 
-コードでは都市番号を 0 始まりにしています。`k` が今回加える都市、`row[k]` がそこまでの時間、`d[k]` がそこから各都市までの時間です。
+コードでは都市番号を 0 始まりにしています。`k` が今回加える都市、`row[k]` がそこまでの時間、`prev[k]` がそこから各都市までの時間です。
 
 ```swift
 // ABC208 D - Shortest Path Queries 2
@@ -601,30 +643,31 @@ import AcFoundation
 import Algorithms
 
 func main() {
-  let n = Int.stdin
-  let m = Int.stdin
+  let (n, m): (Int, Int) = stdin()
   let inf = Int.max / 2
-  var dist = Array(repeating: Array(repeating: inf, count: n), count: n)
-  for i in 0..<n { dist[i][i] = 0 }
+  let unreachable = Array(repeating: inf, count: n)
+  var dist = Array(repeating: unreachable, count: n)
+  for i in dist.indices { dist[i][i] = 0 }
   for _ in 0..<m {
-    let i = Int.stdin - 1
-    let j = Int.stdin - 1
-    dist[i][j] = Int.stdin
+    let (from, to, time): (Int, Int, Int) = stdin()
+    dist[from - 1][to - 1] = time
   }
 
-  let stages = dist.indices.lazy.reductions(dist) { d, k in
-    d.map { row in
-      let via = d[k].lazy.map { row[k] + $0 }
+  let stages = dist.indices.lazy.reductions(dist) { prev, k in
+    prev.map { row in
+      let via = prev[k].lazy.map { row[k] + $0 }
+      // 行き先ごとに、これまでの最短時間と k を経由する時間を比べる
       return zip(row, via).map(min)
     }
   }
 
-  var total = 0
-  for stage in stages.dropFirst() {
-    for row in stage {
-      for x in row where x < inf { total += x }
-    }
-  }
+  let total = stages
+    .dropFirst()
+    .joined()
+    .joined()
+    .filter { $0 < inf }
+    .reduce(0, +)
+    
   print(total)
 }
 
@@ -633,7 +676,7 @@ main()
 
 [ABC208 D の提出画面](https://atcoder.jp/contests/abc208/submit?taskScreenName=abc208_d)
 
-`stages` の先頭は、まだどの都市も経由できない初期行列です。`dropFirst()` でこれを外し、各段階で到達できる都市間の最短時間を足します。
+`dropFirst()` で初期行列を外します。1 回目の `joined()` で行列を行に、2 回目で行を所要時間にほどきます。あとは `filter` で到達できる分だけを残し、`reduce` で足します。
 
 | 経由できる都市 | 1 → 2 | 2 → 3 | 1 → 3 | 合計 |
 |---|---:|---:|---:|---:|
@@ -643,7 +686,7 @@ main()
 
 最後の 2 段階は同じ行列ですが、どちらも数えるので答えは `5 + 10 + 10 = 25` です。
 
-到達できないときの ∞ には、2 つ足してもオーバーフローしない `Int.max / 2` を使います。都市数を N とすると、N × N の行列を N 回更新するので時間は O(N³)。`.lazy` で 1 枚ずつ集計するので、作業領域は O(N²) です。
+到達できないときの ∞ には、2 つ足してもオーバーフローしない `Int.max / 2` を使います。都市数を N とすると、N × N の行列を N 回更新するので時間は O(N³)。ここでは `joined()` と `filter` も遅延評価されるので、全段階の値を保存せずに O(N²) の作業領域で集計できます。
 
 ### 全方位木 DP
 
@@ -656,16 +699,21 @@ main()
 ```swift
 let factors = [2, 2]
 let mod = 100
-let prefix = factors.reductions(1) { $0 * $1 % mod }
-let suffix = factors.reversed().reductions(1) { $0 * $1 % mod }
+func multiply(_ a: Int, _ b: Int) -> Int { a * b % mod }
 
-let except = zip(prefix.dropLast(), suffix.dropLast().reversed())
-  .map { $0 * $1 % mod }
-print(prefix.last!)  // 4
-print(except)        // [2, 2]
+let prefix = factors.reductions(1, multiply)
+let suffix = factors.reversed().reductions(1, multiply)
+
+let left = prefix.dropLast()
+let right = suffix.dropLast().reversed()
+
+// 相手の方向だけを除き、左右の積を掛けて配る
+let excludingNeighbor = zip(left, right).map(multiply)
+print(prefix.last!)       // 4
+print(excludingNeighbor)  // [2, 2]
 ```
 
-`prefix.dropLast()` には各要素より左側の積、`suffix.dropLast().reversed()` には右側の積が並びます。割り算を使わずに済むので、法が 100 で 2 の逆元がなくても計算できます。
+各要素より左側の積が `left`、右側の積が `right` に並びます。割り算を使わずに済むので、法が 100 で 2 の逆元がなくても計算できます。
 
 頂点 1 から見ると、頂点 2 を含める場合が 2 通り、含めない場合が 1 通りで、合わせて 3 通りです。
 
@@ -675,36 +723,46 @@ print(except)        // [2, 2]
 
 入力例 1 の 2 ケース目では、6 日間の費用が `[24, 3, 22, 39, 4, 29]` で、4 連休以上を作ります。前後がすでに休日なら、その日も無料で休日にできます。
 
-1 日分の遷移を 2 × 2 の行列にします。行は前日、列は当日の状態で、添字 0 は「無料」、1 は「有料」です。無料の日は連続できないので、左上を ∞ にします。
+1 日分の遷移を 2 × 2 の行列にします。行は前日、列は当日の状態です。無料の日は連続できないので、`[free][free]` を ∞ にします。
 
 ```swift
+typealias Matrix = [[Int]]
+let (free, paid) = (0, 1)
 let inf = 1 << 60
 let identity = [[0, inf], [inf, 0]]
-let days = [24, 3, 22, 39, 4, 29].map { cost in
-  [[inf, cost], [0, cost]]
-}
+let costs = [24, 3, 22, 39, 4, 29]
+let days = costs.map { cost in [[inf, cost], [0, cost]] }
 
-func mul(_ a: [[Int]], _ b: [[Int]]) -> [[Int]] {
-  (0..<2).map { i in
-    (0..<2).map { j in
-      min(a[i][0] + b[0][j], a[i][1] + b[1][j])
+func join(_ left: Matrix, _ right: Matrix) -> Matrix {
+  left.map { row in
+    [free, paid].map { end in
+      let viaFree = row[free] + right[free][end]
+      let viaPaid = row[paid] + right[paid][end]
+      return min(viaFree, viaPaid)
     }
   }
 }
 ```
 
-2 区間をつなぐときは、境目の状態ごとに費用を足し、安い方を取ります。これが min-plus 行列積です。
+左の区間の最終日が無料なら `viaFree`、有料なら `viaPaid` です。境目の状態ごとに両区間の費用を足し、安い方を取ります。これが min-plus 行列積です。
 
 4 日ごとに区切ると、2〜5 日目は左のブロックの末尾 3 日と右のブロックの先頭 1 日です。
 
 ```swift
 let blocks = Array(days.chunks(ofCount: 4))
-let tails = blocks[0].reversed().reductions(identity) { mul($1, $0) }
-let heads = blocks[1].reductions(identity, mul)
-let window = mul(tails[3], heads[1])
-print(min(window[0][1], 24 + window[1][1]))  // 29
+let tails = blocks[0].reversed().reductions(identity) { suffix, day in
+  join(day, suffix)
+}
+let heads = blocks[1].reductions(identity, join)
+let window = join(tails[3], heads[1])
+
+let startOnDay2 = window[free][paid]
+let startOnDay1 = costs[0] + window[paid][paid]
+print(min(startOnDay2, startOnDay1))  // 29
 ```
 
-`window[0][1]` は、直前の日を無料と仮定して 2 日目の支払いを必須にし、5 日目も有料で終える場合です。`24 + window[1][1]` は 1 日目も有料にして、5 連休を作る場合です。ここでは 2、3、5 日目に支払い、4 日目を無料にすると `3 + 22 + 4 = 29` です。
+2 日目から休むなら、直前を仮に `free` と置いて 2 日目の支払いを必須にします。1 日目から休むなら、その日の費用を払って `paid` から始めます。どちらも 5 日目は有料です。
 
-`tails` では右から読みながら、新しい行列を**左から**掛けます。`mul($1, $0)` を `mul($0, $1)` にすると、費用の並びが `[3, 22, 39, 4]` から `[39, 22, 3, 4]` に変わり、結果も `29` から `46` に変わります。
+ここでは 2、3、5 日目に支払い、4 日目を無料にすると `3 + 22 + 4 = 29` です。
+
+`tails` では右から読みながら、新しい行列を**左から**掛けます。`join(day, suffix)` を `join(suffix, day)` にすると、費用の並びが `[3, 22, 39, 4]` から `[39, 22, 3, 4]` に変わり、結果も `29` から `46` に変わります。
