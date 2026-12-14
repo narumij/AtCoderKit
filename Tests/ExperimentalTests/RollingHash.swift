@@ -17,6 +17,7 @@ public struct RollingHash {
   // 積は UInt128 に収まるため乗算を分割していない。
   // 参考 https://qiita.com/keymoon/items/11fac5627672a6d6a9f6
   private static let modulus = (UInt64(1) << 61) - 1
+
   static let base = UInt64.random(in: 257..<(modulus - 1))
 
   private let prefix: [UInt64]
