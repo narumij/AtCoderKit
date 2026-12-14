@@ -4,23 +4,23 @@
 
 ## よく使う操作
 
-| 競プロ用語 | 書き方 | 覚えておくこと |
-|---|---|---|
-| 累積和 | `a.reductions(0, +)` | 先頭の 0 を含む n+1 個 |
-| 2 次元・3 次元累積和 | `reductions` と `zip` | 行や面を丸ごと累積する（転置不要） |
-| 累積 XOR | `a.reductions(0, ^)` | 区間の両端の累積値を XOR する |
-| 累積最大値 | `a.reductions(Int.min, max)` | 初期値を含めなければ `a.reductions(max)` |
-| 二分探索・lower_bound | `b.partitioningIndex { $0 >= x }` | x 以上の最初の位置 |
-| 二分探索・upper_bound | `b.partitioningIndex { $0 > x }` | x より大きい最初の位置 |
-| ランレングス圧縮（RLE） | `a.chunked(on: { $0 })` | 値と連続する部分列の組。長さは部分列の count |
-| 単調非減少区間の分割 | `a.chunked(by: <=)` | 隣同士を比較する |
-| 隣接差分 | `a.adjacentPairs().map { $1 - $0 }` | 末尾と先頭はつながらない |
-| 出現位置表 | `a.indices.grouped { a[$0] }` | 値ごとに添字が昇順に並ぶ |
-| 最終出現位置 | `a.indices.keyed { a[$0] }` | 同じキーでは最後の添字が残る |
-| 初出位置 | `a.indices.reversed().keyed { a[$0] }` | 添字を逆順にたどる |
-| 重複除去 | `a.uniqued()` | 初出順を保つ |
-| 座標圧縮 | `a.uniqued().sorted()` | 昇順の値から順位表を作る |
-| 全部分集合列挙 | `a.indices.combinations(ofCount: 0...)` | 空集合を含み、要素数の少ない順に列挙する |
+| 競プロ用語 | 書き方 | 覚えておくこと | 問題例 |
+|---|---|---|---|
+| 累積和 | `a.reductions(0, +)` | 先頭の 0 を含む n+1 個 | [鉄則 A06](https://atcoder.jp/contests/tessoku-book/tasks/math_and_algorithm_ai) 期間の来場者数 |
+| 2 次元・3 次元累積和 | `reductions` と `zip` | 行や面を丸ごと累積する（転置不要） | [鉄則 A08](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_h) 長方形、[ABC366 D](https://atcoder.jp/contests/abc366/tasks/abc366_d) 直方体 |
+| 累積 XOR | `a.reductions(0, ^)` | 区間の両端の累積値を XOR する | [ABC365 E](https://atcoder.jp/contests/abc365/tasks/abc365_e) 各ビットで累積 XOR の 0 と 1 を数える |
+| 累積最大値 | `a.reductions(Int.min, max)` | 初期値を含めなければ `a.reductions(max)` | [鉄則 A10](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_j) 工事区間の左右、[ABC182 D](https://atcoder.jp/contests/abc182/tasks/abc182_d) 累積和の最大値 |
+| 二分探索・lower_bound | `b.partitioningIndex { $0 >= x }` | x 以上の最初の位置 | [ABC231 C](https://atcoder.jp/contests/abc231/tasks/abc231_c) 身長 x 以上の人数 |
+| 二分探索・upper_bound | `b.partitioningIndex { $0 > x }` | x より大きい最初の位置 | [ABC172 C](https://atcoder.jp/contests/abc172/tasks/abc172_c) 残り時間で読める冊数 |
+| ランレングス圧縮（RLE） | `a.chunked(on: { $0 })` | 値と連続する部分列の組。長さは部分列の count | [ABC019 B](https://atcoder.jp/contests/abc019/tasks/abc019_2) 文字と連続数 |
+| 単調非減少区間の分割 | `a.chunked(by: <=)` | 隣同士を比較する | [ABC139 C](https://atcoder.jp/contests/abc139/tasks/abc139_c) 逆順にして非減少区間を探す |
+| 隣接差分 | `a.adjacentPairs().map { $1 - $0 }` | 末尾と先頭はつながらない | [ABC212 B](https://atcoder.jp/contests/abc212/tasks/abc212_b) 隣接差がすべて 1（mod 10）か判定 |
+| 出現位置表 | `a.indices.grouped { a[$0] }` | 値ごとに添字が昇順に並ぶ | [ABC248 D](https://atcoder.jp/contests/abc248/tasks/abc248_d) 区間内の出現回数 |
+| 最終出現位置 | `a.indices.keyed { a[$0] }` | 同じキーでは最後の添字が残る | [ABC053 B](https://atcoder.jp/contests/abc053/tasks/abc053_b) 最後の Z |
+| 初出位置 | `a.indices.reversed().keyed { a[$0] }` | 添字を逆順にたどる | [典型 027](https://atcoder.jp/contests/typical90/tasks/typical90_aa) 初回の登録だけ出力 |
+| 重複除去 | `a.uniqued()` | 初出順を保つ | [ABC164 C](https://atcoder.jp/contests/abc164/tasks/abc164_c) 景品の種類数 |
+| 座標圧縮 | `a.uniqued().sorted()` | 昇順の値から順位表を作る | [ABC213 C](https://atcoder.jp/contests/abc213/tasks/abc213_c) 行と列を別々に圧縮 |
+| 全部分集合列挙 | `a.indices.combinations(ofCount: 0...)` | 空集合を含み、要素数の少ない順に列挙する | [ABC167 C](https://atcoder.jp/contests/abc167/tasks/abc167_c) 購入する本の組合せ |
 
 特に `indices` に対して `grouped` や `keyed` を使うと、配列の値から元の位置を引ける。以下のコードは上から順に実行できる。
 
@@ -179,21 +179,21 @@ for subset in a.indices.combinations(ofCount: 0...) {
 
 表の `v` は変更可能な配列、`predicate` は要素を受け取って Bool を返す関数とする。
 
-| 競プロ用語 | 書き方 | 覚えておくこと |
-|---|---|---|
-| 固定長スライド窓 | `a.windows(ofCount: k)` | k > 0。長さ k に満たない窓は出ない |
-| 円環の隣接ペア | `a.cycled().prefix(a.count + 1).adjacentPairs()` | 末尾と先頭も組にする |
-| k 個ごとの抽出 | `a.striding(by: k)` | k > 0。添字 0, k, 2k, … を取る |
-| 添字付き列挙 | `a.indexed()` | スライスでも元の添字を保つ |
-| 最小値・最大値の同時取得 | `a.minAndMax()` | 空なら nil |
-| argmin・argmax の同時取得 | `a.indices.minAndMax { a[$0] < a[$1] }` | 同値なら最小は先頭、最大は末尾の添字 |
-| 上位 K 件 | `a.max(count: k)` | 大きい方から k 個を選び、昇順で返す |
-| 下位 K 件 | `a.min(count: k)` | 小さい方から k 個を選び、昇順で返す |
-| 重複を除いた順列 | `a.uniquePermutations()` | 同じ値の入れ替えを重複して数えない |
-| 直積・グリッド全探索 | `product(0..<h, 0..<w)` | 行と列の組を列挙する |
-| 配列の巡回シフト | `v.rotate(toStartAt: k)` | 添字 k の要素が先頭になるように変更する |
-| 条件による二分割 | `a.partitioned(by: predicate)` | false 側と true 側の配列を返す |
-| 安定二分割 | `v.stablePartition(by: predicate)` | 各側の順序を保って配列を並べ替え、true 側の開始位置を返す |
+| 競プロ用語 | 書き方 | 覚えておくこと | 問題例 |
+|---|---|---|---|
+| 固定長スライド窓 | `a.windows(ofCount: k)` | k > 0。長さ k に満たない窓は出ない | [ABC375 A](https://atcoder.jp/contests/abc375/tasks/abc375_a) 幅 3 で #.# を探す |
+| 円環の隣接ペア | `a.cycled().prefix(a.count + 1).adjacentPairs()` | 末尾と先頭も組にする | [ABC160 C](https://atcoder.jp/contests/abc160/tasks/abc160_c) 湖を一周する各辺の長さ |
+| k 個ごとの抽出 | `a.striding(by: k)` | k > 0。添字 0, k, 2k, … を取る | [ABC323 A](https://atcoder.jp/contests/abc323/tasks/abc323_a) `dropFirst()` で偶数番目の文字を調べる |
+| 添字付き列挙 | `a.indexed()` | スライスでも元の添字を保つ | [ABC142 C](https://atcoder.jp/contests/abc142/tasks/abc142_c) 到着順と生徒番号の組 |
+| 最小値・最大値の同時取得 | `a.minAndMax()` | 空なら nil | [ABC064 B](https://atcoder.jp/contests/abc064/tasks/abc064_b) 両端の距離 |
+| argmin・argmax の同時取得 | `a.indices.minAndMax { a[$0] < a[$1] }` | 同値なら最小は先頭、最大は末尾の添字 | [ABC321 B](https://atcoder.jp/contests/abc321/tasks/abc321_b) 最高点と最低点を 1 件ずつ除く |
+| 上位 K 件 | `a.max(count: k)` | 大きい方から k 個を選び、昇順で返す | [ABC067 B](https://atcoder.jp/contests/abc067/tasks/abc067_b) 長い棒を K 本 |
+| 下位 K 件 | `a.min(count: k)` | 小さい方から k 個を選び、昇順で返す | [ABC171 B](https://atcoder.jp/contests/abc171/tasks/abc171_b) 安い果物を K 個 |
+| 重複を除いた順列 | `a.uniquePermutations()` | 同じ値の入れ替えを重複して数えない | [ABC215 C](https://atcoder.jp/contests/abc215/tasks/abc215_c) 入力をソートして辞書順で K 番目 |
+| 直積・グリッド全探索 | `product(0..<h, 0..<w)` | 行と列の組を列挙する | [ABC075 B](https://atcoder.jp/contests/abc075/tasks/abc075_b) 各マスの周囲を調べる |
+| 配列の巡回シフト | `v.rotate(toStartAt: k)` | 添字 k の要素が先頭になるように変更する | [ABC223 B](https://atcoder.jp/contests/abc223/tasks/abc223_b) 全回転の最小・最大 |
+| 条件による二分割 | `a.partitioned(by: predicate)` | false 側と true 側の配列を返す | [ABC155 B](https://atcoder.jp/contests/abc155/tasks/abc155_b) 偶数だけを検査 |
+| 安定二分割 | `v.stablePartition(by: predicate)` | 各側の順序を保って配列を並べ替え、true 側の開始位置を返す | [ABC294 A](https://atcoder.jp/contests/abc294/tasks/abc294_a) 偶数を元の順に出力 |
 
 ## 計算量と結果の注意点
 
