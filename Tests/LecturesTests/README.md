@@ -81,6 +81,19 @@ macOS、Swift 6.4.2 で、同じ成分を同じ順序で渡した。3 次元の�
 `CGPoint`、`CGVector`、`SCNVector3` には、この環境で直接呼べる `cross` がなかった。変換後の結果と各型が提供する演算を区別する。
 講座用の整数版は外積の値をスカラーで返す。`orientation` はその符号だけを返す。
 
+#### DirectX との比較
+
+Microsoft の [XMVector2Cross の仕様](https://learn.microsoft.com/en-us/windows/win32/api/directxmath/nf-directxmath-xmvector2cross)によると、DirectXMath も講座と同じ順序で u.x × v.y − u.y × v.x を計算する。結果の格納先が異なる。
+
+| 演算 | u = (1, 0)、v = (0, 1) のときの戻り値 |
+| --- | --- |
+| 講座用の整数版 `u.cross(v)` | 1 |
+| Apple の `simd_cross(u, v)` | (0, 0, 1) |
+| DirectXMath の `XMVector2Cross(u, v)` | (1, 1, 1, 1) |
+
+[Direct3D の画面座標](https://learn.microsoft.com/en-us/windows/win32/direct3d9/viewports-and-clipping)では y 軸が下を向く。画面上で (0, 0) → (1, 0) → (0, 1) とたどると、外積は正でも時計回りに見える。
+[Direct3D 11 の既定のラスタライザー設定](https://learn.microsoft.com/en-us/windows/win32/api/d3d11/ns-d3d11-d3d11_rasterizer_desc)では、この時計回りの三角形が表を向く。`FrontCounterClockwise` を有効にすると表裏の判定が逆になる。外積の計算式は変わらない。
+
 #### 線分の交差
 
 [講座 §4.2](https://info.atcoder.jp/entry/algorithm_lectures/line_segment_circle)は共通点の個数を求める。書籍の `Test2DSegmentSegment`（第5章 §5.1.9.1、524–551行）は両線分の内部で横切る場合に限り、AB 上の係数 t と交点 A + t(B − A) を返す。[Swift 版](PlaneGeometry/SegmentIntersection.swift)は共通点があるかだけを返す。
