@@ -111,9 +111,9 @@ Metal の正規化デバイス座標では y 軸が上向き、ビューポー�
 
 #### 線分の交差
 
-[講座 §4.2](https://info.atcoder.jp/entry/algorithm_lectures/line_segment_circle)は共通点の個数を求める。書籍の `Test2DSegmentSegment`（第5章 §5.1.9.1、524–551行）は両線分の内部で横切る場合に限り、AB 上の係数 t と交点 A + t(B − A) を返す。[Swift 版](PlaneGeometry/SegmentIntersection.swift)は共通点があるかだけを返す。
+[講座 §4.2](https://info.atcoder.jp/entry/algorithm_lectures/line_segment_circle)は共通点の個数を求める。書籍の `Test2DSegmentSegment`（第5章 §5.1.9.1、524–551行）は両線分の内部で横切る場合に限り、AB 上の係数 t と交点 A + t(B − A) を返す。[`segmentsIntersect`](PlaneGeometry/SegmentIntersection.swift)は共通点があるかだけを返す。
 
-| AB と CD の関係 | 講座 | 書籍の戻り値 | Swift |
+| AB と CD の関係 | 講座 | 書籍の戻り値 | `segmentsIntersect` |
 | --- | ---: | ---: | --- |
 | 両方の内部で横切る | 1 | 1 | true |
 | 端点を共有する、または一方の端点が他方の内部にある（共通点は一点） | 1 | 0 | true |
@@ -121,9 +121,9 @@ Metal の正規化デバイス座標では y 軸が上向き、ビューポー�
 | 離れている | 0 | 0 | false |
 | 一方が長さ 0 で、その点が他方に含まれる | 前提外 | 0 | true |
 
-書籍は両側で符号付き面積の積が負になることを要求する。Swift は符号の積が 0 の場合も許し、x、y 両軸への射影が重なることを確かめる。単に比較を `< 0` から `<= 0` に変えるだけでは、同一直線上で離れた線分まで交差と判定してしまう。
+書籍は両側で符号付き面積の積が負になることを要求する。`segmentsIntersect` は符号の積が 0 の場合も許し、x、y 両軸への射影が重なることを確かめる。単に比較を `< 0` から `<= 0` に変えるだけでは、同一直線上で離れた線分まで交差と判定してしまう。
 
-表は丸め誤差がない場合の結果。書籍は `float` で四つ目の面積を他の三つから求める。Swift は整数で四つの向きを個別に求める。座標差、積、差し引きの結果が整数型に収まる必要がある。
+表は丸め誤差がない場合の結果。書籍は `float` で四つ目の面積を他の三つから求める。`segmentsIntersect` は整数で四つの向きを個別に求める。座標差、積、差し引きの結果が整数型に収まる必要がある。
 
 #### 面積の単位
 
