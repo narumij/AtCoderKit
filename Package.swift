@@ -95,5 +95,10 @@ let package = Package(
       name: "ExperimentalTests",
       dependencies: ["AtCoderKit"]
     ),
+    .testTarget(
+      name: "LecturesTests",
+      dependencies: ["AtCoderKit"],
+      exclude: ["README.md"]
+    ),
   ]
 )
