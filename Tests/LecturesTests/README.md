@@ -94,6 +94,21 @@ Microsoft の [XMVector2Cross の仕様](https://learn.microsoft.com/en-us/windo
 [Direct3D の画面座標](https://learn.microsoft.com/en-us/windows/win32/direct3d9/viewports-and-clipping)では y 軸が下を向く。画面上で (0, 0) → (1, 0) → (0, 1) とたどると、外積は正でも時計回りに見える。
 [Direct3D 11 の既定のラスタライザー設定](https://learn.microsoft.com/en-us/windows/win32/api/d3d11/ns-d3d11-d3d11_rasterizer_desc)では、この時計回りの三角形が表を向く。`FrontCounterClockwise` を有効にすると表裏の判定が逆になる。外積の計算式は変わらない。
 
+#### Metal との比較
+
+[Metal Shading Language 仕様書](https://developer.apple.com/metal/Metal-Shading-Language-Specification.pdf)の Geometric Functions では、`cross` の引数は 3 成分のベクトル。Swift の `simd_cross` と違い、シェーダーでは 2 成分の u、v に z = 0 を補ってから外積を取る。
+
+```metal
+float2 u = float2(1, 0);
+float2 v = float2(0, 1);
+float area2 = cross(float3(u, 0), float3(v, 0)).z;
+```
+
+この例では外積が (0, 0, 1) になり、z 成分は講座の外積と同じ 1 になる。
+
+Metal の正規化デバイス座標では y 軸が上向き、ビューポート座標では下向きになる。同じ三角形でも、変換後の座標から外積を計算し直すと符号が逆になる。
+[表面の頂点順の既定値](https://developer.apple.com/documentation/metal/mtlrendercommandencoder/setfrontfacing%28%5F%3A%29)は Direct3D 11 と同じく画面上で時計回り。`setFrontFacing` で変更できる。
+
 #### 線分の交差
 
 [講座 §4.2](https://info.atcoder.jp/entry/algorithm_lectures/line_segment_circle)は共通点の個数を求める。書籍の `Test2DSegmentSegment`（第5章 §5.1.9.1、524–551行）は両線分の内部で横切る場合に限り、AB 上の係数 t と交点 A + t(B − A) を返す。[Swift 版](PlaneGeometry/SegmentIntersection.swift)は共通点があるかだけを返す。
