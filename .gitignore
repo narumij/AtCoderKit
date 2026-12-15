@@ -10,3 +10,6 @@
 /.verify-helper/logs/
 /.verify-helper/timestamps*.json
 /.verify-helper/.gitignore
+
+# Local CI artifacts and diagnostic downloads.
+/artifacts/
