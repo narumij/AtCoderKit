@@ -7,97 +7,168 @@ import AtCoder
 public struct PersistentSegTree<O: SegTreeOperator>: ~Copyable {
   public typealias S = O.S
 
-  /// 版。`initial` と `set` の戻り値だけが有効。
-  public struct Version: Hashable, Sendable {
-    @usableFromInline let root: Int32
+  @usableFromInline typealias NodePtr = UnsafeMutablePointer<Node>
+  @usableFromInline typealias BucketPtr = UnsafeMutablePointer<Bucket>
+
+  // ノードの置き方は swift-ac-library の DynamicSegTree と同じ。
+  // |Bucket|Node|Node|... の塊にノードを追記し、塊を増やしても既存のノードは動かない。
+  // 場所が変わらないので、子へのリンクも版の根もポインタで持てる。
+  // ノードは版どうしで共有されるので個別には消さず、deinit で塊ごと解放する。
+
+  /// 版。`initial` と `set` の戻り値だけが有効で、木が消えた後は使えない。
+  public struct Version: Hashable {
+    @usableFromInline let root: NodePtr?
   }
 
-  // ノードは配列に追記するだけで、消さない。子は添字でつなぐ。
-  // 配列を伸ばすと場所が変わるのでポインタは持たない。解放は配列に任せる。
   @usableFromInline
-  struct Node {
-    @usableFromInline var left: Int32
-    @usableFromInline var right: Int32
+  struct Node: ~Copyable {
+    @usableFromInline var left: NodePtr?
+    @usableFromInline var right: NodePtr?
     @usableFromInline var value: S
   }
 
-  @usableFromInline static var none: Int32 { -1 }
+  /// 塊の先頭に置くヘッダ。直後（アライメント調整後）にノードが capacity 個並ぶ。
+  @usableFromInline
+  struct Bucket: ~Copyable {
+    /// 一つ前に作った塊。
+    @usableFromInline var next: BucketPtr?
+    @usableFromInline let capacity: Int
+    @usableFromInline var count: Int
+  }
 
   /// 列の長さ。
   public let count: Int
-  @usableFromInline var nodes: [Node]
-  /// 元の列の版。
-  public let initial: Version
-
   /// 作ったノードの総数。
-  public var nodeCount: Int { nodes.count }
+  public private(set) var nodeCount: Int
+  /// 元の列の版。
+  public private(set) var initial: Version
+  /// 最後に作った塊。古い塊へ next でたどれる。
+  @usableFromInline var newest: BucketPtr?
 
   public init(_ elements: [S]) {
     count = elements.count
-    var nodes: [Node] = []
-    nodes.reserveCapacity(Swift.max(0, 2 * count - 1))
-    func build(_ l: Int, _ r: Int) -> Int32 {
-      if r - l == 1 {
-        nodes.append(Node(left: Self.none, right: Self.none, value: elements[l]))
-      } else {
-        let m = (l + r) / 2
-        let left = build(l, m)
-        let right = build(m, r)
-        nodes.append(
-          Node(left: left, right: right, value: O.op(nodes[Int(left)].value, nodes[Int(right)].value)))
-      }
-      return Int32(nodes.count - 1)
+    nodeCount = 0
+    newest = nil
+    initial = Version(root: nil)
+    if count > 0 {
+      reserve(2 * count - 1)
+      initial = Version(root: build(elements, 0, count))
     }
-    let root = count == 0 ? Self.none : build(0, count)
-    self.nodes = nodes
-    initial = Version(root: root)
+  }
+
+  deinit {
+    var bucket = newest
+    while let b = bucket {
+      bucket = b.pointee.next
+      Self.nodes(of: b).deinitialize(count: b.pointee.count)
+      b.deinitialize(count: 1)
+      UnsafeMutableRawPointer(b).deallocate()
+    }
   }
 
   /// version の p 番目を x にした新しい版を返す。version は変わらない。
   public mutating func set(_ version: Version, _ p: Int, _ x: S) -> Version {
     precondition(0 <= p && p < count)
-    func update(_ node: Int32, _ l: Int, _ r: Int) -> Int32 {
-      if r - l == 1 {
-        nodes.append(Node(left: Self.none, right: Self.none, value: x))
-      } else {
-        let m = (l + r) / 2
-        var (left, right) = (nodes[Int(node)].left, nodes[Int(node)].right)
-        if p < m { left = update(left, l, m) } else { right = update(right, m, r) }
-        nodes.append(
-          Node(left: left, right: right, value: O.op(nodes[Int(left)].value, nodes[Int(right)].value)))
-      }
-      return Int32(nodes.count - 1)
-    }
-    return Version(root: update(version.root, 0, count))
+    return Version(root: update(version.root!, 0, count, p, x))
   }
 
   /// version の p 番目。
   public func get(_ version: Version, _ p: Int) -> S {
     precondition(0 <= p && p < count)
-    var node = version.root
+    var node = version.root!
     var (l, r) = (0, count)
     while r - l > 1 {
       let m = (l + r) / 2
       if p < m {
-        node = nodes[Int(node)].left
+        node = node.pointee.left!
         r = m
       } else {
-        node = nodes[Int(node)].right
+        node = node.pointee.right!
         l = m
       }
     }
-    return nodes[Int(node)].value
+    return node.pointee.value
   }
 
   /// version の区間 [l, r) の積。l == r なら単位元。
   public func prod(_ version: Version, _ l: Int, _ r: Int) -> S {
     precondition(0 <= l && l <= r && r <= count)
-    func prod(_ node: Int32, _ nl: Int, _ nr: Int) -> S {
-      if r <= nl || nr <= l { return O.e }
-      if l <= nl && nr <= r { return nodes[Int(node)].value }
-      let m = (nl + nr) / 2
-      return O.op(prod(nodes[Int(node)].left, nl, m), prod(nodes[Int(node)].right, m, nr))
+    guard l < r else { return O.e }
+    return Self.prod(version.root!, 0, count, l, r)
+  }
+}
+
+// MARK: - 木の操作
+
+extension PersistentSegTree {
+
+  @usableFromInline
+  mutating func build(_ elements: [S], _ l: Int, _ r: Int) -> NodePtr {
+    if r - l == 1 { return makeNode(nil, nil, elements[l]) }
+    let m = (l + r) / 2
+    let left = build(elements, l, m)
+    let right = build(elements, m, r)
+    return makeNode(left, right, O.op(left.pointee.value, right.pointee.value))
+  }
+
+  @usableFromInline
+  mutating func update(_ node: NodePtr, _ l: Int, _ r: Int, _ p: Int, _ x: S) -> NodePtr {
+    if r - l == 1 { return makeNode(nil, nil, x) }
+    let m = (l + r) / 2
+    var (left, right) = (node.pointee.left!, node.pointee.right!)
+    if p < m { left = update(left, l, m, p, x) } else { right = update(right, m, r, p, x) }
+    return makeNode(left, right, O.op(left.pointee.value, right.pointee.value))
+  }
+
+  @usableFromInline
+  static func prod(_ node: NodePtr, _ nl: Int, _ nr: Int, _ l: Int, _ r: Int) -> S {
+    if l <= nl && nr <= r { return node.pointee.value }
+    let m = (nl + nr) / 2
+    var result = O.e
+    if l < m { result = prod(node.pointee.left!, nl, m, l, r) }
+    if m < r { result = O.op(result, prod(node.pointee.right!, m, nr, l, r)) }
+    return result
+  }
+}
+
+// MARK: - 塊
+
+extension PersistentSegTree {
+
+  /// 塊の先頭から最初のノードまでのバイト数。
+  @usableFromInline
+  static var nodeOffset: Int {
+    let a = MemoryLayout<Node>.alignment
+    return (MemoryLayout<Bucket>.stride + a - 1) & ~(a - 1)
+  }
+
+  @usableFromInline
+  static func nodes(of b: BucketPtr) -> NodePtr {
+    UnsafeMutableRawPointer(b).advanced(by: nodeOffset).assumingMemoryBound(to: Node.self)
+  }
+
+  /// ノード capacity 個分の空きがある塊を新しく作る。
+  @usableFromInline
+  mutating func reserve(_ capacity: Int) {
+    let bytes = Self.nodeOffset + MemoryLayout<Node>.stride * capacity
+    let alignment = Swift.max(MemoryLayout<Bucket>.alignment, MemoryLayout<Node>.alignment)
+    let raw = UnsafeMutableRawPointer.allocate(byteCount: bytes, alignment: alignment)
+    let b = raw.bindMemory(to: Bucket.self, capacity: 1)
+    b.initialize(to: Bucket(next: newest, capacity: capacity, count: 0))
+    newest = b
+  }
+
+  @usableFromInline
+  mutating func makeNode(_ left: NodePtr?, _ right: NodePtr?, _ value: S) -> NodePtr {
+    if newest == nil || newest!.pointee.count == newest!.pointee.capacity {
+      // 塊の大きさを全体のノード数に合わせて倍々に増やす
+      reserve(Swift.max(16, nodeCount))
     }
-    return l == r ? O.e : prod(version.root, 0, count)
+    let b = newest!
+    let p = Self.nodes(of: b) + b.pointee.count
+    p.initialize(to: Node(left: left, right: right, value: value))
+    b.pointee.count += 1
+    nodeCount += 1
+    return p
   }
 }

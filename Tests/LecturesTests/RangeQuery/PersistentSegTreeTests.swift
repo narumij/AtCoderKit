@@ -88,8 +88,51 @@ final class PersistentSegTreeTests: XCTestCase {
     }
   }
 
+  func test_releasesAllElements() {
+    // 参照を持つ要素で版を重ね、木が消えた後に残っていないか確かめる
+    let tracker = Tracker()
+    for n in [1, 2, 5, 8] {
+      do {
+        var tree = PersistentSegTree<FirstToken>((0..<n).map { Item(id: $0, token: Token(tracker)) })
+        var version = tree.initial
+        for i in 0..<100 {
+          version = tree.set(version, i % n, Item(id: n + i, token: Token(tracker)))
+        }
+        XCTAssertGreaterThan(tree.nodeCount, 100)
+        XCTAssertEqual(tree.prod(tree.initial, 0, n).id, 0)
+      }
+      XCTAssertEqual(tracker.alive, 0, "n=\(n)")
+    }
+  }
+
   func test_emptyInput() {
     let tree = PersistentSegTree<Sum>([])
     XCTAssertEqual(tree.prod(tree.initial, 0, 0), 0)
   }
+}
+
+private final class Tracker {
+  var alive = 0
+}
+
+private final class Token {
+  let tracker: Tracker
+
+  init(_ tracker: Tracker) {
+    self.tracker = tracker
+    tracker.alive += 1
+  }
+
+  deinit { tracker.alive -= 1 }
+}
+
+private struct Item {
+  var id: Int
+  var token: Token?
+}
+
+/// 左から見て最初の、token を持つ要素。token の無い要素が単位元。
+private enum FirstToken: SegTreeOperator {
+  static var e: Item { Item(id: -1, token: nil) }
+  static func op(_ x: Item, _ y: Item) -> Item { x.token == nil ? y : x }
 }
