@@ -1,3 +1,21 @@
+// 講座: 永続セグメント木 https://info.atcoder.jp/entry/algorithm_lectures/persistent_segment_tree
+//
+// 講座との対応
+// - §4.1 ポインタを利用したセグメント木: 各ノードは左右の子へのポインタを持ち、葉が A の要素を持つ。
+//   内側のノードは子の積も持つ。木の形は講座では決めていないので、区間の中点で左右に割る。
+// - 版と根は 1 対 1（§4.1）。Version は根へのポインタだけを持つ。
+// - §4.2 要素の更新: 根から葉への経路上のノードを複製して書き換え、新しい根を新しい版にする。
+//   経路外のノードは前の版と共有する。一回の更新で増えるノードは O(log N) 個。
+// - §4.3 区間更新と §4.4 同一区間のコピーは実装していない。
+// - 【問題 4】の区間 k 番目（S_r と S_{l-1} の差を使う方法）は、テストの
+//   test_rangeKthSmallestByTwoVersions で小さな列に対して確かめている。
+//
+// メモリ（講座はノードの確保方法を決めていない）
+// - ノードの置き方は swift-ac-library の DynamicSegTree と同じ。
+//   |Bucket|Node|Node|... の塊にノードを追記し、塊を増やしても既存のノードは動かない。
+//   場所が変わらないので、子へのリンクも版の根もポインタで持てる。
+// - ノードは版どうしで共有されるので個別には消さず、deinit で塊ごと解放する。
+
 import AtCoder
 
 /// 一点更新のたびに新しい版を作り、過去の版を残すセグメント木。
@@ -10,12 +28,8 @@ public struct PersistentSegTree<O: SegTreeOperator>: ~Copyable {
   @usableFromInline typealias NodePtr = UnsafeMutablePointer<Node>
   @usableFromInline typealias BucketPtr = UnsafeMutablePointer<Bucket>
 
-  // ノードの置き方は swift-ac-library の DynamicSegTree と同じ。
-  // |Bucket|Node|Node|... の塊にノードを追記し、塊を増やしても既存のノードは動かない。
-  // 場所が変わらないので、子へのリンクも版の根もポインタで持てる。
-  // ノードは版どうしで共有されるので個別には消さず、deinit で塊ごと解放する。
-
-  /// 版。`initial` と `set` の戻り値だけが有効で、木が消えた後は使えない。
+  /// 版。講座 §4.1 のとおり根と 1 対 1 に対応する。
+  /// `initial` と `set` の戻り値だけが有効で、木が消えた後は使えない。
   public struct Version: Hashable {
     @usableFromInline let root: NodePtr?
   }
@@ -67,6 +81,8 @@ public struct PersistentSegTree<O: SegTreeOperator>: ~Copyable {
   }
 
   /// version の p 番目を x にした新しい版を返す。version は変わらない。
+  ///
+  /// 講座 §4.2。根から葉への経路上のノードだけを複製する。
   public mutating func set(_ version: Version, _ p: Int, _ x: S) -> Version {
     precondition(0 <= p && p < count)
     return Version(root: update(version.root!, 0, count, p, x))
@@ -111,6 +127,7 @@ extension PersistentSegTree {
     return makeNode(left, right, O.op(left.pointee.value, right.pointee.value))
   }
 
+  /// 講座 §4.2 の複製。経路上のノードは新しく作り、反対側の子は元のノードをそのまま指す。
   @usableFromInline
   mutating func update(_ node: NodePtr, _ l: Int, _ r: Int, _ p: Int, _ x: S) -> NodePtr {
     if r - l == 1 { return makeNode(nil, nil, x) }

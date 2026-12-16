@@ -28,7 +28,7 @@ final class WaveletMatrixTests: XCTestCase {
 
   func test_allZeros() {
     let wm = WaveletMatrix([0, 0, 0])
-    XCTAssertEqual(wm.bitWidth, 0)
+    XCTAssertEqual(wm.height, 0)
     XCTAssertEqual(wm.kthSmallest(0, 3, 2), 0)
     XCTAssertEqual(wm.countLess(0, 3, than: 1), 3)
     XCTAssertEqual(wm.countLess(0, 3, than: 0), 0)
