@@ -4,18 +4,10 @@
 
 ## よく使う操作
 
+### 位置・塊・組合せ
+
 | 競プロ用語 | 書き方 | 覚えておくこと | 問題例 |
 |---|---|---|---|
-| 累積和 | `a.reductions(0, +)` | 先頭の 0 を含む n+1 個 | [鉄則 A06](https://atcoder.jp/contests/tessoku-book/tasks/math_and_algorithm_ai) 期間の来場者数 |
-| 2 次元・3 次元累積和 | `reductions` と `zip` | 行や面を丸ごと累積する（転置不要） | [鉄則 A08](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_h) 長方形、[ABC366 D](https://atcoder.jp/contests/abc366/tasks/abc366_d) 直方体 |
-| 累積 XOR | `a.reductions(0, ^)` | 区間の両端の累積値を XOR する | [ABC365 E](https://atcoder.jp/contests/abc365/tasks/abc365_e) 各ビットで累積 XOR の 0 と 1 を数える |
-| 累積最大値 | `a.reductions(Int.min, max)` | 初期値を含めなければ `a.reductions(max)` | [鉄則 A10](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_j) 工事区間の左右、[ABC182 D](https://atcoder.jp/contests/abc182/tasks/abc182_d) 累積和の最大値 |
-| ダブリング | `(1..<30).reductions(next) { p, _ in p.map { p[$0] } }` | 1 回の移動先から 2、4、8、… 回の移動先を作る | [鉄則 A57](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_be) Y 日後の穴 |
-| 二分探索・lower_bound | `b.partitioningIndex { $0 >= x }` | x 以上の最初の位置 | [ABC231 C](https://atcoder.jp/contests/abc231/tasks/abc231_c) 身長 x 以上の人数 |
-| 二分探索・upper_bound | `b.partitioningIndex { $0 > x }` | x より大きい最初の位置 | [ABC172 C](https://atcoder.jp/contests/abc172/tasks/abc172_c) 残り時間で読める冊数 |
-| 答えで二分探索 | `(lo..<hi).partitioningIndex { ok($0) }` | 半開区間で書くと添字が値そのもの | [鉄則 A12](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_l) K 枚刷れる最短の時刻 |
-| しゃくとり法 | `a.indices.lazy.reductions(a.startIndex) { e, l in … }` | 右端を前の位置から伸ばして次の左端へ引き継ぐ | [鉄則 A13](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_m) 差が K 以下の組 |
-| 最長増加部分列（LIS） | `l.partitioningIndex { $0 >= x }` | 長さごとの末尾の最小値を置き換える | [鉄則 A24](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_x) LIS の長さ |
 | ランレングス圧縮（RLE） | `a.chunked(on: { $0 })` | 値と連続する部分列の組。長さは部分列の count | [ABC019 B](https://atcoder.jp/contests/abc019/tasks/abc019_2) 文字と連続数 |
 | 単調非減少区間の分割 | `a.chunked(by: <=)` | 隣同士を比較する | [ABC139 C](https://atcoder.jp/contests/abc139/tasks/abc139_c) 逆順にして非減少区間を探す |
 | 隣接差分 | `a.adjacentPairs().map { $1 - $0 }` | 末尾と先頭はつながらない | [ABC212 B](https://atcoder.jp/contests/abc212/tasks/abc212_b) 隣接差がすべて 1（mod 10）か判定 |
@@ -26,7 +18,29 @@
 | 座標圧縮 | `a.uniqued().sorted()` | 昇順の値から順位表を作る | [ABC213 C](https://atcoder.jp/contests/abc213/tasks/abc213_c) 行と列を別々に圧縮 |
 | 全部分集合列挙 | `a.indices.combinations(ofCount: 0...)` | 空集合を含み、要素数の少ない順に列挙する | [ABC167 C](https://atcoder.jp/contests/abc167/tasks/abc167_c) 購入する本の組合せ |
 
-特に `indices` に対して `grouped` や `keyed` を使うと、配列の値から元の位置を引ける。以下のコードは上から順に実行できる。
+特に `indices` に対して `grouped` や `keyed` を使うと、配列の値から元の位置を引ける。
+
+### reductions（累積）
+
+| 競プロ用語 | 書き方 | 覚えておくこと | 問題例 |
+|---|---|---|---|
+| 累積和 | `a.reductions(0, +)` | 先頭の 0 を含む n+1 個 | [鉄則 A06](https://atcoder.jp/contests/tessoku-book/tasks/math_and_algorithm_ai) 期間の来場者数 |
+| 2 次元・3 次元累積和 | `reductions` と `zip` | 行や面を丸ごと累積する（転置不要） | [鉄則 A08](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_h) 長方形、[ABC366 D](https://atcoder.jp/contests/abc366/tasks/abc366_d) 直方体 |
+| 累積 XOR | `a.reductions(0, ^)` | 区間の両端の累積値を XOR する | [ABC365 E](https://atcoder.jp/contests/abc365/tasks/abc365_e) 各ビットで累積 XOR の 0 と 1 を数える |
+| 累積最大値 | `a.reductions(Int.min, max)` | 初期値を含めなければ `a.reductions(max)` | [鉄則 A10](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_j) 工事区間の左右、[ABC182 D](https://atcoder.jp/contests/abc182/tasks/abc182_d) 累積和の最大値 |
+| しゃくとり法 | `a.indices.lazy.reductions(a.startIndex) { e, l in … }` | 右端を前の位置から伸ばして次の左端へ引き継ぐ | [鉄則 A13](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_m) 差が K 以下の組 |
+| ダブリング | `(1..<30).reductions(next) { p, _ in p.map { p[$0] } }` | 1 回の移動先から 2、4、8、… 回の移動先を作る | [鉄則 A57](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_be) Y 日後の穴 |
+
+### partitioningIndex（二分探索）
+
+| 競プロ用語 | 書き方 | 覚えておくこと | 問題例 |
+|---|---|---|---|
+| 二分探索・lower_bound | `b.partitioningIndex { $0 >= x }` | x 以上の最初の位置 | [ABC231 C](https://atcoder.jp/contests/abc231/tasks/abc231_c) 身長 x 以上の人数 |
+| 二分探索・upper_bound | `b.partitioningIndex { $0 > x }` | x より大きい最初の位置 | [ABC172 C](https://atcoder.jp/contests/abc172/tasks/abc172_c) 残り時間で読める冊数 |
+| 答えで二分探索 | `(lo..<hi).partitioningIndex { ok($0) }` | 半開区間で書くと添字が値そのもの | [鉄則 A12](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_l) K 枚刷れる最短の時刻 |
+| 最長増加部分列（LIS） | `l.partitioningIndex { $0 >= x }` | 長さごとの末尾の最小値を置き換える | [鉄則 A24](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_x) LIS の長さ |
+
+以下のコードは上から順に実行できる。
 
 ```swift
 import AtCoderKit
@@ -106,7 +120,21 @@ let distinct = a.sorted().chunked(on: { $0 }).map { $0.0 }
 let ranks = a.map { distinct.bisectLeft($0) }  // compressed と同じ
 ```
 
-## 累積和と二分探索
+## 全部分集合列挙
+
+```swift
+var subsetCount = 0
+for subset in a.indices.combinations(ofCount: 0...) {
+    if subset.reduce(0, { $0 + a[$1] }) == 3 {
+        subsetCount += 1
+    }
+}
+// subsetCount == 5（3 が単独で 3 通り、1 と 2 の組が 2 通り）
+```
+
+同じ値でも添字が違えば別の選択になる。値だけが必要なら `a.combinations(ofCount: 0...)` でもよい。全件を配列に保存せず順次処理する。各部分集合の要素をすべて読むと合計 O(n·2ⁿ) かかる。
+
+## 累積和・累積 XOR・累積最大値
 
 ```swift
 let sum = a.reductions(0, +)  // [0, 3, 6, 7, 10, 12, 14]
@@ -114,48 +142,9 @@ let rangeSum = sum[r] - sum[l]  // 9
 let xor = a.reductions(0, ^)
 let rangeXor = xor[r] ^ xor[l]
 let maxima = a.reductions(max)  // [3, 3, 3, 3, 3, 3]
-let length = sum.partitioningIndex { $0 >= 8 }  // 4
 ```
 
 初期値ありなら空入力でも初期値が一つ残る。初期値なしなら先頭要素から始まり、空入力では空。前処理 O(n)、区間和・区間 XOR は O(1)。累積最大値から両端の差で区間最大値は求められない。
-
-上の length は和が 8 以上になる最短の接頭辞の長さ。全要素が非負なので累積和は単調に増加または停滞する。負数が混じると述語が true から false に戻ることがあり、この探索は保証されない。未達なら `sum.endIndex` が返るので添字アクセス前に確認する。
-
-### bisect の左右を述語で書く
-
-```swift
-let b = a.sorted()  // [1, 2, 2, 3, 3, 3]
-let lo = b.partitioningIndex { !($0 < x) }  // b.bisectLeft(x)  == 3
-let hi = b.partitioningIndex { x < $0 }     // b.bisectRight(x) == 6
-let count = hi - lo                         // 3
-```
-
-めぐる式二分探索のように単調な判定で境界を探すには `partitioningIndex` を使う。全要素が true なら startIndex、すべて false なら endIndex。返るのは元の添字で、ArraySlice では 0 始まりとは限らない。配列への途中挿入では、位置を求めた後の要素移動に O(n) かかる。
-
-### 答えで二分探索
-
-```swift
-let side = (0..<100).partitioningIndex { $0 * $0 >= 50 }  // 8
-```
-
-配列を作らずに、値の範囲そのものを探索できる。`Range<Int>` の添字は値そのものなので、返った位置がそのまま答えになる。`ClosedRange<Int>` の添字は値ではなく `.inRange(_:)` などの列挙型なので、上限を含めたいときも `lo..<hi + 1` と半開区間で書く。判定に O(n) かかるなら全体で O(n log(hi − lo))。
-
-### 最長増加部分列（LIS）
-
-```swift
-var tails: [Int] = []
-for x in a {
-    let i = tails.partitioningIndex { $0 >= x }
-    if i == tails.endIndex {
-        tails.append(x)
-    } else {
-        tails[i] = x
-    }
-}
-// tails.count == 2（例えば 1, 3 や 1, 2）
-```
-
-`tails[i]` は長さ i + 1 の増加部分列の末尾として最小の値。O(n log n)。狭義増加なら `>=`、広義増加なら `>` で探す。`tails` は部分列そのものではない。
 
 ## しゃくとり法
 
@@ -231,19 +220,49 @@ let hole = destination(from: 2 - 1, after: 13) + 1  // 3（1 始まり）
 
 13 日なら 13 = 1 + 4 + 8 なので、現在地を 0、2、3 行目で順に更新する。A57 の上限は 10⁹ 日で 2³⁰ 未満だから 30 行で足りる。最大日数を D（正整数）とすると必要な行数は `Int.bitWidth - D.leadingZeroBitCount`。行数を B として、前処理は時間・空間ともに O(nB)、クエリは 1 件 O(B)。
 
-## 全部分集合列挙
+## 累積和の上を探す
 
 ```swift
-var subsetCount = 0
-for subset in a.indices.combinations(ofCount: 0...) {
-    if subset.reduce(0, { $0 + a[$1] }) == 3 {
-        subsetCount += 1
-    }
-}
-// subsetCount == 5（3 が単独で 3 通り、1 と 2 の組が 2 通り）
+let length = sum.partitioningIndex { $0 >= 8 }  // 4
 ```
 
-同じ値でも添字が違えば別の選択になる。値だけが必要なら `a.combinations(ofCount: 0...)` でもよい。全件を配列に保存せず順次処理する。各部分集合の要素をすべて読むと合計 O(n·2ⁿ) かかる。
+`sum` は前節の累積和で、length は和が 8 以上になる最短の接頭辞の長さ。全要素が非負なので累積和は単調に増加または停滞する。負数が混じると述語が true から false に戻ることがあり、この探索は保証されない。未達なら `sum.endIndex` が返るので添字アクセス前に確認する。
+
+## bisect の左右を述語で書く
+
+```swift
+let b = a.sorted()  // [1, 2, 2, 3, 3, 3]
+let lo = b.partitioningIndex { !($0 < x) }  // b.bisectLeft(x)  == 3
+let hi = b.partitioningIndex { x < $0 }     // b.bisectRight(x) == 6
+let count = hi - lo                         // 3
+```
+
+めぐる式二分探索のように単調な判定で境界を探すには `partitioningIndex` を使う。全要素が true なら startIndex、すべて false なら endIndex。返るのは元の添字で、ArraySlice では 0 始まりとは限らない。配列への途中挿入では、位置を求めた後の要素移動に O(n) かかる。
+
+## 答えで二分探索
+
+```swift
+let side = (0..<100).partitioningIndex { $0 * $0 >= 50 }  // 8
+```
+
+配列を作らずに、値の範囲そのものを探索できる。`Range<Int>` の添字は値そのものなので、返った位置がそのまま答えになる。`ClosedRange<Int>` の添字は値ではなく `.inRange(_:)` などの列挙型なので、上限を含めたいときも `lo..<hi + 1` と半開区間で書く。判定に O(n) かかるなら全体で O(n log(hi − lo))。
+
+## 最長増加部分列（LIS）
+
+```swift
+var tails: [Int] = []
+for x in a {
+    let i = tails.partitioningIndex { $0 >= x }
+    if i == tails.endIndex {
+        tails.append(x)
+    } else {
+        tails[i] = x
+    }
+}
+// tails.count == 2（例えば 1, 3 や 1, 2）
+```
+
+`tails[i]` は長さ i + 1 の増加部分列の末尾として最小の値。O(n log n)。狭義増加なら `>=`、広義増加なら `>` で探す。`tails` は部分列そのものではない。
 
 ## 知っていると便利な操作
 
