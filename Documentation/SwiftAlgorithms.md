@@ -13,6 +13,9 @@
 | ダブリング | `(1..<30).reductions(next) { p, _ in p.map { p[$0] } }` | 1 回の移動先から 2、4、8、… 回の移動先を作る | [鉄則 A57](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_be) Y 日後の穴 |
 | 二分探索・lower_bound | `b.partitioningIndex { $0 >= x }` | x 以上の最初の位置 | [ABC231 C](https://atcoder.jp/contests/abc231/tasks/abc231_c) 身長 x 以上の人数 |
 | 二分探索・upper_bound | `b.partitioningIndex { $0 > x }` | x より大きい最初の位置 | [ABC172 C](https://atcoder.jp/contests/abc172/tasks/abc172_c) 残り時間で読める冊数 |
+| 答えで二分探索 | `(lo..<hi).partitioningIndex { ok($0) }` | 半開区間で書くと添字が値そのもの | [鉄則 A12](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_l) K 枚刷れる最短の時刻 |
+| しゃくとり法 | `a.indices.lazy.reductions(a.startIndex) { e, l in … }` | 右端を前の位置から伸ばして次の左端へ引き継ぐ | [鉄則 A13](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_m) 差が K 以下の組 |
+| 最長増加部分列（LIS） | `l.partitioningIndex { $0 >= x }` | 長さごとの末尾の最小値を置き換える | [鉄則 A24](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_x) LIS の長さ |
 | ランレングス圧縮（RLE） | `a.chunked(on: { $0 })` | 値と連続する部分列の組。長さは部分列の count | [ABC019 B](https://atcoder.jp/contests/abc019/tasks/abc019_2) 文字と連続数 |
 | 単調非減少区間の分割 | `a.chunked(by: <=)` | 隣同士を比較する | [ABC139 C](https://atcoder.jp/contests/abc139/tasks/abc139_c) 逆順にして非減少区間を探す |
 | 隣接差分 | `a.adjacentPairs().map { $1 - $0 }` | 末尾と先頭はつながらない | [ABC212 B](https://atcoder.jp/contests/abc212/tasks/abc212_b) 隣接差がすべて 1（mod 10）か判定 |
@@ -129,6 +132,46 @@ let count = hi - lo                         // 3
 
 めぐる式二分探索のように単調な判定で境界を探すには `partitioningIndex` を使う。全要素が true なら startIndex、すべて false なら endIndex。返るのは元の添字で、ArraySlice では 0 始まりとは限らない。配列への途中挿入では、位置を求めた後の要素移動に O(n) かかる。
 
+### 答えで二分探索
+
+```swift
+let side = (0..<100).partitioningIndex { $0 * $0 >= 50 }  // 8
+```
+
+配列を作らずに、値の範囲そのものを探索できる。`Range<Int>` の添字は値そのものなので、返った位置がそのまま答えになる。`ClosedRange<Int>` の添字は値ではなく `.inRange(_:)` などの列挙型なので、上限を含めたいときも `lo..<hi + 1` と半開区間で書く。判定に O(n) かかるなら全体で O(n log(hi − lo))。
+
+### 最長増加部分列（LIS）
+
+```swift
+var tails: [Int] = []
+for x in a {
+    let i = tails.partitioningIndex { $0 >= x }
+    if i == tails.endIndex {
+        tails.append(x)
+    } else {
+        tails[i] = x
+    }
+}
+// tails.count == 2（例えば 1, 3 や 1, 2）
+```
+
+`tails[i]` は長さ i + 1 の増加部分列の末尾として最小の値。O(n log n)。狭義増加なら `>=`、広義増加なら `>` で探す。`tails` は部分列そのものではない。
+
+## しゃくとり法
+
+```swift
+let k = 6
+let ends = a.indices.lazy.reductions(a.startIndex) { e, l in
+    (max(e, l)..<a.endIndex).first { sum[$0 + 1] - sum[l] > k } ?? a.endIndex
+}
+let pairs = zip(a.indices, ends.dropFirst()).reduce(0) { $0 + $1.1 - $1.0 }
+// pairs == 12（和が 6 以下の空でない区間の数）
+```
+
+左端 l ごとに、区間 [l, e) の和が k を超える最初の e を探す。要素が非負なら l を進めても e は戻らないので、前の左端の e から `first(where:)` で伸ばし、`reductions` で次の左端へ引き継ぐ。`sum` は上の累積和。
+
+右端は全体で n 回しか進まないので O(n)。`lazy` を付けると右端の列を配列に作らず、累積和以外の追加領域は O(1)。初期値は位置なので `a.startIndex` と書く。`reductions` は初期値も返すので、各左端の右端は `dropFirst()` の後に並ぶ。
+
 ## 2 次元・3 次元累積和
 
 `reductions` の初期値を 0 の行にすると、行ごとの累積和を上から順に足せる。3 次元では初期値を 0 の面にして、各面の 2 次元累積和を足す。`prefix2` と `prefix3` はこの例で定義する関数。
@@ -218,6 +261,7 @@ for subset in a.indices.combinations(ofCount: 0...) {
 | 下位 K 件 | `a.min(count: k)` | 小さい方から k 個を選び、昇順で返す | [ABC171 B](https://atcoder.jp/contests/abc171/tasks/abc171_b) 安い果物を K 個 |
 | 重複を除いた順列 | `a.uniquePermutations()` | 同じ値の入れ替えを重複して数えない | [ABC215 C](https://atcoder.jp/contests/abc215/tasks/abc215_c) 入力をソートして辞書順で K 番目 |
 | 直積・グリッド全探索 | `product(0..<h, 0..<w)` | 行と列の組を列挙する | [ABC075 B](https://atcoder.jp/contests/abc075/tasks/abc075_b) 各マスの周囲を調べる |
+| 包除原理 | `d.combinations(ofCount: 1...)` | 空でない部分集合を列挙し、要素数が奇数なら足し、偶数なら引く | [鉄則 B31](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_dd) 3・5・7 のいずれかで割り切れる数 |
 | 配列の巡回シフト | `v.rotate(toStartAt: k)` | 添字 k の要素が先頭になるように変更する | [ABC223 B](https://atcoder.jp/contests/abc223/tasks/abc223_b) 全回転の最小・最大 |
 | 条件による二分割 | `a.partitioned(by: predicate)` | false 側と true 側の配列を返す | [ABC155 B](https://atcoder.jp/contests/abc155/tasks/abc155_b) 偶数だけを検査 |
 | 安定二分割 | `v.stablePartition(by: predicate)` | 各側の順序を保って配列を並べ替え、true 側の開始位置を返す | [ABC294 A](https://atcoder.jp/contests/abc294/tasks/abc294_a) 偶数を元の順に出力 |
@@ -230,7 +274,8 @@ for subset in a.indices.combinations(ofCount: 0...) {
 | `windows(ofCount:)` | 次の窓への移動は O(1)。各窓を毎回合計すると O((n−k+1)k) |
 | `uniqued()` | 初出順を保つ。昇順が必要なら別途ソートする |
 | `keyed(by:)` | 既定では同じキーの値が上書きされる。全件残すなら `grouped(by:)` |
-| `partitioningIndex(where:)` | 判定が O(1) なら RandomAccessCollection で O(log n)。それ以外では添字の移動に O(n) かかり得る |
+| `partitioningIndex(where:)` | 判定が O(1) なら RandomAccessCollection で O(log n)。それ以外では添字の移動に O(n) かかり得る。`ClosedRange<Int>` に使うと返るのは値ではなく `ClosedRange<Int>.Index` |
+| `reductions` | 配列を返すので途中の値をすべて持つ。最後の値だけなら `reduce`、順に使うだけなら `lazy.reductions` |
 | `uniquePermutations()` | 長さ n の順列を一つ生成するたびに O(n) かかる |
 | `cycled()` | 非空なら無限に続く。配列化する前に `prefix` などで長さを制限する |
 
