@@ -1,4 +1,4 @@
-import AtCoderKit
+import IOExtra
 import TestingUtil
 import XCTest
 

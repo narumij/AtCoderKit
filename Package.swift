@@ -44,6 +44,7 @@ let package = Package(
         .product(name: "AtCoder", package: "swift-ac-library"),
       ]
     ),
+    .target(name: "IOExtra"),
     .target(
       name: "CollectionsExtra",
       dependencies: [
@@ -80,6 +81,13 @@ let package = Package(
       name: "AtCoderKitTests",
       dependencies: [
         "AtCoderKit",
+        .product(name: "TestingUtil", package: "swift-ac-foundation"),
+      ]
+    ),
+    .testTarget(
+      name: "IOExtraTests",
+      dependencies: [
+        "IOExtra",
         .product(name: "TestingUtil", package: "swift-ac-foundation"),
       ]
     ),
