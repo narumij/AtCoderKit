@@ -106,6 +106,28 @@ func 八近傍() -> [(Int, Int)] {
   eightNeighborOffsets()
 }
 
+/// 4 近傍の相対座標。上下左右の順。8 近傍は `eightNeighborOffsets()`。
+///
+///     for (dy, dx) in fourNeighborOffsets() where grid.indices.contains(y + dy) { … }
+func fourNeighborOffsets() -> [(Int, Int)] {
+  [(-1, 0), (1, 0), (0, -1), (0, 1)]
+}
+
+/// 4 近傍。使い方は `fourNeighborOffsets()` を参照。
+@available(*, deprecated, renamed: "fourNeighborOffsets()")
+func 四近傍() -> [(Int, Int)] {
+  fourNeighborOffsets()
+}
+
+func diagonalNeighborOffsets() -> [(Int, Int)] {
+  [(-1, -1), (-1, 1), (1, -1), (1, 1)]
+}
+
+@available(*, deprecated, renamed: "diagonalNeighborOffsets()")
+func 斜め四近傍() -> [(Int, Int)] {
+  diagonalNeighborOffsets()
+}
+
 extension Collection {
   /// 包除原理で和集合の大きさを求める。各組の共通部分の大きさを渡す。
   /// combinations で空集合を除き、奇数個なら加算、偶数個なら減算する。

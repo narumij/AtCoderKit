@@ -13,19 +13,6 @@ extension Sequence where Element: Sequence {
   }
 }
 
-/// 4 近傍の相対座標。上下左右の順。8 近傍は `eightNeighborOffsets()`。
-///
-///     for (dy, dx) in fourNeighborOffsets() where grid.indices.contains(y + dy) { … }
-func fourNeighborOffsets() -> [(Int, Int)] {
-  [(-1, 0), (1, 0), (0, -1), (0, 1)]
-}
-
-/// 4 近傍。使い方は `fourNeighborOffsets()` を参照。
-@available(*, deprecated, renamed: "fourNeighborOffsets()")
-func 四近傍() -> [(Int, Int)] {
-  fourNeighborOffsets()
-}
-
 /// 隣接リスト。頂点 0..<count と辺の組から、頂点ごとの隣接頂点を作る。
 /// 入力が 1 始まりなら、渡す前に 1 を引く。無向グラフなら directed: false で両向きに張る。
 ///
