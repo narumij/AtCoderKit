@@ -1,3 +1,4 @@
+@testable import CheatCoder
 import AtCoderKit
 import XCTest
 

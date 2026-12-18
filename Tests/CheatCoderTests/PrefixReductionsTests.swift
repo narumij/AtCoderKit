@@ -1,3 +1,4 @@
+@testable import CheatCoder
 import XCTest
 
 final class PrefixReductionsTests: XCTestCase {
