@@ -3,14 +3,25 @@ import AtCoderKit
 // 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 
 extension Sequence where Element: AdditiveArithmetic {
-  /// 累積和。reductions に初期値 0 を渡す。区間 l..<r の和は s[r] - s[l]。
+  /// Returns the sums of all prefixes, starting with zero for the empty prefix.
+  ///
+  /// The result has one more element than the input. Entry `i` is the sum of
+  /// the first `i` elements, even when the input is a slice.
   ///
   ///     [3, 1, 4].prefixSum()  // [0, 3, 4, 8]
+  ///
+  /// - Complexity: O(n) additions for n elements.
   func prefixSum() -> [Element] {
     reductions(.zero, +)
   }
 
-  /// 累積和。使い方は `prefixSum()` を参照。
+  /// 累積和を作り、区間の和を両端の差で求める。
+  ///
+  /// 先頭の 0 は空区間の和。先頭から数えて l..<r の和は `s[r] - s[l]`。
+  /// 鉄則本 A06 のように 1 始まりで両端を含む L〜R が与えられたら、左端だけ 1 を引く。
+  ///
+  ///     let s = [3, 1, 4].累積和()  // [0, 3, 4, 8]
+  ///     s[3] - s[2 - 1]             // 2 番目から 3 番目までの和は 5
   @available(*, deprecated, renamed: "prefixSum()")
   func 累積和() -> [Element] {
     prefixSum()

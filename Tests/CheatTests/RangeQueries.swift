@@ -2,10 +2,16 @@ import AtCoderKit
 
 // 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 
-/// いもす法（鉄則本 A07・B07）。0..<count の各位置を覆う区間の数を返す。
-/// 半開区間の左端に +1、右端に -1 を置き、reductions で累積する。
+/// Counts how many half-open ranges cover each position in `0..<count`.
+///
+/// - Parameters:
+///   - ranges: Zero-based ranges with both bounds in `0...count`. Empty ranges have no effect.
+///   - count: The nonnegative number of positions.
+/// - Returns: An array of length `count` indexed by position.
 ///
 ///     imos([0..<2, 1..<3], count: 3)  // [1, 2, 1]
+///
+/// - Complexity: O(m + count) time for m ranges and O(count) space.
 func imos(_ ranges: some Sequence<Range<Int>>, count: Int) -> [Int] {
   var diff = Array(repeating: 0, count: count + 1)
   for range in ranges {
@@ -15,6 +21,13 @@ func imos(_ ranges: some Sequence<Range<Int>>, count: Int) -> [Int] {
   return diff.dropLast().reductions(+)
 }
 
+/// いもす法で、各位置がいくつの区間に含まれるかをまとめて数える。
+///
+/// `count` には結果を求める位置の数を指定する。各区間は 0 始まりの半開区間で渡す。
+/// 鉄則本 A07 のように L 日目から R 日目まで参加する人は `(L - 1)..<R` で表す。
+///
+///     let 参加日 = [0..<2, 1..<3]  // 1〜2 日目と 2〜3 日目
+///     いもす法(参加日, count: 3)    // 日ごとの参加人数は [1, 2, 1]
 @available(*, deprecated, renamed: "imos(_:count:)")
 func いもす法(_ ranges: some Sequence<Range<Int>>, count: Int) -> [Int] {
   imos(ranges, count: count)

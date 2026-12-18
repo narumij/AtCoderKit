@@ -20,14 +20,22 @@ extension Sequence where Element == Int {
   }
 }
 
-/// 0...n の各状態の Grundy 数を順に求める。状態 i からの遷移先は 0..<i に限る。
-/// 遷移先がなければ 0。独立した山を組み合わせるときは各山の値の XOR を取る。
+/// Returns the Grundy numbers for states `0...n` in increasing order.
+///
+/// - Parameters:
+///   - n: The largest state index. Must be nonnegative.
+///   - next: For state `i`, returns the indices reachable in one move, all in `0..<i`.
+///
+/// The value at each index is the smallest nonnegative integer missing from
+/// the values of its successors. Terminal states have value zero.
 ///
 ///     let g = grundy(upTo: 5) { i in
 ///       [i - 2, i - 3].filter { $0 >= 0 }
 ///     }
 ///     // [0, 0, 1, 1, 2, 0]
-///     let win = [2, 3].map { g[$0] }.xor() != 0  // false
+///
+/// - Complexity: Expected O(n + 1 + m) time for m moves in total, assuming
+///   constant time per call to `next` plus constant time per move generated.
 func grundy<Moves: Sequence<Int>>(upTo n: Int, _ next: (Int) -> Moves) -> [Int] {
   precondition(n >= 0)
   var g: [Int] = []
@@ -39,7 +47,17 @@ func grundy<Moves: Sequence<Int>>(upTo n: Int, _ next: (Int) -> Moves) -> [Int] 
   return g
 }
 
-/// Grundy 数の表。使い方は `grundy(upTo:_:)` を参照。
+/// 石取りゲームで、山の石の数ごとにグランディ数を求める（鉄則本 A34）。
+///
+/// `upTo` には最大の石の数を渡す。状態 i から 1 手で移れる状態を 0..<i の範囲で返す。
+/// 手がない状態の値は 0。独立した山から毎回 1 つを選んで操作し、手がない側が負ける場合、
+/// 各山の値の XOR が 0 なら後手が勝つ。
+///
+///     let g = グランディ数(upTo: 5) { i in
+///       [i - 2, i - 3].filter { $0 >= 0 }  // 2 個か 3 個取る
+///     }
+///     // g は [0, 0, 1, 1, 2, 0]
+///     [2, 3].map { g[$0] }.xor()  // 1 ^ 1 = 0 なので後手勝ち
 @available(*, deprecated, renamed: "grundy(upTo:_:)")
 func グランディ数<Moves: Sequence<Int>>(upTo n: Int, _ next: (Int) -> Moves) -> [Int] {
   grundy(upTo: n, next)

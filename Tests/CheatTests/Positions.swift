@@ -44,16 +44,27 @@ extension Collection where Element: Hashable {
 }
 
 extension Collection where Element: Comparable & Hashable {
-  /// 座標圧縮。uniqued と sorted で異なる値を昇順に並べ、keyed で 0 始まりの順位を引く。
+  /// Returns the zero-based rank of each element in the original order.
+  ///
+  /// Each rank counts the distinct values smaller than that element.
+  /// Equal values share a rank. The gaps between values are discarded.
   ///
   ///     [7, 3, 3, 7, 5].compressedRanks()  // [2, 0, 0, 2, 1]
+  ///
+  /// - Complexity: Expected O(n + k log k) time for n elements and k distinct values.
   func compressedRanks() -> [Int] {
     let values = uniqued().sorted()
     let ranks = values.indices.keyed { values[$0] }
     return map { ranks[$0]! }
   }
 
-  /// 座標圧縮。使い方は `compressedRanks()` を参照。
+  /// 座標圧縮で、大きな値や負の値を配列の添字に使える 0 始まりの順位に変える。
+  ///
+  /// 同じ値は同じ順位になる。大小関係は保たれるが、座標間の距離は変わる。
+  /// 鉄則本 A15 のように 1 始まりの順位を出力するときは、各順位に 1 を足す。
+  ///
+  ///     let rank = [46, 80, 11, 77, 46].座標圧縮()  // [1, 3, 0, 2, 1]
+  ///     rank.map { $0 + 1 }                         // [2, 4, 1, 3, 2]
   @available(*, deprecated, renamed: "compressedRanks()")
   func 座標圧縮() -> [Int] {
     compressedRanks()

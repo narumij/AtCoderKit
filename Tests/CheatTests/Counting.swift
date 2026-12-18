@@ -24,15 +24,26 @@ extension Sequence where Element: Equatable {
 }
 
 extension Sequence where Element: Hashable {
-  /// 頻度表。値ごとの出現回数。grouped(by:).mapValues(\.count) と同じ結果を、配列を作らずに数える。
-  /// 位置も必要なら `positions()`（`出現位置表`）。
+  /// Returns a dictionary mapping each distinct element to its occurrence count.
+  ///
+  /// Counts elements in one pass without storing a separate array for each key.
+  /// Use `positions()` on a collection if you also need the indices.
   ///
   ///     "banana".frequencies()  // ["b": 1, "a": 3, "n": 2]
+  ///
+  /// - Complexity: Expected O(n) time and O(k) space for n elements and k distinct keys.
   func frequencies() -> [Element: Int] {
     reduce(into: [:]) { counts, x in counts[x, default: 0] += 1 }
   }
 
-  /// 頻度表。使い方は `frequencies()` を参照。
+  /// 値ごとの出現回数を辞書にまとめる。離れて出てくる同じ値も合算する。
+  ///
+  /// 一度も出てこない値を 0 回として扱うには、辞書の添字に `default: 0` を指定する。
+  /// 出現した位置も必要なら `出現位置表()` を使う。
+  ///
+  ///     let f = "banana".頻度表()
+  ///     f["a", default: 0]  // 3
+  ///     f["z", default: 0]  // 0
   @available(*, deprecated, renamed: "frequencies()")
   func 頻度表() -> [Element: Int] {
     frequencies()
