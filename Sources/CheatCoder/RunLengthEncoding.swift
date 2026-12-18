@@ -1,4 +1,4 @@
-import AtCoderKit
+import Algorithms
 
 extension Collection where Element: Equatable {
   /// Returns the value and length of each maximal run of equal elements, in order.

@@ -1,4 +1,4 @@
-import AtCoderKit
+import Sugar
 
 // 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 // count(where:)・count(_:) は Miscellaneous にある。
