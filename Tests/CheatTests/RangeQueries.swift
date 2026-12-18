@@ -44,7 +44,12 @@ func いもす法<T: AdditiveArithmetic>(
 ///
 /// - Complexity: O(m + count) time for m ranges and O(count) space.
 func imos(_ ranges: some Sequence<Range<Int>>, count: Int) -> [Int] {
-  imos(ranges.lazy.map { ($0, 1) }, count: count)
+  var diff = Array(repeating: 0, count: count + 1)
+  for range in ranges {
+    diff[range.lowerBound] += 1
+    diff[range.upperBound] -= 1
+  }
+  return diff.dropLast().reductions(+)
 }
 
 /// いもす法で、各位置がいくつの区間に含まれるかをまとめて数える。
@@ -103,7 +108,16 @@ func 二次元いもす法<T: AdditiveArithmetic>(
 func imos(
   _ rectangles: some Sequence<(Range<Int>, Range<Int>)>, height: Int, width: Int
 ) -> [[Int]] {
-  imos(rectangles.lazy.map { ($0.0, $0.1, 1) }, height: height, width: width)
+  var diff = Array(repeating: Array(repeating: 0, count: width + 1), count: height + 1)
+  for (rows, columns) in rectangles {
+    diff[rows.lowerBound][columns.lowerBound] += 1
+    diff[rows.lowerBound][columns.upperBound] -= 1
+    diff[rows.upperBound][columns.lowerBound] -= 1
+    diff[rows.upperBound][columns.upperBound] += 1
+  }
+  return diff.dropLast().map { $0.dropLast().reductions(+) }.reductions {
+    zip($0, $1).map(+)
+  }
 }
 
 /// 各マスが何枚の長方形に覆われるかを数える（鉄則本 A09・B09）。
