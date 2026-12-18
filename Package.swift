@@ -85,6 +85,10 @@ let package = Package(
       ]
     ),
     .testTarget(
+      name: "CheatCoderKitTests",
+      dependencies: ["CheatCoderKit"]
+    ),
+    .testTarget(
       name: "IOExtraTests",
       dependencies: [
         "IOExtra",
