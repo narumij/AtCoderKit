@@ -595,7 +595,7 @@ ABC300〜488 の全問題（A〜Ex/G）の公式解説を読み、想定解の�
 | [C Leftover Recipes](https://atcoder.jp/contests/abc338/tasks/abc338_c) | — | 片方を固定してもう片方を最大化 |
 | [D Island Tour](https://atcoder.jp/contests/abc338/tasks/abc338_d) | `いもす法` | 円環上の区間加算 |
 | [E Chords](https://atcoder.jp/contests/abc338/tasks/abc338_e) | — | 括弧対応のスタック |
-| [F Negative Traveling Salesman](https://atcoder.jp/contests/abc338/tasks/abc338_f) | — | ワーシャル–フロイド、bitDP（巡回セールスマン） |
+| [F Negative Traveling Salesman](https://atcoder.jp/contests/abc338/tasks/abc338_f) | `ワーシャルフロイド法` | bitDP（巡回セールスマン） |
 | [G evall](https://atcoder.jp/contests/abc338/tasks/abc338_g) | — | DP |
 
 ### ABC339
@@ -966,7 +966,7 @@ ABC300〜488 の全問題（A〜Ex/G）の公式解説を読み、想定解の�
 | [B Piano 3](https://atcoder.jp/contests/abc369/tasks/abc369_b) | — | — |
 | [C Count Arithmetic Subarrays](https://atcoder.jp/contests/abc369/tasks/abc369_c) | `隣接差分`、`ランレングス圧縮` | — |
 | [D Bonus EXP](https://atcoder.jp/contests/abc369/tasks/abc369_d) | — | 状態数の少ない DP |
-| [E Sightseeing Tour](https://atcoder.jp/contests/abc369/tasks/abc369_e) | `順列`、`全部分集合` | ワーシャル–フロイド |
+| [E Sightseeing Tour](https://atcoder.jp/contests/abc369/tasks/abc369_e) | `ワーシャルフロイド法`、`順列`、`全部分集合` | — |
 | [F Gather Coins](https://atcoder.jp/contests/abc369/tasks/abc369_f) | — | LIS（経路復元つき） |
 | [G As far as possible](https://atcoder.jp/contests/abc369/tasks/abc369_g) | — | 木 DP、上位 K 個の和 |
 
@@ -1039,7 +1039,7 @@ ABC300〜488 の全問題（A〜Ex/G）の公式解説を読み、想定解の�
 | [C Spiral Rotation](https://atcoder.jp/contests/abc375/tasks/abc375_c) | `右90度回転`（回転後の盤面を用意） | 層ごとに回転回数を選ぶ |
 | [D ABA](https://atcoder.jp/contests/abc375/tasks/abc375_d) | `累積和`、`頻度表` | — |
 | [E 3 Team Division](https://atcoder.jp/contests/abc375/tasks/abc375_e) | — | ナップサック DP |
-| [F Road Blocked](https://atcoder.jp/contests/abc375/tasks/abc375_f) | — | ワーシャルフロイド法、クエリの逆順処理 |
+| [F Road Blocked](https://atcoder.jp/contests/abc375/tasks/abc375_f) | `ワーシャルフロイド法`（初期計算） | クエリの逆順処理、辺追加時の距離更新 |
 | [G Road Blocked 2](https://atcoder.jp/contests/abc375/tasks/abc375_g) | `ダイクストラ法` ※ | 橋の検出 |
 
 ### ABC376
@@ -1530,7 +1530,7 @@ ABC300〜488 の全問題（A〜Ex/G）の公式解説を読み、想定解の�
 | [B 1D Akari](https://atcoder.jp/contests/abc416/tasks/abc416_b) | — | — |
 | [C Concat (X-th)](https://atcoder.jp/contests/abc416/tasks/abc416_c) | `直積` | — |
 | [D Match, Mod, Minimize 2](https://atcoder.jp/contests/abc416/tasks/abc416_d) | `降順ソート`、`しゃくとり法` | — |
-| [E Development](https://atcoder.jp/contests/abc416/tasks/abc416_e) | — | ワーシャルフロイド法、超頂点 |
+| [E Development](https://atcoder.jp/contests/abc416/tasks/abc416_e) | `ワーシャルフロイド法`（初期計算） | 超頂点、辺追加時の距離更新 |
 | [F Paint Tree 2](https://atcoder.jp/contests/abc416/tasks/abc416_f) | — | 木 DP |
 | [G Concat (1st)](https://atcoder.jp/contests/abc416/tasks/abc416_g) | — | — |
 
