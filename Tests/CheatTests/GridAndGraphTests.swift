@@ -29,4 +29,21 @@ final class GridAndGraphTests: XCTestCase {
     let masks = Set(subsets.map { $0.reduce(0) { $0 | 1 << $1 } })
     XCTAssertEqual(masks, Set(0..<(1 << 3)))
   }
+
+  func test_rotatedClockwise() {
+    XCTAssertEqual([[Int]]().rotatedClockwise(), [])
+    let grid = [[1, 2, 3], [4, 5, 6]]
+    let right = grid.rotatedClockwise()
+    XCTAssertEqual(right, [[4, 1], [5, 2], [6, 3]])
+    XCTAssertEqual(right.rotatedClockwise().rotatedClockwise().rotatedClockwise(), grid)
+  }
+
+  func test_rotatedCounterclockwise() {
+    XCTAssertEqual([[Int]]().rotatedCounterclockwise(), [])
+    let grid = [[1, 2, 3], [4, 5, 6]]
+    let left = grid.rotatedCounterclockwise()
+    XCTAssertEqual(left, [[3, 6], [2, 5], [1, 4]])
+    XCTAssertEqual(left.rotatedClockwise(), grid)
+    XCTAssertEqual(grid.rotatedClockwise().rotatedCounterclockwise(), grid)
+  }
 }

@@ -115,3 +115,43 @@ extension Collection {
     inclusionExclusion(intersectionSize)
   }
 }
+
+extension Collection where Element == Int {
+  /// 逆順列。0..<count の順列 p から、各値が先頭から何番目にあるかを求める。
+  /// 1 始まりの入力は、各値から 1 を引いてから渡す。
+  ///
+  ///     [2, 0, 1].inversePermutation()  // [1, 2, 0]
+  func inversePermutation() -> [Int] {
+    var inverse = Array(repeating: -1, count: count)
+    for (i, value) in enumerated() {
+      precondition(inverse[value] == -1)
+      inverse[value] = i
+    }
+    return inverse
+  }
+
+  /// 逆順列。使い方は `inversePermutation()` を参照。
+  @available(*, deprecated, renamed: "inversePermutation()")
+  func 逆順列() -> [Int] {
+    inversePermutation()
+  }
+}
+
+extension FixedWidthInteger {
+  /// 部分マスク列挙。非負のマスクで立っているビットだけを使う整数を降順に返す。
+  /// 元のマスクと 0 を含む。0 を除くときは prefix(while:) を使う。
+  ///
+  ///     Array(0b1010.submasks())  // [10, 8, 2, 0]
+  func submasks() -> some Sequence<Self> {
+    precondition(self >= 0)
+    return sequence(first: self) { sub in
+      sub == 0 ? nil : (sub - 1) & self
+    }
+  }
+
+  /// 部分マスク列挙。使い方は `submasks()` を参照。
+  @available(*, deprecated, renamed: "submasks()")
+  func 部分マスク列挙() -> some Sequence<Self> {
+    submasks()
+  }
+}

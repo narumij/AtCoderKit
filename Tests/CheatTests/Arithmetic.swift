@@ -151,3 +151,32 @@ extension BinaryInteger {
     digitSum()
   }
 }
+
+extension FixedWidthInteger {
+  /// 整数平方根。非負の n に対し、x² ≤ n を満たす最大の整数 x を返す。
+  /// x² があふれないよう、x と n / x を比較して二分探索する。
+  ///
+  ///     15.integerSquareRoot()  // 3
+  ///     16.integerSquareRoot()  // 4
+  func integerSquareRoot() -> Self {
+    precondition(self >= 0)
+    guard self > 1 else { return self }
+    var low: Self = 1
+    var high = self
+    while high - low > 1 {
+      let mid = low + (high - low) / 2
+      if mid <= self / mid {
+        low = mid
+      } else {
+        high = mid
+      }
+    }
+    return low
+  }
+
+  /// 整数平方根。使い方は `integerSquareRoot()` を参照。
+  @available(*, deprecated, renamed: "integerSquareRoot()")
+  func 整数平方根() -> Self {
+    integerSquareRoot()
+  }
+}

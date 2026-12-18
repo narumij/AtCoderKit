@@ -52,4 +52,13 @@ final class ArithmeticTests: XCTestCase {
     XCTAssertEqual(1234.digitSum(), 10)
     XCTAssertEqual("1234".compactMap(\.wholeNumberValue).reduce(0, +), 10)
   }
+
+  func test_integerSquareRoot() {
+    XCTAssertEqual((0...5).map { $0.integerSquareRoot() }, [0, 1, 1, 1, 2, 2])
+    let x: Int64 = 3_037_000_499
+    XCTAssertEqual((x * x - 1).integerSquareRoot(), x - 1)
+    XCTAssertEqual((x * x).integerSquareRoot(), x)
+    XCTAssertEqual(Int64.max.integerSquareRoot(), x)
+    XCTAssertEqual(UInt64.max.integerSquareRoot(), UInt64(UInt32.max))
+  }
 }

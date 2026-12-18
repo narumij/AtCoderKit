@@ -40,4 +40,15 @@ final class EnumerationTests: XCTestCase {
     XCTAssertEqual([2, 3, 5].inclusionExclusion { 30 / $0.reduce(1, *) }, 22)
     XCTAssertEqual([Int]().inclusionExclusion { _ in XCTFail(); return 0 }, 0)
   }
+
+  func test_inversePermutationUsesOffsets() {
+    XCTAssertEqual([Int]().inversePermutation(), [])
+    XCTAssertEqual([9, 2, 0, 1].dropFirst().inversePermutation(), [1, 2, 0])
+  }
+
+  func test_submasksIncludeMaskAndZeroOnce() {
+    XCTAssertEqual(Array(0.submasks()), [0])
+    XCTAssertEqual(Array(0b1010.submasks()), [10, 8, 2, 0])
+    XCTAssertEqual(Array(UInt8(128).submasks()), [128, 0])
+  }
 }

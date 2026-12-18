@@ -44,3 +44,35 @@ func adjacencyList(count: Int, edges: some Sequence<(Int, Int)>, directed: Bool)
 func 隣接リスト(count: Int, edges: some Sequence<(Int, Int)>, directed: Bool) -> [[Int]] {
   adjacencyList(count: count, edges: edges, directed: directed)
 }
+
+extension Collection where Element: Collection {
+  /// 二次元配列を時計回りに 90 度回転する。各行の長さは同じとする。
+  /// 上下を反転してから転置すると、左下の要素が左上に移る。
+  ///
+  ///     [[1, 2, 3], [4, 5, 6]].rotatedClockwise()  // [[4, 1], [5, 2], [6, 3]]
+  func rotatedClockwise() -> [[Element.Element]] {
+    guard !isEmpty else { return [] }
+    return reversed().transposed()
+  }
+
+  /// 右90度回転。使い方は `rotatedClockwise()` を参照。
+  @available(*, deprecated, renamed: "rotatedClockwise()")
+  func 右90度回転() -> [[Element.Element]] {
+    rotatedClockwise()
+  }
+
+  /// 二次元配列を反時計回りに 90 度回転する。各行の長さは同じとする。
+  /// 転置してから上下を反転すると、右上の要素が左上に移る。
+  ///
+  ///     [[1, 2, 3], [4, 5, 6]].rotatedCounterclockwise()  // [[3, 6], [2, 5], [1, 4]]
+  func rotatedCounterclockwise() -> [[Element.Element]] {
+    guard !isEmpty else { return [] }
+    return transposed().reversed()
+  }
+
+  /// 左90度回転。使い方は `rotatedCounterclockwise()` を参照。
+  @available(*, deprecated, renamed: "rotatedCounterclockwise()")
+  func 左90度回転() -> [[Element.Element]] {
+    rotatedCounterclockwise()
+  }
+}
