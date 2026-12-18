@@ -152,6 +152,7 @@ extension Sequence where Element: Equatable {
 }
 
 extension Sequence where Element: Comparable {
+  #if false
   /// グループごとの最小値と最大値。grouped で分けた各列に minAndMax を適用する。
   ///
   ///     let bounds = [1, 4, 5, 2].groupedMinAndMax { $0 % 2 }
@@ -169,6 +170,7 @@ extension Sequence where Element: Comparable {
   ) -> [Key: (min: Element, max: Element)] {
     groupedMinAndMax(by: key)
   }
+  #endif
 
   /// 降順ソート。元の列を変更せず、大きい順に並べた配列を返す。
   ///

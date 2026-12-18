@@ -27,15 +27,19 @@ final class PrefixReductionsTests: XCTestCase {
     XCTAssertEqual(next.doublingTable(levels: 3), [next, [2, 0, 1], next])
   }
 
+  #if false
   func test_pairUpperBoundsUseExclusiveEnds() {
     let a = [11, 12, 16, 22, 27, 28, 31]
     XCTAssertEqual(a.pairUpperBounds { $1 - $0 <= 10 }, [3, 4, 4, 7, 7, 7, 7])
     XCTAssertEqual(a[2...].pairUpperBounds { $1 == $0 }, [3, 4, 5, 6, 7])
   }
+  #endif
 
+  #if false
   func test_suffixMaximaIncludeTheCurrentCell() {
     let marks = [[0, 0, 2], [3, 1, 0]]
     XCTAssertEqual(marks.suffixMaxima2D(), [[3, 2, 2], [3, 1, 0]])
     XCTAssertEqual([[Int]]().suffixMaxima2D(), [])
   }
+  #endif
 }

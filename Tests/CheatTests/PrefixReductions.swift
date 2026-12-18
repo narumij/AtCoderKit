@@ -113,6 +113,7 @@ func 三次元累積和<T: AdditiveArithmetic & ExpressibleByIntegerLiteral>(
   prefixSum(a)
 }
 
+#if false
 extension Collection {
   /// しゃくとり法。各左端 i について、i より後で条件を満たす相手の範囲 i+1..<end の end を返す。
   /// 相手を右へ進めると true から false に変わり、左端を進めても end が戻らないこと。
@@ -135,7 +136,9 @@ extension Collection {
     pairUpperBounds(while: matches)
   }
 }
+#endif
 
+#if false
 extension Array {
   /// 右下方向の 2 次元累積最大値。各マスから右下隅までの長方形の最大値を返す。
   /// 各行の長さをそろえ、行と列の両方に逆向きの reductions を適用する。
@@ -159,3 +162,4 @@ extension Array {
     suffixMaxima2D()
   }
 }
+#endif
