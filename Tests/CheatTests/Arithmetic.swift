@@ -180,3 +180,71 @@ extension FixedWidthInteger {
     integerSquareRoot()
   }
 }
+
+/// 素数列挙。エラトステネスの篩で n 以下の素数を昇順に返す。
+/// p より小さい素因数の倍数は消してあるので、p² から消す。
+///
+///     primes(upTo: 11)  // [2, 3, 5, 7, 11]
+func primes(upTo n: Int) -> [Int] {
+  guard n >= 2 else { return [] }
+  var prime = Array(repeating: true, count: n + 1)
+  for p in 2..<(n.integerSquareRoot() + 1) where prime[p] {
+    for multiple in stride(from: p * p, through: n, by: p) {
+      prime[multiple] = false
+    }
+  }
+  return (2...n).filter { prime[$0] }
+}
+
+/// 素数列挙。上限を含む。使い方は `primes(upTo:)` を参照。
+@available(*, deprecated, renamed: "primes(upTo:)")
+func 素数列挙(upTo n: Int) -> [Int] {
+  primes(upTo: n)
+}
+
+extension BinaryInteger {
+  private func digits(radix: Int) -> [Int] {
+    precondition(self >= 0)
+    return String(self, radix: radix).utf8.map { Int($0 - UInt8(ascii: "0")) }
+  }
+
+  /// 非負の整数を上の桁から並べる。先頭の 0 は付けず、0 は [0] とする。
+  ///
+  ///     10.binaryDigits()  // [1, 0, 1, 0]
+  func binaryDigits() -> [Int] {
+    digits(radix: 2)
+  }
+
+  /// 二進数の桁列。使い方は `binaryDigits()` を参照。
+  @available(*, deprecated, renamed: "binaryDigits()")
+  func 二進数の桁列() -> [Int] {
+    binaryDigits()
+  }
+
+  /// 非負の整数を上の桁から並べる。入力の先頭の 0 も必要なら文字列のまま扱う。
+  ///
+  ///     305.decimalDigits()  // [3, 0, 5]
+  func decimalDigits() -> [Int] {
+    digits(radix: 10)
+  }
+
+  /// 十進数の桁列。使い方は `decimalDigits()` を参照。
+  @available(*, deprecated, renamed: "decimalDigits()")
+  func 十進数の桁列() -> [Int] {
+    decimalDigits()
+  }
+
+  /// 正の整数を 2 で割れるだけ割る。末尾の 0 ビットの個数だけ右にシフトする。
+  ///
+  ///     40.oddPart()  // 5
+  func oddPart() -> Self {
+    precondition(self > 0)
+    return self >> trailingZeroBitCount
+  }
+
+  /// 2 で割れるだけ割る。使い方は `oddPart()` を参照。
+  @available(*, deprecated, renamed: "oddPart()")
+  func 二で割れるだけ割る() -> Self {
+    oddPart()
+  }
+}

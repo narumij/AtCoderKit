@@ -97,3 +97,25 @@ extension Sequence where Element: Hashable {
     uniqued()
   }
 }
+
+extension Collection where Element: Comparable & Hashable {
+  /// 転倒数。i < j かつ a[i] > a[j] となる組を数える。同じ値の組は含めない。
+  /// 座標圧縮した順位を右から登録し、Fenwick 木で自分より小さい順位の個数を引く。
+  ///
+  ///     [3, 1, 3, 2].inversionCount()  // 3
+  func inversionCount() -> Int {
+    var tree = FenwickTree<Int>(count)
+    var result = 0
+    for rank in compressedRanks().reversed() {
+      result += tree.sum(0, rank)
+      tree.add(rank, 1)
+    }
+    return result
+  }
+
+  /// 転倒数。使い方は `inversionCount()` を参照。
+  @available(*, deprecated, renamed: "inversionCount()")
+  func 転倒数() -> Int {
+    inversionCount()
+  }
+}

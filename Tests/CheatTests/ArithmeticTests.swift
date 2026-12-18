@@ -61,4 +61,25 @@ final class ArithmeticTests: XCTestCase {
     XCTAssertEqual(Int64.max.integerSquareRoot(), x)
     XCTAssertEqual(UInt64.max.integerSquareRoot(), UInt64(UInt32.max))
   }
+
+  func test_sieveIncludesTheUpperBound() {
+    XCTAssertEqual(primes(upTo: 1), [])
+    XCTAssertEqual(primes(upTo: 2), [2])
+    XCTAssertEqual(primes(upTo: 11), [2, 3, 5, 7, 11])
+    XCTAssertEqual(primes(upTo: 49).last, 47)
+  }
+
+  func test_digitsStartAtMostSignificantPlace() {
+    XCTAssertEqual(0.binaryDigits(), [0])
+    XCTAssertEqual(0.decimalDigits(), [0])
+    XCTAssertEqual(10.binaryDigits(), [1, 0, 1, 0])
+    XCTAssertEqual(305.decimalDigits(), [3, 0, 5])
+    XCTAssertEqual(UInt8.max.binaryDigits(), Array(repeating: 1, count: 8))
+  }
+
+  func test_oddPart() {
+    XCTAssertEqual(40.oddPart(), 5)
+    XCTAssertEqual(7.oddPart(), 7)
+    XCTAssertEqual((UInt64(1) << 63).oddPart(), 1)
+  }
 }

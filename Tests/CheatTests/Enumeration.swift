@@ -155,3 +155,20 @@ extension FixedWidthInteger {
     submasks()
   }
 }
+
+extension Collection {
+  /// 空でない連続部分列を短い順、同じ長さなら左から順に列挙する。
+  /// 長さごとに windows を使い、全区間を一度に配列にせずに返す。
+  ///
+  ///     [1, 2, 3].allSubarrays().map { Array($0) }
+  ///     // [[1], [2], [3], [1, 2], [2, 3], [1, 2, 3]]
+  func allSubarrays() -> some Sequence<SubSequence> {
+    (0..<count).lazy.flatMap { windows(ofCount: $0 + 1) }
+  }
+
+  /// 全連続部分列。使い方は `allSubarrays()` を参照。
+  @available(*, deprecated, renamed: "allSubarrays()")
+  func 全連続部分列() -> some Sequence<SubSequence> {
+    allSubarrays()
+  }
+}

@@ -24,4 +24,11 @@ final class PositionsTests: XCTestCase {
   func test_equalValuesStayInTheSameRun() {
     XCTAssertEqual([1, 1, 3, 2, 2, 1].nondecreasingRuns().map(Array.init), [[1, 1, 3], [2, 2], [1]])
   }
+
+  func test_inversionCountExcludesEqualPairs() {
+    XCTAssertEqual([Int]().inversionCount(), 0)
+    XCTAssertEqual([3, 1, 3, 2].inversionCount(), 3)
+    XCTAssertEqual([-5, -5, 2].inversionCount(), 0)
+    XCTAssertEqual([9, 4, 0, -8].dropFirst().inversionCount(), 3)
+  }
 }

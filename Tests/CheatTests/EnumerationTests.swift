@@ -51,4 +51,11 @@ final class EnumerationTests: XCTestCase {
     XCTAssertEqual(Array(0b1010.submasks()), [10, 8, 2, 0])
     XCTAssertEqual(Array(UInt8(128).submasks()), [128, 0])
   }
+
+  func test_allSubarraysByLengthThenStartIndex() {
+    XCTAssertTrue(Array([Int]().allSubarrays()).isEmpty)
+    let slices = [0, 1, 2, 3].dropFirst().allSubarrays()
+    XCTAssertEqual(slices.map { Array($0) }, [[1], [2], [3], [1, 2], [2, 3], [1, 2, 3]])
+    XCTAssertEqual(slices.map { $0.startIndex }, [1, 2, 3, 1, 2, 1])
+  }
 }

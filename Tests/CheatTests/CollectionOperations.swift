@@ -125,3 +125,56 @@ extension MutableCollection {
     rotate(toStartAt: i)
   }
 }
+
+extension Sequence {
+  /// 隣接ペア。末尾と先頭も組にする場合は `circularAdjacentPairs()` を使う。
+  ///
+  ///     Array([3, 1, 4].adjacentPairs())  // [(3, 1), (1, 4)]
+  @available(*, deprecated, renamed: "adjacentPairs()")
+  func 隣接ペア() -> AdjacentPairsSequence<Self> {
+    adjacentPairs()
+  }
+}
+
+extension Sequence where Element: Equatable {
+  /// 全要素が等しいか判定する。空列と 1 要素の列も true。
+  ///
+  ///     [7, 7, 7].allEqual()  // true
+  func allEqual() -> Bool {
+    adjacentPairs().allSatisfy { $0 == $1 }
+  }
+
+  /// 全要素一致判定。使い方は `allEqual()` を参照。
+  @available(*, deprecated, renamed: "allEqual()")
+  func 全要素一致判定() -> Bool {
+    allEqual()
+  }
+}
+
+extension Sequence where Element: Comparable {
+  /// グループごとの最小値と最大値。grouped で分けた各列に minAndMax を適用する。
+  ///
+  ///     let bounds = [1, 4, 5, 2].groupedMinAndMax { $0 % 2 }
+  ///     bounds[1]?.max  // 5
+  func groupedMinAndMax<Key: Hashable>(
+    by key: (Element) -> Key
+  ) -> [Key: (min: Element, max: Element)] {
+    grouped(by: key).mapValues { $0.minAndMax()! }
+  }
+
+  /// グループごとの最小最大値。使い方は `groupedMinAndMax(by:)` を参照。
+  @available(*, deprecated, renamed: "groupedMinAndMax(by:)")
+  func グループごとの最小最大値<Key: Hashable>(
+    by key: (Element) -> Key
+  ) -> [Key: (min: Element, max: Element)] {
+    groupedMinAndMax(by: key)
+  }
+
+  /// 降順ソート。元の列を変更せず、大きい順に並べた配列を返す。
+  ///
+  ///     [3, 1, 4].sorted(by: >)  // [4, 3, 1]
+  @available(*, deprecated, message: "sorted(by: >)")
+  func 降順ソート() -> [Element] {
+    sorted(by: >)
+  }
+}
