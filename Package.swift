@@ -105,8 +105,8 @@ let package = Package(
       exclude: ["README.md"]
     ),
     .testTarget(
-      name: "CheatTests",
-      dependencies: ["AtCoderKit"],
+      name: "CheatCoderTests",
+      dependencies: ["CheatCoder"],
       exclude: ["README.md"]
     ),
   ]
