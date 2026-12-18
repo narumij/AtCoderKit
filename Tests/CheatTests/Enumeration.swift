@@ -1,0 +1,110 @@
+import AtCoderKit
+
+// 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
+
+extension Collection {
+  /// 空集合を含む全部分集合。indices.combinations で同じ値の別の位置を区別する。
+  ///
+  ///     Array([7, 7].allSubsets())  // [[], [0], [1], [0, 1]]
+  func allSubsets() -> CombinationsSequence<Indices> {
+    indices.combinations(ofCount: 0...)
+  }
+
+  /// 全部分集合。使い方は `allSubsets()` を参照。
+  @available(*, deprecated, renamed: "allSubsets()")
+  func 全部分集合() -> CombinationsSequence<Indices> {
+    allSubsets()
+  }
+
+  /// 異なる k 個の添字を昇順に選ぶ。ABC328 E では辺を n - 1 本選ぶ。
+  ///
+  ///     Array([7, 8, 9].indexCombinations(ofCount: 2))  // [[0, 1], [0, 2], [1, 2]]
+  func indexCombinations(ofCount k: Int) -> CombinationsSequence<Indices> {
+    indices.combinations(ofCount: k)
+  }
+
+  /// 添字の組合せ。使い方は `indexCombinations(ofCount:)` を参照。
+  @available(*, deprecated, renamed: "indexCombinations(ofCount:)")
+  func 添字の組合せ(ofCount k: Int) -> CombinationsSequence<Indices> {
+    indexCombinations(ofCount: k)
+  }
+
+  /// k 個の要素を位置の順に選ぶ。値が同じでも位置が異なれば別に数える。
+  ///
+  ///     Array([7, 8, 9].combinations(ofCount: 2))  // [[7, 8], [7, 9], [8, 9]]
+  @available(*, deprecated, renamed: "combinations(ofCount:)")
+  func 組合せ(ofCount k: Int) -> CombinationsSequence<Self> {
+    combinations(ofCount: k)
+  }
+
+  /// 全順列。同じ値の入れ替えも列挙する。
+  ///
+  ///     Array([1, 2].permutations())  // [[1, 2], [2, 1]]
+  @available(*, deprecated, renamed: "permutations()")
+  func 順列() -> PermutationsSequence<Self> {
+    permutations()
+  }
+
+  /// 円環の隣接ペア。cycled を先頭の再出現までに制限し、末尾と先頭の組も含める。
+  ///
+  ///     [1, 2, 3].circularAdjacentPairs()  // [(1, 2), (2, 3), (3, 1)]
+  func circularAdjacentPairs() -> [(Element, Element)] {
+    Array(cycled().prefix(count + 1).adjacentPairs())
+  }
+
+  /// 円環の隣接ペア。使い方は `circularAdjacentPairs()` を参照。
+  @available(*, deprecated, renamed: "circularAdjacentPairs()")
+  func 円環の隣接ペア() -> [(Element, Element)] {
+    circularAdjacentPairs()
+  }
+}
+
+extension Collection where Element: Hashable {
+  /// 重複を除いた順列。同じ値の入れ替えを一度だけ数える。
+  ///
+  ///     Array([1, 1, 2].uniquePermutations())  // [[1, 1, 2], [1, 2, 1], [2, 1, 1]]
+  @available(*, deprecated, renamed: "uniquePermutations()")
+  func 重複を除いた順列() -> UniquePermutationsSequence<Self> {
+    uniquePermutations()
+  }
+}
+
+/// 直積。二つ目の列は、最初の列の要素ごとに先頭から読み直す。
+///
+///     Array(product(0..<2, 0..<2))  // [(0, 0), (0, 1), (1, 0), (1, 1)]
+@available(*, deprecated, renamed: "product(_:_:)")
+func 直積<A: Sequence, B: Collection>(_ a: A, _ b: B) -> Product2Sequence<A, B> {
+  product(a, b)
+}
+
+/// 8 近傍の相対座標。product で作った 3 × 3 の位置から中心を除く。
+///
+///     for (dy, dx) in eightNeighborOffsets() { print(y + dy, x + dx) }
+func eightNeighborOffsets() -> [(Int, Int)] {
+  product(-1...1, -1...1).filter { $0 != (0, 0) }
+}
+
+/// 8 近傍。使い方は `eightNeighborOffsets()` を参照。
+@available(*, deprecated, renamed: "eightNeighborOffsets()")
+func 八近傍() -> [(Int, Int)] {
+  eightNeighborOffsets()
+}
+
+extension Collection {
+  /// 包除原理で和集合の大きさを求める。各組の共通部分の大きさを渡す。
+  /// combinations で空集合を除き、奇数個なら加算、偶数個なら減算する。
+  ///
+  ///     [2, 3].inclusionExclusion { 6 / $0.reduce(1, *) }  // 1...6 の 2 または 3 の倍数は 4 個
+  func inclusionExclusion(_ intersectionSize: ([Element]) -> Int) -> Int {
+    combinations(ofCount: 1...).reduce(0) { total, subset in
+      let size = intersectionSize(subset)
+      return subset.count.isMultiple(of: 2) ? total - size : total + size
+    }
+  }
+
+  /// 包除原理。使い方は `inclusionExclusion(_:)` を参照。
+  @available(*, deprecated, renamed: "inclusionExclusion(_:)")
+  func 包除原理(_ intersectionSize: ([Element]) -> Int) -> Int {
+    inclusionExclusion(intersectionSize)
+  }
+}

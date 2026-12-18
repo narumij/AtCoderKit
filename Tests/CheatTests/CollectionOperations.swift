@@ -1,0 +1,109 @@
+import AtCoderKit
+
+// 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
+
+extension Collection {
+  /// 長さ k の連続区間。k は正。末尾の短い区間は含めない。
+  ///
+  ///     [1, 2, 3].windows(ofCount: 2)  // [1, 2] と [2, 3]
+  @available(*, deprecated, renamed: "windows(ofCount:)")
+  func 固定長スライド窓(ofCount k: Int) -> WindowsOfCountCollection<Self> {
+    windows(ofCount: k)
+  }
+
+  /// 先頭から k 個ずつ区切る。k は正。最後だけ短くてもよい。
+  ///
+  ///     [1, 2, 3].chunks(ofCount: 2)  // [1, 2] と [3]
+  @available(*, deprecated, renamed: "chunks(ofCount:)")
+  func 分割(ofCount k: Int) -> ChunksOfCountCollection<Self> {
+    chunks(ofCount: k)
+  }
+
+  /// 列全体を k 回繰り返す。
+  ///
+  ///     Array([1, 2].cycled(times: 2))  // [1, 2, 1, 2]
+  @available(*, deprecated, renamed: "cycled(times:)")
+  func 繰り返し(times k: Int) -> CycledTimesCollection<Self> {
+    cycled(times: k)
+  }
+
+  /// 先頭から k 個ごとに取り出す。k は正。
+  ///
+  ///     Array([3, 1, 4].striding(by: 2))  // [3, 4]
+  @available(*, deprecated, renamed: "striding(by:)")
+  func 間引き(by k: Int) -> StridingCollection<Self> {
+    striding(by: k)
+  }
+
+  /// 元の添字と要素を列挙する。スライスの開始位置を保つ。
+  ///
+  ///     Array([4, 5, 6].dropFirst().indexed())  // [(1, 5), (2, 6)]
+  @available(*, deprecated, renamed: "indexed()")
+  func 添字付き列挙() -> IndexedCollection<Self> {
+    indexed()
+  }
+}
+
+extension Sequence where Element: Comparable {
+  /// 最小値と最大値を一度の走査で求める。空なら nil。
+  ///
+  ///     [3, 1, 4].minAndMax()  // (1, 4)
+  @available(*, deprecated, renamed: "minAndMax()")
+  func 最小最大値() -> (min: Element, max: Element)? {
+    minAndMax()
+  }
+
+  /// 大きい順に k 個選び、昇順で返す。
+  ///
+  ///     [3, 1, 4].max(count: 2)  // [3, 4]
+  @available(*, deprecated, renamed: "max(count:)")
+  func 上位(count k: Int) -> [Element] {
+    max(count: k)
+  }
+
+  /// 小さい順に k 個選び、昇順で返す。
+  ///
+  ///     [3, 1, 4].min(count: 2)  // [1, 3]
+  @available(*, deprecated, renamed: "min(count:)")
+  func 下位(count k: Int) -> [Element] {
+    min(count: k)
+  }
+}
+
+extension BidirectionalCollection {
+  /// 末尾から条件を満たす間だけ取り出す。
+  ///
+  ///     [1, 2, 4].suffix { $0.isMultiple(of: 2) }  // [2, 4]
+  @available(*, deprecated, renamed: "suffix(while:)")
+  func 末尾の連続部分(while predicate: (Element) -> Bool) -> SubSequence {
+    suffix(while: predicate)
+  }
+}
+
+extension Sequence {
+  /// 条件を満たさない列と満たす列に分ける。
+  ///
+  ///     [1, 2, 3].partitioned { $0 == 2 }  // ([1, 3], [2])
+  @available(*, deprecated, renamed: "partitioned(by:)")
+  func 二分割(by predicate: (Element) -> Bool) -> (falseElements: [Element], trueElements: [Element]) {
+    partitioned(by: predicate)
+  }
+}
+
+extension MutableCollection {
+  /// 各側の順序を保ち、条件を満たす側を後ろに集めて境界を返す。
+  ///
+  ///     var a = [2, 1, 3]; let i = a.stablePartition { $0 == 2 }  // 2
+  @available(*, deprecated, renamed: "stablePartition(by:)")
+  mutating func 安定二分割(by predicate: (Element) -> Bool) -> Index {
+    stablePartition(by: predicate)
+  }
+
+  /// 指定した添字の要素から始まるように並べ替え、元の先頭の移動先を返す。
+  ///
+  ///     var a = [1, 2, 3]; a.rotate(toStartAt: 1)  // a は [2, 3, 1]
+  @available(*, deprecated, renamed: "rotate(toStartAt:)")
+  mutating func 巡回シフト(toStartAt i: Index) -> Index {
+    rotate(toStartAt: i)
+  }
+}

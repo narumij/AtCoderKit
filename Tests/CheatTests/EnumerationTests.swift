@@ -1,0 +1,33 @@
+import XCTest
+
+final class EnumerationTests: XCTestCase {
+
+  func test_subsetsDistinguishPositionsAndIncludeEmptySet() {
+    XCTAssertEqual(Array([7, 7].allSubsets()), [[], [0], [1], [0, 1]])
+    XCTAssertEqual(Array([Int]().allSubsets()), [[]])
+  }
+
+  func test_indexCombinationsUseOriginalIndices() {
+    let a = [0, 7, 7, 9][1...]
+    XCTAssertEqual(Array(a.indexCombinations(ofCount: 2)), [[1, 2], [1, 3], [2, 3]])
+  }
+
+  func test_circularPairsCloseTheLoop() {
+    XCTAssertTrue([Int]().circularAdjacentPairs().isEmpty)
+    let pairs = [1, 2, 3].circularAdjacentPairs()
+    XCTAssertEqual(pairs.map { $0.0 }, [1, 2, 3])
+    XCTAssertEqual(pairs.map { $0.1 }, [2, 3, 1])
+    XCTAssertEqual([7].circularAdjacentPairs().map { $0.1 }, [7])
+  }
+
+  func test_eightNeighborsExcludeTheCenter() {
+    let offsets = eightNeighborOffsets()
+    XCTAssertEqual(offsets.count, 8)
+    XCTAssertEqual(Set(offsets.map { $0 * 3 + $1 }), [-4, -3, -2, -1, 1, 2, 3, 4])
+  }
+
+  func test_inclusionExclusionCountsMultiplesOnce() {
+    XCTAssertEqual([2, 3, 5].inclusionExclusion { 30 / $0.reduce(1, *) }, 22)
+    XCTAssertEqual([Int]().inclusionExclusion { _ in XCTFail(); return 0 }, 0)
+  }
+}
