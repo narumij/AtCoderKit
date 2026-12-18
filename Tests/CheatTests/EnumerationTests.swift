@@ -1,6 +1,16 @@
+import AtCoderKit
 import XCTest
 
 final class EnumerationTests: XCTestCase {
+
+  func test_enumeratedRestartsAtZeroAndIndexedPreservesSliceIndices() {
+    let s = [10, 20, 30, 40, 50][2...]
+    XCTAssertEqual(s.enumerated().map { $0.0 }, [0, 1, 2])
+    XCTAssertEqual(s.indexed().map { $0.0 }, [2, 3, 4])
+    for (i, element) in s.indexed() {
+      XCTAssertEqual(s[i], element)
+    }
+  }
 
   func test_subsetsDistinguishPositionsAndIncludeEmptySet() {
     XCTAssertEqual(Array([7, 7].allSubsets()), [[], [0], [1], [0, 1]])

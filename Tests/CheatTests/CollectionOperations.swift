@@ -34,10 +34,28 @@ extension Collection {
   func 間引き(by k: Int) -> StridingCollection<Self> {
     striding(by: k)
   }
+}
 
-  /// 元の添字と要素を列挙する。スライスの開始位置を保つ。
+extension Sequence {
+  /// 先頭から何番目かを 0 始まりの Int で返す。スライスでも 0 から数える。
+  /// 元の要素を添字で参照するには indexed() を使う。
   ///
-  ///     Array([4, 5, 6].dropFirst().indexed())  // [(1, 5), (2, 6)]
+  ///     let s = [10, 20, 30, 40, 50][2...]
+  ///     Array(s.enumerated())  // [(0, 30), (1, 40), (2, 50)]
+  ///     Array(s.indexed())     // [(2, 30), (3, 40), (4, 50)]
+  @available(*, deprecated, renamed: "enumerated()")
+  func 連番付き列挙() -> EnumeratedSequence<Self> {
+    enumerated()
+  }
+}
+
+extension Collection {
+  /// 各要素を参照できる添字（Index）を返す。スライスでも元の添字を保つ。
+  /// 先頭から 0, 1, 2, … と振り直すには enumerated() を使う。
+  ///
+  ///     let s = [10, 20, 30, 40, 50][2...]
+  ///     Array(s.enumerated())  // [(0, 30), (1, 40), (2, 50)]
+  ///     Array(s.indexed())     // [(2, 30), (3, 40), (4, 50)]
   @available(*, deprecated, renamed: "indexed()")
   func 添字付き列挙() -> IndexedCollection<Self> {
     indexed()
