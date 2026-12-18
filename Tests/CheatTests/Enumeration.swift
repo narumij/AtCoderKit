@@ -16,11 +16,20 @@ extension Collection {
     allSubsets()
   }
 
-  /// ビット全探索。選ぶ添字の配列で部分集合を列挙する。`0..<(1 << n)` のビットを調べる代わりに使える。
-  /// ビット DP のように集合を整数で持つ必要があるときは、ビット演算で書く。
-  @available(*, deprecated, renamed: "allSubsets()")
-  func ビット全探索() -> CombinationsSequence<Indices> {
-    allSubsets()
+  /// ビット全探索。先頭から i 番目の要素を下位から i ビット目に対応させる（0 始まり）。
+  /// 空集合の 0 を含む。範囲の上端 2^count が Int に収まること。
+  ///
+  ///     Array([7, 7].bitMasks())  // [0, 1, 2, 3]
+  func bitMasks() -> Range<Int> {
+    let n = count
+    precondition(n < Int.bitWidth - 1)
+    return 0..<(1 << n)
+  }
+
+  /// ビット全探索。整数マスクは `bitMasks()`、添字の配列は `allSubsets()` で列挙する。
+  @available(*, deprecated, renamed: "bitMasks()")
+  func ビット全探索() -> Range<Int> {
+    bitMasks()
   }
 
   /// 異なる k 個の添字を昇順に選ぶ。ABC328 E では辺を n - 1 本選ぶ。

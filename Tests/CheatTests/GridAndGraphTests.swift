@@ -24,10 +24,8 @@ final class GridAndGraphTests: XCTestCase {
   }
 
   func test_bitSearchAliasEnumeratesAllMasks() {
-    let subsets = Array([5, 6, 7].allSubsets())
-    XCTAssertEqual(subsets.count, 1 << 3)
-    let masks = Set(subsets.map { $0.reduce(0) { $0 | 1 << $1 } })
-    XCTAssertEqual(masks, Set(0..<(1 << 3)))
+    XCTAssertEqual(Array([5, 6, 7].bitMasks()), Array(0..<8))
+    XCTAssertEqual(Array([Int]().bitMasks()), [0])
   }
 
   func test_rotatedClockwise() {

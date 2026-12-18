@@ -46,6 +46,11 @@ final class EnumerationTests: XCTestCase {
     XCTAssertEqual([9, 2, 0, 1].dropFirst().inversePermutation(), [1, 2, 0])
   }
 
+  func test_bitMasksComposeWithSubmasks() {
+    let subsets = [7, 7].bitMasks().map { Array($0.submasks()) }
+    XCTAssertEqual(subsets, [[0], [1, 0], [2, 0], [3, 2, 1, 0]])
+  }
+
   func test_submasksIncludeMaskAndZeroOnce() {
     XCTAssertEqual(Array(0.submasks()), [0])
     XCTAssertEqual(Array(0b1010.submasks()), [10, 8, 2, 0])
