@@ -1,0 +1,55 @@
+import AtCoderKit
+import XCTest
+
+final class ArithmeticTests: XCTestCase {
+
+  func test_divisionHelpersRoundOnTheNumberLine() {
+    XCTAssertEqual(ceil(7, 2), 4)
+    XCTAssertEqual(ceil(-7, 2), -3)
+    XCTAssertEqual(ceil(6, 2), 3)
+    XCTAssertEqual(floor(-7, 2), -4)
+    XCTAssertEqual(-7 / 2, -3)
+    XCTAssertEqual(mod(-7, 3), 2)
+    XCTAssertEqual(-7 % 3, -1)
+  }
+
+  func test_existingNumberHelpers() {
+    XCTAssertEqual([3, 1, 4].reduce(0, +), 8)
+    XCTAssertEqual([Int]().reduce(0, +), 0)
+    XCTAssertEqual([3, 1, 4].reduce(1, *), 12)
+    XCTAssertEqual([Int]().reduce(1, *), 1)
+    XCTAssertEqual(gcd(12, 18), 6)
+    XCTAssertEqual(lcm(4, 6), 12)
+    XCTAssertEqual(pow_mod(2, 10, 1000), 24)
+    XCTAssertEqual(pow_mod(5, 0, 7), 1)
+  }
+
+  func test_divisorsAreSortedAndSquaresAppearOnce() {
+    XCTAssertEqual(1.divisors(), [1])
+    XCTAssertEqual(12.divisors(), [1, 2, 3, 4, 6, 12])
+    XCTAssertEqual(36.divisors(), [1, 2, 3, 4, 6, 9, 12, 18, 36])
+    XCTAssertEqual(97.divisors(), [1, 97])
+    for n in 1...200 {
+      XCTAssertEqual(n.divisors(), (1...n).filter { n % $0 == 0 })
+    }
+  }
+
+  func test_primeFactorsMultiplyBack() {
+    XCTAssertTrue(1.primeFactors().isEmpty)
+    XCTAssertEqual(360.primeFactors().map(\.prime), [2, 3, 5])
+    XCTAssertEqual(360.primeFactors().map(\.exponent), [3, 2, 1])
+    XCTAssertEqual(998_244_353.primeFactors().map(\.prime), [998_244_353])
+    for n in 1...500 {
+      let back = n.primeFactors().reduce(1) { total, f in
+        total * repeatElement(f.prime, count: f.exponent).reduce(1, *)
+      }
+      XCTAssertEqual(back, n)
+    }
+  }
+
+  func test_digitSum() {
+    XCTAssertEqual(0.digitSum(), 0)
+    XCTAssertEqual(1234.digitSum(), 10)
+    XCTAssertEqual("1234".compactMap(\.wholeNumberValue).reduce(0, +), 10)
+  }
+}

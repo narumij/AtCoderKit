@@ -16,6 +16,13 @@ extension Collection {
     allSubsets()
   }
 
+  /// ビット全探索。選ぶ添字の配列で部分集合を列挙する。`0..<(1 << n)` のビットを調べる代わりに使える。
+  /// ビット DP のように集合を整数で持つ必要があるときは、ビット演算で書く。
+  @available(*, deprecated, renamed: "allSubsets()")
+  func ビット全探索() -> CombinationsSequence<Indices> {
+    allSubsets()
+  }
+
   /// 異なる k 個の添字を昇順に選ぶ。ABC328 E では辺を n - 1 本選ぶ。
   ///
   ///     Array([7, 8, 9].indexCombinations(ofCount: 2))  // [[0, 1], [0, 2], [1, 2]]
