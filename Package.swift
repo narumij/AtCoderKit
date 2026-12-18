@@ -68,6 +68,10 @@ let package = Package(
         .product(name: "Numerics", package: "swift-numerics"),
       ]
     ),
+    .target(
+      name: "CheatCoder",
+      dependencies: ["AtCoderKit"]
+    ),
     .testTarget(
       name: "AtCoderKitTests",
       dependencies: [
