@@ -1,4 +1,39 @@
-/// 各列から1個ずつ選び、引数の順にタプルで返す。右端の列から先に進める。
+/// Returns the Cartesian product of the given collections, preserving the
+/// element type of each collection.
+///
+/// Each tuple contains one element from each argument, in argument order.
+/// The last argument advances fastest. For example, the following loop
+/// visits each combination of a row, a column label, and a direction:
+///
+///     for (row, column, step) in product(1...2, ["A", "B"], [-1, 1]) {
+///         print(row, column, step)
+///     }
+///     // 1 A -1
+///     // 1 A 1
+///     // 1 B -1
+///     // 1 B 1
+///     // 2 A -1
+///     // 2 A 1
+///     // 2 B -1
+///     // 2 B 1
+///
+/// An empty argument collection makes the product empty. With one argument,
+/// the sequence yields that collection's elements in order. With no arguments,
+/// it yields the empty tuple `()` once.
+///
+/// When the number of collections is determined at runtime, use
+/// `cartesianProduct()` on a collection of collections.
+///
+/// - Parameter axes: The collections to draw from. Equal elements at distinct
+///   positions contribute separate choices.
+/// - Returns: A sequence that produces one tuple at a time. The number of
+///   tuples is the product of the collection counts.
+/// - Complexity: For m random-access collections, O(m) time to create the
+///   sequence and O(m) time per tuple. This overload reads each collection's
+///   `count` once and indexes from its start for each tuple. For other
+///   collections, both setup and each tuple can take O(m + n) time, where
+///   n is the sum of the collection counts. The sequence retains its inputs
+///   and uses O(m) additional storage.
 @_disfavoredOverload
 public func product<each C: Collection>(
   _ axes: repeat each C
