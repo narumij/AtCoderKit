@@ -22,34 +22,20 @@ let package = Package(
     .target(name: "Power"),
     .target(name: "Multiply"),
     .target(
-      name: "BigNumExtra",
-      dependencies: [
-        .product(name: "AcFoundation", package: "swift-ac-foundation"),
-        .product(name: "BigNum", package: "swift-bignum"),
-      ]
-    ),
-    .target(
-      name: "ACLExtra",
+      name: "IOExtra",
       dependencies: [
         .product(name: "AcFoundation", package: "swift-ac-foundation"),
         .product(name: "AtCoder", package: "swift-ac-library"),
-      ]
-    ),
-    .target(name: "IOExtra"),
-    .target(name: "IOUtilExtra"),
-    .target(
-      name: "CollectionsExtra",
-      dependencies: [
-        .product(name: "AcFoundation", package: "swift-ac-foundation"),
         .product(name: "AcCollections", package: "swift-ac-collections"),
         .product(name: "Collections", package: "swift-collections"),
+        .product(name: "BigNum", package: "swift-bignum"),
       ]
     ),
+    .target(name: "IOUtilExtra"),
     .target(
       name: "AtCoderKit",
       dependencies: [
-        "ACLExtra",
-        "CollectionsExtra",
+        "IOExtra",
         .product(name: "Miscellaneous", package: "swift-ac-miscellaneous"),
         .product(name: "AcFoundation", package: "swift-ac-foundation"),
         .product(name: "AcCollections", package: "swift-ac-collections"),
@@ -90,13 +76,6 @@ let package = Package(
       name: "IOExtraTests",
       dependencies: [
         "IOExtra",
-        .product(name: "TestingUtil", package: "swift-ac-foundation"),
-      ]
-    ),
-    .testTarget(
-      name: "ACLExtraTests",
-      dependencies: [
-        "ACLExtra",
         .product(name: "AtCoder", package: "swift-ac-library"),
         .product(name: "TestingUtil", package: "swift-ac-foundation"),
       ]
