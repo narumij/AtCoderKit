@@ -36,6 +36,7 @@ let package = Package(
       ]
     ),
     .target(name: "IOExtra"),
+    .target(name: "IOUtilExtra"),
     .target(
       name: "CollectionsExtra",
       dependencies: [
@@ -77,6 +78,13 @@ let package = Package(
     .testTarget(
       name: "CheatCoderKitTests",
       dependencies: ["CheatCoderKit"]
+    ),
+    .testTarget(
+      name: "IOUtilExtraTests",
+      dependencies: [
+        "IOUtilExtra",
+        .product(name: "TestingUtil", package: "swift-ac-foundation"),
+      ]
     ),
     .testTarget(
       name: "IOExtraTests",
