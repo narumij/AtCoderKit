@@ -42,6 +42,7 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 |---|---|---|
 | `直積(a, b)` | `product(a, b)` | 2列から1個ずつ選ぶ |
 | `a.組合せ(ofCount: k)` | `a.combinations(ofCount: k)` | 要素をk個選ぶ |
+| `a.組合せ(ofCount: 0...)` | `a.combinations(ofCount: 0...)` | 値の全部分集合を列挙する。空集合を除くなら `1...` |
 | `a.全ペア()` | `a.pairs()` | 異なる位置の2要素をタプルで返す |
 | `a.添字の組合せ(ofCount: k)` | `a.indexCombinations(ofCount: k)` | 同じ値を位置で区別する |
 | `a.全部分集合()` | `a.allSubsets()` | 空集合を含む添字の組 |
@@ -158,6 +159,7 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 |---|---|---|
 | `a.最長共通部分列の長さ(b)` | `a.lcsLength(b)` | 順序を保って両方から選べる最大の長さ |
 | `a.編集距離(to: b)` | `a.editDistance(to: b)` | 挿入・削除・置換を各1回と数える |
+| `a.編集距離1以下(to: b)` | `a.isWithinOneEdit(of: b)` | 挿入・削除・置換の1回以内で一致するかを線形時間で調べる |
 
 ## ゲーム
 
@@ -193,6 +195,7 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 | `[Character](n, 基数: b, 最小桁数: w)` | `[Character](n, radix: b, minimumWidth: w)` | 各桁の文字 |
 | `[UInt8](n, 基数: b, 最小桁数: w)` | `[UInt8](n, radix: b, minimumWidth: w)` | 各桁のASCIIコード |
 | `String(n, 基数: b, 最小桁数: w)` | `String(n, radix: b, minimumWidth: w)` | 先頭を0で埋めた文字列 |
+| `Int(桁列: a, 基数: b)` | `Int(digits: a, radix: b)` | 上位桁から整数に戻す。下位桁が先なら `a.reversed()` を渡す |
 | `n.二で割れるだけ割る()` | `n.oddPart()` | 2の因子を取り除く |
 
 ## 実験先への案内

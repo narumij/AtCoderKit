@@ -19,6 +19,7 @@ let package = Package(
     .package(url: "https://github.com/apple/swift-numerics", from: "1.1.1"),
   ],
   targets: [
+    .testTarget(name: "ExperimentalTests"),
     .testTarget(
       name: "AlgorithmsExtraTests",
       dependencies: ["AtCoderKit"],
