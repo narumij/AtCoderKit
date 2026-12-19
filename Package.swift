@@ -33,6 +33,7 @@ let package = Package(
     ),
     .target(name: "IOUtilExtra"),
     .target(name: "AtCoderAdditionals"),
+    .target(name: "AtCoderLectures"),
     .target(
       name: "AtCoderKit",
       dependencies: [
@@ -90,7 +91,7 @@ let package = Package(
       dependencies: ["AtCoderKit"]
     ),
     .testTarget(
-      name: "LecturesTests",
+      name: "AtCoderLecturesTests",
       dependencies: ["AtCoderKit"],
       exclude: ["README.md"]
     ),
