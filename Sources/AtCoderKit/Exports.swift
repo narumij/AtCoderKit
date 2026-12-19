@@ -4,6 +4,7 @@
 @_exported import AtCoder
 @_exported import BigNum
 @_exported import Collections
+@_exported import Foundation
 @_exported import IOExtra
 @_exported import Miscellaneous
 @_exported import Numerics
