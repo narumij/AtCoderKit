@@ -41,6 +41,7 @@ let package = Package(
       name: "AtCoderAdditionals",
       dependencies: [
         .product(name: "Algorithms", package: "swift-algorithms"),
+        .product(name: "AtCoder", package: "swift-ac-library"),
       ]
     ),
     .target(
