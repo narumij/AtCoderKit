@@ -1,0 +1,92 @@
+# AlgorithmsExtra — 直積で全探索する
+
+複数の列からそれぞれ1個ずつ選び、全ての組を列挙する。何重のループになるかがコードを書く時点で分かるなら `product`、入力を読んで決まるなら `cartesianProduct()` が使いやすい。
+
+| 場面 | 書き方 | ループで受け取る値 |
+|---|---|---|
+| 行と列を選ぶ | `product(0..<h, 0..<w)` | `(Int, Int)` |
+| 行と列と向きを選ぶ | `product(0..<h, 0..<w, directions)` | `(Int, Int, Character)` |
+| N 個の範囲から整数を1個ずつ選ぶ | `ranges.cartesianProduct()` | 長さ N の `[Int]` |
+
+以下の例は冒頭に `import AtCoderKit` を書くと使える。2引数の `product` は Swift Algorithms の実装が優先される。可変長引数の [product](../Sources/AlgorithmsExtra/Product.swift) と [cartesianProduct()](../Sources/AlgorithmsExtra/CartesianProduct.swift) は AlgorithmsExtra が提供する。
+
+## product — 三重ループを1つのループで書く
+
+盤面の全マスについて、上下左右の各方向を試す。行と列には整数、向きには文字を使える。
+
+```swift
+let h = 2, w = 3
+let directions = Array("UDLR")
+
+for (row, column, direction) in product(0..<h, 0..<w, directions) {
+  print(row, column, direction)
+}
+```
+
+右端の引数が最初に進む。最初の4組は同じマスの `U`、`D`、`L`、`R` で、5組目は隣のマスの `U` になる。次の三重ループと順序も同じになる。
+
+```swift
+for row in 0..<h {
+  for column in 0..<w {
+    for direction in directions {
+      print(row, column, direction)
+    }
+  }
+}
+```
+
+可変長引数版は各列の要素型を保ったタプルを返す。各列には `Collection` を渡す。各組を作るたびに先頭からの位置を指定して要素を読むため、長い文字列を繰り返し参照する場合は、先に `Array` に変換しておくと添字の移動が定数時間で済む。
+
+## cartesianProduct() — 入力でループの深さが決まる場合
+
+[ABC367 C](https://atcoder.jp/contests/abc367/tasks/abc367_c) では、第 i 項を 1 以上 Rᵢ 以下から選び、総和が K の倍数になる数列を辞書順に出力する。
+
+```swift
+let r = [2, 1, 3]
+let k = 3
+let ranges = r.map { 1...$0 }
+
+for a in ranges.cartesianProduct() where a.reduce(0, +) % k == 0 {
+  print(a.map(String.init).joined(separator: " "))
+}
+```
+
+出力は次のようになる。
+
+```text
+1 1 1
+2 1 3
+```
+
+各範囲を昇順に渡すと、右端の項から先に変わるので辞書順になる。項数が増えても、ループの追加や再帰関数の用意は要らない。
+
+### 全ての位置で同じ候補から選ぶ場合
+
+[ABC404 D](https://atcoder.jp/contests/abc404/tasks/abc404_d) で各動物園の訪問回数を 0、1、2 回から選ぶ部分も、同じ方法で書ける。
+
+```swift
+let n = 3
+let choices = Array(repeating: 0...2, count: n)
+for visits in choices.cartesianProduct() {
+  print(visits)
+}
+```
+
+この例では `[0, 0, 0]` から `[2, 2, 2]` までの27通りを列挙する。
+
+## 列挙する組の数
+
+組の総数は各列の要素数の積になる。どちらの実装も1組ずつ返すので、最初の数組だけを調べるなら `prefix` を使える。
+
+```swift
+let axes = Array(repeating: 0...1, count: 100)
+for bits in axes.cartesianProduct().prefix(2) {
+  print(bits.suffix(3))  // [0, 0, 0]、[0, 0, 1]
+}
+```
+
+- 空の列が1つでもあれば、選べる組は0個になる。
+- `[[Int]]().cartesianProduct()` のように列自体が0個なら、空の配列を1回返す。
+- 同じ値が複数の位置にあれば、それぞれを別の候補として扱う。
+
+途中まで選んだ段階で条件を満たせないと分かる問題では、再帰や多重ループを使うと、その先の組をまとめて省ける。

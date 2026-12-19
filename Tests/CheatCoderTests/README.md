@@ -42,12 +42,14 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 |---|---|---|
 | `直積(a, b)` | `product(a, b)` | 2列から1個ずつ選ぶ |
 | `a.組合せ(ofCount: k)` | `a.combinations(ofCount: k)` | 要素をk個選ぶ |
+| `a.全ペア()` | `a.pairs()` | 異なる位置の2要素をタプルで返す |
 | `a.添字の組合せ(ofCount: k)` | `a.indexCombinations(ofCount: k)` | 同じ値を位置で区別する |
 | `a.全部分集合()` | `a.allSubsets()` | 空集合を含む添字の組 |
 | `a.ビット全探索()` | `a.bitMasks()` | 部分集合を整数で列挙する |
 | `mask.部分マスク列挙()` | `mask.submasks()` | mask自身から0まで |
 | `a.全連続部分列()` | `a.allSubarrays()` | 空を除き短い順に列挙する |
 | `a.順列()` | `a.permutations()` | 同じ値も別の位置として並べる |
+| `a.重複順列(ofCount: k)` | `a.repeatedPermutations(ofCount: k)` | 同じ位置を繰り返し選べる長さ k の列を列挙する |
 | `a.重複を除いた順列()` | `a.uniquePermutations()` | 同じ並びを一度だけ返す |
 | `p.逆順列()` | `p.inversePermutation()` | 0始まりの順列の逆写像 |
 | `a.円環の隣接ペア()` | `a.circularAdjacentPairs()` | 末尾と先頭も組にする |
@@ -187,6 +189,10 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 | `n.桁和()` | `n.digitSum()` | 十進表記の各桁の和 |
 | `n.二進数の桁列()` | `n.binaryDigits()` | 上位桁から並べる |
 | `n.十進数の桁列()` | `n.decimalDigits()` | 上位桁から並べる |
+| `[Int](n, 基数: b, 最小桁数: w)` | `[Int](n, radix: b, minimumWidth: w)` | 各桁の数値 |
+| `[Character](n, 基数: b, 最小桁数: w)` | `[Character](n, radix: b, minimumWidth: w)` | 各桁の文字 |
+| `[UInt8](n, 基数: b, 最小桁数: w)` | `[UInt8](n, radix: b, minimumWidth: w)` | 各桁のASCIIコード |
+| `String(n, 基数: b, 最小桁数: w)` | `String(n, radix: b, minimumWidth: w)` | 先頭を0で埋めた文字列 |
 | `n.二で割れるだけ割る()` | `n.oddPart()` | 2の因子を取り除く |
 
 ## 実験先への案内

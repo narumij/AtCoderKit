@@ -19,6 +19,12 @@ let package = Package(
     .package(url: "https://github.com/apple/swift-numerics", from: "1.1.1"),
   ],
   targets: [
+    .testTarget(
+      name: "AlgorithmsExtraTests",
+      dependencies: ["AtCoderKit"],
+      exclude: ["README.md"]
+    ),
+    .target(name: "AlgorithmsExtra"),
     .target(
       name: "IOExtra",
       dependencies: [
@@ -57,6 +63,7 @@ let package = Package(
       dependencies: [
         "IOExtra",
         "SwiftExtra",
+        "AlgorithmsExtra",
         .product(name: "Miscellaneous", package: "swift-ac-miscellaneous"),
         .product(name: "AcFoundation", package: "swift-ac-foundation"),
         .product(name: "AcCollections", package: "swift-ac-collections"),
