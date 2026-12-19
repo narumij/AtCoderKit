@@ -19,8 +19,6 @@ let package = Package(
     .package(url: "https://github.com/apple/swift-numerics", from: "1.1.1"),
   ],
   targets: [
-    .target(name: "Power"),
-    .target(name: "Multiply"),
     .target(
       name: "IOExtra",
       dependencies: [
@@ -32,6 +30,13 @@ let package = Package(
       ]
     ),
     .target(name: "IOUtilExtra"),
+    .target(
+      name: "SwiftExtra",
+      dependencies: [
+        .product(name: "Algorithms", package: "swift-algorithms"),
+      ]
+    ),
+    .target(name: "SwiftCheat"),
     .target(
       name: "AtCoderAdditionals",
       dependencies: [
@@ -48,6 +53,7 @@ let package = Package(
       name: "AtCoderKit",
       dependencies: [
         "IOExtra",
+        "SwiftExtra",
         .product(name: "Miscellaneous", package: "swift-ac-miscellaneous"),
         .product(name: "AcFoundation", package: "swift-ac-foundation"),
         .product(name: "AcCollections", package: "swift-ac-collections"),
@@ -64,7 +70,7 @@ let package = Package(
     ),
     .target(
       name: "CheatCoderKit",
-      dependencies: ["AtCoderKit", "CheatCoder", "Multiply", "Power"]
+      dependencies: ["AtCoderKit", "CheatCoder", "SwiftCheat"]
     ),
     .testTarget(
       name: "AtCoderKitTests",
@@ -85,6 +91,10 @@ let package = Package(
         .product(name: "BigNum", package: "swift-bignum"),
         .product(name: "Miscellaneous", package: "swift-ac-miscellaneous"),
       ]
+    ),
+    .testTarget(
+      name: "SwiftExtraTests",
+      dependencies: ["SwiftExtra"]
     ),
     .testTarget(
       name: "IOUtilExtraTests",

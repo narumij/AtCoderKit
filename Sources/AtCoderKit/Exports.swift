@@ -7,3 +7,4 @@
 @_exported import IOExtra
 @_exported import Miscellaneous
 @_exported import Numerics
+@_exported import SwiftExtra
