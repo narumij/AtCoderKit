@@ -32,6 +32,7 @@ let package = Package(
       ]
     ),
     .target(name: "IOUtilExtra"),
+    .target(name: "AtCoderAdditionals"),
     .target(
       name: "AtCoderKit",
       dependencies: [
@@ -64,6 +65,10 @@ let package = Package(
     .testTarget(
       name: "CheatCoderKitTests",
       dependencies: ["CheatCoderKit"]
+    ),
+    .testTarget(
+      name: "AtCoderAdditionalsTests",
+      dependencies: ["AtCoderAdditionals"]
     ),
     .testTarget(
       name: "IOUtilExtraTests",
