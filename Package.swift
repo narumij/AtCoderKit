@@ -32,8 +32,18 @@ let package = Package(
       ]
     ),
     .target(name: "IOUtilExtra"),
-    .target(name: "AtCoderAdditionals"),
-    .target(name: "AtCoderLectures"),
+    .target(
+      name: "AtCoderAdditionals",
+      dependencies: [
+        .product(name: "Algorithms", package: "swift-algorithms"),
+      ]
+    ),
+    .target(
+      name: "AtCoderLectures",
+      dependencies: [
+        .product(name: "AtCoder", package: "swift-ac-library"),
+      ]
+    ),
     .target(
       name: "AtCoderKit",
       dependencies: [
@@ -69,7 +79,12 @@ let package = Package(
     ),
     .testTarget(
       name: "AtCoderAdditionalsTests",
-      dependencies: ["AtCoderAdditionals"]
+      dependencies: [
+        "AtCoderAdditionals",
+        .product(name: "AtCoder", package: "swift-ac-library"),
+        .product(name: "BigNum", package: "swift-bignum"),
+        .product(name: "Miscellaneous", package: "swift-ac-miscellaneous"),
+      ]
     ),
     .testTarget(
       name: "IOUtilExtraTests",
@@ -92,7 +107,7 @@ let package = Package(
     ),
     .testTarget(
       name: "AtCoderLecturesTests",
-      dependencies: ["AtCoderKit"],
+      dependencies: ["AtCoderKit", "AtCoderLectures"],
       exclude: ["README.md"]
     ),
     .testTarget(

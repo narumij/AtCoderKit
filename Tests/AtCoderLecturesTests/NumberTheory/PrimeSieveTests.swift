@@ -1,3 +1,4 @@
+@testable import AtCoderLectures
 import XCTest
 
 final class PrimeSieveTests: XCTestCase {
