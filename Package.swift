@@ -67,7 +67,7 @@ let package = Package(
     ),
     .target(
       name: "CheatCoder",
-      dependencies: ["AtCoderKit"]
+      dependencies: ["AtCoderKit", "AtCoderAdditionals"]
     ),
     .target(
       name: "CheatCoderKit",
