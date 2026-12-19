@@ -13,7 +13,6 @@ let package = Package(
     .package(url: "https://github.com/narumij/swift-ac-miscellaneous", branch: "main"),
     .package(url: "https://github.com/narumij/swift-ac-collections", branch: "main"),
     .package(url: "https://github.com/narumij/swift-ac-library", branch: "main"),
-    .package(url: "https://github.com/attaswift/BigInt", from: "5.7.0"),
     .package(url: "https://github.com/narumij/swift-bignum", branch: "main"),
     .package(url: "https://github.com/apple/swift-collections", from: "1.6.0"),
     .package(url: "https://github.com/apple/swift-algorithms", from: "1.2.1"),
@@ -22,14 +21,6 @@ let package = Package(
   targets: [
     .target(name: "Power"),
     .target(name: "Multiply"),
-    .target(
-      name: "BigIntExtra",
-      dependencies: [
-        "Power",
-        .product(name: "AcFoundation", package: "swift-ac-foundation"),
-        .product(name: "BigInt", package: "BigInt"),
-      ]
-    ),
     .target(
       name: "BigNumExtra",
       dependencies: [
@@ -62,7 +53,6 @@ let package = Package(
         .product(name: "AcFoundation", package: "swift-ac-foundation"),
         .product(name: "AcCollections", package: "swift-ac-collections"),
         .product(name: "AtCoder", package: "swift-ac-library"),
-        .product(name: "BigInt", package: "BigInt"),
         .product(name: "BigNum", package: "swift-bignum"),
         .product(name: "Collections", package: "swift-collections"),
         .product(name: "Algorithms", package: "swift-algorithms"),
@@ -92,14 +82,6 @@ let package = Package(
       name: "IOExtraTests",
       dependencies: [
         "IOExtra",
-        .product(name: "TestingUtil", package: "swift-ac-foundation"),
-      ]
-    ),
-    .testTarget(
-      name: "BigIntExtraTests",
-      dependencies: [
-        "BigIntExtra",
-        .product(name: "BigInt", package: "BigInt"),
         .product(name: "TestingUtil", package: "swift-ac-foundation"),
       ]
     ),
