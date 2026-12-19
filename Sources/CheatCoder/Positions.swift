@@ -45,6 +45,7 @@ extension Collection where Element: Hashable {
 }
 
 extension Collection where Element: Comparable & Hashable {
+  // AlgorithmsExtra への移管候補。
   /// Returns the zero-based rank of each element in the original order.
   ///
   /// Each rank counts the distinct values smaller than that element.

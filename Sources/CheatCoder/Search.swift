@@ -32,6 +32,7 @@ extension Collection {
 }
 
 extension Sequence where Element: Comparable {
+  // AlgorithmsExtra への移管候補。
   /// 狭義の最長増加部分列の長さ。partitioningIndex で x 以上の最初の末尾候補を置き換える。
   ///
   ///     [3, 1, 2, 2, 4].lisLength()  // 3

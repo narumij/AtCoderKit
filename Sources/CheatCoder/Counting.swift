@@ -24,6 +24,7 @@ extension Sequence where Element: Equatable {
 }
 
 extension Sequence where Element: Hashable {
+  // AlgorithmsExtra への移管候補。
   /// Returns a dictionary mapping each distinct element to its occurrence count.
   ///
   /// Counts elements in one pass without storing a separate array for each key.

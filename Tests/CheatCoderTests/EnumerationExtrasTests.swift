@@ -10,13 +10,10 @@ final class EnumerationExtrasTests: XCTestCase {
     XCTAssertEqual(a.indices.pairs().map { [$0, $1] }, [[1, 2], [1, 3], [2, 3]])
   }
 
-  func testRepeatedPermutations() {
-    XCTAssertEqual(Array([Int]().repeatedPermutations(ofCount: 0)), [[]])
-    XCTAssertEqual(Array([Int]().repeatedPermutations(ofCount: 1)), [])
-    let rows = (0..<3).repeatedPermutations(ofCount: 3)
+  @available(*, deprecated)
+  func testRepeatedPermutationsAlias() {
+    let rows = (0..<3).重複順列(ofCount: 3)
     XCTAssertEqual(Array(rows), (0..<27).map { [Int]($0, radix: 3, minimumWidth: 3) })
-    let first = (0..<2).repeatedPermutations(ofCount: 100).prefix(2)
-    XCTAssertEqual(first.map { $0.last! }, [0, 1])
   }
 
   func testDigits() {

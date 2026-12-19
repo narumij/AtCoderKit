@@ -1,6 +1,7 @@
 import Algorithms
 
 extension Collection where Element: Equatable {
+  // AlgorithmsExtra への移管候補。
   /// Returns the value and length of each maximal run of equal elements, in order.
   ///
   /// The same value can appear in several runs. An empty collection yields no runs.
