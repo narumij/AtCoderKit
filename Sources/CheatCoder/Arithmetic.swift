@@ -1,6 +1,7 @@
 import AtCoder
 import CxxMath
 import Recipes
+import AtCoderAdditionals
 
 // 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 // ceil・floor・mod は Miscellaneous、gcd・lcm は AcFoundation、pow_mod は ACL にある。
@@ -35,7 +36,9 @@ extension Sequence where Element: Swift.Numeric {
 ///     ceil(-7, 2)  // -3
 @available(*, deprecated, renamed: "ceil(_:_:)")
 func 切り上げ除算(_ n: Int, _ d: Int) -> Int {
-  ceil(n, d)
+//  ceil(n, d)
+  n.ceil(d)
+  // TODO: 関数からextensionに変更
 }
 
 /// 切り捨て除算。Swift の / は 0 へ丸めるので、負の数では結果が違う。Miscellaneous の floor(_:_:)。
@@ -43,7 +46,9 @@ func 切り上げ除算(_ n: Int, _ d: Int) -> Int {
 ///     floor(-7, 2)  // -4（-7 / 2 は -3）
 @available(*, deprecated, renamed: "floor(_:_:)")
 func 切り捨て除算(_ n: Int, _ d: Int) -> Int {
-  floor(n, d)
+//  floor(n, d)
+  n.floor(d)
+  // TODO: 関数からextensionに変更
 }
 
 /// 非負の剰余。Swift の % は左辺の符号を引き継ぐ。Miscellaneous の mod(_:_:) は 0..<d に収める。
@@ -51,7 +56,9 @@ func 切り捨て除算(_ n: Int, _ d: Int) -> Int {
 ///     mod(-7, 3)  // 2（-7 % 3 は -1）
 @available(*, deprecated, renamed: "mod(_:_:)")
 func 非負の剰余(_ n: Int, _ d: Int) -> Int {
-  mod(n, d)
+//  mod(n, d)
+  n.mod(d)
+  // TODO: 関数からextensionに変更
 }
 
 /// 最大公約数。AcFoundation の gcd(_:_:)。
