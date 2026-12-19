@@ -112,10 +112,6 @@ let package = Package(
       ]
     ),
     .testTarget(
-      name: "ExperimentalTests",
-      dependencies: ["AtCoderKit"]
-    ),
-    .testTarget(
       name: "AtCoderLecturesTests",
       dependencies: ["AtCoderKit", "AtCoderLectures"],
       exclude: ["README.md"]
