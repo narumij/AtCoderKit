@@ -36,6 +36,7 @@ let package = Package(
         .product(name: "Algorithms", package: "swift-algorithms"),
       ]
     ),
+    .target(name: "SwiftGrid"),
     .target(name: "SwiftCheat"),
     .target(
       name: "AtCoderAdditionals",
@@ -96,6 +97,10 @@ let package = Package(
     .testTarget(
       name: "SwiftExtraTests",
       dependencies: ["SwiftExtra"]
+    ),
+    .testTarget(
+      name: "SwiftGridTests",
+      dependencies: ["SwiftGrid"]
     ),
     .testTarget(
       name: "IOUtilExtraTests",
