@@ -29,29 +29,31 @@ extension Sequence where Element: Swift.Numeric {
   }
 }
 
-/// 切り上げ除算。負の数でも数直線上で上へ丸める。除数は正の整数。
-///
-///     7.ceil(2)   // 4
-///     (-7).ceil(2)  // -3
-@available(*, deprecated, renamed: "Int.ceil(self:_:)")
-func 切り上げ除算(_ n: Int, _ d: Int) -> Int {
-  n.ceil(d)
-}
+extension BinaryInteger {
+  /// 切り上げ除算。正の整数で割り、商を正の無限大側に丸める。
+  ///
+  ///     7.切り上げ除算(2)     // 4
+  ///     (-7).切り上げ除算(2)  // -3
+  @available(*, deprecated, renamed: "ceil(_:)")
+  func 切り上げ除算(_ d: Self) -> Self {
+    self.ceil(d)
+  }
 
-/// 切り捨て除算。Swift の / は 0 へ丸めるので、負の数では結果が違う。除数は正の整数。
-///
-///     (-7).floor(2)  // -4（-7 / 2 は -3）
-@available(*, deprecated, renamed: "Int.floor(self:_:)")
-func 切り捨て除算(_ n: Int, _ d: Int) -> Int {
-  n.floor(d)
-}
+  /// 切り捨て除算。正の整数で割り、商を負の無限大側に丸める。
+  ///
+  ///     (-7).切り捨て除算(2)  // -4（-7 / 2 は -3）
+  @available(*, deprecated, renamed: "floor(_:)")
+  func 切り捨て除算(_ d: Self) -> Self {
+    self.floor(d)
+  }
 
-/// 非負の剰余。Swift の % は左辺の符号を引き継ぐ。正の除数 d に対し、結果は 0..<d に収まる。
-///
-///     (-7).mod(3)  // 2（-7 % 3 は -1）
-@available(*, deprecated, renamed: "Int.mod(self:_:)")
-func 非負の剰余(_ n: Int, _ d: Int) -> Int {
-  n.mod(d)
+  /// 正の整数 d で割った余りを 0..<d の範囲で返す。
+  ///
+  ///     (-7).非負の剰余(3)  // 2（-7 % 3 は -1）
+  @available(*, deprecated, renamed: "mod(_:)")
+  func 非負の剰余(_ d: Self) -> Self {
+    self.mod(d)
+  }
 }
 
 /// 最大公約数。AcFoundation の gcd(_:_:)。

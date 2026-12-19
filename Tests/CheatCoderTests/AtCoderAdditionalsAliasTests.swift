@@ -20,9 +20,12 @@ final class AtCoderAdditionalsAliasTests: XCTestCase {
 
   @available(*, deprecated)
   func testDivisionAliases() {
-    XCTAssertEqual(切り上げ除算(-7, 2), (-7).ceil(2))
-    XCTAssertEqual(切り捨て除算(-7, 2), (-7).floor(2))
-    XCTAssertEqual(非負の剰余(-7, 3), (-7).mod(3))
+    XCTAssertEqual((-7).切り上げ除算(2), (-7).ceil(2))
+    XCTAssertEqual((-7).切り捨て除算(2), (-7).floor(2))
+    XCTAssertEqual((-7).非負の剰余(3), (-7).mod(3))
+    XCTAssertEqual(UInt64(7).切り上げ除算(2), 4)
+    XCTAssertEqual(Int32(-7).切り捨て除算(2), -4)
+    XCTAssertEqual(Int8(-7).非負の剰余(3), 2)
   }
 
   @available(*, deprecated)
