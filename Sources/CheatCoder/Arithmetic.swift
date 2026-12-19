@@ -1,10 +1,9 @@
 import AtCoder
 import CxxMath
-import Recipes
 import AtCoderAdditionals
 
 // 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
-// ceil・floor・mod は Miscellaneous、gcd・lcm は AcFoundation、pow_mod は ACL にある。
+// ceil・floor・mod は AtCoderAdditionals、gcd・lcm は AcFoundation、pow_mod は ACL にある。
 
 extension Sequence where Element: AdditiveArithmetic {
   /// 総和。標準の reduce に初期値 0 と + を渡す。空なら 0。
@@ -30,35 +29,29 @@ extension Sequence where Element: Swift.Numeric {
   }
 }
 
-/// 切り上げ除算。負の数でも数直線上で上へ丸める。Miscellaneous の ceil(_:_:)。
+/// 切り上げ除算。負の数でも数直線上で上へ丸める。除数は正の整数。
 ///
-///     ceil(7, 2)   // 4
-///     ceil(-7, 2)  // -3
-@available(*, deprecated, renamed: "ceil(_:_:)")
+///     7.ceil(2)   // 4
+///     (-7).ceil(2)  // -3
+@available(*, deprecated, renamed: "Int.ceil(self:_:)")
 func 切り上げ除算(_ n: Int, _ d: Int) -> Int {
-//  ceil(n, d)
   n.ceil(d)
-  // TODO: 関数からextensionに変更
 }
 
-/// 切り捨て除算。Swift の / は 0 へ丸めるので、負の数では結果が違う。Miscellaneous の floor(_:_:)。
+/// 切り捨て除算。Swift の / は 0 へ丸めるので、負の数では結果が違う。除数は正の整数。
 ///
-///     floor(-7, 2)  // -4（-7 / 2 は -3）
-@available(*, deprecated, renamed: "floor(_:_:)")
+///     (-7).floor(2)  // -4（-7 / 2 は -3）
+@available(*, deprecated, renamed: "Int.floor(self:_:)")
 func 切り捨て除算(_ n: Int, _ d: Int) -> Int {
-//  floor(n, d)
   n.floor(d)
-  // TODO: 関数からextensionに変更
 }
 
-/// 非負の剰余。Swift の % は左辺の符号を引き継ぐ。Miscellaneous の mod(_:_:) は 0..<d に収める。
+/// 非負の剰余。Swift の % は左辺の符号を引き継ぐ。正の除数 d に対し、結果は 0..<d に収まる。
 ///
-///     mod(-7, 3)  // 2（-7 % 3 は -1）
-@available(*, deprecated, renamed: "mod(_:_:)")
+///     (-7).mod(3)  // 2（-7 % 3 は -1）
+@available(*, deprecated, renamed: "Int.mod(self:_:)")
 func 非負の剰余(_ n: Int, _ d: Int) -> Int {
-//  mod(n, d)
   n.mod(d)
-  // TODO: 関数からextensionに変更
 }
 
 /// 最大公約数。AcFoundation の gcd(_:_:)。

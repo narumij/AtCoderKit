@@ -1,21 +1,9 @@
 import Algorithms
-import Recipes
+import AtCoderAdditionals
 
 // 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 
 extension Sequence where Element: AdditiveArithmetic {
-  /// Returns the sums of all prefixes, starting with zero for the empty prefix.
-  ///
-  /// The result has one more element than the input. Entry `i` is the sum of
-  /// the first `i` elements, even when the input is a slice.
-  ///
-  ///     [3, 1, 4].prefixSum()  // [0, 3, 4, 8]
-  ///
-  /// - Complexity: O(n) additions for n elements.
-  func prefixSum() -> [Element] {
-    reductions(.zero, +)
-  }
-
   /// 累積和を作り、区間の和を両端の差で求める。
   ///
   /// 先頭の 0 は空区間の和。先頭から数えて l..<r の和は `s[r] - s[l]`。
@@ -104,25 +92,23 @@ extension Array where Element == Int {
 }
 
 /// 2 次元累積和。各軸の先頭に 0 の境界を置く。空でない長方形の配列を渡す。
-/// Swift Algorithms では各軸に reductions を適用する。ここでは AtCoderKit の prefixSum に渡す。
 ///
-///     prefixSum([[1, 2], [3, 4]])[2][2]  // 10
-@available(*, deprecated, renamed: "prefixSum(_:)")
+///     [[1, 2], [3, 4]].prefixSum()[2][2]  // 10
+@available(*, deprecated, renamed: "Array.prefixSum(self:)")
 func 二次元累積和<T: AdditiveArithmetic & ExpressibleByIntegerLiteral>(
   _ a: [[T]]
 ) -> [[T]] {
-  prefixSum(a)
+  a.prefixSum()
 }
 
 /// 3 次元累積和。各軸の先頭に 0 の境界を置く。少なくとも 1 面 1 行ある直方体の配列を渡す。
-/// Swift Algorithms では各軸に reductions を適用する。ここでは AtCoderKit の prefixSum に渡す。
 ///
-///     prefixSum([[[1, 2]], [[3, 4]]])[2][1][2]  // 10
-@available(*, deprecated, renamed: "prefixSum(_:)")
+///     [[[1, 2]], [[3, 4]]].prefixSum()[2][1][2]  // 10
+@available(*, deprecated, renamed: "Array.prefixSum(self:)")
 func 三次元累積和<T: AdditiveArithmetic & ExpressibleByIntegerLiteral>(
   _ a: [[[T]]]
 ) -> [[[T]]] {
-  prefixSum(a)
+  a.prefixSum()
 }
 
 #if false

@@ -1,3 +1,4 @@
+import AtCoderAdditionals
 @testable import CheatCoder
 import AtCoderKit
 import XCTest
@@ -5,12 +6,12 @@ import XCTest
 final class ArithmeticTests: XCTestCase {
 
   func test_divisionHelpersRoundOnTheNumberLine() {
-    XCTAssertEqual(ceil(7, 2), 4)
-    XCTAssertEqual(ceil(-7, 2), -3)
-    XCTAssertEqual(ceil(6, 2), 3)
-    XCTAssertEqual(floor(-7, 2), -4)
+    XCTAssertEqual(7.ceil(2), 4)
+    XCTAssertEqual((-7).ceil(2), -3)
+    XCTAssertEqual(6.ceil(2), 3)
+    XCTAssertEqual((-7).floor(2), -4)
     XCTAssertEqual(-7 / 2, -3)
-    XCTAssertEqual(mod(-7, 3), 2)
+    XCTAssertEqual((-7).mod(3), 2)
     XCTAssertEqual(-7 % 3, -1)
   }
 
