@@ -1,3 +1,4 @@
+@testable import AtCoderAdditionals
 import XCTest
 
 final class RollingHashTests: XCTestCase {
