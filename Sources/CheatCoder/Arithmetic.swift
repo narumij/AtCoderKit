@@ -190,6 +190,14 @@ extension FixedWidthInteger {
   }
 }
 
+extension Int {
+  /// 素数なら true を返す。負の数、0、1 は false。
+  ///
+  ///     97.素数判定  // true
+  @available(*, deprecated, renamed: "isPrime")
+  var 素数判定: Bool { isPrime }
+}
+
 /// 素数列挙。エラトステネスの篩で n 以下の素数を昇順に返す。
 /// p より小さい素因数の倍数は消してあるので、p² から消す。
 ///

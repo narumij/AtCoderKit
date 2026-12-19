@@ -96,6 +96,7 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
+| `ローリングハッシュ(s.utf8)` | `RollingHash(s.utf8)` | [連続部分列のハッシュ](../../Sources/AtCoderAdditionals/RollingHash.swift)をバイト単位の範囲で求める |
 | `a.連番付き列挙()` | `a.enumerated()` | スライスでも0から数える |
 | `a.添字付き列挙()` | `a.indexed()` | 元の添字で要素を参照する |
 | `a.隣接ペア()` | `a.adjacentPairs()` | 隣り合う2要素を組にする |
@@ -186,6 +187,7 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 | `繰り返し二乗法(x, n, m)` | `pow_mod(x, n, m)` | xのn乗をmで割った余り |
 | `n.約数列挙()` | `n.divisors()` | 約数を昇順で返す |
 | `n.素因数分解()` | `n.primeFactors()` | 素因数と指数の組 |
+| `n.素数判定` | `n.isPrime` | [素数かを判定する](../../Sources/AtCoderAdditionals/Primes.swift)。1以下は false |
 | `素数列挙(upTo: n)` | `primes(upTo: n)` | n以下の素数を列挙する |
 | `n.整数平方根()` | `n.integerSquareRoot()` | 平方根の整数部分 |
 | `n.桁和()` | `n.digitSum()` | 十進表記の各桁の和 |
@@ -205,8 +207,6 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 | 補完名 | 実装先 |
 |---|---|
 | `二項係数()` | [Binomial.swift](../ExperimentalTests/Binomial.swift) |
-| `素数判定()` | [Primes.swift](../ExperimentalTests/Primes.swift) |
-| `ローリングハッシュ()` | [RollingHash.swift](../ExperimentalTests/RollingHash.swift) |
 | `ダイクストラ法()` | [Dijkstra.swift](../ExperimentalTests/Dijkstra.swift) |
 | `クラスカル法()` | [Kruskal.swift](../ExperimentalTests/Kruskal.swift) |
 

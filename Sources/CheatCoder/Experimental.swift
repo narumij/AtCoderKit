@@ -11,25 +11,6 @@ func 二項係数() -> Never {
   fatalError("Tests/ExperimentalTests/Binomial.swift")
 }
 
-/// 素数判定。負の数は false（鉄則 A26）。素因数分解は `primeFactorization()`。
-/// 置き場所: Tests/ExperimentalTests/Primes.swift
-///
-///     97.isPrime  // true
-@available(*, deprecated, message: "isPrime")
-func 素数判定() -> Never {
-  fatalError("Tests/ExperimentalTests/Primes.swift")
-}
-
-/// ローリングハッシュ。部分文字列のハッシュを O(1) で比べる（鉄則 A56・B56）。
-/// 置き場所: Tests/ExperimentalTests/RollingHash.swift
-///
-///     let hash = RollingHash(s.utf8)
-///     hash[a..<b] == hash[c..<d]
-@available(*, deprecated, message: "RollingHash(_:)")
-func ローリングハッシュ() -> Never {
-  fatalError("Tests/ExperimentalTests/RollingHash.swift")
-}
-
 /// ダイクストラ法。頂点 0..<count の最短距離。visit で辺をたどり relax に渡す（鉄則 A64・B64）。
 /// 置き場所: Tests/ExperimentalTests/Dijkstra.swift
 ///
