@@ -28,7 +28,6 @@
 | 2 次元・3 次元累積和 | `reductions` と `zip` | 行や面を丸ごと累積する（転置不要） | [鉄則 A08](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_h) 長方形、[ABC366 D](https://atcoder.jp/contests/abc366/tasks/abc366_d) 直方体 |
 | 累積 XOR | `a.reductions(0, ^)` | 区間の両端の累積値を XOR する | [ABC365 E](https://atcoder.jp/contests/abc365/tasks/abc365_e) 各ビットで累積 XOR の 0 と 1 を数える |
 | 累積最大値 | `a.reductions(Int.min, max)` | 初期値を含めなければ `a.reductions(max)` | [鉄則 A10](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_j) 工事区間の左右、[ABC182 D](https://atcoder.jp/contests/abc182/tasks/abc182_d) 累積和の最大値 |
-| しゃくとり法 | `a.indices.lazy.reductions(a.startIndex) { e, l in … }` | 右端を前の位置から伸ばして次の左端へ引き継ぐ | [鉄則 A13](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_m) 差が K 以下の組 |
 | ダブリング | `(1..<30).reductions(next) { p, _ in p.map { p[$0] } }` | 1 回の移動先から 2、4、8、… 回の移動先を作る | [鉄則 A57](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_be) Y 日後の穴 |
 
 ### partitioningIndex（二分探索）
@@ -178,21 +177,6 @@ let maxima = a.reductions(max)  // [3, 3, 3, 3, 3, 3]
 ```
 
 初期値ありなら空入力でも初期値が一つ残る。初期値なしなら先頭要素から始まり、空入力では空。前処理 O(n)、区間和・区間 XOR は O(1)。累積最大値から両端の差で区間最大値は求められない。
-
-## しゃくとり法
-
-```swift
-let k = 6
-let ends = a.indices.lazy.reductions(a.startIndex) { e, l in
-    (max(e, l)..<a.endIndex).first { sum[$0 + 1] - sum[l] > k } ?? a.endIndex
-}
-let pairs = zip(a.indices, ends.dropFirst()).reduce(0) { $0 + $1.1 - $1.0 }
-// pairs == 12（和が 6 以下の空でない区間の数）
-```
-
-左端 l ごとに、区間 [l, e) の和が k を超える最初の e を探す。要素が非負なら l を進めても e は戻らないので、前の左端の e から `first(where:)` で伸ばし、`reductions` で次の左端へ引き継ぐ。`sum` は上の累積和。
-
-右端は全体で n 回しか進まないので O(n)。`lazy` を付けると右端の列を配列に作らず、累積和以外の追加領域は O(1)。初期値は位置なので `a.startIndex` と書く。`reductions` は初期値も返すので、各左端の右端は `dropFirst()` の後に並ぶ。
 
 ## 2 次元・3 次元累積和
 
