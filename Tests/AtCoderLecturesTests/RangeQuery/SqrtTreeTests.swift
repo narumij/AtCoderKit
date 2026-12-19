@@ -3,16 +3,16 @@ import XCTest
 
 final class SqrtTreeTests: XCTestCase {
 
-  private enum Concat: SqrtTreeOperator {
+  private enum Concat: RangeQueryOperator {
     static func op(_ x: String, _ y: String) -> String { x + y }
   }
 
-  private enum Sum: SqrtTreeOperator {
+  private enum Sum: RangeQueryOperator {
     static func op(_ x: Int, _ y: Int) -> Int { x + y }
   }
 
   /// 一次関数の合成。可換でもべき等でもない。op(f, g) は「f の後に g」
-  private enum Affine: SqrtTreeOperator {
+  private enum Affine: RangeQueryOperator {
     static let mod = 998_244_353
     static func op(_ f: (a: Int, b: Int), _ g: (a: Int, b: Int)) -> (a: Int, b: Int) {
       (g.a * f.a % mod, (g.a * f.b + g.b) % mod)
@@ -110,6 +110,6 @@ private final class SqrtTag {
   deinit { tracker.alive -= 1 }
 }
 
-private enum SqrtKeepLeft: SqrtTreeOperator {
+private enum SqrtKeepLeft: RangeQueryOperator {
   static func op(_ x: SqrtTag, _ y: SqrtTag) -> SqrtTag { x }
 }

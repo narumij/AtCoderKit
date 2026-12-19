@@ -3,11 +3,11 @@ import XCTest
 
 final class DisjointSparseTableTests: XCTestCase {
 
-  private enum Concat: DisjointSparseTableOperator {
+  private enum Concat: RangeQueryOperator {
     static func op(_ x: String, _ y: String) -> String { x + y }
   }
 
-  private enum Sum: DisjointSparseTableOperator {
+  private enum Sum: RangeQueryOperator {
     static func op(_ x: Int, _ y: Int) -> Int { x + y }
   }
 
@@ -70,6 +70,6 @@ private final class Tag {
   deinit { tracker.alive -= 1 }
 }
 
-private enum KeepLeft: DisjointSparseTableOperator {
+private enum KeepLeft: RangeQueryOperator {
   static func op(_ x: Tag, _ y: Tag) -> Tag { x }
 }

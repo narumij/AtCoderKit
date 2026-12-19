@@ -3,11 +3,11 @@ import XCTest
 
 final class SparseTableTests: XCTestCase {
 
-  private enum Min: SparseTableOperator {
+  private enum Min: RangeQueryOperator {
     static func op(_ x: Int, _ y: Int) -> Int { Swift.min(x, y) }
   }
 
-  private enum GCD: SparseTableOperator {
+  private enum GCD: RangeQueryOperator {
     static func op(_ x: Int, _ y: Int) -> Int {
       var (a, b) = (x, y)
       while b != 0 { (a, b) = (b, a % b) }
@@ -16,12 +16,22 @@ final class SparseTableTests: XCTestCase {
   }
 
   /// 最初に現れた最小値の位置。可換でない演算として、どちらの引数を返すかで順序を確かめる。
-  private enum LeftmostMin: SparseTableOperator {
+  private enum LeftmostMin: RangeQueryOperator {
     static func op(_ x: (value: Int, index: Int), _ y: (value: Int, index: Int)) -> (
       value: Int, index: Int
     ) {
       y.value < x.value ? y : x
     }
+  }
+
+  func test_sameOperatorAcrossRangeQueries() {
+    let values = [0, 5, 2, 7, 1]
+    let sparse = SparseTable<Min>(values)
+    let disjoint = DisjointSparseTable<Min>(values)
+    let sqrtTree = SqrtTree<Min>(values)
+    XCTAssertEqual(sparse.prod(1, 4), 2)
+    XCTAssertEqual(disjoint.prod(1, 4), 2)
+    XCTAssertEqual(sqrtTree.prod(1, 4), 2)
   }
 
   func test_minAgainstSliceForAllRanges() {
@@ -96,6 +106,6 @@ private final class Box {
   deinit { tracker.alive -= 1 }
 }
 
-private enum BoxMin: SparseTableOperator {
+private enum BoxMin: RangeQueryOperator {
   static func op(_ x: Box, _ y: Box) -> Box { y.value < x.value ? y : x }
 }

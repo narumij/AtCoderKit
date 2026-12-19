@@ -17,18 +17,10 @@
 // - 講座の table は K × N。ここでは A を先頭の行に足した (K + 1) × N を 1 回の確保に並べる。
 //   どの行も N 個すべて埋まるので、解放は deinitialize と deallocate の 1 回ずつで済む。
 
-/// Disjoint Sparse Table が使う演算。
-///
-/// `op` は結合的であること。べき等や可換である必要はなく、単位元も使わない。
-public protocol DisjointSparseTableOperator {
-  associatedtype S
-  static func op(_ x: S, _ y: S) -> S
-}
-
 /// 更新のない列 A の区間積を、前計算 O(N log N)、クエリ O(1) で求める。
 ///
 /// 区間は半開区間 [L, R)。区間どうしを重ねずに結合するので、和や文字列の連結にも使える。
-public struct DisjointSparseTable<O: DisjointSparseTableOperator>: ~Copyable {
+public struct DisjointSparseTable<O: RangeQueryOperator>: ~Copyable {
   public typealias S = O.S
 
   /// 元の列の長さ N。

@@ -28,18 +28,10 @@
 // - A と、各段の Prefix、Suffix、Between をすべて 1 回の確保に並べる。全部の場所を埋めるので、
 //   解放は deinitialize と deallocate の 1 回ずつで済む。段の情報（K1 と先頭位置）と levelOfBit は整数の表。
 
-/// Sqrt Tree が使う演算。
-///
-/// `op` は結合的であること。べき等や可換である必要はなく、単位元も使わない。
-public protocol SqrtTreeOperator {
-  associatedtype S
-  static func op(_ x: S, _ y: S) -> S
-}
-
 /// 更新のない列 A の区間積を、前計算 O(N log log N)、クエリ O(1)（演算 2 回）で求める。
 ///
 /// 区間は半開区間 [L, R)。
-public struct SqrtTree<O: SqrtTreeOperator>: ~Copyable {
+public struct SqrtTree<O: RangeQueryOperator>: ~Copyable {
   public typealias S = O.S
 
   /// 元の列の長さ N。

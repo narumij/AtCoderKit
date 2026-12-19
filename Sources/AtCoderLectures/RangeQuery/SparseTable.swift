@@ -15,19 +15,13 @@
 //     Σ_{j<k} (N - 2^j + 1) = k(N + 1) - (2^k - 1)
 // - 確保した領域は端から端まで初期化済みなので、解放は deinitialize と deallocate の 1 回ずつで済む。
 
-/// スパーステーブルが使う演算（講座 §5.1 の「べき等モノイド」）。
-///
-/// `op` は結合的で、べき等（op(x, x) == x）であること。可換である必要はない。
-/// 例: min、max、gcd、ビット積、ビット和。和や積はべき等でないので使えない。
-public protocol SparseTableOperator {
-  associatedtype S
-  static func op(_ x: S, _ y: S) -> S
-}
-
 /// 更新のない列 A の区間積を、前計算 O(N log N)、クエリ O(1) で求める。
 ///
 /// 区間は半開区間 [L, R)。
-public struct SparseTable<O: SparseTableOperator>: ~Copyable {
+///
+/// 2 区間が重なるため、`op` は結合則に加えてべき等性（`op(x, x) == x`）を満たすこと。
+/// min、max、gcd、ビット積、ビット和に使える。和や積には使えない。
+public struct SparseTable<O: RangeQueryOperator>: ~Copyable {
   public typealias S = O.S
 
   /// 元の列の長さ N。
