@@ -4,6 +4,7 @@ import XCTest
 @testable import AtCoderLectures
 
 final class TwoSATTests: XCTestCase {
+  // 節から解く場合は下の ACL 版を使う。含意グラフが既にあれば、rows の構築を省いて成分番号を求める。
   // 2i は ¬xᵢ、2i+1 は xᵢ。下位ビットの反転で否定を表す。
   private func solve(_ n: Int, _ clauses: [(Int, Int)]) -> [Bool]? {
     var rows = [[Int]](repeating: [], count: 2 * n)
