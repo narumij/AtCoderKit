@@ -243,3 +243,29 @@ func solve(_ ranges: [ClosedRange<Int>]) -> [Int]? {
 | [ABC362 C](https://atcoder.jp/contests/abc362/tasks/abc362_c) | 配り切れていない量 | 最後の残量と各区間の値 | `transduce` |
 
 ABC240 D でスタックの履歴まで保存すると、更新時に配列のコピーが発生しうる。残数だけを出力すれば、スタックは一つで済む。[問題別の検算](../Tests/ExperimentalTests/StateOutputSurveyTests.swift)
+
+### 途中で失敗が確定する場合
+
+[AGC032 A](https://atcoder.jp/contests/agc032/tasks/agc032_a) では、完成した配列から挿入手順を逆にたどる。位置と値が一致する要素を右から一つずつ取り除き、取り除いた値を記録する。途中で該当する要素がなくなれば、それまでの記録も使えない。
+
+```swift
+func restore(_ target: [Int]) -> [Int]? {
+  let undo = target.indices.compactTransduce(target) { a, _ -> Int? in
+    guard let i = a.indices.last(where: { a[$0] == $0 + 1 }) else { return nil }
+    return a.remove(at: i)
+  }
+  return undo.map { Array($0.outputs.reversed()) }
+}
+```
+
+例えば [1, 2] で 1 を先に消すと、2 が先頭に移って消せなくなる。位置と値が一致する要素は、その左を一度でも消すと位置が値より小さくなり、二度と一致しない。したがって、最後まで消せる手順では、最初の一手に右端の一致を選ぶ必要がある。残った配列でも同じ判断を繰り返す。時間計算量は O(n²)。
+
+| 問題 | 打ち切る条件 | 操作 |
+|---|---|---|
+| [ABC265 B](https://atcoder.jp/contests/abc265/tasks/abc265_b) | 到着時のボーナスを足す前に残り時間が 0 以下になる | `compactReduce` |
+| [ABC400 B](https://atcoder.jp/contests/abc400/tasks/abc400_b) | 部分和が上限を超える。後続の項はすべて正 | `compactReduce` |
+| [ABC379 C](https://atcoder.jp/contests/abc379/tasks/abc379_c) | 左側の石が足りない。右の石は左に戻せない | `compactReduce` |
+| [AGC032 A](https://atcoder.jp/contests/agc032/tasks/agc032_a) | 削除できる位置がない。成功時には削除の履歴も必要 | `compactTransduce` |
+| [ARC089 C](https://atcoder.jp/contests/arc089/tasks/arc089_a) | 隣り合う予定の間で距離か偶奇の条件を満たさない | `adjacentPairs().allSatisfy` |
+
+[検算コード](../Tests/ExperimentalTests/FailureSurveyTests.swift)。ABC379 C では最後に総数も確認する。例えば途中で石が余っても、右の空きマスに配れるうちは失敗と判定できない。
