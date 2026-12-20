@@ -61,7 +61,7 @@ print(path)  // [0, 1, 2, 4]
 
 どちらの列でも、一歩進む処理は同じで、登録には `advance`、検索には添字を使う。
 `abc` だけを登録しても `ab` の終点は存在する。語として登録されたかを知るには、そのノードで終わった語の数を別に記録する。
-[経路のテスト](../Tests/AlgorithmsAdvanceTests/TriePathsTests.swift)では、同じ操作を `Trie` と `BinaryTrie` で確かめている。
+[Trie のテスト](../Tests/AlgorithmsAdvanceTests/TrieTests.swift)と [BinaryTrie のテスト](../Tests/AlgorithmsAdvanceTests/BinaryTrieTests.swift)で、空の列や途中で辺が欠ける場合の挙動を確かめている。
 
 ### 問題を解くときに覚えること
 
@@ -119,7 +119,7 @@ print(answer)  // 6
 
 `ab` で終わる 1 語に、子の `abc` と `abd` の各 1 語を足すと、`ab` を接頭辞に持つ語は 3 語になる。このうち 2 語を選ぶ方法は 3 通り。`a` でも 3 通りなので合計は 6 になる。
 
-登録後の集計は各辺を一度ずつ見るので、ノード数を V とすると時間計算量は O(V)。この順序は `TrieProtocol` では保証していない。兄弟の辞書順が必要な処理ではキーを別途並べる。
+登録後の集計は各辺を一度ずつ見るので、ノード数を V とすると時間計算量は O(V)。兄弟の辞書順が必要な処理ではキーを別途並べる。
 
 ### 接頭辞ごとの集計とモノイド
 

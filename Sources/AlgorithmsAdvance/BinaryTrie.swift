@@ -1,3 +1,6 @@
+import Algorithms
+import AlgorithmsExtra
+
 /// 0 と 1 だけをキーにする場合の比較用。子がない辺は -1 で表す。
 public struct BinaryTrie {
   public init() {}
@@ -20,6 +23,28 @@ public struct BinaryTrie {
     }
     children.append((-1, -1))
     return child
+  }
+}
+
+extension BinaryTrie {
+  /// 足りない辺を作り、終点だけを返す。空の列なら根（0）を返す。
+  public mutating func ensureNode(_ bits: some Sequence<Int>) -> Int {
+    bits.reduce(0) { advance(from: $0, by: $1) }
+  }
+
+  /// 最初の欠けた辺で nil を返す。終点の存在は語の登録を意味しない。
+  public func node(_ bits: some Sequence<Int>) -> Int? {
+    bits.compactReduce(0) { self[$0, $1] }
+  }
+
+  /// 足りない辺を作り、根から終点までのノード番号を順に返す。
+  public mutating func insertPath(_ bits: some Sequence<Int>) -> [Int] {
+    bits.reductions(0) { advance(from: $0, by: $1) }
+  }
+
+  /// 根から辺をたどり、途中で辺が欠けたら nil を返す。語の終端かどうかは判定しない。
+  public func path(_ bits: some Sequence<Int>) -> [Int]? {
+    bits.compactReductions(0) { self[$0, $1] }
   }
 }
 
