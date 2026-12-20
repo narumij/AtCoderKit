@@ -6,7 +6,7 @@ import XCTest
 final class ContestSurveyTests: XCTestCase {
   func testARC114A() {
     let primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]
-    let products = primes.subsetReductions(1, *)
+    let products = primes.subsetReduce(1, *)
     func solve(_ a: [Int]) -> Int? {
       products.lazy.filter { y in
         a.allSatisfy { x in primes.contains { x % $0 == 0 && y % $0 == 0 } }

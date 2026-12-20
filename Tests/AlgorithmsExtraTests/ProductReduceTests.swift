@@ -1,17 +1,17 @@
 import AlgorithmsExtra
 import XCTest
 
-final class ProductReductionsTests: XCTestCase {
+final class ProductReduceTests: XCTestCase {
   // ABC015 C — 各行から一つ選んで XOR が 0 になるか。
   func test_zeroXor() {
     let rows = [[1, 2], [3, 4], [2, 7]]
-    XCTAssertTrue(rows.productReductions(0, ^).contains(0))
-    XCTAssertFalse([[1], [2]].productReductions(0, ^).contains(0))
+    XCTAssertTrue(rows.productReduce(0, ^).contains(0))
+    XCTAssertFalse([[1], [2]].productReduce(0, ^).contains(0))
   }
 
   func test_orderAndSharedPrefixes() {
     var calls = 0
-    let values = [[1, 2], [3], [4, 5]].productReductions(0) { x, y in
+    let values = [[1, 2], [3], [4, 5]].productReduce(0) { x, y in
       calls += 1
       return x * 10 + y
     }
@@ -20,15 +20,15 @@ final class ProductReductionsTests: XCTestCase {
   }
 
   func test_emptyProductAndEmptyAxis() {
-    XCTAssertEqual(Array([[Int]]().productReductions(1, *)), [1])
-    XCTAssertEqual(Array([[1], [], [2]].productReductions(1, *)), [])
+    XCTAssertEqual(Array([[Int]]().productReduce(1, *)), [1])
+    XCTAssertEqual(Array([[1], [], [2]].productReduce(1, *)), [])
   }
 
   func test_singlePassAndThrowingInputs() {
     let axes = [[1, 2], [3, 4]]
-    XCTAssertEqual(AnyIterator(axes.makeIterator()).productReductions(0, +), [4, 5, 5, 6])
+    XCTAssertEqual(AnyIterator(axes.makeIterator()).productReduce(0, +), [4, 5, 5, 6])
     enum Failure: Error { case stop }
-    XCTAssertThrowsError(try axes.productReductions(0) { _, _ in throw Failure.stop })
+    XCTAssertThrowsError(try axes.productReduce(0) { _, _ in throw Failure.stop })
   }
 
   func test_earlyExitWithFlatReduce() {

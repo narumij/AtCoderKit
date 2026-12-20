@@ -28,7 +28,7 @@ final class SearchMeetingTests: XCTestCase {
   // 部分和の段数は入力長で固定。同じ選択列が各段で一度ずつ合流する。
   func testEveryCutCountsEachChoiceOnce() {
     let weights = [0, 2, 1, 2, 0, 3]
-    let sums = weights.subsetReductions(0, +)
+    let sums = weights.subsetReduce(0, +)
     let forward = Array(weights.frontierReductions(0, unit: 1) { [$0, $0 + $1] })
     for target in -1...9 {
       let expected = sums.filter { $0 == target }.count

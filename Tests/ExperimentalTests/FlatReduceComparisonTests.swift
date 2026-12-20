@@ -39,10 +39,10 @@ final class FlatReduceComparisonTests: XCTestCase {
   }
 
   // ABC015 C — 各行から一つずつ選ぶ。途中状態は選択済みの列を持たず XOR だけでよい。
-  func test_productReductions() {
+  func test_productReduce() {
     let rows = [[1, 2], [3, 4], [2, 7]]
     let values = rows.flatReduce(0) { xor, row in row.lazy.map { xor ^ $0 } }
-    XCTAssertEqual(Array(values), AnyIterator(rows.makeIterator()).productReductions(0, ^))
+    XCTAssertEqual(Array(values), AnyIterator(rows.makeIterator()).productReduce(0, ^))
     XCTAssertTrue(values.contains(0))
   }
 }

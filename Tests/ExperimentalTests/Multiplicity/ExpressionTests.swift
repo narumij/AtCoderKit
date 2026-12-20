@@ -23,7 +23,7 @@ final class ExpressionTests: XCTestCase {
   func testReverseFrontiersProvideBranchCounts() {
     for n in 0...4 {
       for weights in [-1, 0, 2].repeatedPermutations(ofCount: n) {
-        let sums = weights.reversed().subsetReductions(0, +)
+        let sums = weights.reversed().subsetReduce(0, +)
         for target in -n...2 * n {
           let paths = packings(weights, target: target)
           let masks = sums.indices.filter { sums[$0] == target }

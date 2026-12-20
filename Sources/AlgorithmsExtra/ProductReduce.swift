@@ -7,7 +7,7 @@ extension Sequence where Element: Collection {
   /// The outer sequence is consumed at most once. Each prefix contributes
   /// to all of its extensions, so `combine` must preserve earlier results.
   ///
-  ///     [[1, 2], [3, 4]].productReductions(0) { $0 * 10 + $1 } // [13, 14, 23, 24]
+  ///     [[1, 2], [3, 4]].productReduce(0) { $0 * 10 + $1 } // [13, 14, 23, 24]
   ///
   /// - Parameters:
   ///   - initial: The result before selecting any elements.
@@ -17,7 +17,7 @@ extension Sequence where Element: Collection {
   /// - Complexity: One call per nonempty prefix generated. Stores the
   ///   previous and current arrays of partial results during each step.
   @inlinable
-  public func productReductions<Result>(
+  public func productReduce<Result>(
     _ initial: Result,
     _ combine: (Result, Element.Element) throws -> Result
   ) rethrows -> [Result] {
@@ -32,7 +32,7 @@ extension Sequence where Element: Collection {
 
 #if false
 extension Collection where Element: Collection {
-  func productReductions<Result>(
+  func productReduce<Result>(
     _ initial: Result,
     _ combine: @escaping (Result, Element.Element) -> Result
   ) -> some Sequence<Result> {

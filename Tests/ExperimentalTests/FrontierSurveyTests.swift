@@ -71,7 +71,7 @@ final class FrontierSurveyTests: XCTestCase {
   // ARC166 B. 各要素に割り当てる条件の最小公倍数をマスク順に準備する。
   private func makeMultiples(_ a: [Int], _ factors: [Int]) -> Int {
     func gcd(_ x: Int, _ y: Int) -> Int { y == 0 ? x : gcd(y, x % y) }
-    let lcm = factors.subsetReductions(1) { x, y in x / gcd(x, y) * y }
+    let lcm = factors.subsetReduce(1) { x, y in x / gcd(x, y) * y }
     let goal = lcm.count - 1
     let layers = a.frontierReductions([0: 0], merging: min) { done, cost, x in
       lcm.indices.lazy.filter { $0 & done == 0 }.map { mask in
