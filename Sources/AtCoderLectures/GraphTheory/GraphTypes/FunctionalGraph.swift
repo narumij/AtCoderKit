@@ -10,9 +10,6 @@ struct FunctionalGraph {
   /// 一歩進んだ先を返す。
   func successor(of vertex: Int) -> Int { next.successor(of: vertex) }
 
-  /// 非負の指定歩数だけ進んだ先を返す。0 歩なら元の頂点を返す。
-  func successor(of vertex: Int, steps: Int) -> Int { next.successor(of: vertex, steps: steps) }
-
   /// 初めて到達するまでの歩数を返す。到達不能なら nil を返す。
   func distance(from start: Int, to goal: Int) -> Int? {
     let (prefix, cycle) = orbit(from: start)

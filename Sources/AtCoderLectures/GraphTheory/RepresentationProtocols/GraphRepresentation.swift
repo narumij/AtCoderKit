@@ -46,6 +46,7 @@ protocol ParentLookup: GraphRepresentation {
 }
 
 /// 各頂点の遷移先が一つに決まる表現。
+@usableFromInline
 protocol SuccessorLookup: GraphRepresentation {
   /// 一歩進んだ先を返す。
   func successor(of vertex: Int) -> Int

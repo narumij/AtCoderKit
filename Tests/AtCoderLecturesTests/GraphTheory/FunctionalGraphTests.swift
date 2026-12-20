@@ -27,8 +27,31 @@ final class FunctionalGraphTests: XCTestCase {
     }
   }
 
+  // ABC357 E。全始点の到達数を足すと、到達可能な順序対の数になる。
+  func testReachablePairs() {
+    let graph = FunctionalGraph([1, 2, 1, 2, 4])
+    XCTAssertEqual(graph.reachableCounts(), [3, 2, 2, 3, 1])
+    XCTAssertEqual(graph.reachableCounts().reduce(0, +), 11)
+    XCTAssertEqual(SuccessorArray([]).reachableCounts(), [])
+  }
+
+  func testEveryFourVertexFunction() {
+    for code in 0..<256 {
+      let next = (0..<4).map { (code >> (2 * $0)) & 3 }
+      let graph = FunctionalGraph(next)
+      let expected = next.indices.map { start in
+        Set(sequence(first: start) { next[$0] }.prefix(4)).count
+      }
+      XCTAssertEqual(graph.reachableCounts(), expected)
+      XCTAssertEqual(next.indices.map(graph.reachableCount(from:)), expected)
+    }
+  }
+
   func testLongTail() {
     let graph = FunctionalGraph(Array(1..<200_000) + [199_998])
     XCTAssertEqual(graph.cycles().map { $0.count }, [2])
+    let counts = graph.reachableCounts()
+    XCTAssertEqual(counts.first, 200_000)
+    XCTAssertEqual(counts.last, 2)
   }
 }

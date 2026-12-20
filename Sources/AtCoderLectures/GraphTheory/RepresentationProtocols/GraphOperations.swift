@@ -120,6 +120,7 @@ extension ParentLookup {
 
 extension SuccessorLookup {
   /// 指定歩数だけ進んだ先を返す。0 歩なら自身を返す。
+  @inlinable
   func successor(of vertex: Int, steps: Int) -> Int {
     precondition(steps >= 0)
     var v = vertex
@@ -136,6 +137,7 @@ extension SuccessorLookup {
   }
 
   /// 始点からの列をサイクルに入る前と一周分に分ける。
+  @inlinable
   func orbit(from start: Int) -> (prefix: [Int], cycle: [Int]) {
     var route = [Int]()
     var index = [Int: Int]()
