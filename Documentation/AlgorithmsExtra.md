@@ -93,14 +93,23 @@ for bits in axes.cartesianProduct().prefix(2) {
 
 全探索の結果から第 K 解を取り出す方法や、DP で選択経路を復元する方法は [全探索から DP へ](AlgorithmsExtra+Search.md) を参照。
 
-## 直積と組合せを集計する
+## 直積・組合せ・順列を集計する
 
 | 目的 | 書き方 | 結果 |
 |---|---|---|
 | 左の要素ごとに右の列を作り直す | `product(1...2, restarting: { 3...4 })` | (1, 3), (1, 4), (2, 3), (2, 4) |
 | 各桁の候補から数を作る | `[[1, 2], [3, 4]].productReduce(0) { $0 * 10 + $1 }` | [13, 14, 23, 24] |
+| 各桁までに作れる数を順に得る | `Array([[1, 2], [3, 4]].productReductions(0) { $0 * 10 + $1 })` | [[0], [1, 2], [13, 14, 23, 24]] |
 | 2 個選んで和を求める | `Array([1, 2, 4].combinationReduce(ofCount: 2, 0, +))` | [3, 5, 6] |
+| 異なる位置から 2 桁を選んで数を作る | `Array([1, 2, 3].permutationReduce(ofCount: 2, 0) { $0 * 10 + $1 })` | [12, 13, 21, 23, 31, 32] |
+| 同じ数字の並びを一度ずつ使う | `Array([1, 1, 2].uniquePermutationReduce(ofCount: 2, 0) { $0 * 10 + $1 })` | [11, 12, 21] |
 
 右の列を繰り返し走査できるなら `product(left, right)` を使う。一度しか走査できない場合は `restarting:` に毎回新しい列を返す処理を渡す。
 
-集計する二つの操作は、選び方の先頭が同じなら途中の計算結果を再利用する。`productReduce` は結果を配列で返し、`combinationReduce` は要求された分を順に計算する。途中で同じ状態に合流する場合は [AlgorithmsAdvance](AlgorithmsAdvance.md) も参照。
+集計では、選び方の先頭が同じなら途中の計算結果を再利用する。`productReduce` は最後の段だけを配列で返す。`productReductions` は初期値だけの配列から始め、要求された段まで一段ずつ配列を返す。候補のない桁に出会うと、その段以降は空配列が続く。
+
+`combinationReduce` と `permutationReduce` は要求された分を順に計算する。`permutationReduce` は `ofCount:` を省くと全要素を使う。同じ値でも位置が違えば別の選択として扱う。
+
+`uniquePermutationReduce` は値の初出順に候補を調べ、同じ値の並びを一度だけ集計する。異なる並びの集計結果が同じなら、結果には両方が残る。
+
+途中で同じ状態に合流する場合は [AlgorithmsAdvance](AlgorithmsAdvance.md) も参照。
