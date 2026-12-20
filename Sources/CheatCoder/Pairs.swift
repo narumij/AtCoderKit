@@ -1,4 +1,4 @@
-extension Collection {
+public extension Collection {
   /// Returns all pairs of distinct positions in their original order.
   func pairs() -> some Sequence<(Element, Element)> {
     indices.lazy.flatMap { i in

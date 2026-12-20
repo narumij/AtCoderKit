@@ -6,7 +6,8 @@ let package = Package(
   name: "AtCoderKit",
   platforms: [.macOS(.v15)],
   products: [
-    .library(name: "AtCoderKit", targets: ["AtCoderKit"])
+    .library(name: "AtCoderKit", targets: ["AtCoderKit"]),
+    .library(name: "CheatCoderKit", targets: ["CheatCoderKit"])
   ],
   dependencies: [
     .package(url: "https://github.com/narumij/swift-ac-foundation", branch: "main"),
@@ -116,11 +117,11 @@ let package = Package(
     ),
     .target(
       name: "CheatCoder",
-      dependencies: ["AtCoderKit", "AtCoderAdditionals"]
+      dependencies: ["AtCoderKit", "AtCoderAdditionals", "AtCoderLectures"]
     ),
     .target(
       name: "CheatCoderKit",
-      dependencies: ["AtCoderKit", "CheatCoder", "SwiftCheat"]
+      dependencies: ["AtCoderKit", "CheatCoder", "SwiftCheat", "AtCoderLectures"]
     ),
     .testTarget(
       name: "AtCoderKitTests",
@@ -178,7 +179,7 @@ let package = Package(
     ),
     .testTarget(
       name: "CheatCoderTests",
-      dependencies: ["CheatCoder"],
+      dependencies: ["CheatCoder", "AtCoderLectures"],
       exclude: ["README.md"]
     ),
   ]

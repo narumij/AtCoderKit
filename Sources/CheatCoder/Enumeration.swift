@@ -2,7 +2,7 @@ import Algorithms
 
 // 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 
-extension Collection {
+public extension Collection {
   /// 空集合を含む全部分集合。indices.combinations で同じ値の別の位置を区別する。
   ///
   ///     Array([7, 7].allSubsets())  // [[], [0], [1], [0, 1]]
@@ -75,7 +75,7 @@ extension Collection {
   }
 }
 
-extension Collection where Element: Hashable {
+public extension Collection where Element: Hashable {
   /// 重複を除いた順列。同じ値の入れ替えを一度だけ数える。
   ///
   ///     Array([1, 1, 2].uniquePermutations())  // [[1, 1, 2], [1, 2, 1], [2, 1, 1]]
@@ -89,46 +89,46 @@ extension Collection where Element: Hashable {
 ///
 ///     Array(product(0..<2, 0..<2))  // [(0, 0), (0, 1), (1, 0), (1, 1)]
 @available(*, deprecated, renamed: "product(_:_:)")
-func 直積<A: Sequence, B: Collection>(_ a: A, _ b: B) -> Product2Sequence<A, B> {
+public func 直積<A: Sequence, B: Collection>(_ a: A, _ b: B) -> Product2Sequence<A, B> {
   product(a, b)
 }
 
 /// 8 近傍の相対座標。product で作った 3 × 3 の位置から中心を除く。
 ///
 ///     for (dy, dx) in eightNeighborOffsets() { print(y + dy, x + dx) }
-func eightNeighborOffsets() -> [(Int, Int)] {
+public func eightNeighborOffsets() -> [(Int, Int)] {
   product(-1...1, -1...1).filter { $0 != (0, 0) }
 }
 
 /// 8 近傍。使い方は `eightNeighborOffsets()` を参照。
 @available(*, deprecated, renamed: "eightNeighborOffsets()")
-func 八近傍() -> [(Int, Int)] {
+public func 八近傍() -> [(Int, Int)] {
   eightNeighborOffsets()
 }
 
 /// 4 近傍の相対座標。上下左右の順。8 近傍は `eightNeighborOffsets()`。
 ///
 ///     for (dy, dx) in fourNeighborOffsets() where grid.indices.contains(y + dy) { … }
-func fourNeighborOffsets() -> [(Int, Int)] {
+public func fourNeighborOffsets() -> [(Int, Int)] {
   [(-1, 0), (1, 0), (0, -1), (0, 1)]
 }
 
 /// 4 近傍。使い方は `fourNeighborOffsets()` を参照。
 @available(*, deprecated, renamed: "fourNeighborOffsets()")
-func 四近傍() -> [(Int, Int)] {
+public func 四近傍() -> [(Int, Int)] {
   fourNeighborOffsets()
 }
 
-func diagonalNeighborOffsets() -> [(Int, Int)] {
+public func diagonalNeighborOffsets() -> [(Int, Int)] {
   [(-1, -1), (-1, 1), (1, -1), (1, 1)]
 }
 
 @available(*, deprecated, renamed: "diagonalNeighborOffsets()")
-func 斜め四近傍() -> [(Int, Int)] {
+public func 斜め四近傍() -> [(Int, Int)] {
   diagonalNeighborOffsets()
 }
 
-extension Collection {
+public extension Collection {
   /// 包除原理で和集合の大きさを求める。各組の共通部分の大きさを渡す。
   /// combinations で空集合を除き、奇数個なら加算、偶数個なら減算する。
   ///
@@ -147,7 +147,7 @@ extension Collection {
   }
 }
 
-extension Collection where Element == Int {
+public extension Collection where Element == Int {
   /// 逆順列。0..<count の順列 p から、各値が先頭から何番目にあるかを求める。
   /// 1 始まりの入力は、各値から 1 を引いてから渡す。
   ///
@@ -168,7 +168,7 @@ extension Collection where Element == Int {
   }
 }
 
-extension FixedWidthInteger {
+public extension FixedWidthInteger {
   /// 部分マスク列挙。非負のマスクで立っているビットだけを使う整数を降順に返す。
   /// 元のマスクと 0 を含む。0 を除くときは prefix(while:) を使う。
   ///
@@ -187,7 +187,7 @@ extension FixedWidthInteger {
   }
 }
 
-extension Collection {
+public extension Collection {
   /// 空でない連続部分列を短い順、同じ長さなら左から順に列挙する。
   /// 長さごとに windows を使い、全区間を一度に配列にせずに返す。
   ///

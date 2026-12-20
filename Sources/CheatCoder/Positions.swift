@@ -3,7 +3,7 @@ import AtCoder
 
 // 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 
-extension Collection where Element: Hashable {
+public extension Collection where Element: Hashable {
   /// 出現位置表。indices.grouped で値ごとに元の添字を出現順に集める。
   ///
   ///     [7, 3, 7].positions()[7]  // [0, 2]
@@ -44,7 +44,7 @@ extension Collection where Element: Hashable {
   }
 }
 
-extension Collection where Element: Comparable & Hashable {
+public extension Collection where Element: Comparable & Hashable {
   // AlgorithmsExtra への移管候補。
   /// Returns the zero-based rank of each element in the original order.
   ///
@@ -73,7 +73,7 @@ extension Collection where Element: Comparable & Hashable {
   }
 }
 
-extension Collection where Element: Comparable {
+public extension Collection where Element: Comparable {
   /// argmin と argmax。minAndMax は最小値の最初と最大値の最後を選ぶ。空なら nil。
   ///
   ///     [3, 1, 1, 3].minAndMaxIndices()  // (1, 3)
@@ -101,7 +101,7 @@ extension Collection where Element: Comparable {
   }
 }
 
-extension Sequence where Element: Hashable {
+public extension Sequence where Element: Hashable {
   /// 重複除去。uniqued は初出順のまま列挙する。
   ///
   ///     Array([3, 1, 3].uniqued())  // [3, 1]
@@ -111,7 +111,7 @@ extension Sequence where Element: Hashable {
   }
 }
 
-extension Collection where Element: Comparable & Hashable {
+public extension Collection where Element: Comparable & Hashable {
   /// 転倒数。i < j かつ a[i] > a[j] となる組を数える。同じ値の組は含めない。
   /// 座標圧縮した順位を右から登録し、Fenwick 木で自分より小さい順位の個数を引く。
   ///

@@ -2,7 +2,7 @@ import AtCoderKit
 
 // 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 
-extension Sequence where Element == Int {
+public extension Sequence where Element == Int {
   /// 列に含まれない最小の非負整数。重複や負数は結果に影響しない。
   ///
   ///     [0, 1, 3, 1].mex()  // 2
@@ -36,7 +36,7 @@ extension Sequence where Element == Int {
 ///
 /// - Complexity: Expected O(n + 1 + m) time for m moves in total, assuming
 ///   constant time per call to `next` plus constant time per move generated.
-func grundy<Moves: Sequence<Int>>(upTo n: Int, _ next: (Int) -> Moves) -> [Int] {
+public func grundy<Moves: Sequence<Int>>(upTo n: Int, _ next: (Int) -> Moves) -> [Int] {
   precondition(n >= 0)
   return (0...n).selections { (g: [Int], i) in
     next(i).lazy.map { g[$0] }.mex()
@@ -55,6 +55,6 @@ func grundy<Moves: Sequence<Int>>(upTo n: Int, _ next: (Int) -> Moves) -> [Int] 
 ///     // g は [0, 0, 1, 1, 2, 0]
 ///     [2, 3].map { g[$0] }.xor()  // 1 ^ 1 = 0 なので後手勝ち
 @available(*, deprecated, renamed: "grundy(upTo:_:)")
-func グランディ数<Moves: Sequence<Int>>(upTo n: Int, _ next: (Int) -> Moves) -> [Int] {
+public func グランディ数<Moves: Sequence<Int>>(upTo n: Int, _ next: (Int) -> Moves) -> [Int] {
   grundy(upTo: n, next)
 }

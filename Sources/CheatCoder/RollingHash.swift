@@ -6,4 +6,4 @@ import AtCoderAdditionals
 ///     let h = ローリングハッシュ("abracadabra".utf8)
 ///     h[..<4] == h[7...]  // true
 @available(*, deprecated, renamed: "RollingHash")
-typealias ローリングハッシュ = RollingHash
+public typealias ローリングハッシュ = RollingHash

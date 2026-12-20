@@ -1,4 +1,4 @@
-extension Collection where Element: Equatable {
+public extension Collection where Element: Equatable {
   /// Returns whether at most one insertion, deletion, or substitution suffices in linear time.
   ///
   ///     "abc".isWithinOneEdit(of: "ac")  // true

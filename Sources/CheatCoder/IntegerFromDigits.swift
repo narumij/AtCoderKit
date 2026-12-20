@@ -1,4 +1,4 @@
-extension FixedWidthInteger {
+public extension FixedWidthInteger {
   /// Reads nonempty numeric digits most significant first. Returns nil on invalid input or overflow.
   /// The radix must be at least 2. Runs in O(n) time and O(1) extra space.
   ///

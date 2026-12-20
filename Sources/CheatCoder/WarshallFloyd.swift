@@ -20,7 +20,7 @@ private func allowingIntermediate<Distance: AdditiveArithmetic & Comparable>(
 ///     let inf = Int.max
 ///     let d = [[0, 3, inf], [inf, 0, 2], [inf, inf, 0]]
 ///     warshallFloyd(d, infinity: inf)[0][2]  // 5
-func warshallFloyd<Distance: AdditiveArithmetic & Comparable>(
+public func warshallFloyd<Distance: AdditiveArithmetic & Comparable>(
   _ dist: [[Distance]], infinity: Distance
 ) -> [[Distance]] {
   dist.indices.reduce(dist) { prev, k in
@@ -30,7 +30,7 @@ func warshallFloyd<Distance: AdditiveArithmetic & Comparable>(
 
 /// ワーシャルフロイド法。使い方は `warshallFloyd(_:infinity:)` を参照。
 @available(*, deprecated, renamed: "warshallFloyd(_:infinity:)")
-func ワーシャルフロイド法<Distance: AdditiveArithmetic & Comparable>(
+public func ワーシャルフロイド法<Distance: AdditiveArithmetic & Comparable>(
   _ dist: [[Distance]], infinity: Distance
 ) -> [[Distance]] {
   warshallFloyd(dist, infinity: infinity)
@@ -41,7 +41,7 @@ func ワーシャルフロイド法<Distance: AdditiveArithmetic & Comparable>(
 ///
 ///     let stages = warshallFloydStages(d, infinity: inf)
 ///     let total = stages.lazy.dropFirst().joined().joined().filter { $0 != inf }.reduce(0, +)
-func warshallFloydStages<Distance: AdditiveArithmetic & Comparable>(
+public func warshallFloydStages<Distance: AdditiveArithmetic & Comparable>(
   _ dist: [[Distance]], infinity: Distance
 ) -> some Sequence<[[Distance]]> {
   dist.indices.lazy.reductions(dist) { prev, k in
@@ -51,7 +51,7 @@ func warshallFloydStages<Distance: AdditiveArithmetic & Comparable>(
 
 /// ワーシャルフロイド法の各段階。使い方は `warshallFloydStages(_:infinity:)` を参照。
 @available(*, deprecated, renamed: "warshallFloydStages(_:infinity:)")
-func ワーシャルフロイド法の各段階<Distance: AdditiveArithmetic & Comparable>(
+public func ワーシャルフロイド法の各段階<Distance: AdditiveArithmetic & Comparable>(
   _ dist: [[Distance]], infinity: Distance
 ) -> some Sequence<[[Distance]]> {
   warshallFloydStages(dist, infinity: infinity)

@@ -2,7 +2,7 @@ import Algorithms
 
 // 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 
-extension Collection {
+public extension Collection {
   /// 長さ k の連続区間。k は正。末尾の短い区間は含めない。
   ///
   ///     [1, 2, 3].windows(ofCount: 2)  // [1, 2] と [2, 3]
@@ -36,7 +36,7 @@ extension Collection {
   }
 }
 
-extension Sequence {
+public extension Sequence {
   /// 先頭から何番目かを 0 始まりの Int で返す。スライスでも 0 から数える。
   /// 元の要素を添字で参照するには indexed() を使う。
   ///
@@ -49,7 +49,7 @@ extension Sequence {
   }
 }
 
-extension Collection {
+public extension Collection {
   /// 各要素を参照できる添字（Index）を返す。スライスでも元の添字を保つ。
   /// 先頭から 0, 1, 2, … と振り直すには enumerated() を使う。
   ///
@@ -62,7 +62,7 @@ extension Collection {
   }
 }
 
-extension Sequence where Element: Comparable {
+public extension Sequence where Element: Comparable {
   /// 最小値と最大値を一度の走査で求める。空なら nil。
   ///
   ///     [3, 1, 4].minAndMax()  // (1, 4)
@@ -88,7 +88,7 @@ extension Sequence where Element: Comparable {
   }
 }
 
-extension BidirectionalCollection {
+public extension BidirectionalCollection {
   /// 末尾から条件を満たす間だけ取り出す。
   ///
   ///     [1, 2, 4].suffix { $0.isMultiple(of: 2) }  // [2, 4]
@@ -98,7 +98,7 @@ extension BidirectionalCollection {
   }
 }
 
-extension Sequence {
+public extension Sequence {
   /// 条件を満たさない列と満たす列に分ける。
   ///
   ///     [1, 2, 3].partitioned { $0 == 2 }  // ([1, 3], [2])
@@ -108,7 +108,7 @@ extension Sequence {
   }
 }
 
-extension MutableCollection {
+public extension MutableCollection {
   /// 各側の順序を保ち、条件を満たす側を後ろに集めて境界を返す。
   ///
   ///     var a = [2, 1, 3]; let i = a.stablePartition { $0 == 2 }  // 2
@@ -126,7 +126,7 @@ extension MutableCollection {
   }
 }
 
-extension Sequence {
+public extension Sequence {
   /// 隣接ペア。末尾と先頭も組にする場合は `circularAdjacentPairs()` を使う。
   ///
   ///     Array([3, 1, 4].adjacentPairs())  // [(3, 1), (1, 4)]
@@ -136,7 +136,7 @@ extension Sequence {
   }
 }
 
-extension Sequence where Element: Equatable {
+public extension Sequence where Element: Equatable {
   /// 全要素が等しいか判定する。空列と 1 要素の列も true。
   ///
   ///     [7, 7, 7].allEqual()  // true
@@ -151,7 +151,7 @@ extension Sequence where Element: Equatable {
   }
 }
 
-extension Sequence where Element: Comparable {
+public extension Sequence where Element: Comparable {
   #if false
   /// グループごとの最小値と最大値。grouped で分けた各列に minAndMax を適用する。
   ///

@@ -11,7 +11,7 @@ import Algorithms
 ///     imos([(0..<3, 5), (1..<4, 2)], count: 4)  // [5, 7, 7, 2]
 ///
 /// - Complexity: O(m + count) arithmetic operations for m updates.
-func imos<T: AdditiveArithmetic>(
+public func imos<T: AdditiveArithmetic>(
   _ updates: some Sequence<(Range<Int>, T)>, count: Int
 ) -> [T] {
   var diff = Array(repeating: T.zero, count: count + 1)
@@ -27,7 +27,7 @@ func imos<T: AdditiveArithmetic>(
 ///
 ///     いもす法([(0..<3, 5), (1..<4, 2)], count: 4)  // [5, 7, 7, 2]
 @available(*, deprecated, renamed: "imos(_:count:)")
-func いもす法<T: AdditiveArithmetic>(
+public func いもす法<T: AdditiveArithmetic>(
   _ updates: some Sequence<(Range<Int>, T)>, count: Int
 ) -> [T] {
   imos(updates, count: count)
@@ -43,7 +43,7 @@ func いもす法<T: AdditiveArithmetic>(
 ///     imos([0..<2, 1..<3], count: 3)  // [1, 2, 1]
 ///
 /// - Complexity: O(m + count) time for m ranges and O(count) space.
-func imos(_ ranges: some Sequence<Range<Int>>, count: Int) -> [Int] {
+public func imos(_ ranges: some Sequence<Range<Int>>, count: Int) -> [Int] {
   var diff = Array(repeating: 0, count: count + 1)
   for range in ranges {
     diff[range.lowerBound] += 1
@@ -60,7 +60,7 @@ func imos(_ ranges: some Sequence<Range<Int>>, count: Int) -> [Int] {
 ///     let 参加日 = [0..<2, 1..<3]  // 1〜2 日目と 2〜3 日目
 ///     いもす法(参加日, count: 3)    // 日ごとの参加人数は [1, 2, 1]
 @available(*, deprecated, renamed: "imos(_:count:)")
-func いもす法(_ ranges: some Sequence<Range<Int>>, count: Int) -> [Int] {
+public func いもす法(_ ranges: some Sequence<Range<Int>>, count: Int) -> [Int] {
   imos(ranges, count: count)
 }
 
@@ -73,7 +73,7 @@ func いもす法(_ ranges: some Sequence<Range<Int>>, count: Int) -> [Int] {
 ///     imos([(0..<2, 1..<3, 5)], height: 2, width: 3)  // [[0, 5, 5], [0, 5, 5]]
 ///
 /// - Complexity: O(m + height × width) arithmetic operations for m updates.
-func imos<T: AdditiveArithmetic>(
+public func imos<T: AdditiveArithmetic>(
   _ updates: some Sequence<(Range<Int>, Range<Int>, T)>, height: Int, width: Int
 ) -> [[T]] {
   var diff = Array(repeating: Array(repeating: T.zero, count: width + 1), count: height + 1)
@@ -93,7 +93,7 @@ func imos<T: AdditiveArithmetic>(
 ///
 ///     二次元いもす法([(0..<2, 1..<3, 5)], height: 2, width: 3)  // [[0, 5, 5], [0, 5, 5]]
 @available(*, deprecated, renamed: "imos(_:height:width:)")
-func 二次元いもす法<T: AdditiveArithmetic>(
+public func 二次元いもす法<T: AdditiveArithmetic>(
   _ updates: some Sequence<(Range<Int>, Range<Int>, T)>, height: Int, width: Int
 ) -> [[T]] {
   imos(updates, height: height, width: width)
@@ -105,7 +105,7 @@ func 二次元いもす法<T: AdditiveArithmetic>(
 ///     imos([(0..<2, 1..<3)], height: 2, width: 3)  // [[0, 1, 1], [0, 1, 1]]
 ///
 /// - Complexity: O(m + height × width) arithmetic operations for m rectangles.
-func imos(
+public func imos(
   _ rectangles: some Sequence<(Range<Int>, Range<Int>)>, height: Int, width: Int
 ) -> [[Int]] {
   var diff = Array(repeating: Array(repeating: 0, count: width + 1), count: height + 1)
@@ -125,13 +125,13 @@ func imos(
 ///
 ///     二次元いもす法([(0..<2, 1..<3)], height: 2, width: 3)  // [[0, 1, 1], [0, 1, 1]]
 @available(*, deprecated, renamed: "imos(_:height:width:)")
-func 二次元いもす法(
+public func 二次元いもす法(
   _ rectangles: some Sequence<(Range<Int>, Range<Int>)>, height: Int, width: Int
 ) -> [[Int]] {
   imos(rectangles, height: height, width: width)
 }
 
-extension Collection where Element: Comparable {
+public extension Collection where Element: Comparable {
   /// 区間外の最大値（鉄則本 A10）。両端から累積最大値を作り、各質問に O(1) で答える。
   /// 先頭からの距離で除外区間を指定する。全要素を除くと nil。
   ///

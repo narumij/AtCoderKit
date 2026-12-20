@@ -5,7 +5,7 @@ import AtCoderAdditionals
 // 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 // ceil・floor・mod は AtCoderAdditionals、gcd・lcm は AcFoundation、pow_mod は ACL にある。
 
-extension Sequence where Element: AdditiveArithmetic {
+public extension Sequence where Element: AdditiveArithmetic {
   /// 総和。標準の reduce に初期値 0 と + を渡す。空なら 0。
   /// Miscellaneous の sum() も同じ処理だが、標準の書き方で案内する。
   ///
@@ -17,7 +17,7 @@ extension Sequence where Element: AdditiveArithmetic {
 }
 
 // AcFoundation の IOReader にも Numeric プロトコルがあるので、標準のものは Swift.Numeric と書く。
-extension Sequence where Element: Swift.Numeric {
+public extension Sequence where Element: Swift.Numeric {
   /// 総積。標準の reduce に初期値 1 と * を渡す。空なら 1。
   /// Miscellaneous の product() も同じ処理だが、標準の書き方で案内する。
   /// 2 つの列の直積は関数の `product(_:_:)`（`直積`）。
@@ -29,7 +29,7 @@ extension Sequence where Element: Swift.Numeric {
   }
 }
 
-extension BinaryInteger {
+public extension BinaryInteger {
   /// 切り上げ除算。正の整数で割り、商を正の無限大側に丸める。
   ///
   ///     7.切り上げ除算(2)     // 4
@@ -60,7 +60,7 @@ extension BinaryInteger {
 ///
 ///     gcd(12, 18)  // 6
 @available(*, deprecated, renamed: "gcd(_:_:)")
-func 最大公約数(_ a: Int, _ b: Int) -> Int {
+public func 最大公約数(_ a: Int, _ b: Int) -> Int {
   gcd(a, b)
 }
 
@@ -68,7 +68,7 @@ func 最大公約数(_ a: Int, _ b: Int) -> Int {
 ///
 ///     lcm(4, 6)  // 12
 @available(*, deprecated, renamed: "lcm(_:_:)")
-func 最小公倍数(_ a: Int, _ b: Int) -> Int {
+public func 最小公倍数(_ a: Int, _ b: Int) -> Int {
   lcm(a, b)
 }
 
@@ -76,11 +76,11 @@ func 最小公倍数(_ a: Int, _ b: Int) -> Int {
 ///
 ///     pow_mod(2, 10, 1000)  // 24
 @available(*, deprecated, renamed: "pow_mod(_:_:_:)")
-func 繰り返し二乗法(_ x: Int, _ n: Int, _ m: Int) -> Int {
+public func 繰り返し二乗法(_ x: Int, _ n: Int, _ m: Int) -> Int {
   pow_mod(x, n, m)
 }
 
-extension BinaryInteger {
+public extension BinaryInteger {
   /// 約数列挙。i * i <= n の範囲で i と n / i を組にして集め、昇順で返す。O(√n)。
   /// AtCoderKit には無いので、提出では関数ごと写す。
   ///
@@ -156,7 +156,7 @@ extension BinaryInteger {
   }
 }
 
-extension FixedWidthInteger {
+public extension FixedWidthInteger {
   /// 整数平方根。非負の n に対し、x² ≤ n を満たす最大の整数 x を返す。
   /// x² があふれないよう、x と n / x を比較して二分探索する。
   ///
@@ -185,7 +185,7 @@ extension FixedWidthInteger {
   }
 }
 
-extension Int {
+public extension Int {
   /// 素数なら true を返す。負の数、0、1 は false。
   ///
   ///     97.素数判定  // true
@@ -197,7 +197,7 @@ extension Int {
 /// p より小さい素因数の倍数は消してあるので、p² から消す。
 ///
 ///     primes(upTo: 11)  // [2, 3, 5, 7, 11]
-func primes(upTo n: Int) -> [Int] {
+public func primes(upTo n: Int) -> [Int] {
   guard n >= 2 else { return [] }
   var prime = Array(repeating: true, count: n + 1)
   for p in 2..<(n.integerSquareRoot() + 1) where prime[p] {
@@ -210,11 +210,11 @@ func primes(upTo n: Int) -> [Int] {
 
 /// 素数列挙。上限を含む。使い方は `primes(upTo:)` を参照。
 @available(*, deprecated, renamed: "primes(upTo:)")
-func 素数列挙(upTo n: Int) -> [Int] {
+public func 素数列挙(upTo n: Int) -> [Int] {
   primes(upTo: n)
 }
 
-extension BinaryInteger {
+public extension BinaryInteger {
   private func digits(radix: Int) -> [Int] {
     precondition(self >= 0)
     return String(self, radix: radix).utf8.map { Int($0 - UInt8(ascii: "0")) }

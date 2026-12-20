@@ -2,7 +2,7 @@ import Algorithms
 
 // 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 
-extension Sequence where Element: Equatable {
+public extension Sequence where Element: Equatable {
   // AlgorithmsExtra への移管候補。
   /// 最長共通部分列の長さ（鉄則本 A20）。間の要素を飛ばしてもよい。
   /// reduce で前の行を受け取り、reductions で左隣を参照しながら次の行を作る。

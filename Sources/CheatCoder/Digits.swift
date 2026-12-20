@@ -1,4 +1,4 @@
-extension Array where Element == Int {
+public extension Array where Element == Int {
   /// Stores the digits of a nonnegative integer, most significant first, in any radix of at least 2.
   init<T: BinaryInteger>(_ value: T, radix: Int, minimumWidth: Int = 0) {
     precondition(value >= 0 && radix >= 2 && minimumWidth >= 0)
@@ -24,7 +24,7 @@ extension Array where Element == Int {
   }
 }
 
-extension String {
+public extension String {
   /// Formats a nonnegative integer in radix 2...36, padding with leading zeros.
   init<T: BinaryInteger>(_ value: T, radix: Int, minimumWidth: Int) {
     precondition(value >= 0 && minimumWidth >= 0)
@@ -39,7 +39,7 @@ extension String {
   }
 }
 
-extension Array where Element == Character {
+public extension Array where Element == Character {
   /// Stores the characters of a nonnegative integer in radix 2...36.
   init<T: BinaryInteger>(_ value: T, radix: Int, minimumWidth: Int = 0) {
     self.init(String(value, radix: radix, minimumWidth: minimumWidth))
@@ -52,7 +52,7 @@ extension Array where Element == Character {
   }
 }
 
-extension Array where Element == UInt8 {
+public extension Array where Element == UInt8 {
   /// Stores the ASCII bytes of a nonnegative integer in radix 2...36.
   init<T: BinaryInteger>(_ value: T, radix: Int, minimumWidth: Int = 0) {
     self.init(String(value, radix: radix, minimumWidth: minimumWidth).utf8)

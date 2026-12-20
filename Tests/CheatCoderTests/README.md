@@ -1,4 +1,4 @@
-# CheatTests
+# CheatCoder
 
 競プロで何度も書く処理を、日本語の名前で呼び出せるようにしています。例えば、連続する同じ値を数えるときは次のように書けます。
 
@@ -9,12 +9,12 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 
 日本語名は補完で探せます。非推奨の警告に表示される英語名へは、Fix-it がある場合はそのまま置換できます。表には式を書き換える例も含めました。
 
-この一覧はテストターゲット内の試作です。英語名にもここで定義した関数があります。提出するときは各節のリンクから実装と依存先を確認してください。
+外部パッケージでは製品 `CheatCoderKit` を依存先に追加し、`import CheatCoderKit` で使います。日本語名の定義は Sources/CheatCoder にあります。提出するときは各節のリンクから実装と依存先を確認してください。
 
 
 ## 盤面とグラフ
 
-[GridAndGraph.swift](GridAndGraph.swift) · [八近傍](Enumeration.swift)
+[GridAndGraph.swift](../../Sources/CheatCoder/GridAndGraph.swift) · [八近傍](../../Sources/CheatCoder/Enumeration.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -24,10 +24,50 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 | `四近傍()` | `fourNeighborOffsets()` | 上下左右の移動量 |
 | `八近傍()` | `eightNeighborOffsets()` | 斜めも含む移動量 |
 | `隣接リスト(count: n, edges: edges, directed: false)` | `adjacencyList(count: n, edges: edges, directed: false)` | 頂点は0始まり。有向ならtrue |
+| `重み付き隣接リスト(count: n, weightedEdges: e, directed: false)` | `adjacencyList(count: n, weightedEdges: e, directed: false)` | (始点, 終点, 重み) から作る。無向なら逆向きも同じ重み |
+| `g.座標列挙 { $0 == "#" }` | `g.coordinates { $0 == "#" }` | 行、列の順で0から数える。空行も1行と数える |
+
+### 盤面をグラフとして使うとき
+
+配列から座標だけを取り出すなら上の表で足りる。壁以外を歩く場合は、次のように書くと S と G も通れる。
+
+```swift
+let graph = GridGraph(cells, wall: "#")
+let path = graph.shortestPath(from: start, to: goal)
+```
+
+盤面の探索にはパッケージ内で `import AtCoderLectures` を使う。レイヤーには SwiftGrid も必要。最後の BFS の例は AtCoderLectures 内部か、テストの `@testable import AtCoderLectures` で使う。
+
+| 操作 | 書き方 |
+|---|---|
+| [SwiftGrid で選択したマスの外接矩形](../../Sources/SwiftGrid/GridLayer.swift) | `grid.layer("#").boundingBox()` |
+| [上下左右でつながる領域](../SwiftGridTests/GridGraphTests.swift) | `GridGraph(grid.layer("#")).connectedComponents()` |
+| [壁以外を歩く最短距離](../../Sources/AtCoderLectures/GraphTheory/GraphTypes/GridGraph.swift) | `GridGraph(grid.layer("#").inverted()).distance(from: start, to: goal)` |
+| [重みなしグラフの最短経路を復元](../../Sources/AtCoderLectures/GraphTheory/GraphAlgorithms/SearchResults.swift) | `g.bfs(from: s).path(to: t)` |
+
+## 重み付きグラフ
+
+[日本語の別名](../../Sources/CheatCoder/WeightedGraph.swift)は AtCoderLectures のグラフに付けている。
+
+```swift
+import CheatCoderKit
+
+let g = WeightedGraph(vertexCount: 3, undirectedEdges: [(0, 2, 9), (0, 1, 2), (1, 2, 1)])
+let search = g.ダイクストラ法(from: 2)
+let path = search.path(to: 0)  // [2, 1, 0]
+let tree = g.クラスカル法()  // 重み3、辺番号 [2, 1]
+```
+
+| 日本語で書く | 英語で書く | 使い分け |
+|---|---|---|
+| `g.ダイクストラ法(from: s)` | `g.dijkstra(from: s)` | 非負の重み。有向なら `WeightedDirectedGraph(vertexCount: n, edges: edges)` を使う。到達できない頂点の距離は nil |
+| `g.クラスカル法()` | `g.minimumSpanningTree()` | 無向グラフの最小全域木。非連結なら nil |
+
+提出用に単体でコピーするときは、遷移を自分で書ける [Dijkstra.swift](../ExperimentalTests/Dijkstra.swift) と、辺の順番と採用時の処理を指定できる [Kruskal.swift](../ExperimentalTests/Kruskal.swift) もある。
 
 ## 全点対最短路
 
-[WarshallFloyd.swift](WarshallFloyd.swift)
+[WarshallFloyd.swift](../../Sources/CheatCoder/WarshallFloyd.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -36,7 +76,7 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 
 ## 全探索と順列
 
-[Enumeration.swift](Enumeration.swift)
+[Enumeration.swift](../../Sources/CheatCoder/Enumeration.swift) · [EnumerationReduce.swift](../../Sources/CheatCoder/EnumerationReduce.swift) · [Subsets.swift](../../Sources/CheatCoder/Subsets.swift) · [RepeatedPermutations.swift](../../Sources/CheatCoder/RepeatedPermutations.swift) · [Pairs.swift](../../Sources/CheatCoder/Pairs.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -45,6 +85,8 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 | `a.組合せ(ofCount: 0...)` | `a.combinations(ofCount: 0...)` | 値の全部分集合を列挙する。空集合を除くなら `1...` |
 | `a.全ペア()` | `a.pairs()` | 異なる位置の2要素をタプルで返す |
 | `a.添字の組合せ(ofCount: k)` | `a.indexCombinations(ofCount: k)` | 同じ値を位置で区別する |
+| `a.部分集合集計(0, +)` | `a.subsetReduce(0, +)` | 各部分集合の和。選択した位置のビットマスクを添字にする |
+| `a.組合せ集計(ofCount: k, 0, +)` | `a.combinationReduce(ofCount: k, 0, +)` | k 個選んだ和を添字の辞書順に列挙する |
 | `a.全部分集合()` | `a.allSubsets()` | 空集合を含む添字の組 |
 | `a.ビット全探索()` | `a.bitMasks()` | 部分集合を整数で列挙する |
 | `mask.部分マスク列挙()` | `mask.submasks()` | mask自身から0まで |
@@ -58,7 +100,7 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 
 ## 個数と判定
 
-[Counting.swift](Counting.swift)
+[Counting.swift](../../Sources/CheatCoder/Counting.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -69,7 +111,7 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 
 ## 連続する値
 
-[RunLengthEncoding.swift](RunLengthEncoding.swift)
+[RunLengthEncoding.swift](../../Sources/CheatCoder/RunLengthEncoding.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -77,7 +119,7 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 
 ## 位置と順序
 
-[Positions.swift](Positions.swift)
+[Positions.swift](../../Sources/CheatCoder/Positions.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -92,7 +134,7 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 
 ## 列の操作
 
-[CollectionOperations.swift](CollectionOperations.swift)
+[CollectionOperations.swift](../../Sources/CheatCoder/CollectionOperations.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -116,7 +158,7 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 
 ## 累積と差分
 
-[PrefixReductions.swift](PrefixReductions.swift)
+[PrefixReductions.swift](../../Sources/CheatCoder/PrefixReductions.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -131,7 +173,7 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 
 ## 区間の更新と集計
 
-[RangeQueries.swift](RangeQueries.swift)
+[RangeQueries.swift](../../Sources/CheatCoder/RangeQueries.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -143,7 +185,7 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 
 ## 二分探索と最長増加部分列
 
-[Search.swift](Search.swift)
+[Search.swift](../../Sources/CheatCoder/Search.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -154,7 +196,7 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 
 ## 2列の動的計画法
 
-[SequenceDP.swift](SequenceDP.swift)
+[SequenceDP.swift](../../Sources/CheatCoder/SequenceDP.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -164,7 +206,7 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 
 ## ゲーム
 
-[Grundy.swift](Grundy.swift)
+[Grundy.swift](../../Sources/CheatCoder/Grundy.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -173,7 +215,7 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 
 ## 整数と集計
 
-[Arithmetic.swift](Arithmetic.swift)
+[Arithmetic.swift](../../Sources/CheatCoder/Arithmetic.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -200,20 +242,18 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 | `Int(桁列: a, 基数: b)` | `Int(digits: a, radix: b)` | 上位桁から整数に戻す。下位桁が先なら `a.reversed()` を渡す |
 | `n.二で割れるだけ割る()` | `n.oddPart()` | 2の因子を取り除く |
 
-## 実験先への案内
+## 実験先への案内（外部には非公開）
 
-[Experimental.swift](Experimental.swift) の次の名前は、補完から実装先を見つけるための目印です。呼び出すと `fatalError` で停止します。
+[Experimental.swift](../../Sources/CheatCoder/Experimental.swift) の次の名前は、補完から実装先を見つけるための目印です。呼び出すと `fatalError` で停止します。
 
 | 補完名 | 実装先 |
 |---|---|
 | `二項係数()` | [Binomial.swift](../ExperimentalTests/Binomial.swift) |
-| `ダイクストラ法()` | [Dijkstra.swift](../ExperimentalTests/Dijkstra.swift) |
-| `クラスカル法()` | [Kruskal.swift](../ExperimentalTests/Kruskal.swift) |
 
 ## 検討中
 
 次の3件は `#if false` で無効にしています。
 
-- [グループごとの最小最大値](CollectionOperations.swift)
-- [しゃくとり法](PrefixReductions.swift)
-- [二次元累積最大値](PrefixReductions.swift)
+- [グループごとの最小最大値](../../Sources/CheatCoder/CollectionOperations.swift)
+- [しゃくとり法](../../Sources/CheatCoder/PrefixReductions.swift)
+- [二次元累積最大値](../../Sources/CheatCoder/PrefixReductions.swift)

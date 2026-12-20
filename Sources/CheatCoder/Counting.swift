@@ -3,7 +3,7 @@ import Sugar
 // 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 // count(where:)・count(_:) は Miscellaneous にある。
 
-extension Sequence {
+public extension Sequence {
   /// 条件を満たす個数。filter で配列を作らずに数える。Miscellaneous の count(where:)。
   ///
   ///     [3, 1, 4, 1, 5].count { $0 > 2 }  // 3
@@ -13,7 +13,7 @@ extension Sequence {
   }
 }
 
-extension Sequence where Element: Equatable {
+public extension Sequence where Element: Equatable {
   /// 指定した値の出現回数。Miscellaneous の count(_:)。全種類まとめて数えるなら `frequencies()`。
   ///
   ///     [3, 1, 4, 1, 5].count(1)  // 2
@@ -23,7 +23,7 @@ extension Sequence where Element: Equatable {
   }
 }
 
-extension Sequence where Element: Hashable {
+public extension Sequence where Element: Hashable {
   // AlgorithmsExtra への移管候補。
   /// Returns a dictionary mapping each distinct element to its occurrence count.
   ///
@@ -51,7 +51,7 @@ extension Sequence where Element: Hashable {
   }
 }
 
-extension BidirectionalCollection where Element: Equatable {
+public extension BidirectionalCollection where Element: Equatable {
   /// 回文判定。逆順と要素ごとに比べる。reversed() は配列を作らない。
   ///
   ///     "level".isPalindrome()  // true

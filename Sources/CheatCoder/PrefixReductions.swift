@@ -3,7 +3,7 @@ import AtCoderAdditionals
 
 // 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 
-extension Sequence where Element: AdditiveArithmetic {
+public extension Sequence where Element: AdditiveArithmetic {
   /// 累積和を作り、区間の和を両端の差で求める。
   ///
   /// 先頭の 0 は空区間の和。先頭から数えて l..<r の和は `s[r] - s[l]`。
@@ -30,7 +30,7 @@ extension Sequence where Element: AdditiveArithmetic {
   }
 }
 
-extension Sequence where Element: BinaryInteger {
+public extension Sequence where Element: BinaryInteger {
   /// 累積 XOR。reductions の先頭に 0 を置く。区間 l..<r の XOR は s[r] ^ s[l]。
   ///
   ///     [3, 1, 3].prefixXOR()  // [0, 3, 2, 1]
@@ -45,7 +45,7 @@ extension Sequence where Element: BinaryInteger {
   }
 }
 
-extension Sequence where Element: Comparable {
+public extension Sequence where Element: Comparable {
   /// 累積最小値。初期値なしの reductions で入力と同じ長さにする。
   ///
   ///     [3, 1, 4].prefixMinima()  // [3, 1, 1]
@@ -73,7 +73,7 @@ extension Sequence where Element: Comparable {
   }
 }
 
-extension Array where Element == Int {
+public extension Array where Element == Int {
   /// ダブリング。各値は次の添字。reductions で遷移を合成し、行 i に 2^i 回後の添字を並べる。
   ///
   ///     [1, 2, 0].doublingTable(levels: 2)  // [[1, 2, 0], [2, 0, 1]]
@@ -95,7 +95,7 @@ extension Array where Element == Int {
 ///
 ///     [[1, 2], [3, 4]].prefixSum()[2][2]  // 10
 @available(*, deprecated, renamed: "Array.prefixSum(self:)")
-func 二次元累積和<T: AdditiveArithmetic & ExpressibleByIntegerLiteral>(
+public func 二次元累積和<T: AdditiveArithmetic & ExpressibleByIntegerLiteral>(
   _ a: [[T]]
 ) -> [[T]] {
   a.prefixSum()
@@ -105,14 +105,14 @@ func 二次元累積和<T: AdditiveArithmetic & ExpressibleByIntegerLiteral>(
 ///
 ///     [[[1, 2]], [[3, 4]]].prefixSum()[2][1][2]  // 10
 @available(*, deprecated, renamed: "Array.prefixSum(self:)")
-func 三次元累積和<T: AdditiveArithmetic & ExpressibleByIntegerLiteral>(
+public func 三次元累積和<T: AdditiveArithmetic & ExpressibleByIntegerLiteral>(
   _ a: [[[T]]]
 ) -> [[[T]]] {
   a.prefixSum()
 }
 
 #if false
-extension Collection {
+public extension Collection {
   /// しゃくとり法。各左端 i について、i より後で条件を満たす相手の範囲 i+1..<end の end を返す。
   /// 相手を右へ進めると true から false に変わり、左端を進めても end が戻らないこと。
   ///
@@ -137,7 +137,7 @@ extension Collection {
 #endif
 
 #if false
-extension Array {
+public extension Array {
   /// 右下方向の 2 次元累積最大値。各マスから右下隅までの長方形の最大値を返す。
   /// 各行の長さをそろえ、行と列の両方に逆向きの reductions を適用する。
   ///
