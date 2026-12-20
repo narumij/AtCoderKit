@@ -14,6 +14,7 @@
 | 条件を満たす第 K 解の選択経路 | [flatReduceChoices](../Tests/ExperimentalTests/FlatReduceBlocks.swift) | 試作 |
 | 最大値・最小値と、それを達成する第 K 解の選択経路 | [optimalChoices](../Tests/ExperimentalTests/OptimalChoices.swift) | 試作 |
 | 列挙順の区間集計と、集計値が条件を満たす境界 | [flatReduceBlocks](../Tests/ExperimentalTests/FlatReduceBlocks.swift) | 試作 |
+| 最短経路の復元・最短経路間の得点比較 | [ShortestPaths](../Tests/ExperimentalTests/ShortestPaths.swift) | 試作 |
 
 公開機能は `import AtCoderKit` で使える。試作は [ExperimentalTests](../Tests/ExperimentalTests/) 内にあり、パッケージをインポートしただけでは使えない。以下の順位と候補番号はすべて 0 始まり。例の `try` はエラーを送出できる場所で使う。
 
@@ -141,6 +142,45 @@ if let sums = try weights.flatReduceBlocks(
 
 境界探索では空区間で条件が真になり、区間を広げて一度偽になったら真に戻らないことが必要になる。上の例はすべての重さが非負なので使える。負の値を含む総和ではこの条件が崩れうる。
 
+## BFS で段数を決めてから、最短経路を復元する（試作）
+
+盤面で最短の移動回数が分からなくても、BFS で距離が分かれば、その回数だけ進む探索に変えられる。[ShortestPaths](../Tests/ExperimentalTests/ShortestPaths.swift) は 1 回の移動で進める頂点を隣接列として受け取る。
+
+```swift
+let graph = [[1, 2], [3], [3], [4, 5], [6], [6], []]
+if let paths = ShortestPaths(from: 0, to: 6, neighbors: { graph[$0] }) {
+  let distance = paths.distance             // 4
+  let count = paths.count                   // 4
+  let route = paths.path(at: 1)             // [0, 1, 3, 5, 6]
+  let required = paths.mandatoryVertices    // [0, 3, 6]
+}
+```
+
+0 から 1 と 2 に分かれ、3 で合流し、4 と 5 に分かれて 6 に着く。初めて 6 を見つけた時点で止めると、もう一方から 6 に届く辺を取りこぼす。そこで同じ段の頂点を最後まで調べる。
+
+始点からの距離が 1 増える辺のうち、最短の歩数で終点に届くものだけを残す。どの最短経路も各段から必ず一つの頂点を通る。残った頂点がその段に一つしかなければ、全経路がそこを通る。
+
+| 欲しいもの | 操作 | 順序や条件 |
+|---|---|---|
+| 第 K 経路 | `path(at:)` | 各頂点の隣接列の順に選ぶ |
+| たどった辺の番号 | `choices(at:)` | 元の隣接列の添字。同じ行き先の平行辺も区別する |
+| 最短経路のうち、得点が最も高いもの | [optimalPath](../Tests/ExperimentalTests/ShortestPaths+Queries.swift) | 最短の歩数を先に固定し、その中で得点を比べる |
+| 順位の区間に含まれる経路の得点合計 | [scoreSums](../Tests/ExperimentalTests/ShortestPaths+Scores.swift) | 経路の順序は得点で並べ替えない |
+
+たとえば [5×5 の盤面](../Tests/ExperimentalTests/ShortestPathGridTests.swift) で、最短経路のうち指定の 2 マスをなるべく多く通るものを探す。最短 8 歩の 36 経路中、両方を通る 16 経路を `optimalPath` で一つずつ復元できる。遠回りして得点を稼ぐ経路は対象に含まれない。
+
+到達不能なら初期化が失敗する。始点と終点が同じなら 0 歩の経路が 1 本ある。経路数が `Int` を超えたときは `count`、`ranking`、`scoreSums` が `nil` になるが、`path(at:)` と `choices(at:)` は使える。
+
+### 合流前の得点が違っても、合流後の計算を共有できる
+
+上の例で、頂点 3 に着くまでの得点を p とする。そこから 4 を通ると 2 点、5 を通ると 3 点を得るなら、2 経路の合計は (p + 2) + (p + 3) = 2p + 5 になる。どちらから 3 に着いても、残りの経路数 2 と得点の総和 5 は変わらない。
+
+**枝全体の得点合計 = 合流までの得点 × 残りの経路数 + 合流後の得点の総和**
+
+この式を使うと、合流までの得点は問い合わせの際に持ち回ればよい。[60 段の二択の例](../Tests/ExperimentalTests/ShortestPathScoreTests.swift) では、各段の 2 本の辺が同じ次の頂点に届き、片方だけがその桁のビットに相当する点数を持つ。全経路の得点は 0 から 2⁶⁰ − 1 まで互いに異なる。辺の採点は 120 回で済む。
+
+ただし、そこまでの得点によって次に進める辺が変わる場合には、頂点だけでは以後の計算を決められない。
+
 ## どこまで計算を省けるか
 
 | 手元にある情報 | 選べる方法 | 先に必要な計算 |
@@ -154,7 +194,7 @@ if let sums = try weights.flatReduceBlocks(
 
 [この例のテスト](../Tests/ExperimentalTests/FlatReduceBlocksTests.swift) では、解は 2⁶⁰ 通りあるが、遷移の呼び出しは 1 + 2 + … + 60 = 1,830 回で済む。終状態の 61 通りを含めると 1,891 状態になる。件数は `Int` に収まるが、選択済み個数の総和は 60 × 2⁵⁹ なので `Int128` を使っている。
 
-一方、重さが 1, 2, 4, 8, … の部分和は、同じ段で合計がすべて異なる。合計を状態にすると共有できる計算がない。先頭の数件だけでよければ、全状態を調べる前に止められる `flatReduce` が向いている。
+一方、重さが 1, 2, 4, 8, … の部分和は、同じ段で合計がすべて異なる。合計を状態にすると同じ状態に合流しない。得点の総和だけを求めるなら、前節のように合計を状態から外せる。先頭の数件だけでよければ、全状態を調べる前に止められる `flatReduce` が向いている。
 
 試作の集計は結果件数が `Int` に収まる場合に使える。空入力には初期状態が 1 件あり、途中ですべての枝が途切れた場合は `flatReduceBlocks` が `nil` を返す。復元の二つの試作は件数に上限を設けるので、総数が `Int` を超えても使える。ただし、状態数や枝数まで減るわけではない。
 
