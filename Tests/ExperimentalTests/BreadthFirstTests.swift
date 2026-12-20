@@ -1,0 +1,41 @@
+import XCTest
+
+final class BreadthFirstTests: XCTestCase {
+  func testHumidifiersAndExitArrows() {
+    // ABC383 C・ABC405 D の共通部分。壁を避けて左右の出口から進む。
+    let grid = ["E...E", ".###.", "....."].map { Array($0) }
+    typealias Cell = SIMD2<Int>
+    let exits = [Cell(0, 0), Cell(0, 4)]
+    func neighbors(_ v: Cell) -> [Cell] {
+      [Cell(0, 1), Cell(0, -1), Cell(1, 0), Cell(-1, 0)].map { v &+ $0 }.filter {
+        grid.indices.contains($0.x) && grid[$0.x].indices.contains($0.y)
+          && grid[$0.x][$0.y] != "#"
+      }
+    }
+    let near = breadthFirst(from: exits, through: 2, neighbors: neighbors)
+    XCTAssertEqual(Array(near).count, 9)
+    var arrows = grid
+    for visit in breadthFirst(from: exits, neighbors: neighbors) {
+      guard let p = visit.parent else { continue }
+      let v = visit.vertex
+      arrows[v.x][v.y] = p.x < v.x ? "^" : p.x > v.x ? "v" : p.y < v.y ? "<" : ">"
+    }
+    XCTAssertEqual(arrows.map { String($0) }, ["E<<>E", "^###^", "^<<>^"])
+  }
+
+  func testNoExpansionBeyondLimitOrFirstMatch() {
+    var expanded: [Int] = []
+    func next(_ x: Int) -> [Int] {
+      expanded.append(x)
+      return [x, x + 1, x + 1]
+    }
+    let visits = breadthFirst(from: [0, 0], through: 2, neighbors: next)
+    XCTAssertEqual(visits.first { $0.vertex == 1 }?.distance, 1)
+    XCTAssertEqual(expanded, [0])
+    expanded.removeAll()
+    XCTAssertEqual(visits.map(\.vertex), [0, 1, 2])
+    XCTAssertEqual(expanded, [0, 1])
+    XCTAssertTrue(Array(breadthFirst(from: [], neighbors: next)).isEmpty)
+    XCTAssertTrue(Array(breadthFirst(from: [0], through: -1, neighbors: next)).isEmpty)
+  }
+}
