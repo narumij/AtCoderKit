@@ -4,18 +4,22 @@ import XCTest
 final class SortedRankedPathsTests: XCTestCase {
   private func makePaths(_ words: [String]) -> SortedRankedPaths<Int, Character> {
     var trie = Trie<Character>()
-    var totals: [Int: Int] = [:]
     var ends: [Int: Int] = [:]
     for word in words {
-      let path = trie.insertPath(word)
-      for v in path { totals[v, default: 0] += 1 }
-      ends[path.last!, default: 0] += 1
+      ends[trie.ensureNode(word), default: 0] += 1
     }
-    return SortedRankedPaths(root: 0, endings: { ends[$0] ?? 0 }) { v in
-      trie.children[v].sorted { $0.key < $1.key }.map { key, child in
-        (key, child, totals[child]!)
-      }
-    }
+    return trie.sortedPaths(endings: ends)
+  }
+
+  func testMissingEdgeStopsAtInsertionPoint() {
+    let paths = makePaths(["a", "aa", "aa", "ac", "b"])
+    var input = "abx".makeIterator()
+    XCTAssertNil(paths.ranking.rank(AnyIterator { input.next() }))
+    XCTAssertEqual(input.next(), "x")
+
+    input = "abx".makeIterator()
+    XCTAssertEqual(paths.prefixRange(AnyIterator { input.next() }), 3..<3)
+    XCTAssertEqual(input.next(), "x")
   }
 
   func test_exactMatchAndPrefix() {

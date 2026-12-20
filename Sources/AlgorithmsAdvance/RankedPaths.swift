@@ -1,3 +1,5 @@
+import AlgorithmsExtra
+
 /// Maps paths to zero-based rank ranges and ranks back to paths.
 ///
 /// Results ending at a node precede its descendants. Repeated results
@@ -37,20 +39,18 @@ public struct RankedPaths<State, Key: Equatable> {
   /// Returns the ranks occupied by this exact path, or `nil` if none end here.
   @inlinable
   public func rank(_ path: some Sequence<Key>) -> Range<Int>? {
-    var state = root
-    var offset = 0
-    search: for key in path {
-      offset += endings(state)
+    let match = path.compactReduce((root, 0)) { position, key in
+      let (state, start) = position
+      var offset = start + endings(state)
       for branch in branches(state) {
         if branch.key == key {
-          guard branch.count > 0 else { return nil }
-          state = branch.child
-          continue search
+          return branch.count > 0 ? (branch.child, offset) : nil
         }
         offset += branch.count
       }
       return nil
     }
+    guard let (state, offset) = match else { return nil }
     let count = endings(state)
     return count > 0 ? offset..<(offset + count) : nil
   }

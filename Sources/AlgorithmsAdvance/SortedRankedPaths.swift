@@ -1,3 +1,5 @@
+import AlgorithmsExtra
+
 /// 同じ親の枝をキーの狭義昇順で返す場合の順位検索。
 /// 各枝の count はその子で終わる結果も含む。総数は Int に収まること。
 public struct SortedRankedPaths<State, Key: Comparable> {
@@ -46,26 +48,22 @@ public struct SortedRankedPaths<State, Key: Comparable> {
   private func locate(_ path: some Sequence<Key>) -> (
     offset: Int, match: (child: State, count: Int?)?
   ) {
-    var state = root
+    // 一致しない場合も、飛ばした件数がそのまま挿入位置になる。
     var offset = 0
-    var count: Int?
-    search: for key in path {
-      offset += endings(state)
-      let choices = branches(state)
+    let match = path.compactReduce((child: root, count: Int?.none)) { position, key in
+      offset += endings(position.child)
+      let choices = branches(position.child)
       assert(zip(choices, choices.dropFirst()).allSatisfy { $0.key < $1.key })
       for branch in choices {
         if branch.key < key {
           offset += branch.count
-        } else if branch.key == key && branch.count > 0 {
-          state = branch.child
-          count = branch.count
-          continue search
         } else {
-          break
+          guard branch.key == key, branch.count > 0 else { return nil }
+          return (branch.child, branch.count)
         }
       }
-      return (offset, nil)
+      return nil
     }
-    return (offset, (state, count))
+    return (offset, match)
   }
 }
