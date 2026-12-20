@@ -20,7 +20,27 @@
 
 `compactReductions` と `resultReductions` は成功すると初期値を含む履歴を返す。途中で失敗すると履歴を捨て、以降の入力を読まない。`flatReductions` は分岐を含む全状態を[深さ優先の訪問順](AlgorithmsExtra+DFS.md)で返す。
 
-例えば `["3", "x", "1"].compactCollect { Int($0) }` は "x" で nil を返す。同じ入力に `compactMap` を使うと "x" を飛ばして `[3, 1]` を返す。
+## 候補数を足すか、掛けるか
+
+各入力から候補が出るとき、`flatMap` は候補を順に連結し、`flatCollect` は各位置から一つずつ選んで列を作る。各位置の候補数を並べると、出力件数はそれぞれ**和と積**になる。重複した候補も別々に数える。
+
+| 入力 | `flatMap { $0 }` | `Array(入力.flatCollect())` |
+|---|---|---|
+| `[[1, 2], [3]]` | `[1, 2, 3]` | `[[1, 3], [2, 3]]` |
+| `[[1], [], [3]]` | `[1, 3]` | `[]` |
+| `[]`（軸が 0 本） | `[]` | `[[]]` |
+
+Optional も成功なら候補が 1 個、nil なら 0 個と読める。例えば、入力の順番を保って全員分の点数が必要なら、変換できなかった人を飛ばすと添字がずれる。
+
+```swift
+let scores = ["80", "欠席", "90"]
+scores.compactMap { Int($0) }      // [80, 90]
+scores.compactCollect { Int($0) }  // nil
+```
+
+`compactCollect` は「欠席」で止まり、"90" を読まない。`scores.map { Int($0) }.compactCollect()` も結果は nil だが、先に全員分を変換する。`flatCollect` は空の軸があっても、外側の入力を最後まで読む。
+
+[検算例](../Tests/ExperimentalTests/CollectLawsTests.swift)では同じ入力から得た結果と、各操作がどこまで入力を読むかを別々に確かめている。
 
 以下の例は冒頭に `import AtCoderKit` を書くと使える。2引数の `product` は Swift Algorithms の実装が優先される。可変長引数の [product](../Sources/AlgorithmsExtra/Product.swift) と [cartesianProduct()](../Sources/AlgorithmsExtra/CartesianProduct.swift) は AlgorithmsExtra が提供する。
 
