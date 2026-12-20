@@ -32,3 +32,8 @@ extension Tree {
   /// 無向木でなければ nil を返す。
   init?(from parents: ParentArray) { fatalError() }
 }
+
+extension Tree: TreeProtocol, NeighborEnumeration {
+  /// 木の頂点数を返す。
+  var vertexCount: Int { fatalError() }
+}

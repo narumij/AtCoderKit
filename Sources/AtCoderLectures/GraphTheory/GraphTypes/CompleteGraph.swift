@@ -15,3 +15,8 @@ struct CompleteGraph {
   /// 最小色数で辺を塗り分け、同じ色の辺をまとめて返す。
   func edgeColoring() -> [[(Int, Int)]] { fatalError() }
 }
+
+extension CompleteGraph: UndirectedGraphProtocol, NeighborEnumeration {
+  /// 完全グラフの頂点数を返す。
+  var vertexCount: Int { fatalError() }
+}

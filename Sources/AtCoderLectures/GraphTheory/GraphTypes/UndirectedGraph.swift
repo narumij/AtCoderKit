@@ -60,12 +60,6 @@ struct UndirectedGraph {
   /// どの連結成分にもサイクルがないかを返す。
   var isForest: Bool { fatalError() }
 
-  /// すべての辺が異なる二組の間を結ぶように頂点を分けられるかを返す。
-  var isBipartite: Bool { fatalError() }
-
-  /// 二部グラフなら二組の頂点を返す。分けられなければ nil を返す。
-  func bipartition() -> (left: [Int], right: [Int])? { fatalError() }
-
   // MARK: - 7. 頂点集合と辺集合
 
   /// 選んだ頂点を両端とする辺がループも含めて一本もないかを返す。
@@ -89,9 +83,6 @@ extension UndirectedGraph {
   /// 深さ優先でパスを一本探す。到達不能なら nil を返す。
   func dfsPath(from start: Int, to goal: Int) -> [Int]? { fatalError() }
 
-  /// 二部グラフにできない場合に奇サイクルを始終点込みで一本返す。それ以外は nil を返す。
-  func oddCycle() -> [Int]? { fatalError() }
-
   /// 二組に分けられれば左右別の番号で扱う二部グラフを返す。
   func asBipartiteGraph() -> BipartiteGraph? { fatalError() }
 
@@ -114,3 +105,5 @@ extension UndirectedGraph {
   /// 無向辺として読む。
   init(from matrix: AdjacencyMatrix) { fatalError() }
 }
+
+extension UndirectedGraph: UndirectedGraphProtocol, NeighborEnumeration {}

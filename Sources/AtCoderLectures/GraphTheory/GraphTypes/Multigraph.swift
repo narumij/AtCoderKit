@@ -34,3 +34,8 @@ extension Multigraph {
   /// 無向辺として読む。
   init(from matrix: AdjacencyMatrix) { fatalError() }
 }
+
+extension Multigraph: UndirectedGraphProtocol {
+  /// 孤立点を含む頂点数を返す。
+  var vertexCount: Int { fatalError() }
+}

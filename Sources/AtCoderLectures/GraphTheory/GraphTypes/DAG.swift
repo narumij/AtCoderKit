@@ -35,3 +35,11 @@ extension DAG {
   /// 有向辺として読み、閉路があれば nil を返す。
   init?(from matrix: AdjacencyMatrix) { fatalError() }
 }
+
+extension DAG: DAGProtocol, NeighborEnumeration {
+  /// 孤立点を含む頂点数を返す。
+  var vertexCount: Int { fatalError() }
+
+  /// 出辺の終点を辺ごとに返す。
+  func neighbors(of vertex: Int) -> [Int] { successors(of: vertex) }
+}

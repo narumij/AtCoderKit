@@ -12,3 +12,5 @@ extension SuccessorArray: SuccessorLookup, NeighborEnumeration {
   /// 唯一の遷移先を一要素の列として返す。
   func neighbors(of vertex: Int) -> CollectionOfOne<Int> { fatalError() }
 }
+
+extension SuccessorArray: FunctionalGraphProtocol {}

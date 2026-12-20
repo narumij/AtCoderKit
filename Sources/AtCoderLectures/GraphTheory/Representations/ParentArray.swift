@@ -9,3 +9,8 @@ extension ParentArray: ParentLookup {
 
   func parent(of vertex: Int) -> Int? { fatalError() }
 }
+
+extension ParentArray: RootedTreeProtocol {
+  /// 親が nil の頂点を返す。
+  var root: Int { fatalError() }
+}

@@ -30,3 +30,7 @@ extension RootedTree {
   /// 親配列の nil の位置を根とする。
   init(from parents: ParentArray) { fatalError() }
 }
+
+extension RootedTree: RootedTreeProtocol, ParentLookup, ChildEnumeration {
+  var vertexCount: Int { fatalError() }
+}

@@ -21,9 +21,6 @@ struct DirectedGraph {
   /// 出ていく辺の終点を辺ごとに入力順で返す。
   func successors(of vertex: Int) -> [Int] { fatalError() }
 
-  /// 互いに行き来できる頂点を強連結成分ごとにまとめる。
-  func stronglyConnectedComponents() -> [[Int]] { fatalError() }
-
   /// 各辺の始点が終点より前に来る頂点列を一つ返す。閉路があれば nil を返す。
   func topologicalOrder() -> [Int]? { fatalError() }
 }
@@ -41,9 +38,6 @@ extension DirectedGraph {
 
   /// すべての辺の向きを反転する。
   func reversed() -> Self { fatalError() }
-
-  /// 有向サイクルを始終点込みで一本返す。存在しなければ nil を返す。
-  func cycle() -> [Int]? { fatalError() }
 
   /// 有向サイクルがなければ DAG として返す。
   func asDAG() -> DAG? { fatalError() }
@@ -66,4 +60,9 @@ extension DirectedGraph {
 
   /// 有向辺として読む。
   init(from next: SuccessorArray) { fatalError() }
+}
+
+extension DirectedGraph: DirectedGraphProtocol, NeighborEnumeration {
+  /// 出辺の終点を辺ごとに返す。
+  func neighbors(of vertex: Int) -> [Int] { successors(of: vertex) }
 }
