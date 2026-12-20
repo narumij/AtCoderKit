@@ -4,6 +4,29 @@ extension OutgoingAdjacency where Self: NeighborEnumeration<Int> {
   /// 非再帰の Tarjan 法で各頂点の隣接先を一度だけ列挙する。
   @inlinable
   func stronglyConnectedComponents() -> [[Int]] {
+    var groups = [[Int]]()
+    forEachSCC { group in
+      groups.append(group.count == 1 ? [group[group.startIndex]] : Array(group.reversed()))
+    }
+    return groups.reversed()
+  }
+
+  /// 各頂点の強連結成分番号を返す。異なる成分への辺は小さい番号から大きい番号へ向かう。
+  @inlinable
+  func stronglyConnectedComponentIDs() -> [Int] {
+    var ids = [Int](repeating: 0, count: vertexCount)
+    var index = 0
+    forEachSCC { group in
+      for v in group { ids[v] = index }
+      index += 1
+    }
+    for v in ids.indices { ids[v] = index - 1 - ids[v] }
+    return ids
+  }
+
+  /// 行き止まりの成分から順に、探索スタック上の頂点列を渡す。
+  @inlinable
+  func forEachSCC(_ visit: (ArraySlice<Int>) -> Void) {
     let n = vertexCount
     // 未訪問は -1、探索中は発見順、成分が確定した頂点は n とする。
     var order = [Int](repeating: -1, count: n)
@@ -11,7 +34,6 @@ extension OutgoingAdjacency where Self: NeighborEnumeration<Int> {
     var next = 0
     var active = [Int]()
     var frames = [(vertex: Int, edges: Neighbors.Iterator)]()
-    var groups = [[Int]]()
 
     for root in 0..<n where order[root] == -1 {
       var entering: Int? = root
@@ -37,19 +59,17 @@ extension OutgoingAdjacency where Self: NeighborEnumeration<Int> {
 
         frames.removeLast()
         if low[v] == order[v] {
-          var group = [Int]()
+          var start = active.endIndex
           repeat {
-            let u = active.removeLast()
-            order[u] = n
-            group.append(u)
-          } while group.last != v
-          groups.append(group)
+            start -= 1
+            order[active[start]] = n
+          } while active[start] != v
+          visit(active[start...])
+          active.removeLast(active.count - start)
         }
         guard let parent = frames.last?.vertex else { break }
         low[parent] = min(low[parent], low[v])
       }
     }
-    // 成分は行き止まりから確定する。
-    return groups.reversed()
   }
 }

@@ -3,6 +3,20 @@ struct DAG {
   private let order: [Int]
   private let out, back: [[Int]]
 
+  /// 既にトポロジカル順で番号を付けた隣接リストから作る。
+  init(topologicallyOrderedRows rows: [[Int]]) {
+    var incoming = [[Int]](repeating: [], count: rows.count)
+    for u in rows.indices {
+      for v in rows[u] {
+        precondition(u < v)
+        incoming[v].append(u)
+      }
+    }
+    out = rows
+    back = incoming
+    order = Array(rows.indices)
+  }
+
   /// 始点と終点の組から作る。閉路があれば nil を返す。
   init?(vertexCount: Int, edges: [(Int, Int)]) {
     self.init(DirectedGraph(vertexCount: vertexCount, edges: edges))

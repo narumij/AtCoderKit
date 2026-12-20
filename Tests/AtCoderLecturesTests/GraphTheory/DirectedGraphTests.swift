@@ -34,6 +34,12 @@ final class DirectedGraphTests: XCTestCase {
         for (u, v) in zip(path, path.dropFirst()) { XCTAssertTrue(g.successors(of: u).contains(v)) }
       }
       let (dag, ids) = g.condensation()
+      XCTAssertEqual(ids, g.stronglyConnectedComponentIDs())
+      XCTAssertEqual(dag.topologicalOrder(), Array(0..<dag.vertexCount))
+      for i in 0..<dag.vertexCount {
+        let targets = edges.filter { ids[$0.0] == i }.map { ids[$0.1] }.filter { $0 != i }
+        XCTAssertEqual(dag.successors(of: i).sorted(), Set(targets).sorted())
+      }
       for (u, v) in edges { XCTAssertLessThanOrEqual(ids[u], ids[v]) }
       for u in 0..<3 {
         for v in 0..<3 {
