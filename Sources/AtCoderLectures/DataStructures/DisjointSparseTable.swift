@@ -36,6 +36,7 @@ public struct DisjointSparseTable<O: RangeQueryOperator>: ~Copyable {
     storage + (k + 1) * count
   }
 
+  @inlinable
   public init(_ a: [S]) {
     let n = a.count
     count = n

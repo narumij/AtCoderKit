@@ -60,6 +60,7 @@ public struct SqrtTree<O: RangeQueryOperator>: ~Copyable {
     return n / m * (m * (m + 1) / 2) + r * (r + 1) / 2
   }
 
+  @inlinable
   public init(_ a: [S]) {
     let n = a.count
     count = n

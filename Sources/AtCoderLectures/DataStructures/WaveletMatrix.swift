@@ -29,6 +29,12 @@ public struct WaveletMatrix: ~Copyable {
     @usableFromInline var word: UInt64
     /// 同じ段で、この語より前にある 1 の個数。講座 §6 の rank(64j)。
     @usableFromInline var rankBefore: Int
+
+    @inlinable
+    init(word: UInt64, rankBefore: Int) {
+      self.word = word
+      self.rankBefore = rankBefore
+    }
   }
 
   /// 元の列の長さ N。
@@ -43,6 +49,7 @@ public struct WaveletMatrix: ~Copyable {
   @usableFromInline let c0: UnsafeMutablePointer<Int>
 
   /// 値はすべて 0 以上であること。
+  @inlinable
   public init(_ values: [Int]) {
     precondition(values.allSatisfy { $0 >= 0 })
     count = values.count
@@ -86,6 +93,7 @@ public struct WaveletMatrix: ~Copyable {
   /// 区間 [L, R) を昇順に並べたときの k 番目（0 始まり）の値。0 <= k < R - L であること。
   ///
   /// 講座 §5.3 の問題 1。根から、k 番目がある側の子へ降りる。
+  @inlinable
   public func kthSmallest(_ l: Int, _ r: Int, _ k: Int) -> Int {
     precondition(0 <= l && l <= r && r <= count && 0 <= k && k < r - l)
     var (l, r, k) = (l, r, k)
@@ -109,6 +117,7 @@ public struct WaveletMatrix: ~Copyable {
   /// 区間 [L, R) のうち、値が upper 未満の要素の個数。
   ///
   /// 講座 §3.3 の「a 未満の要素の個数」。upper のビットが 1 の段では、左の子（0）は丸ごと upper 未満。
+  @inlinable
   public func countLess(_ l: Int, _ r: Int, than upper: Int) -> Int {
     precondition(0 <= l && l <= r && r <= count)
     if upper <= 0 { return 0 }

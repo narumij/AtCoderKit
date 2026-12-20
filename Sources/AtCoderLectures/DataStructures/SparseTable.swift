@@ -42,6 +42,7 @@ public struct SparseTable<O: RangeQueryOperator>: ~Copyable {
     storage + (k * (count + 1) - ((1 << k) - 1))
   }
 
+  @inlinable
   public init(_ a: [S]) {
     let n = a.count
     count = n

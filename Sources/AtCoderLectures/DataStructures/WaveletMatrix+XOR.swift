@@ -17,6 +17,7 @@ extension WaveletMatrix {
 
   /// 区間 [L, R) の A_i ⊕ x を昇順に並べたときの k 番目（0 始まり）の値。
   /// 0 <= k < R - L、x >= 0 であること。x = 0 なら `kthSmallest(_:_:_:)` と同じ。
+  @inlinable
   public func kthSmallest(_ l: Int, _ r: Int, _ k: Int, xor x: Int) -> Int {
     precondition(0 <= l && l <= r && r <= count && 0 <= k && k < r - l && x >= 0)
     var (l, r, k) = (l, r, k)

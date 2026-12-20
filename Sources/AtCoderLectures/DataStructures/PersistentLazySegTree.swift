@@ -37,6 +37,11 @@ public struct PersistentLazySegTree<O: LazySegTreeOperator>: ~Copyable {
   /// `initial`、`apply`、`copy` の戻り値だけが有効で、木が消えた後は使えない。
   public struct Version: Hashable {
     @usableFromInline let root: NodePtr?
+
+    @inlinable
+    init(root: NodePtr?) {
+      self.root = root
+    }
   }
 
   @usableFromInline
@@ -47,6 +52,14 @@ public struct PersistentLazySegTree<O: LazySegTreeOperator>: ~Copyable {
     @usableFromInline var value: S
     /// 子にまだ伝えていない作用。
     @usableFromInline var lazy: F
+
+    @inlinable
+    init(left: NodePtr?, right: NodePtr?, value: S, lazy: F) {
+      self.left = left
+      self.right = right
+      self.value = value
+      self.lazy = lazy
+    }
   }
 
   /// 塊の先頭に置くヘッダ。直後（アライメント調整後）にノードが capacity 個並ぶ。
@@ -56,25 +69,35 @@ public struct PersistentLazySegTree<O: LazySegTreeOperator>: ~Copyable {
     @usableFromInline var next: BucketPtr?
     @usableFromInline let capacity: Int
     @usableFromInline var count: Int
+
+    @inlinable
+    init(next: BucketPtr?, capacity: Int, count: Int) {
+      self.next = next
+      self.capacity = capacity
+      self.count = count
+    }
   }
 
   /// 列の長さ。
   public let count: Int
   /// 作ったノードの総数。
-  public private(set) var nodeCount: Int
+  @inlinable public var nodeCount: Int { _nodeCount }
+  @usableFromInline var _nodeCount: Int
   /// 元の列の版。
-  public private(set) var initial: Version
+  @inlinable public var initial: Version { _initial }
+  @usableFromInline var _initial: Version
   /// 最後に作った塊。古い塊へ next でたどれる。
   @usableFromInline var newest: BucketPtr?
 
+  @inlinable
   public init(_ elements: [S]) {
     count = elements.count
-    nodeCount = 0
+    _nodeCount = 0
     newest = nil
-    initial = Version(root: nil)
+    _initial = Version(root: nil)
     if count > 0 {
       reserve(2 * count - 1)
-      initial = Version(root: build(elements, 0, count))
+      _initial = Version(root: build(elements, 0, count))
     }
   }
 
@@ -91,6 +114,7 @@ public struct PersistentLazySegTree<O: LazySegTreeOperator>: ~Copyable {
   /// version の区間 [l, r) の各要素に f を作用させた新しい版を返す。version は変わらない。
   ///
   /// 講座 §4.3。l == r なら version をそのまま返す。
+  @inlinable
   public mutating func apply(_ version: Version, _ l: Int, _ r: Int, _ f: F) -> Version {
     precondition(0 <= l && l <= r && r <= count)
     guard l < r else { return version }
@@ -101,6 +125,7 @@ public struct PersistentLazySegTree<O: LazySegTreeOperator>: ~Copyable {
   /// destination も source も変わらない。
   ///
   /// 講座 §4.4。l == r なら destination をそのまま返す。
+  @inlinable
   public mutating func copy(_ destination: Version, from source: Version, _ l: Int, _ r: Int) -> Version {
     precondition(0 <= l && l <= r && r <= count)
     guard l < r else { return destination }
@@ -108,6 +133,7 @@ public struct PersistentLazySegTree<O: LazySegTreeOperator>: ~Copyable {
   }
 
   /// version の区間 [l, r) の積。l == r なら単位元。
+  @inlinable
   public func prod(_ version: Version, _ l: Int, _ r: Int) -> S {
     precondition(0 <= l && l <= r && r <= count)
     guard l < r else { return O.e }
@@ -115,6 +141,7 @@ public struct PersistentLazySegTree<O: LazySegTreeOperator>: ~Copyable {
   }
 
   /// version の p 番目。
+  @inlinable
   public func get(_ version: Version, _ p: Int) -> S {
     prod(version, p, p + 1)
   }
@@ -124,7 +151,7 @@ public struct PersistentLazySegTree<O: LazySegTreeOperator>: ~Copyable {
 
 extension PersistentLazySegTree {
 
-  @usableFromInline
+  @inlinable
   mutating func build(_ elements: [S], _ l: Int, _ r: Int) -> NodePtr {
     if r - l == 1 { return makeNode(nil, nil, elements[l], O.id) }
     let m = (l + r) / 2
@@ -134,7 +161,7 @@ extension PersistentLazySegTree {
   }
 
   /// node を複製し、複製先に f を作用させる。node 自身は変えない。
-  @usableFromInline
+  @inlinable
   mutating func cloneApplying(_ node: NodePtr, _ f: F) -> NodePtr {
     makeNode(
       node.pointee.left, node.pointee.right,
@@ -143,14 +170,14 @@ extension PersistentLazySegTree {
 
   /// 講座 §4.3 の伝播。node の子を複製し、複製先へ node の遅延値を伝えたものを返す。
   /// node とその子は変えない（既存のノードへは伝播しない）。
-  @usableFromInline
+  @inlinable
   mutating func pushedChildren(_ node: NodePtr) -> (NodePtr, NodePtr) {
     let f = node.pointee.lazy
     return (cloneApplying(node.pointee.left!, f), cloneApplying(node.pointee.right!, f))
   }
 
   /// 講座 §4.3 の区間更新。区間の外は元のノードをそのまま指す。
-  @usableFromInline
+  @inlinable
   mutating func apply(_ node: NodePtr, _ nl: Int, _ nr: Int, _ l: Int, _ r: Int, _ f: F) -> NodePtr {
     if r <= nl || nr <= l { return node }
     // 区間を表す O(log N) 個のノードに作用させる
@@ -165,7 +192,7 @@ extension PersistentLazySegTree {
   }
 
   /// 講座 §4.4 の同一区間のコピー。区間を覆うノードはコピー元を、区間の外はコピー先を指す。
-  @usableFromInline
+  @inlinable
   mutating func copy(
     _ destination: NodePtr, _ source: NodePtr, _ nl: Int, _ nr: Int, _ l: Int, _ r: Int
   ) -> NodePtr {
@@ -181,7 +208,7 @@ extension PersistentLazySegTree {
   }
 
   /// f は祖先の lazy を合成したもの。区間を覆うノードの値に作用させる。
-  @usableFromInline
+  @inlinable
   static func prod(_ node: NodePtr, _ nl: Int, _ nr: Int, _ l: Int, _ r: Int, _ f: F) -> S {
     if l <= nl && nr <= r { return O.mapping(f, node.pointee.value) }
     let m = (nl + nr) / 2
@@ -198,19 +225,19 @@ extension PersistentLazySegTree {
 extension PersistentLazySegTree {
 
   /// 塊の先頭から最初のノードまでのバイト数。
-  @usableFromInline
+  @inlinable
   static var nodeOffset: Int {
     let a = MemoryLayout<Node>.alignment
     return (MemoryLayout<Bucket>.stride + a - 1) & ~(a - 1)
   }
 
-  @usableFromInline
+  @inlinable
   static func nodes(of b: BucketPtr) -> NodePtr {
     UnsafeMutableRawPointer(b).advanced(by: nodeOffset).assumingMemoryBound(to: Node.self)
   }
 
   /// ノード capacity 個分の空きがある塊を新しく作る。
-  @usableFromInline
+  @inlinable
   mutating func reserve(_ capacity: Int) {
     let bytes = Self.nodeOffset + MemoryLayout<Node>.stride * capacity
     let alignment = Swift.max(MemoryLayout<Bucket>.alignment, MemoryLayout<Node>.alignment)
@@ -220,7 +247,7 @@ extension PersistentLazySegTree {
     newest = b
   }
 
-  @usableFromInline
+  @inlinable
   mutating func makeNode(_ left: NodePtr?, _ right: NodePtr?, _ value: S, _ lazy: F) -> NodePtr {
     if newest == nil || newest!.pointee.count == newest!.pointee.capacity {
       // 塊の大きさを全体のノード数に合わせて倍々に増やす
@@ -230,7 +257,7 @@ extension PersistentLazySegTree {
     let p = Self.nodes(of: b) + b.pointee.count
     p.initialize(to: Node(left: left, right: right, value: value, lazy: lazy))
     b.pointee.count += 1
-    nodeCount += 1
+    _nodeCount += 1
     return p
   }
 }

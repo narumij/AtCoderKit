@@ -32,6 +32,11 @@ public struct PersistentSegTree<O: SegTreeOperator>: ~Copyable {
   /// `initial` と `set` の戻り値だけが有効で、木が消えた後は使えない。
   public struct Version: Hashable {
     @usableFromInline let root: NodePtr?
+
+    @inlinable
+    init(root: NodePtr?) {
+      self.root = root
+    }
   }
 
   @usableFromInline
@@ -39,6 +44,13 @@ public struct PersistentSegTree<O: SegTreeOperator>: ~Copyable {
     @usableFromInline var left: NodePtr?
     @usableFromInline var right: NodePtr?
     @usableFromInline var value: S
+
+    @inlinable
+    init(left: NodePtr?, right: NodePtr?, value: S) {
+      self.left = left
+      self.right = right
+      self.value = value
+    }
   }
 
   /// 塊の先頭に置くヘッダ。直後（アライメント調整後）にノードが capacity 個並ぶ。
@@ -48,25 +60,35 @@ public struct PersistentSegTree<O: SegTreeOperator>: ~Copyable {
     @usableFromInline var next: BucketPtr?
     @usableFromInline let capacity: Int
     @usableFromInline var count: Int
+
+    @inlinable
+    init(next: BucketPtr?, capacity: Int, count: Int) {
+      self.next = next
+      self.capacity = capacity
+      self.count = count
+    }
   }
 
   /// 列の長さ。
   public let count: Int
   /// 作ったノードの総数。
-  public private(set) var nodeCount: Int
+  @inlinable public var nodeCount: Int { _nodeCount }
+  @usableFromInline var _nodeCount: Int
   /// 元の列の版。
-  public private(set) var initial: Version
+  @inlinable public var initial: Version { _initial }
+  @usableFromInline var _initial: Version
   /// 最後に作った塊。古い塊へ next でたどれる。
   @usableFromInline var newest: BucketPtr?
 
+  @inlinable
   public init(_ elements: [S]) {
     count = elements.count
-    nodeCount = 0
+    _nodeCount = 0
     newest = nil
-    initial = Version(root: nil)
+    _initial = Version(root: nil)
     if count > 0 {
       reserve(2 * count - 1)
-      initial = Version(root: build(elements, 0, count))
+      _initial = Version(root: build(elements, 0, count))
     }
   }
 
@@ -83,12 +105,14 @@ public struct PersistentSegTree<O: SegTreeOperator>: ~Copyable {
   /// version の p 番目を x にした新しい版を返す。version は変わらない。
   ///
   /// 講座 §4.2。根から葉への経路上のノードだけを複製する。
+  @inlinable
   public mutating func set(_ version: Version, _ p: Int, _ x: S) -> Version {
     precondition(0 <= p && p < count)
     return Version(root: update(version.root!, 0, count, p, x))
   }
 
   /// version の p 番目。
+  @inlinable
   public func get(_ version: Version, _ p: Int) -> S {
     precondition(0 <= p && p < count)
     var node = version.root!
@@ -107,6 +131,7 @@ public struct PersistentSegTree<O: SegTreeOperator>: ~Copyable {
   }
 
   /// version の区間 [l, r) の積。l == r なら単位元。
+  @inlinable
   public func prod(_ version: Version, _ l: Int, _ r: Int) -> S {
     precondition(0 <= l && l <= r && r <= count)
     guard l < r else { return O.e }
@@ -118,7 +143,7 @@ public struct PersistentSegTree<O: SegTreeOperator>: ~Copyable {
 
 extension PersistentSegTree {
 
-  @usableFromInline
+  @inlinable
   mutating func build(_ elements: [S], _ l: Int, _ r: Int) -> NodePtr {
     if r - l == 1 { return makeNode(nil, nil, elements[l]) }
     let m = (l + r) / 2
@@ -128,7 +153,7 @@ extension PersistentSegTree {
   }
 
   /// 講座 §4.2 の複製。経路上のノードは新しく作り、反対側の子は元のノードをそのまま指す。
-  @usableFromInline
+  @inlinable
   mutating func update(_ node: NodePtr, _ l: Int, _ r: Int, _ p: Int, _ x: S) -> NodePtr {
     if r - l == 1 { return makeNode(nil, nil, x) }
     let m = (l + r) / 2
@@ -137,7 +162,7 @@ extension PersistentSegTree {
     return makeNode(left, right, O.op(left.pointee.value, right.pointee.value))
   }
 
-  @usableFromInline
+  @inlinable
   static func prod(_ node: NodePtr, _ nl: Int, _ nr: Int, _ l: Int, _ r: Int) -> S {
     if l <= nl && nr <= r { return node.pointee.value }
     let m = (nl + nr) / 2
@@ -153,19 +178,19 @@ extension PersistentSegTree {
 extension PersistentSegTree {
 
   /// 塊の先頭から最初のノードまでのバイト数。
-  @usableFromInline
+  @inlinable
   static var nodeOffset: Int {
     let a = MemoryLayout<Node>.alignment
     return (MemoryLayout<Bucket>.stride + a - 1) & ~(a - 1)
   }
 
-  @usableFromInline
+  @inlinable
   static func nodes(of b: BucketPtr) -> NodePtr {
     UnsafeMutableRawPointer(b).advanced(by: nodeOffset).assumingMemoryBound(to: Node.self)
   }
 
   /// ノード capacity 個分の空きがある塊を新しく作る。
-  @usableFromInline
+  @inlinable
   mutating func reserve(_ capacity: Int) {
     let bytes = Self.nodeOffset + MemoryLayout<Node>.stride * capacity
     let alignment = Swift.max(MemoryLayout<Bucket>.alignment, MemoryLayout<Node>.alignment)
@@ -175,7 +200,7 @@ extension PersistentSegTree {
     newest = b
   }
 
-  @usableFromInline
+  @inlinable
   mutating func makeNode(_ left: NodePtr?, _ right: NodePtr?, _ value: S) -> NodePtr {
     if newest == nil || newest!.pointee.count == newest!.pointee.capacity {
       // 塊の大きさを全体のノード数に合わせて倍々に増やす
@@ -185,7 +210,7 @@ extension PersistentSegTree {
     let p = Self.nodes(of: b) + b.pointee.count
     p.initialize(to: Node(left: left, right: right, value: value))
     b.pointee.count += 1
-    nodeCount += 1
+    _nodeCount += 1
     return p
   }
 }
