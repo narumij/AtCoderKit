@@ -147,3 +147,27 @@ for bits in axes.cartesianProduct().prefix(2) {
 `uniquePermutationReduce` は値の初出順に候補を調べ、同じ値の並びを一度だけ集計する。異なる並びの集計結果が同じなら、結果には両方が残る。
 
 途中で同じ状態に合流する場合は [AlgorithmsAdvance](AlgorithmsAdvance.md) も参照。
+
+## transduce — 状態を更新しながら一つずつ出力する（暫定採用）
+
+十進数の筆算で、下の桁から順に足した結果が 17、9、9 になったとする。次の桁に渡すのは繰り上がりで、各桁に書くのは 10 で割った余りになる。
+
+```swift
+let (carry, digits) = [17, 9, 9].transduce(0) { carry, sum in
+  let total = sum + carry
+  carry = total / 10
+  return total % 10
+}
+// carry == 1、digits == [7, 0, 0]（下の桁から順に並ぶ）
+```
+
+最後の繰り上がりを最上位に置くと 1007 になる。[transduce](../Sources/AlgorithmsExtra/Transduce.swift) は各入力につき一つの値を出力し、最後の状態も返す。状態と出力は異なる型でもよい。
+
+| 欲しいもの | 操作 |
+|---|---|
+| 各要素を独立に変換した結果 | `map` |
+| 最後の状態 | `reduce` |
+| 初期値を含む状態の履歴 | `reductions` |
+| 最後の状態と、各段で出力した値の列 | `transduce` |
+
+空入力では初期値と空配列が返る。各段の処理が定数時間なら、入力 n 件の時間計算量は O(n)。

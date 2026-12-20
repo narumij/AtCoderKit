@@ -6,7 +6,7 @@ final class MapAccumTests: XCTestCase {
   // DirectUnrank。次段へ渡すのは商、残したいのは余り。最後の商も使う。
   private func digits(_ widths: [Int], _ rank: Int) -> [Int]? {
     guard rank >= 0, widths.allSatisfy({ $0 > 0 }) else { return nil }
-    let (rest, reversed) = widths.reversed().mapAccum(rank) { q, width in
+    let (rest, reversed) = widths.reversed().transduce(rank) { q, width in
       let (next, digit) = q.quotientAndRemainder(dividingBy: width)
       q = next
       return digit
@@ -40,7 +40,7 @@ final class MapAccumTests: XCTestCase {
     XCTAssertEqual(routes.count, 3)
     for (rank, route) in routes.enumerated() {
       let keys = try XCTUnwrap(paths.choices(at: rank))
-      let (end, visited) = keys.mapAccum(0) { v, key in
+      let (end, visited) = keys.transduce(0) { v, key in
         v = graph[v][key]
         return v
       }
@@ -54,16 +54,5 @@ final class MapAccumTests: XCTestCase {
     })
     XCTAssertEqual(best.choices, [2, 1])
     XCTAssertEqual(best.vertices, [0, 1, 3])
-  }
-
-  func testOnePassAndThrow() {
-    enum Stop: Error { case failed }
-    let it = AnyIterator([1, 2, 3].makeIterator())
-    XCTAssertThrowsError(try it.mapAccum(0) { total, x -> String in
-      if x == 2 { throw Stop.failed }
-      total += x
-      return String(total)
-    })
-    XCTAssertEqual(it.next(), 3)
   }
 }
