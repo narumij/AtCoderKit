@@ -1,6 +1,6 @@
 @testable import AtCoderLectures
 
-// ビルドで呼び出し方と型制約を確認する。仮実装の間は実行しない。
+// ビルドで呼び出し方と型制約を確認する。
 
 // A67・B67。入力の辺を一度ずつ使い、比較の向きだけを変える。
 private func spanningTrees(n: Int, input: [(Int, Int, Int)]) {

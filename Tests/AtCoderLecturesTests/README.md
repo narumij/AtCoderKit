@@ -51,6 +51,10 @@
 
 ## グラフと木
 
+[辺番号と入力順](GraphTheory/InputOrderTests.swift)では、標準入力から作るときに表現を変えても、橋や全域木の辺番号が元の入力順（0 始まり）に対応することを確かめる。隣接リストだけを渡して作る場合、元の入力行は復元できない。
+
+[関数グラフ](GraphTheory/FunctionalGraphTests.swift)で一つの始点からの到達数を求めるなら `reachableCount(from:)` を使う。ABC357 E のように全始点の合計を求めるなら `graph.reachableCounts().reduce(0, +)` で済む。行き止まりの強連結成分から順に数えるので、各始点から同じ閉路をたどり直す必要がない。
+
 [ABC 6問の幅優先探索](GraphTheory/ABCBreadthFirstTests.swift)では、親を使う道しるべ（168 D）、経路の復元（270 C）、距離の集計（292 E・309 D）、最短経路の数え上げ（021 C・211 D）を比較できる。最短経路を数えるときは、親を一つだけ記録すると合流前の別経路を拾えない。`bfs(from:onShortestEdge:)` で距離が 1 増える辺をすべて受け取り、解答側で経路数を加算する。
 
 [2-SAT](GraphTheory/TwoSATTests.swift) は、手元のデータに合わせて解き方を選ぶ。

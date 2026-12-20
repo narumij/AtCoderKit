@@ -1,7 +1,7 @@
 @testable import AtCoderLectures
 
 // 既存のグラフ型に変換せず、問題固有の型で使えるかを型検査する。
-// アルゴリズム本体は仮実装なので、ここでは呼び出し例を実行しない。
+// ここではアルゴリズムの呼び出し方を型検査する。
 
 /// 頂点 0 から n−1 までが一列に並ぶ無向木。n は正とする。
 private struct Line: TreeProtocol, NeighborEnumeration {

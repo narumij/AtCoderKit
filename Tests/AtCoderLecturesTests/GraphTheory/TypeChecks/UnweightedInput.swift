@@ -1,6 +1,6 @@
 @testable import AtCoderLectures
 
-// 入力の形を変えずに使う案。仮実装の間は呼び出し方と型だけを検査する。
+// 入力の形を保ったまま使う例を型検査する。
 
 // B61・A62。辺を無向として扱い、隣接リストを作らずに調べる。
 private func friendships(n: Int, input: [(Int, Int)]) {

@@ -1,6 +1,6 @@
 @testable import AtCoderLectures
 
-// 用語集の定義と呼び出し方を並べる。仮実装なのでビルドだけで確認する。
+// 用語集の定義と呼び出し方を並べ、型検査する。
 private func parallelEdgesAndLoop() {
   let g = UndirectedGraph(vertexCount: 3, edges: [(0, 1), (0, 1), (1, 1)])
   assert(g.edges(between: 0, and: 1) == [0, 1])
