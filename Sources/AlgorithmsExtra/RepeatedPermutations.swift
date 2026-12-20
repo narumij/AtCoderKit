@@ -24,6 +24,7 @@ extension Collection {
   ///   yields no arrays for a positive length.
   /// - Complexity: O(k) time to create the sequence and O(k) time per result.
   ///   The sequence stores k copies of the collection and O(k) indices.
+  @inlinable
   public func repeatedPermutations(ofCount k: Int) -> some Sequence<[Element]> {
     repeatElement(self, count: k).cartesianProduct()
   }

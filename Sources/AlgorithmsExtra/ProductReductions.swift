@@ -16,6 +16,7 @@ extension Sequence where Element: Collection {
   ///   axis ends iteration immediately and yields an empty array.
   /// - Complexity: One call per nonempty prefix generated. Stores the
   ///   previous and current arrays of partial results during each step.
+  @inlinable
   public func productReductions<Result>(
     _ initial: Result,
     _ combine: (Result, Element.Element) throws -> Result

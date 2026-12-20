@@ -10,6 +10,7 @@
 /// - Returns: A lazy sequence of pairs in nested-loop order.
 /// - Complexity: O(1) to create. Iteration retains one active right
 ///   iterator at a time and does not buffer its elements.
+@inlinable
 public func product<Left: Sequence, Right: Sequence>(
   _ left: Left,
   restarting makeRight: @escaping () -> Right

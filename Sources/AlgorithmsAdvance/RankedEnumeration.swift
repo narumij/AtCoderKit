@@ -2,6 +2,7 @@
 ///
 /// Returns `nil` unless `0 <= k <= n` and the count fits in `Int`.
 /// Each step copies the remaining positions for each possible choice.
+@inlinable
 public func rankedPermutations(of n: Int, taking k: Int) -> RankedPaths<[Int], Int>? {
   guard n >= 0, (0...n).contains(k) else { return nil }
   var sizes = [1]
@@ -24,6 +25,7 @@ public func rankedPermutations(of n: Int, taking k: Int) -> RankedPaths<[Int], I
 /// Ranks increasing selections of `k` positions in `0..<n` in lexicographic order.
 ///
 /// Returns `nil` unless `0 <= k <= n` and the count fits in `Int`.
+@inlinable
 public func rankedCombinations(of n: Int, taking k: Int) -> RankedPaths<(start: Int, left: Int), Int>? {
   guard n >= 0, (0...n).contains(k) else { return nil }
   // Choosing i leaves C(n - i - 1, left - 1) completions.
@@ -48,6 +50,7 @@ public func rankedCombinations(of n: Int, taking k: Int) -> RankedPaths<(start: 
 ///
 /// An empty list of widths yields one empty path. A zero width yields no paths.
 /// Returns `nil` for negative widths or if the product exceeds `Int.max`.
+@inlinable
 public func rankedProduct(_ widths: [Int]) -> RankedPaths<Int, Int>? {
   guard widths.allSatisfy({ $0 >= 0 }) else { return nil }
   if widths.contains(0) {

@@ -1,4 +1,4 @@
-import AtCoderKit
+import AlgorithmsAdvance
 import XCTest
 
 final class RankedPathsTests: XCTestCase {

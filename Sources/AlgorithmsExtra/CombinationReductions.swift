@@ -17,6 +17,7 @@ extension Collection {
   /// - Complexity: Reads `count` once for positive `k`. Iteration stores
   ///   O(k + 1) partial results and calls `combine` once per nonempty
   ///   selection prefix visited.
+  @inlinable
   public func combinationReductions<Result>(
     ofCount k: Int,
     _ initial: Result,

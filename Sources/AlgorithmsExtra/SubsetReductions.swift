@@ -27,6 +27,7 @@ extension Sequence {
   /// - Throws: Any error thrown by `nextPartialResult`.
   /// - Complexity: One pass over the input and 2ⁿ − 1 calls to
   ///   `nextPartialResult`. All 2ⁿ results are stored in memory.
+  @inlinable
   public func subsetReductions<Result>(
     _ initialResult: Result,
     _ nextPartialResult: (Result, Element) throws -> Result

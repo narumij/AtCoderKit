@@ -1,5 +1,3 @@
-import AlgorithmsExtra
-
 /// 単位コストの辺をたどり、始点から終点への最短経路を隣接列の順で扱う。
 /// 同じ頂点への平行辺も、元の隣接列の位置で区別する。
 public struct ShortestPaths<Vertex: Hashable> {

@@ -30,6 +30,7 @@ extension Collection where Element: Collection {
   /// - Complexity: O(m) time to create the sequence and O(m) time per result,
   ///   where m is the number of inner collections. The sequence stores those
   ///   collections and O(m) indices.
+  @inlinable
   public func cartesianProduct() -> some Sequence<[Element.Element]> {
     #if true
     let axes = Array(self)

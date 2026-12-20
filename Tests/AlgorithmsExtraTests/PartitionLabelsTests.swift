@@ -1,6 +1,4 @@
-import Algorithms
-import AlgorithmsAdvance
-import AlgorithmsExtra
+import AtCoderKit
 import XCTest
 
 final class PartitionLabelsTests: XCTestCase {

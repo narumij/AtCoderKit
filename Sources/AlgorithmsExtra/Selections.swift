@@ -20,6 +20,7 @@ extension Collection {
   /// - Complexity: Extending a prefix of length d takes O(d + 1) time.
   ///   For n input elements, active prefixes occupy O(n²) space in the
   ///   worst case, excluding candidate storage.
+  @inlinable
   public func selections<Choices: Sequence>(
     _ choices: @escaping ([Choices.Element], Element) -> Choices
   ) -> some Sequence<[Choices.Element]> {

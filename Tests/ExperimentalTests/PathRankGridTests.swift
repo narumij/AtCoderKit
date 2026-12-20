@@ -1,4 +1,4 @@
-import AlgorithmsExtra
+import AlgorithmsAdvance
 import XCTest
 
 final class PathRankGridTests: XCTestCase {

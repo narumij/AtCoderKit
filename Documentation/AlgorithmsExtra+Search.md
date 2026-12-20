@@ -8,9 +8,10 @@
 |---|---|---|
 | 各列から一つずつ選んだ組 | [product、cartesianProduct](AlgorithmsExtra.md) | AlgorithmsExtra |
 | それまでの選択に応じて候補が変わる組 | [selections](../Sources/AlgorithmsExtra/Selections.swift) | AlgorithmsExtra |
+| 組の名前を区別しない集合分割 | [partitionLabels](../Sources/AlgorithmsExtra/PartitionLabels.swift) | AlgorithmsExtra |
 | 各部分集合の合計など | [subsetReductions](../Sources/AlgorithmsExtra/SubsetReductions.swift) | AlgorithmsExtra |
 | 入力を最後まで使った状態、または探索途中の全状態 | [flatReduce、flatReductions](AlgorithmsExtra+DFS.md) | AlgorithmsExtra |
-| ある解の順位範囲、ある順位の解 | [RankedPaths](../Sources/AlgorithmsExtra/RankedPaths.swift) | AlgorithmsExtra |
+| ある解の順位範囲、ある順位の解 | [RankedPaths](../Sources/AlgorithmsAdvance/RankedPaths.swift) | AlgorithmsAdvance |
 | 条件を満たす第 K 解の選択経路 | [flatReduceChoices](../Sources/AlgorithmsAdvance/FlatReduceChoices.swift) | AlgorithmsAdvance |
 | 最大値・最小値と、それを達成する第 K 解の選択経路 | [optimalChoices](../Sources/AlgorithmsAdvance/OptimalChoices.swift) | AlgorithmsAdvance |
 | 列挙順の区間集計と、集計値が条件を満たす境界 | [flatReduceBlocks](../Sources/AlgorithmsAdvance/FlatReduceBlocks.swift) | AlgorithmsAdvance |
@@ -109,7 +110,7 @@ let ranks = pairs.rank([1, 2])   // 3..<4
 
 | 問い | 操作 | 前提 |
 |---|---|---|
-| 順列・組合せ・直積の順位を相互変換したい | [rankedPermutations、rankedCombinations、rankedProduct](../Sources/AlgorithmsExtra/RankedEnumeration.swift) | 総数が `Int` に収まる |
+| 順列・組合せ・直積の順位を相互変換したい | [rankedPermutations、rankedCombinations、rankedProduct](../Sources/AlgorithmsAdvance/RankedEnumeration.swift)（AlgorithmsAdvance） | 総数が `Int` に収まる |
 | 存在しないキーの挿入位置や接頭辞の範囲を知りたい | [bisectLeft、bisectRight、prefixRange](../Sources/AlgorithmsAdvance/SortedRankedPaths.swift)（AlgorithmsAdvance） | 兄弟のキーが昇順で、親で終わる解が子孫より先 |
 | 総数が巨大でも第 K 解だけ欲しい | [CappedPaths](../Sources/AlgorithmsAdvance/CappedPaths.swift)（AlgorithmsAdvance） | 枝の件数を残り順位 + 1 まで求められる |
 | 直積や順列で各段の枝が同じ件数を持つ | [unrankProduct、unrankPermutation](../Sources/AlgorithmsAdvance/DirectUnrank.swift)（AlgorithmsAdvance） | 末尾の軸から幅で割った余りが選択位置になる |

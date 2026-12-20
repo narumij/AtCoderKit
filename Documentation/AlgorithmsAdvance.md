@@ -4,6 +4,8 @@
 
 このパッケージ内で使うには、利用側のターゲットの依存に `AlgorithmsExtra` と `AlgorithmsAdvance` を追加する。`import AtCoderKit` で使えるのはこのうち `AlgorithmsExtra` のみ。
 
+順列・組合せ・直積を列挙せずに順位から取り出すには、`AlgorithmsAdvance` の [rankedPermutations、rankedCombinations、rankedProduct](AlgorithmsExtra+Search.md) を使う。これらが返す `RankedPaths` も同じモジュールにある。
+
 ## 同じ状態に合流するとき
 
 ```swift

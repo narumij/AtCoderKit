@@ -28,6 +28,7 @@ extension Collection {
   ///   yields no arrays for a positive length.
   /// - Complexity: O(k) time to create the sequence and O(k) time per result.
   ///   Each iterator uses O(k) additional space.
+  @inlinable
   public func repeatedCombinations(ofCount k: Int) -> some Sequence<[Element]> {
     precondition(k >= 0)
     #if true

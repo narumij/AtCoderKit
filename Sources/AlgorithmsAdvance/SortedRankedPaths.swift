@@ -1,5 +1,3 @@
-import AlgorithmsExtra
-
 /// 同じ親の枝をキーの狭義昇順で返す場合の順位検索。
 /// 各枝の count はその子で終わる結果も含む。総数は Int に収まること。
 public struct SortedRankedPaths<State, Key: Comparable> {

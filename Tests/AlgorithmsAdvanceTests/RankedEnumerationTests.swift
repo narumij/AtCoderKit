@@ -1,4 +1,6 @@
-import AtCoderKit
+import Algorithms
+import AlgorithmsAdvance
+import AlgorithmsExtra
 import XCTest
 
 final class RankedEnumerationTests: XCTestCase {

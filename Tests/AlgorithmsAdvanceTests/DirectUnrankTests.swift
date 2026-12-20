@@ -1,5 +1,4 @@
 import AlgorithmsAdvance
-import AlgorithmsExtra
 import XCTest
 
 final class DirectUnrankTests: XCTestCase {

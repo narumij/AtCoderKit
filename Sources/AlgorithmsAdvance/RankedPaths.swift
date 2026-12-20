@@ -8,9 +8,12 @@ public struct RankedPaths<State, Key: Equatable> {
   /// including results ending at that state.
   public typealias Branch = (key: Key, child: State, count: Int)
 
-  private let root: State
-  private let endings: (State) -> Int
-  private let branches: (State) -> [Branch]
+  @usableFromInline
+  internal let root: State
+  @usableFromInline
+  internal let endings: (State) -> Int
+  @usableFromInline
+  internal let branches: (State) -> [Branch]
 
   /// Creates a ranking from a root and ordered, counted branches.
   ///
@@ -20,6 +23,7 @@ public struct RankedPaths<State, Key: Equatable> {
   ///   - branches: The children in enumeration order, with distinct sibling keys.
   /// - Precondition: Counts are consistent, nonnegative, and total at most
   ///   `Int.max`. Each valid rank must lead to a finite path.
+  @inlinable
   public init(
     root: State,
     endings: @escaping (State) -> Int,
@@ -31,6 +35,7 @@ public struct RankedPaths<State, Key: Equatable> {
   }
 
   /// Returns the ranks occupied by this exact path, or `nil` if none end here.
+  @inlinable
   public func rank(_ path: some Sequence<Key>) -> Range<Int>? {
     var state = root
     var offset = 0
@@ -48,6 +53,7 @@ public struct RankedPaths<State, Key: Equatable> {
   }
 
   /// Returns the path at a zero-based rank, or `nil` outside the enumeration.
+  @inlinable
   public func unrank(_ index: Int) -> [Key]? {
     guard index >= 0 else { return nil }
     var remaining = index
