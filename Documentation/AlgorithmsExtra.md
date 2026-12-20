@@ -99,7 +99,7 @@ scores.compactMap { Int($0) }      // [80, 90]
 scores.maybeCollect { Int($0) }  // nil
 ```
 
-`maybeCollect` は「欠席」で止まり、"90" を読まない。`scores.map { Int($0) }.maybeCollect()` も結果は nil だが、先に全員分を変換する。`flatCollect` は空の軸があっても、外側の入力を最後まで読む。
+`maybeMap(_:)` は `maybeCollect(_:)` の別名。`maybeCollect` は「欠席」で止まり、"90" を読まない。`scores.map { Int($0) }.maybeCollect()` も結果は nil だが、先に全員分を変換する。`flatCollect` は空の軸があっても、外側の入力を最後まで読む。
 
 [検算例](../Tests/ExperimentalTests/CollectLawsTests.swift)では同じ入力から得た結果と、各操作がどこまで入力を読むかを別々に確かめている。
 

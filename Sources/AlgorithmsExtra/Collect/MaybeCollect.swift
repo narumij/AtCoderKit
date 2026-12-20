@@ -16,6 +16,19 @@ extension Sequence {
     return values
   }
 
+  /// An alias for `maybeCollect(_:)` that returns nil at the first failed conversion.
+  /// Unlike `compactMap(_:)`, it stops reading the input at that point.
+  ///
+  ///     ["1", "2"].maybeMap { Int($0) } // Optional([1, 2])
+  ///     ["1", "x"].maybeMap { Int($0) } // nil
+  ///
+  /// - Throws: The first error thrown by `transform`.
+  /// - Complexity: O(n) time for a constant-time transform.
+  @inlinable
+  public func maybeMap<Value>(_ transform: (Element) throws -> Value?) rethrows -> [Value]? {
+    try maybeCollect(transform)
+  }
+
   /// Unwraps all elements in order, returning nil at the first nil.
   /// An empty sequence yields an empty array.
   ///
