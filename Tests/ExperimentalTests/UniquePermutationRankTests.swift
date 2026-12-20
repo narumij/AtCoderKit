@@ -81,3 +81,77 @@ final class UniquePermutationRankTests: XCTestCase {
     XCTAssertNil(paths.firstRank(of: String(repeating: "b", count: 50) + String(repeating: "a", count: 50)))
   }
 }
+
+// 途中で打ち切るときは、残数の同じ接尾辞を共有する。
+// 文字の並びは uniquePermutationReduce と同じ初出順。辞書順にする場合は事前に整列する。
+private struct PartialWords {
+  let alphabet: [Character]
+  let indices: [Character: Int]
+  let paths: CappedPaths<Int, Int>
+
+  init?(_ input: String, taking k: Int) throws {
+    guard k >= 0, k <= input.count else { return nil }
+    let groups = input.grouped { $0 }
+    let letters = Array(input.uniqued())
+    alphabet = letters
+    indices = letters.indices.keyed { letters[$0] }
+    let counts = letters.map { groups[$0]!.count }
+    // nil は使い切った文字を選んだ行き止まり。除外すると後続の枝番号がずれる。
+    guard let table = try (0..<k).rankedChoices(Optional(counts), { state, _ -> [[Int]?] in
+      guard let remaining = state else { return [] }
+      return remaining.indices.map { i in
+        guard remaining[i] > 0 else { return nil }
+        var next = remaining
+        next[i] -= 1
+        return next
+      }
+    }, accepting: { $0 != nil }) else { return nil }
+    paths = table
+  }
+
+  func word(at rank: Int) -> String? {
+    paths.unrank(rank).map { row in String(row.map { alphabet[$0] }) }
+  }
+
+  func rank(of word: String) -> Int? {
+    guard let keys = word.compactCollect({ indices[$0] }) else { return nil }
+    return paths.firstRank(of: keys)
+  }
+}
+
+extension UniquePermutationRankTests {
+  func testPartialWordsRespectFirstOccurrenceOrder() throws {
+    for input in ["", "a", "aaa", "aab", "baa", "cbacba", "banana"] {
+      for k in 0...input.count {
+        let table = try XCTUnwrap(PartialWords(input, taking: k))
+        let rows = input.uniquePermutationReduce(ofCount: k, "") { $0 + String($1) }
+        var count = 0
+        for row in rows {
+          XCTAssertEqual(table.word(at: count), row)
+          XCTAssertEqual(table.rank(of: row), count)
+          count += 1
+        }
+        XCTAssertNil(table.word(at: count))
+      }
+    }
+    let words = try XCTUnwrap(PartialWords("baa", taking: 2))
+    XCTAssertEqual(words.word(at: 0), "ba")
+    XCTAssertEqual(words.word(at: 1), "ab")
+    XCTAssertEqual(words.word(at: 2), "aa")
+    XCTAssertNil(words.rank(of: "bb"))
+    XCTAssertNil(words.rank(of: "c"))
+    XCTAssertNil(words.rank(of: "a"))
+    XCTAssertNil(words.rank(of: "baa"))
+    XCTAssertNil(try PartialWords("a", taking: 2))
+  }
+
+  func testPartialWordsWithEnoughCopiesForEveryChoice() throws {
+    let table = try XCTUnwrap(PartialWords(String(repeating: "ab", count: 100), taking: 100))
+    for rank in [0, 1, 100, Int.max] {
+      let word = try XCTUnwrap(table.word(at: rank))
+      let digits = word.map { $0 == "a" ? 0 : 1 }
+      XCTAssertEqual(rankProduct(Array(repeating: 2, count: 100), positions: digits), rank)
+      XCTAssertEqual(table.rank(of: word), rank)
+    }
+  }
+}
