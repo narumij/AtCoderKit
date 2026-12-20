@@ -124,3 +124,5 @@ let paths = (0..<4).flatTransduce(0) { groups, _ in
 | 最適値を達成する選び方や、列挙結果の区間を求めたい | [全探索から DP へ](AlgorithmsExtra+Search.md) |
 | 最短距離や経路を求めたい | [幅優先探索](AlgorithmsExtra+BFS.md) |
 | 共通の先頭部分を持つ列をまとめたい | [Trie](AlgorithmsExtra+Trie.md) |
+
+[総数を計算せず、直積の分位点を取り出す](AlgorithmsAdvance+Quantiles.md)では、順位そのものが Int に収まらない場合を扱う。

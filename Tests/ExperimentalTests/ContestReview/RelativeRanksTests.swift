@@ -4,19 +4,6 @@ import AlgorithmsExtra
 import AtCoder
 import XCTest
 
-// 全体を q 等分したときの p 番目の区切りの直前。0 始まりで ceil(p * 総数 / q) - 1。
-// 同じ段の各枝が同じ件数を持つ場合、残りの順位も同じ分母で表せる。
-private func relativeDigits(_ widths: some Sequence<Int>, _ p: Int, _ q: Int) -> [Int]? {
-  guard p > 0, p <= q else { return nil }
-  return widths.compactTransduce(p) { carry, width in
-    guard width > 0 else { return nil }
-    let scaled = Int128(carry) * Int128(width) - 1
-    let (digit, remainder) = scaled.quotientAndRemainder(dividingBy: Int128(q))
-    carry = Int(remainder) + 1
-    return Int(digit)
-  }?.outputs
-}
-
 private enum Sum: SegTreeOperator {
   static var e: Int { 0 }
   static func op(_ x: Int, _ y: Int) -> Int { x + y }
@@ -37,27 +24,9 @@ private extension SegTree where _S_op_e_ == Sum {
 }
 
 final class RelativeRanksTests: XCTestCase {
-  func testRelativeDigitsAgainstEverySmallProduct() {
-    for k in 0...4 {
-      for widths in [1, 2, 3].repeatedPermutations(ofCount: k) {
-        let count = widths.reduce(1, *)
-        for q in 1...9 {
-          for p in 1...q {
-            let rank = (p * count - 1) / q
-            XCTAssertEqual(relativeDigits(widths, p, q), unrankProduct(widths, at: rank))
-          }
-        }
-      }
-    }
-    XCTAssertNil(relativeDigits([1, 0], 1, 1))
-    XCTAssertNil(relativeDigits([], 0, 1))
-    XCTAssertNil(relativeDigits([2], 2, 1))
-    XCTAssertEqual(relativeDigits([Int.max, Int.max], Int.max, Int.max), [Int.max - 1, Int.max - 1])
-  }
-
   // ARC047 C。各段の残り候補で何番目かを、未使用の値に戻す。
   private func word(_ n: Int, _ k: Int) -> [Int] {
-    let digits = relativeDigits((1...n).reversed(), 1, k)!
+    let digits = productQuantile((1...n).reversed(), numerator: 1, denominator: k)!
     var available = SegTree<Sum>(Array(repeating: 1, count: n))
     return digits.map { available.take($0)! + 1 }
   }
