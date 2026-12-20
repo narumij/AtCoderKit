@@ -7,7 +7,7 @@
 | [整数・変換・畳み込み](#整数変換畳み込み) | 素数篩は Sources に実装した。部分集合変換と畳み込みは Tests で試している。 |
 | [区間クエリ](#区間クエリ) | 演算とデータ構造を分けて Sources に実装した。 |
 | [グラフと木](#グラフと木) | グラフの API は設計中。木の符号化と帰りがけの処理は Tests で動かせる。 |
-| [平面幾何](#平面幾何) | Tests で実装と検証を進めている。[座標系と既存 API の比較](PlaneGeometry/README.md)も参照。 |
+| [平面幾何](#平面幾何) | Tests で実装と検証を進めている。[座標系と既存 API の比較](Geometry/README.md)も参照。 |
 | [線形漸化式](#線形漸化式) | 検証方法まで決めた段階。 |
 
 ここでいう Sources は [AtCoderLectures ターゲット](../../Sources/AtCoderLectures/)、Tests はこのテストターゲットを指す。Sources の実装を使うには `import AtCoderLectures` が必要になる。
@@ -17,8 +17,8 @@
 | 講座 | 難度 | 何を確かめるか | 実装とテスト |
 | --- | ---: | --- | --- |
 | [素数篩](https://info.atcoder.jp/entry/algorithm_lectures/prime_sieve) | 3 | 素数と最小素因数を試し割りで確認し、線形篩とも比較する。 | [PrimeSieve](../../Sources/AtCoderLectures/NumberTheory/PrimeSieve.swift)・[テスト](NumberTheory/PrimeSieveTests.swift) |
-| [ゼータ・メビウス変換（部分集合関係）](https://info.atcoder.jp/entry/algorithm_lectures/subset_zeta_mobius) | 4 | 部分集合・上位集合の和を全列挙と比べ、逆変換で元に戻す。 | [変換](SubsetTransform/SubsetZetaMobius.swift)・[テスト](SubsetTransform/SubsetZetaMobiusTests.swift) |
-| [凸数列の min-plus 畳み込み](https://info.atcoder.jp/entry/algorithm_lectures/min_plus_convolution) | 4 | 二つの凸数列の隣接差分をマージして累積し、全組の最小値と比べる。 | [畳み込み](Convolution/MinPlusConvolution.swift)・[テスト](Convolution/MinPlusConvolutionTests.swift) |
+| [ゼータ・メビウス変換（部分集合関係）](https://info.atcoder.jp/entry/algorithm_lectures/subset_zeta_mobius) | 4 | 部分集合・上位集合の和を全列挙と比べ、逆変換で元に戻す。 | [変換](SetOperationsAndSetFunctions/SubsetZetaMobius.swift)・[テスト](SetOperationsAndSetFunctions/SubsetZetaMobiusTests.swift) |
+| [凸数列の min-plus 畳み込み](https://info.atcoder.jp/entry/algorithm_lectures/min_plus_convolution) | 4 | 二つの凸数列の隣接差分をマージして累積し、全組の最小値と比べる。 | [畳み込み](Convexity/MinPlusConvolution.swift)・[テスト](Convexity/MinPlusConvolutionTests.swift) |
 
 ## 区間クエリ
 
@@ -26,21 +26,21 @@
 
 | 講座 | 難度 | 演算の条件と検証例 | 実装とテスト |
 | --- | ---: | --- | --- |
-| [スパーステーブル](https://info.atcoder.jp/entry/algorithm_lectures/sparse_table) | 3 | 二つの区間が重なるので、同じ値を重ねても結果が変わらない演算を使う。区間最小値をスライスと比べる。 | [SparseTable](../../Sources/AtCoderLectures/RangeQuery/SparseTable.swift)・[テスト](RangeQuery/SparseTableTests.swift) |
-| [Disjoint Sparse Table](https://info.atcoder.jp/entry/algorithm_lectures/disjoint_sparse_table) | 4 | 区間を重ねずに結合する。文字列連結で左右の順序を確かめる。 | [DisjointSparseTable](../../Sources/AtCoderLectures/RangeQuery/DisjointSparseTable.swift)・[テスト](RangeQuery/DisjointSparseTableTests.swift) |
-| [Sqrt Tree](https://info.atcoder.jp/entry/algorithm_lectures/sqrt_tree) | 5 | ブロックに分けて結合する。アフィン変換の合成で順序を確かめる。 | [SqrtTree](../../Sources/AtCoderLectures/RangeQuery/SqrtTree.swift)・[テスト](RangeQuery/SqrtTreeTests.swift) |
+| [スパーステーブル](https://info.atcoder.jp/entry/algorithm_lectures/sparse_table) | 3 | 二つの区間が重なるので、同じ値を重ねても結果が変わらない演算を使う。区間最小値をスライスと比べる。 | [SparseTable](../../Sources/AtCoderLectures/DataStructures/SparseTable.swift)・[テスト](DataStructures/SparseTableTests.swift) |
+| [Disjoint Sparse Table](https://info.atcoder.jp/entry/algorithm_lectures/disjoint_sparse_table) | 4 | 区間を重ねずに結合する。文字列連結で左右の順序を確かめる。 | [DisjointSparseTable](../../Sources/AtCoderLectures/DataStructures/DisjointSparseTable.swift)・[テスト](DataStructures/DisjointSparseTableTests.swift) |
+| [Sqrt Tree](https://info.atcoder.jp/entry/algorithm_lectures/sqrt_tree) | 5 | ブロックに分けて結合する。アフィン変換の合成で順序を確かめる。 | [SqrtTree](../../Sources/AtCoderLectures/DataStructures/SqrtTree.swift)・[テスト](DataStructures/SqrtTreeTests.swift) |
 
-三つとも [RangeQueryOperator](../../Sources/AtCoderLectures/RangeQuery/RangeQueryOperator.swift) で演算を指定し、非空の半開区間を `table[l..<r]` で読む。結合則は共通だが、べき等性が必要なのは SparseTable だけ。例えば最小値は三つで使えるが、和は重複分を二度足すので SparseTable には使えない。
+三つとも [RangeQueryOperator](../../Sources/AtCoderLectures/DataStructures/RangeQueryOperator.swift) で演算を指定し、非空の半開区間を `table[l..<r]` で読む。結合則は共通だが、べき等性が必要なのは SparseTable だけ。例えば最小値は三つで使えるが、和は重複分を二度足すので SparseTable には使えない。
 
 ### 区間内の順位と過去の版
 
 | 講座 | 難度 | 何を確かめるか | 実装とテスト |
 | --- | ---: | --- | --- |
-| [Wavelet Matrix（基礎）](https://info.atcoder.jp/entry/algorithm_lectures/wavelet_matrix_basic) | 6 | 指定値未満の個数と小さい順で k 番目の値を、区間をソートした結果と比べる。 | [WaveletMatrix](../../Sources/AtCoderLectures/RangeQuery/WaveletMatrix.swift)・[テスト](RangeQuery/WaveletMatrixTests.swift) |
-| [Wavelet Matrix（発展）](https://info.atcoder.jp/entry/algorithm_lectures/wavelet_matrix_advanced) | 7 | 各値に XOR を適用した後の k 番目を、実際に XOR してソートした結果と比べる。 | [WaveletMatrix+XOR](../../Sources/AtCoderLectures/RangeQuery/WaveletMatrix+XOR.swift)・[テスト](RangeQuery/WaveletMatrix+XORTests.swift) |
-| [永続セグメント木](https://info.atcoder.jp/entry/algorithm_lectures/persistent_segment_tree) | 7 | 同じ版から分岐して一点更新し、過去の版も配列と比べる。 | [PersistentSegTree](../../Sources/AtCoderLectures/RangeQuery/PersistentSegTree.swift)・[テスト](RangeQuery/PersistentSegTreeTests.swift) |
+| [Wavelet Matrix（基礎）](https://info.atcoder.jp/entry/algorithm_lectures/wavelet_matrix_basic) | 6 | 指定値未満の個数と小さい順で k 番目の値を、区間をソートした結果と比べる。 | [WaveletMatrix](../../Sources/AtCoderLectures/DataStructures/WaveletMatrix.swift)・[テスト](DataStructures/WaveletMatrixTests.swift) |
+| [Wavelet Matrix（発展）](https://info.atcoder.jp/entry/algorithm_lectures/wavelet_matrix_advanced) | 7 | 各値に XOR を適用した後の k 番目を、実際に XOR してソートした結果と比べる。 | [WaveletMatrix+XOR](../../Sources/AtCoderLectures/DataStructures/WaveletMatrix+XOR.swift)・[テスト](DataStructures/WaveletMatrix+XORTests.swift) |
+| [永続セグメント木](https://info.atcoder.jp/entry/algorithm_lectures/persistent_segment_tree) | 7 | 同じ版から分岐して一点更新し、過去の版も配列と比べる。 | [PersistentSegTree](../../Sources/AtCoderLectures/DataStructures/PersistentSegTree.swift)・[テスト](DataStructures/PersistentSegTreeTests.swift) |
 
-区間更新は [PersistentLazySegTree](../../Sources/AtCoderLectures/RangeQuery/PersistentLazySegTree.swift) に分けた。[テスト](RangeQuery/PersistentLazySegTreeTests.swift)では、遅延更新が残った区間のコピーと過去の版を確認する。
+区間更新は [PersistentLazySegTree](../../Sources/AtCoderLectures/DataStructures/PersistentLazySegTree.swift) に分けた。[テスト](DataStructures/PersistentLazySegTreeTests.swift)では、遅延更新が残った区間のコピーと過去の版を確認する。
 
 ### 次に試す候補
 
@@ -69,7 +69,7 @@
 
 | 題材 | 難度 | 何を確かめるか | 実装とテスト |
 | --- | ---: | --- | --- |
-| [Prüfer code](https://info.atcoder.jp/entry/algorithm_lectures/prufer_code) | 6 | ラベル付き木と整数列を相互に変換する。頂点が二つのときは空列になる。 | [符号化と復号](Tree/PruferCode.swift)・[テスト](Tree/PruferCodeTests.swift) |
+| [Prüfer code](https://info.atcoder.jp/entry/algorithm_lectures/prufer_code) | 6 | ラベル付き木と整数列を相互に変換する。頂点が二つのときは空列になる。 | [符号化と復号](Counting/PruferCode.swift)・[テスト](Counting/PruferCodeTests.swift) |
 | 木の帰りがけの処理 | — | 子孫数と高さを同じ走査で計算する。子の順序と辺のラベルも確かめる。 | [PostorderEdgeTests](GraphTheory/PostorderEdgeTests.swift) |
 
 鉄則本 B65 なら、木をたどる順序は共通にできる。「部下がいなければ 0、いれば直属の部下の最高階級に 1 を足す」という規則は解答側に残せる。帰りがけの試作では Prüfer code の復号を使い、小さな木のすべての根で検証する。
@@ -86,11 +86,11 @@
 
 | 講座 | 難度 | Tests で試していること | 実装 |
 | --- | ---: | --- | --- |
-| [平面ベクトルの内積と外積](https://info.atcoder.jp/entry/algorithm_lectures/dot_cross_product_2d) | 2 | 内積・外積と三点の向きを整数で求める。 | [SIMD2 の拡張](PlaneGeometry/SIMD2+IntegerGeometry.swift) |
-| [直線・線分・円](https://info.atcoder.jp/entry/algorithm_lectures/line_segment_circle) | 3 | 線分が端点で接する場合と内部で交わる場合を区別する。直線と円の交点も求める。 | [線分](PlaneGeometry/SegmentIntersection.swift)・[直線](PlaneGeometry/Line2D.swift)・[円](PlaneGeometry/Circle2D.swift) |
-| [多角形](https://info.atcoder.jp/entry/algorithm_lectures/polygon) | 4 | 頂点の並びと符号付き面積の関係を調べる。 | [面積](PlaneGeometry/Sequence+SignedArea.swift)・[単純多角形](PlaneGeometry/SimplePolygon.swift) |
+| [平面ベクトルの内積と外積](https://info.atcoder.jp/entry/algorithm_lectures/dot_cross_product_2d) | 2 | 内積・外積と三点の向きを整数で求める。 | [SIMD2 の拡張](Geometry/SIMD2+IntegerGeometry.swift) |
+| [直線・線分・円](https://info.atcoder.jp/entry/algorithm_lectures/line_segment_circle) | 3 | 線分が端点で接する場合と内部で交わる場合を区別する。直線と円の交点も求める。 | [線分](Geometry/SegmentIntersection.swift)・[直線](Geometry/Line2D.swift)・[円](Geometry/Circle2D.swift) |
+| [多角形](https://info.atcoder.jp/entry/algorithm_lectures/polygon) | 4 | 頂点の並びと符号付き面積の関係を調べる。 | [面積](Geometry/Sequence+SignedArea.swift)・[単純多角形](Geometry/SimplePolygon.swift) |
 
-[平面幾何の実装と比較](PlaneGeometry/README.md)に、Swift の使用例、座標系、外積、線分の交差、Apple の API・DirectX・Metal・衝突判定の書籍との違いをまとめた。
+[平面幾何の実装と比較](Geometry/README.md)に、Swift の使用例、座標系、外積、線分の交差、Apple の API・DirectX・Metal・衝突判定の書籍との違いをまとめた。
 
 ## 線形漸化式
 

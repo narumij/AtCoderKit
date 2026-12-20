@@ -158,7 +158,7 @@ let package = Package(
     .testTarget(
       name: "AtCoderLecturesTests",
       dependencies: ["AtCoderKit", "AtCoderLectures"],
-      exclude: ["README.md", "PlaneGeometry/README.md"]
+      exclude: ["README.md", "Geometry/README.md"]
     ),
     .testTarget(
       name: "CheatCoderTests",
