@@ -17,4 +17,16 @@ final class CompactTransduceTests: XCTestCase {
     XCTAssertNil(input.compactTransduce(0, step))
     XCTAssertEqual(input.next(), 3)
   }
+
+  func testThrowStopsBeforeNextInput() {
+    enum Failure: Error { case stop }
+    let input = AnyIterator([1, 2, 3].makeIterator())
+    XCTAssertThrowsError(try input.compactTransduce(0) { _, x -> Int? in
+      if x == 2 { throw Failure.stop }
+      return x
+    }) { error in
+      XCTAssertEqual(error as? Failure, .stop)
+    }
+    XCTAssertEqual(input.next(), 3)
+  }
 }

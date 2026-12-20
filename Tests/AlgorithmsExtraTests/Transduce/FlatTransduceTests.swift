@@ -26,4 +26,12 @@ final class FlatTransduceTests: XCTestCase {
     XCTAssertEqual(iterator.next()?.outputs, [7, 3])
     XCTAssertNil(iterator.next())
   }
+
+  func testLongSinglePath() {
+    let n = 4096
+    let paths = (0..<n).flatTransduce(0) { s, i in [(s + i, s + i)] }
+    var it = paths.makeIterator()
+    XCTAssertEqual(it.next()?.outputs, (0..<n).map { $0 * ($0 + 1) / 2 })
+    XCTAssertNil(it.next())
+  }
 }

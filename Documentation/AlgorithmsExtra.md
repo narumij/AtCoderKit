@@ -36,6 +36,8 @@
 
 通常の `reduce` は Swift 標準、`reductions` は Swift Algorithms が提供する。Optional と Result は最初の失敗で全体を打ち切る。分岐版で候補が空になると、その枝だけが止まる。
 
+`compactCollect`、`compactReduce`、`compactReductions`、`compactTransduce`、`compactSelections` は、クロージャが nil を返すと全体の結果を nil にする。エラーを投げるとそのまま呼び出し元に伝える。どちらも次の入力を読まない。
+
 ### selections と flatSelections
 
 **旧版の `selections` で候補を列挙していた箇所は `flatSelections` に変更する。** 配列を返すクロージャは、旧名のままでもコンパイルが通って別の結果になる場合がある。
@@ -55,6 +57,10 @@ let depths = [-1, 0, 0, 1, 3, 2].selections { (prefix: [Int], parent) in
 }
 // [0, 1, 1, 2, 3, 2]
 ```
+
+[ABC274 C](https://atcoder.jp/contests/abc274/tasks/abc274_c) では子の番号から分裂の番号を求め、親の深さを参照する。[ABC309 E](https://atcoder.jp/contests/abc309/tasks/abc309_e) では親の保険があと何世代続くかを参照する。どちらも親が先に現れるので、隣接リストや探索用のキューを作らずに済む。[検算例](../Tests/ExperimentalTests/SelectionAndFrontierTests.swift)
+
+`flatSelections` と `flatTransduce` は、探索中に出力を一つずつ追加し、枝を戻るときに取り除く。長さ n の一本道なら、候補の生成と取得が定数時間で、途中の配列を保持しない場合、時間は O(n)。`flatSelections` の候補列が過去の配列を保持すると、配列のコピーに合計 O(n²) 時間かかる場合がある。
 
 親番号が不正なら計算を打ち切る場合は `compactSelections`、失敗した位置も返す場合は `resultSelections` が使える。
 

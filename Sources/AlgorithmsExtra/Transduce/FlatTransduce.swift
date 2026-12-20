@@ -16,16 +16,44 @@ extension Collection {
   ///   - initial: The state before making any choices.
   ///   - step: Returns ordered (next state, output) pairs for one input.
   /// - Returns: A lazy sequence of completed paths.
-  /// - Complexity: Extending a path of length d takes O(d + 1) time.
-  ///   Active prefixes can occupy O(n²) space for depth n, excluding candidates.
+  /// - Complexity: O(1) amortized time per edge and O(n) time per returned
+  ///   path of length n, excluding candidate generation and iteration.
+  ///   The traversal uses O(n) storage excluding candidate iterators.
   @inlinable
   public func flatTransduce<State, Output, Choices: Sequence>(
     _ initial: State, _ step: @escaping (State, Element) -> Choices
   ) -> some Sequence<(state: State, outputs: [Output])> where Choices.Element == (State, Output) {
+    #if true
+    typealias Frame = (next: Index, choices: Choices.Iterator)
+    let start = (started: false, stack: [Frame](), prefix: [Output]())
+    return sequence(state: start) { search in
+      if !search.started {
+        search.started = true
+        guard !isEmpty else { return (state: initial, outputs: []) }
+        let first = step(initial, self[startIndex])
+        search.stack.append((index(after: startIndex), first.makeIterator()))
+      }
+      // Each non-root frame owns one value in the shared output prefix.
+      while let top = search.stack.indices.last {
+        guard let (state, output) = search.stack[top].choices.next() else {
+          search.stack.removeLast()
+          if top > 0 { search.prefix.removeLast() }
+          continue
+        }
+        let i = search.stack[top].next
+        if i == endIndex { return (state: state, outputs: search.prefix + [output]) }
+        search.prefix.append(output)
+        let children = step(state, self[i])
+        search.stack.append((index(after: i), children.makeIterator()))
+      }
+      return nil
+    }
+    #else
     flatReduce((state: initial, outputs: [Output]())) { path, element in
       step(path.state, element).lazy.map { next, output in
         (state: next, outputs: path.outputs + [output])
       }
     }
+    #endif
   }
 }

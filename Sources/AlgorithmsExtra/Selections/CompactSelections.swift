@@ -5,14 +5,15 @@ extension Sequence {
   ///
   /// - Parameter next: Computes the next value from the output prefix and input.
   /// - Returns: The completed array on success, empty for empty input.
+  /// - Throws: The first error thrown by `next`. No further input is read.
   /// - Complexity: O(n) time for constant-time steps that do not retain
   ///   prefixes, and O(n) output storage. Retaining prefixes can cause
   ///   quadratic copying.
   @inlinable
-  public func compactSelections<Value>(_ next: ([Value], Element) -> Value?) -> [Value]? {
+  public func compactSelections<Value>(_ next: ([Value], Element) throws -> Value?) rethrows -> [Value]? {
     var prefix = [Value]()
     for x in self {
-      guard let value = next(prefix, x) else { return nil }
+      guard let value = try next(prefix, x) else { return nil }
       prefix.append(value)
     }
     return prefix

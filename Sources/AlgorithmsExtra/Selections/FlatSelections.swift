@@ -17,15 +17,43 @@ extension Collection {
   ///   given the values already selected.
   /// - Returns: A sequence of complete selections. An empty collection yields
   ///   one empty array without calling `choices`.
-  /// - Complexity: Extending a prefix of length d takes O(d + 1) time.
-  ///   For n input elements, active prefixes occupy O(n²) space in the
-  ///   worst case, excluding candidate storage.
+  /// - Complexity: O(1) amortized time per edge and O(n) time per returned
+  ///   path of length n, excluding candidate generation and iteration.
+  ///   The traversal uses O(n) storage excluding candidate iterators.
+  ///   Retaining prefixes can cause quadratic copying and storage.
   @inlinable
   public func flatSelections<Choices: Sequence>(
     _ choices: @escaping ([Choices.Element], Element) -> Choices
   ) -> some Sequence<[Choices.Element]> {
+    #if true
+    typealias Frame = (next: Index, choices: Choices.Iterator)
+    let start = (started: false, stack: [Frame](), prefix: [Choices.Element]())
+    return sequence(state: start) { search in
+      if !search.started {
+        search.started = true
+        guard !isEmpty else { return [] }
+        let first = choices([], self[startIndex])
+        search.stack.append((index(after: startIndex), first.makeIterator()))
+      }
+      // Each non-root frame owns one value in the shared output prefix.
+      while let top = search.stack.indices.last {
+        guard let output = search.stack[top].choices.next() else {
+          search.stack.removeLast()
+          if top > 0 { search.prefix.removeLast() }
+          continue
+        }
+        let i = search.stack[top].next
+        if i == endIndex { return search.prefix + [output] }
+        search.prefix.append(output)
+        let children = choices(search.prefix, self[i])
+        search.stack.append((index(after: i), children.makeIterator()))
+      }
+      return nil
+    }
+    #else
     flatReduce([Choices.Element]()) { prefix, element in
       choices(prefix, element).lazy.map { prefix + [$0] }
     }
+    #endif
   }
 }

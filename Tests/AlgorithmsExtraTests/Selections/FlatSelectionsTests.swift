@@ -63,4 +63,12 @@ final class FlatSelectionsTests: XCTestCase {
     XCTAssertEqual(Array(rows.prefix(1)), [Array(repeating: 0, count: 10)])
     XCTAssertEqual(calls, 10)
   }
+
+  func testLongSinglePath() {
+    let n = 4096
+    let paths = (0..<n).flatSelections { (prefix: [Int], i) in [i + (prefix.last ?? 0)] }
+    var it = paths.makeIterator()
+    XCTAssertEqual(it.next(), (0..<n).map { $0 * ($0 + 1) / 2 })
+    XCTAssertNil(it.next())
+  }
 }

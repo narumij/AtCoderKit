@@ -4,12 +4,13 @@ extension Sequence {
   ///
   ///     ["1", "x"].compactCollect { Int($0) } // nil
   ///
+  /// - Throws: The first error thrown by `transform`. No further input is read.
   /// - Complexity: O(n) time for a constant-time transform.
   @inlinable
-  public func compactCollect<Value>(_ transform: (Element) -> Value?) -> [Value]? {
+  public func compactCollect<Value>(_ transform: (Element) throws -> Value?) rethrows -> [Value]? {
     var values = [Value]()
     for element in self {
-      guard let value = transform(element) else { return nil }
+      guard let value = try transform(element) else { return nil }
       values.append(value)
     }
     return values
