@@ -2,6 +2,19 @@ import AlgorithmsAdvance
 import XCTest
 
 final class BreadthFirstTests: XCTestCase {
+  func testABC333DBranchSizes() {
+    func removals(_ graph: [[Int]]) -> Int {
+      let visits = breadthFirst(from: graph[0]) { graph[$0].filter { $0 != 0 } }
+      var sizes: [Int: Int] = [:]
+      for visit in visits { sizes[visit.source, default: 0] += 1 }
+      XCTAssertEqual(sizes.values.reduce(0, +), graph.count - 1)
+      return graph.count - (sizes.values.max() ?? 0)
+    }
+    XCTAssertEqual(removals([[1], [0]]), 1)
+    XCTAssertEqual(removals([[1, 2, 3], [0], [0], [0]]), 3)
+    XCTAssertEqual(removals([[1, 2], [0, 3, 4], [0, 5], [1], [1], [2]]), 3)
+  }
+
   func testHumidifiersAndExitArrows() {
     // ABC383 C・ABC405 D の共通部分。壁を避けて左右の出口から進む。
     let grid = ["E...E", ".###.", "....."].map { Array($0) }

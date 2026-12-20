@@ -2,6 +2,34 @@ import AlgorithmsAdvance
 import XCTest
 
 final class OptimalChoicesTests: XCTestCase {
+  func testABC322ECappedSkills() throws {
+    let plans = [(3, [2, 0]), (2, [0, 2]), (5, [2, 2]), (4, [1, 1])]
+    for target in 1...6 {
+      let goal = [target, target]
+      let result = try plans.optimalChoices(
+        [0, 0], { skills, plan in
+          let next = zip(skills, plan.1).map { min(target, $0 + $1) }
+          return [(skills, 0), (next, plan.0)]
+        }, by: <, accepting: { $0 == goal })
+      var best: Int?
+      var choices: [Int]?
+      for mask in 0..<(1 << plans.count) {
+        let bits = plans.indices.map { (mask >> (plans.count - 1 - $0)) & 1 }
+        let selected = plans.indices.filter { bits[$0] == 1 }
+        guard goal.indices.allSatisfy({ j in
+          selected.reduce(0) { $0 + plans[$1].1[j] } >= target
+        }) else { continue }
+        let cost = selected.reduce(0) { $0 + plans[$1].0 }
+        if cost < (best ?? Int.max) {
+          best = cost
+          choices = bits
+        }
+      }
+      XCTAssertEqual(result?.score, best)
+      XCTAssertEqual(result?.choices, choices)
+    }
+  }
+
   func testKnapsack() throws {
     let items = [(2, 3), (3, 4), (5, 7)]
     func step(_ room: Int, _ item: (Int, Int)) -> [(Int, Int)] {
