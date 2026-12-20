@@ -100,4 +100,15 @@ final class OptimalChoicesTests: XCTestCase {
     let ones = Int.bitWidth - 1
     XCTAssertEqual(result?.choices, Array(repeating: 0, count: 100 - ones) + Array(repeating: 1, count: ones))
   }
+
+  func testScoresBelongToEdgesEvenWhenTheChildIsShared() throws {
+    var expanded = [Int]()
+    let best = try [0, 1].optimalChoices(0, { _, depth in
+      expanded.append(depth)
+      return AnyIterator([(0, -1), (0, 2), (0, 2)].makeIterator())
+    }, at: 2, by: >)
+    XCTAssertEqual(expanded, [0, 1])
+    XCTAssertEqual(best?.score, 4)
+    XCTAssertEqual(best?.choices, [2, 1])
+  }
 }

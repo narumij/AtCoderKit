@@ -1,7 +1,4 @@
-private struct OptimalPosition<I: Hashable, S: Hashable>: Hashable {
-  let index: I
-  let state: S
-}
+import AlgorithmsExtra
 
 private struct Optimum<Score> {
   let id: Int
@@ -26,26 +23,23 @@ extension Collection where Index: Hashable {
   ) throws -> (score: Score, choices: [Int])? where Next.Element == (State, Score) {
     guard rank >= 0 else { return nil }
     let limit = UInt(rank) + 1
-    let start = OptimalPosition(index: startIndex, state: initial)
+    typealias Position = SuffixPosition<Index, State>
+    let start = Position(index: startIndex, state: initial)
     var edges: [[CappedPaths<Int, Int>.Branch]] = []
-    var increments: [OptimalPosition<Index, State>: [Score]] = [:]
-    let root: Optimum<Score>? = try memoizedDFS(start) { position in
-      guard position.index != endIndex else { return [] }
+    let root: Optimum<Score>? = try memoizedDFS(start, expand: { position -> ([Score], [Position]) in
+      guard position.index != endIndex else { return ([], []) }
       let next = index(after: position.index)
-      var scores: [Score] = []
-      let children = step(position.state, self[position.index]).map { state, score in
-        scores.append(score)
-        return OptimalPosition(index: next, state: state)
+      return step(position.state, self[position.index]).transduce([Score]()) { scores, edge in
+        let (child, gain) = edge
+        scores.append(gain)
+        return Position(index: next, state: child)
       }
-      increments[position] = scores
-      return children
-    } combine: { position, children in
+    }) { position, scores, children in
       if position.index == endIndex {
         guard accepts(position.state) else { return nil }
         edges.append([])
         return Optimum(id: edges.count - 1, score: .zero, count: 1)
       }
-      let scores = increments.removeValue(forKey: position)!
       var best: Score?
       var count: UInt = 0
       var winners: [CappedPaths<Int, Int>.Branch] = []

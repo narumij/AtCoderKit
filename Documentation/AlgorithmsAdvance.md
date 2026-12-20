@@ -45,6 +45,43 @@ let second = try weights.flatReduceChoices(0, step, at: 1) { $0 == 10 }
 
 復元と区間集計は、同じ入力位置・同じ状態から先の結果を一度だけ計算する。この部分を内部の [foldSuffixes](../Sources/AlgorithmsAdvance/FoldSuffixes.swift) で共有する。同じ状態へ進む候補が二つあれば、結果は二度使う。過去の選択によって次の候補が変わるなら、その違いを状態に含める必要がある。
 
+## 次の候補を決める情報と、最後に返す情報
+
+[集合分割](../Sources/AlgorithmsAdvance/PartitionLabels.swift)で、すでに 0、1、0 と組番号を付けたとする。次の要素を入れる先は既存の 0、1 と、新しく作る 2 の三つ。履歴が 0、0、1 の場合も候補は同じになる。
+
+```swift
+let paths = (0..<4).flatTransduce(0) { groups, _ in
+  (0...groups).lazy.map { label in
+    (label == groups ? groups + 1 : groups, label)
+  }
+}
+```
+
+次の候補を決めるには現在の組数だけあればよい。一方、最後に分け方を返すには各段で選んだ組番号が要る。`paths` の各要素は `state` が組数、`outputs` が組番号の列になる。候補の上限は毎段 O(1) 時間で決まる。長さ n の組番号列を一つ出力する時間は O(n)。
+
+組ごとに参加者の相性を調べる場合は、同じ組数でも次に入れる組が異なる。組数だけでよいのは、次の候補が組の中身に依存しないときに限る。[履歴を使う実装との比較](../Tests/ExperimentalTests/SelectionCompressionTests.swift)
+
+## 経路を区別する情報と、続きを共有する条件
+
+同じ頂点に着く 3 本の辺の得点を −1、2、2 とする。到着した後の候補が同じなら、続きを一度だけ計算できる。ただし最大得点を取る 2 本は別々に数える。辺番号を返すときは元の 1、2 の順を保つ。
+
+[optimalChoices](../Sources/AlgorithmsAdvance/OptimalChoices.swift) は入力位置と状態をメモのキーにする。各辺の得点は子を調べに行くときに記録し、戻ってきたときに子の結果と同じ順で組み合わせる。得点をキーに含めず、同じ行き先の辺も一つにまとめずに済む。[平行辺の検算](../Tests/AlgorithmsAdvanceTests/OptimalChoicesTests.swift)
+
+### 全経路が同点になる例
+
+頂点に値を付け、各辺の得点を到着点の値から出発点の値を引いたものとする。頂点の値が 0 → 3 → 1 なら 3 − 2 = 1、0 → 0 → 1 なら 0 + 1 = 1 になる。どの経路でも途中の値が打ち消し合う。
+
+始点と終点を固定すれば、全経路が同点になる。このとき、同じ候補順と終端条件を使う `optimalChoices` と `flatReduceChoices` は、同じ順位に対して同じ候補番号列を返す。終点が複数あり、終点ごとに値が違えばこの対応は崩れる。[行き止まりと重複辺を含む検算](../Tests/ExperimentalTests/ExtraAdvanceTests.swift)
+
+## 幅優先探索で、同じ頂点を何度受け入れるか
+
+| 操作 | 新しい到達を受け入れる条件 | 結果の取り出し方 |
+|---|---|---|
+| `breadthFirst` | その頂点への初回だけ | 次を要求するまで直前の頂点を展開しない |
+| `nearestSources` | その頂点では未登録の始点で、登録数が k 未満 | 到達可能な頂点ごとに最大 k 件を返す |
+
+どちらも距離順に到達を処理する。同距離なら始点の順、次に隣接列の順を使う。単位コストで、始点によって通れる辺が変わらない場合、`taking: 1` なら両者の始点・距離・親が一致する。[重複する始点と平行辺での検算](../Tests/AlgorithmsAdvanceTests/NearestSourcesTests.swift)
+
 ## 操作を選ぶ
 
 | 問い | 使うもの |

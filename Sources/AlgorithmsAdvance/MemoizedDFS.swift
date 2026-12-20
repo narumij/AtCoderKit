@@ -1,8 +1,8 @@
 import AlgorithmsExtra
 
-private enum Visit<State> {
+private enum Visit<State, Context> {
   case enter(State)
-  case leave(State, [State])
+  case leave(State, [State], Context)
 }
 
 public enum MemoizedDFSError: Error {
@@ -17,25 +17,37 @@ public func memoizedDFS<State: Hashable, Value>(
   children: @escaping (State) -> [State],
   combine: (State, [Value]) -> Value
 ) throws -> Value {
+  try memoizedDFS(root, expand: { ((), children($0)) }) { state, _, values in
+    combine(state, values)
+  }
+}
+
+// 行きがけに得た情報は帰りがけまで保持する。メモのキーは状態だけ。
+func memoizedDFS<State: Hashable, Context, Value>(
+  _ root: State,
+  expand: @escaping (State) -> (context: Context, children: [State]),
+  combine: (State, Context, [Value]) -> Value
+) throws -> Value {
+  typealias Event = Visit<State, Context>
   var memo: [State: Value] = [:]
   var active: Set<State> = []
 
-  let events = (0...).flatReductions(Visit.enter(root)) { event, _ -> [Visit<State>] in
+  let events = (0...).flatReductions(Event.enter(root)) { event, _ -> [Event] in
     guard case .enter(let state) = event, memo.index(forKey: state) == nil else {
       return []
     }
     active.insert(state)
-    let next = children(state)
-    return next.map(Visit.enter) + [.leave(state, next)]
+    let (context, next) = expand(state)
+    return next.map(Event.enter) + [.leave(state, next, context)]
   }
 
   for event in events {
     switch event {
     case .enter(let state):
       if active.contains(state) { throw MemoizedDFSError.cycle }
-    case .leave(let state, let next):
+    case .leave(let state, let next, let context):
       let values = next.map { memo[$0]! }
-      memo.updateValue(combine(state, values), forKey: state)
+      memo.updateValue(combine(state, context, values), forKey: state)
       active.remove(state)
     }
   }

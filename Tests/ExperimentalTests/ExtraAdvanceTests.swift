@@ -47,6 +47,17 @@ final class ExtraAdvanceTests: XCTestCase {
         }
         XCTAssertNil(try layers.flatReduceChoices(0, step, at: accepted.count) { $0 == 1 })
 
+        // 辺の得点が頂点の値の差なら、合計は終点の値 − 始点の値。
+        // 終点を固定すると全て同点になり、平行辺も含めて採用順が一致する。
+        for rank in 0...accepted.count {
+          let choice = try layers.flatReduceChoices(0, step, at: rank) { $0 == 1 }
+          let best = try layers.optimalChoices(0, { v, layer in
+            layer[v].map { ($0, $0 - v) }
+          }, at: rank, by: >, accepting: { $0 == 1 })
+          XCTAssertEqual(best?.choices, choice)
+          XCTAssertEqual(best?.score, choice == nil ? nil : 1)
+        }
+
         // 得点は状態和。同点かつ同じ終点でも辺番号を区別する。
         let scores = accepted.map { $0.map { $0.node }.reduce(0, +) }
         let winners = zip(accepted, scores).filter { $0.1 == scores.max() }
