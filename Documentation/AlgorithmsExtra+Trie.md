@@ -23,7 +23,7 @@
 |---|---|---|
 | [ABC353 E](https://atcoder.jp/contests/abc353/tasks/abc353_e) | 新しい語の接頭辞を順にたどる | その接頭辞を持つ既出語の数 |
 | [ABC377 G](https://atcoder.jp/contests/abc377/tasks/abc377_g) | 同じ経路を深さとともにたどる | その接頭辞を持つ既出語の最短長 |
-| [ABC403 E](https://atcoder.jp/contests/abc403/tasks/abc403_e) | 禁止された接頭辞を通るか調べる | 禁止の印と、その接頭辞を持つ登録番号 |
+| [ABC403 E](https://atcoder.jp/contests/abc403/tasks/abc403_e) | 禁止された接頭辞を通るか調べる | 禁止の印と、まだ有効な語の通過数 |
 | [ABC437 E](https://atcoder.jp/contests/abc437/tasks/abc437_e) | 親の末尾に整数を一つ足し、構築後に辞書順でたどる | そのノードで終わる列の番号 |
 | [ABC475 E](https://atcoder.jp/contests/abc475/tasks/abc475_e) | 更新前後の正誤列をたどり、順位を調べる | 各部分木に属する列の件数 |
 
@@ -31,7 +31,7 @@
 
 ## 一要素だけ進む
 
-各例は冒頭の import と組み合わせて読む。試作と記した例にはテスト内の拡張も必要になる。`Trie` は [AlgorithmsAdvance](AlgorithmsAdvance.md) にある。
+各例は冒頭の import と組み合わせて読む。`Trie` は [AlgorithmsAdvance](AlgorithmsAdvance.md) にある。
 
 ```swift
 import Algorithms
@@ -56,18 +56,18 @@ print(path)  // [0, 1, 2, 4]
 
 | 辺がないとき | 終点だけ返す | 根からの経路を返す |
 | --- | --- | --- |
-| 子を作って進む | `reduce` → `ensureNode`（試作） | `reductions` → `insertPath` |
-| そこで止まり nil を返す | `compactReduce` → `node`（試作） | `compactReductions` → `path` |
+| 子を作って進む | `reduce` → `ensureNode` | `reductions` → `insertPath` |
+| そこで止まり nil を返す | `compactReduce` → `node` | `compactReductions` → `path` |
 
 どちらの列でも、一歩進む処理は同じで、登録には `advance`、検索には添字を使う。
 `abc` だけを登録しても `ab` の終点は存在する。語として登録されたかを知るには、そのノードで終わった語の数を別に記録する。
-[試作とテスト](../Tests/ExperimentalTests/TrieCompositionTests.swift)では、同じ操作を `Trie` と `BinaryTrie` で確かめている。
+[経路のテスト](../Tests/AlgorithmsAdvanceTests/TriePathsTests.swift)では、同じ操作を `Trie` と `BinaryTrie` で確かめている。
 
 ### 問題を解くときに覚えること
 
 Trie に任せるのは、接頭辞をノード番号に変えるところまで。たとえば「この接頭辞を持つ語は何個か」は、番号を使って件数を足す問題になる。
 
-次は試作の `ensureNode` と `node` を含む例。公開 API だけで終点を求める場合は、上の表の左列にある畳み込みを使える。
+空の列なら終点は根の 0、経路は `[0]` になる。経路を保存する必要がなければ `ensureNode` と `node` を使う。
 
 ```swift
 var tree = Trie<Character>()
@@ -88,7 +88,7 @@ var count: [Int: Int] = [:]
 var answer = 0
 
 for word in ["abc", "abd", "ab"] {
-  let nodes = word.utf8.reductions(0) { trie.advance(from: $0, by: $1) }
+  let nodes = trie.insertPath(word.utf8)
   for v in nodes.dropFirst() {
     answer += count[v, default: 0]
     count[v, default: 0] += 1
@@ -109,16 +109,10 @@ ABC377 G では同じ `nodes` を `nodes.enumerated().dropFirst()` でたどる�
 var trie = Trie<UInt8>()
 var endings: [Int: Int] = [:]
 for word in ["abc", "abd", "ab"] {
-  let v = word.utf8.reduce(0) { trie.advance(from: $0, by: $1) }
-  endings[v, default: 0] += 1
+  endings[trie.ensureNode(word.utf8), default: 0] += 1
 }
 
-var counts = [Int](repeating: 0, count: trie.children.count)
-for v in trie.children.indices.reversed() {
-  counts[v] = trie.children[v].values.reduce(endings[v, default: 0]) {
-    $0 + counts[$1]
-  }
-}
+let counts = trie.subtreeTotals(endings, identity: 0, combine: +)
 let answer = counts.dropFirst().reduce(0) { $0 + $1 * ($1 - 1) / 2 }
 print(answer)  // 6
 ```
@@ -147,7 +141,7 @@ print(answer)  // 6
 | 次の語を読む前 | `insertPath` で経路を得る | 経路上の各ノードで更新する |
 | 全語の登録後 | 終点に値を記録する | 子から親へ一度だけ集める |
 
-試作の `subtreeTotals` に、終点ごとの値と表の単位元・演算を渡すと、同じ木から両方の集計を取り出せる。
+`subtreeTotals` に、終点ごとの値と表の単位元・演算を渡すと、同じ木から両方の集計を取り出せる。
 
 ```swift
 var tree = Trie<Character>()
@@ -165,6 +159,43 @@ print(counts[ab], shortest[ab])  // 3 2
 ```
 
 ABC377 G で使えるのは各時点の既出語だけ。全語をまとめて集計すると未来の語が混ざる。テストでは 1 語追加するたびにその時点の木を再集計し、経路上で更新した最短長と全ノードで照合した。提出時は経路上の更新だけで済む。
+
+## 禁止する接頭辞を追加する場合（ABC403 E）
+
+有効な語が何個あるかは、根の通過数で分かる。語を追加するときは `insertPath` で得た経路に禁止済みのノードがなければ、経路全体に 1 を足す。
+
+今度は `ab` を禁止するとする。すでに `a` または `ab` が禁止されていれば何もしない。そうでなければ、`ab` の通過数を根、`a`、`ab` から一度ずつ引き、`ab` に禁止の印を付ける。以後、子孫へ向かう経路は必ずこの印を通るので、子孫の件数を消しに行く必要がない。禁止を解除しないことが前提になる。
+
+[実装と直接計算の比較](../Tests/AlgorithmsAdvanceTests/TrieTests.swift)では、同じ語の複数回の追加や、子を禁止してから親を禁止する場合も確かめている。
+
+## 辞書順の順位と接頭辞の範囲
+
+終点ごとの件数があれば、`sortedPaths(endings:)` で [SortedRankedPaths](../Sources/AlgorithmsAdvance/SortedRankedPaths.swift) を作れる。ある語そのものが占める順位と、その語で始まるすべての列が占める順位を区別できる。
+
+```swift
+var tree = Trie<Character>()
+var ends: [Int: Int] = [:]
+for word in ["ab", "a", "", "ab", "apple", "b"] {
+  ends[tree.ensureNode(word), default: 0] += 1
+}
+let sorted = tree.sortedPaths(endings: ends)
+// 0: "", 1: "a", 2: "ab", 3: "ab", 4: "apple", 5: "b"
+print(sorted.ranking.rank("a")!)       // 1..<2
+print(sorted.prefixRange("a"))         // 1..<5
+print(sorted.bisectLeft("ab"))         // 2
+print(sorted.bisectRight("ab"))        // 4
+print(String(sorted.ranking.unrank(4)!))  // apple
+```
+
+各ノードでは、そこで終わる語を子孫より先に数える。枝を一つ飛ばすたびに、その部分木の総数だけ順位が進む。これが `subtreeTotals` の語数をそのまま使える理由になる。
+
+検索対象は作成時点の列に固定される。ノード数 V、最大分岐数 D とすると、辞書の操作とキーの比較を定数時間として、`Trie` の構築後に順位検索用の枝を整列する時間は平均 O(V log(D + 2))。検索では通った各ノードで兄弟を順に調べる。長さ L の列の検索時間は最悪 O((L + 1)(D + 1))。接頭辞に一致する件数だけなら、枝を整列せずに `tree.node(prefix).map { counts[$0] } ?? 0` で求められる。
+
+### 更新が続く場合（ABC475 E）
+
+`BinaryTrie` では枝の順序が 0、1 に決まっている。順位表の構築は平均 O(V) 時間で済むが、回答を一つ変更するたびに全体を作り直す必要はない。古い列の経路から 1 を引き、新しい列の経路に 1 を足す。固定長の列なら、1 の枝へ進むたびに 0 の子の件数を足し、最後に終点の件数を足すと、同順位の最後までの人数が分かる。
+
+[全 64 盤面のテスト](../Tests/AlgorithmsAdvanceTests/BinaryTrieTests.swift)では、この経路だけの更新で求めた人数を、毎回作り直した `sorted.bisectRight(row)` と照合している。
 
 ## ABC437 E — 親の位置から作り、根から読む
 

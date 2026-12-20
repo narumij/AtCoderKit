@@ -32,4 +32,23 @@ final class TriePathsTests: XCTestCase {
     XCTAssertEqual(trie.path([1, 0, 1]), first)
     XCTAssertEqual(trie.path([1, 1]), second)
   }
+
+  func testEndpoints() {
+    func check<T: TrieProtocol>(_ empty: T) where T.Key == Int {
+      var trie = empty
+      XCTAssertEqual(trie.ensureNode([]), 0)
+      XCTAssertEqual(trie.node([]), 0)
+      let end = trie.ensureNode([0, 1])
+      XCTAssertEqual(trie.node([0]), trie.path([0, 1])?[1])
+      XCTAssertEqual(trie.node([0, 1]), end)
+      XCTAssertEqual(trie.insertPath([0, 1]).last, end)
+
+      var input = [0, 0, 1].makeIterator()
+      XCTAssertNil(trie.node(AnyIterator { input.next() }))
+      XCTAssertEqual(input.next(), 1)
+      XCTAssertNil(trie.path([0, 0]))
+    }
+    check(Trie<Int>())
+    check(BinaryTrie())
+  }
 }

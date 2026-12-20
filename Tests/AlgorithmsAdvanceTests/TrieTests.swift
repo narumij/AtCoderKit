@@ -23,7 +23,7 @@ final class TrieTests: XCTestCase {
     var sum = 0
     var expected = 0
     for (i, word) in words.enumerated() {
-      let path = word.reductions(0) { trie.advance(from: $0, by: $1) }
+      let path = trie.insertPath(word)
       for v in path.dropFirst() {
         sum += count[v, default: 0]
         count[v, default: 0] += 1
@@ -124,18 +124,15 @@ final class TrieTests: XCTestCase {
   func test_trieCountsTerminalsBeforeChildren() {
     let words = ["ab", "a", "", "ab", "apple", "b"]
     var trie = Trie<Character>()
-    var totals: [Int: Int] = [:]
     var ends: [Int: Int] = [:]
     for word in words {
-      let path = trie.insertPath(word)
-      for v in path { totals[v, default: 0] += 1 }
-      ends[path.last!, default: 0] += 1
+      ends[trie.ensureNode(word), default: 0] += 1
     }
-    let paths = RankedPaths<Int, Character>(root: 0, endings: { ends[$0] ?? 0 }) { v in
-      trie.children[v].sorted { $0.key < $1.key }.map { key, child in
-        (key, child, totals[child]!)
-      }
-    }
+    let sorted = trie.sortedPaths(endings: ends)
+    XCTAssertEqual(sorted.prefixRange("a"), 1..<5)
+    XCTAssertEqual(sorted.prefixRange("ap"), 4..<5)
+    XCTAssertEqual(sorted.prefixRange(""), 0..<6)
+    let paths = sorted.ranking
     for (i, word) in words.sorted().enumerated() {
       XCTAssertEqual(paths.unrank(i), Array(word))
       XCTAssertTrue(paths.rank(word)?.contains(i) == true)
@@ -145,5 +142,73 @@ final class TrieTests: XCTestCase {
     XCTAssertEqual(paths.rank("ab"), 2..<4)
     XCTAssertNil(paths.rank("ap"))
     XCTAssertNil(paths.rank("z"))
+  }
+
+  // ABC353 E。子を先に集計できるのは、現在の Trie が親より後に子を作るため。
+  func testPrefixCountsInReverseCreationOrder() {
+    let vocabulary = ["", "a", "ab", "b", "ac"]
+    for length in 0...4 {
+      for words in vocabulary.repeatedPermutations(ofCount: length) {
+        var trie = Trie<Character>()
+        var endings: [Int: Int] = [:]
+        for word in words {
+          endings[trie.ensureNode(word), default: 0] += 1
+        }
+        let counts = trie.subtreeTotals(endings, identity: 0, combine: +)
+        for prefix in vocabulary {
+          let actual = trie.node(prefix).map { counts[$0] } ?? 0
+          XCTAssertEqual(actual, words.filter { $0.hasPrefix(prefix) }.count)
+        }
+        let sorted = trie.sortedPaths(endings: endings)
+        let reference = words.sorted()
+        for prefix in vocabulary {
+          let left = reference.prefix { $0 < prefix }.count
+          let right = left + reference.filter { $0.hasPrefix(prefix) }.count
+          XCTAssertEqual(sorted.prefixRange(prefix), left..<right)
+          XCTAssertEqual(sorted.bisectLeft(prefix), left)
+          XCTAssertEqual(sorted.bisectRight(prefix), reference.prefix { $0 <= prefix }.count)
+        }
+        for (i, word) in reference.enumerated() {
+          XCTAssertEqual(sorted.ranking.unrank(i), Array(word))
+        }
+        let answer = counts.dropFirst().reduce(0) { $0 + $1 * ($1 - 1) / 2 }
+        var expected = 0
+        for i in words.indices {
+          for j in 0..<i {
+            expected += zip(words[i], words[j]).prefix { $0 == $1 }.count
+          }
+        }
+        XCTAssertEqual(answer, expected)
+      }
+    }
+  }
+
+  // ABC377 G の既出語の最短長を、登録のたびに終点から再集計した結果と照合する。
+  func testShortestLengthsAfterEachInsertion() {
+    var trie = Trie<Character>()
+    var online: [Int: Int] = [:]
+    var endings: [Int: Int] = [:]
+    for word in ["abcd", "b", "ab", "ace", "ab", "", "ba"] {
+      let path = trie.insertPath(word)
+      for v in path {
+        online[v] = min(online[v] ?? Int.max, word.count)
+      }
+      endings[path.last!] = word.count
+      let shortest = trie.subtreeTotals(endings, identity: Int.max, combine: min)
+      XCTAssertEqual(shortest, trie.children.indices.map { online[$0]! })
+    }
+  }
+
+  func testSnapshotWithUnusedBranches() {
+    var trie = Trie<Character>()
+    _ = trie.ensureNode("ab")
+    var ends = [trie.ensureNode("b"): 2]
+    let saved = trie.sortedPaths(endings: ends)
+    ends[trie.ensureNode("a")] = 1
+    ends[trie.ensureNode("c")] = 1
+    XCTAssertEqual(saved.prefixRange("a"), 0..<0)
+    XCTAssertEqual(saved.prefixRange(""), 0..<2)
+    XCTAssertEqual(saved.ranking.rank("b"), 0..<2)
+    XCTAssertEqual(trie.sortedPaths(endings: ends).ranking.rank("b"), 1..<3)
   }
 }

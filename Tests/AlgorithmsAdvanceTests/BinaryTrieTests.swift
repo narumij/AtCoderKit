@@ -59,6 +59,10 @@ final class BinaryTrieTests: XCTestCase {
       rows[player][bit % 2] ^= 1
       for v in trie.insertPath(rows[player]) { counts[v, default: 0] += 1 }
 
+      // 全件から作り直した辞書順と、変更された経路だけ更新した順位を照合する。
+      var ends: [Int: Int] = [:]
+      for row in rows { ends[trie.node(row)!, default: 0] += 1 }
+      let sorted = trie.sortedPaths(endings: ends)
       for (index, row) in rows.enumerated() {
         var rank = 0
         var v = 0
@@ -67,11 +71,21 @@ final class BinaryTrieTests: XCTestCase {
           v = trie[v, key]!
         }
         rank += counts[v]!
+        XCTAssertEqual(sorted.bisectRight(row), rank)
         for limit in 1...rows.count {
           let pass = row.contains(0) && rank <= limit
           XCTAssertEqual(pass, simulate(rows, limit, index))
         }
       }
     }
+  }
+
+  func testOrderedSubtrees() {
+    var tree = BinaryTrie()
+    var ends = [0: ""]
+    for bits in [[1], [0, 1], [0], [1, 1]] {
+      ends[tree.ensureNode(bits)] = bits.map(String.init).joined() + " "
+    }
+    XCTAssertEqual(tree.subtreeTotals(ends, identity: "", combine: +)[0], "0 01 1 11 ")
   }
 }

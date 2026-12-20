@@ -22,3 +22,35 @@ public struct BinaryTrie {
     return child
   }
 }
+
+extension BinaryTrie {
+  /// 各部分木の値を、自身、0 の子、1 の子の順にまとめてノード番号順に返す。
+  /// combine は結合的で、欠けた値に使う identity を単位元とすること。
+  /// 辞書検索・値のコピー・演算が定数時間なら、V ノードで平均 O(V) 時間。
+  public func subtreeTotals<Value>(
+    _ endings: [Int: Value], identity: Value, combine: (Value, Value) -> Value
+  ) -> [Value] {
+    var totals = Array(repeating: identity, count: children.count)
+    for v in children.indices.reversed() {
+      var value = endings[v] ?? identity
+      let (zero, one) = children[v]
+      if zero >= 0 { value = combine(value, totals[zero]) }
+      if one >= 0 { value = combine(value, totals[one]) }
+      totals[v] = value
+    }
+    return totals
+  }
+}
+
+extension BinaryTrie {
+  /// 現在の終端件数で辞書順の順位を検索する。各分岐では 0 を先に調べる。
+  /// 件数は非負で総数は Int に収まること。V ノードで構築は平均 O(V) 時間。
+  public func sortedPaths(endings: [Int: Int]) -> SortedRankedPaths<Int, Int> {
+    let counts = subtreeTotals(endings, identity: 0, combine: +)
+    return SortedRankedPaths(root: 0, endings: { endings[$0] ?? 0 }) { v in
+      (0...1).compactMap { bit in
+        self[v, bit].map { (bit, $0, counts[$0]) }
+      }
+    }
+  }
+}
