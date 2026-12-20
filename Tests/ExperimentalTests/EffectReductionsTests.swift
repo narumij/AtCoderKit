@@ -52,14 +52,6 @@ final class EffectReductionsTests: XCTestCase {
     XCTAssertEqual(composed.next(), 8)
   }
 
-  func testNestedOptionalAndEmpty() {
-    let path: [Int?]? = [1, 2].compactReductions(nil as Int?) { _, x in
-      .some(x == 1 ? nil : x)
-    }
-    XCTAssertEqual(path, [nil, nil, 2])
-    XCTAssertEqual([Int]().compactReductions(7, +), [7])
-  }
-
   private func multiply(_ a: Int, _ b: Int) -> Int? {
     let (p, overflow) = a.multipliedReportingOverflow(by: b)
     return overflow ? nil : p

@@ -10,13 +10,15 @@
 
 候補列を各要素から作る場合は、`xs.flatCollect { [$0, -$0] }` と書ける。これは `xs.map { [$0, -$0] }.cartesianProduct()` と同じ順で列挙する。候補列は先に作り、組み合わせは必要な分だけ取り出す。
 
-[Collect と Reduce](../Sources/AlgorithmsExtra/EffectTraversal.swift) は、次の値がいくつあり、失敗をどう扱うかで選べる。
+各メソッド名から実装を開ける。Collect は引数なしで変換済みの値を集め、クロージャを渡すと各要素を変換して集める。
 
-| 変換結果 | そのまま集める | 変換して集める | 前の状態を使う |
+| 変換結果 | 集める | 最終状態 | 途中の状態 |
 |---|---|---|---|
-| Optional。最初の nil で打ち切る | `compactCollect()` | `compactCollect(_:)` | `compactReduce(_:_:)` |
-| 候補列。全ての選択を列挙する | `flatCollect()` | `flatCollect(_:)` | [flatReduce](../Sources/AlgorithmsExtra/FlatReduce.swift) |
-| Result。最初の失敗を返す | `resultCollect()` | `resultCollect(_:)` | `resultReduce(_:_:)` |
+| Optional。最初の nil で打ち切る | [compactCollect](../Sources/AlgorithmsExtra/CompactCollect.swift) | [compactReduce](../Sources/AlgorithmsExtra/CompactReduce.swift) | [compactReductions](../Sources/AlgorithmsExtra/CompactReductions.swift) |
+| 候補列。各選択を列挙する | [flatCollect](../Sources/AlgorithmsExtra/FlatCollect.swift) | [flatReduce](../Sources/AlgorithmsExtra/FlatReduce.swift) | [flatReductions](../Sources/AlgorithmsExtra/FlatReductions.swift) |
+| Result。最初の失敗を返す | [resultCollect](../Sources/AlgorithmsExtra/ResultCollect.swift) | [resultReduce](../Sources/AlgorithmsExtra/ResultReduce.swift) | [resultReductions](../Sources/AlgorithmsExtra/ResultReductions.swift) |
+
+`compactReductions` と `resultReductions` は成功すると初期値を含む履歴を返す。途中で失敗すると履歴を捨て、以降の入力を読まない。`flatReductions` は分岐を含む全状態を[深さ優先の訪問順](AlgorithmsExtra+DFS.md)で返す。
 
 例えば `["3", "x", "1"].compactCollect { Int($0) }` は "x" で nil を返す。同じ入力に `compactMap` を使うと "x" を飛ばして `[3, 1]` を返す。
 

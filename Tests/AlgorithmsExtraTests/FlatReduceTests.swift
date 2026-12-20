@@ -2,6 +2,11 @@ import AtCoderKit
 import XCTest
 
 final class FlatReduceTests: XCTestCase {
+  func testSingleChoiceMatchesReduce() {
+    let xs = [1, 2, 3]
+    XCTAssertEqual(Array(xs.flatReduce(0) { [$0 + $1] }), [xs.reduce(0, +)])
+  }
+
   func test_emptyInputAndOptionalStates() {
     let empty = [Int]().flatReduce(Int?.none) { _, _ in [Int?]() }
     XCTAssertEqual(Array(empty), [nil])
