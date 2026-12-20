@@ -1,0 +1,47 @@
+import AlgorithmsExtra
+import XCTest
+
+final class DirectUnrankTests: XCTestCase {
+  func testSmallProducts() throws {
+    for widths in [[], [0], [1, 0, 2], [2, 1, 3], [3, 4, 5]] {
+      let paths = try XCTUnwrap(rankedProduct(widths))
+      for i in -1...widths.reduce(1, *) {
+        XCTAssertEqual(unrankProduct(widths, at: i), paths.unrank(i))
+      }
+    }
+    XCTAssertNil(unrankProduct([-1], at: 0))
+  }
+
+  func testSmallSelections() throws {
+    for n in 0...6 {
+      for k in 0...n {
+        let p = try XCTUnwrap(rankedPermutations(of: n, taking: k))
+        let c = try XCTUnwrap(rankedCombinations(of: n, taking: k))
+        let total = (0..<k).reduce(1) { $0 * (n - $1) }
+        for i in -1...total {
+          XCTAssertEqual(unrankPermutation(of: n, taking: k, at: i), p.unrank(i))
+          XCTAssertEqual(unrankCombination(of: n, taking: k, at: i), c.unrank(i))
+        }
+      }
+    }
+  }
+
+  func testLargeRanks() throws {
+    XCTAssertEqual(unrankPermutation(of: Int.max, taking: 2, at: Int.max), [1, 2])
+    XCTAssertEqual(unrankProduct([Int.max, Int.max], at: Int.max), [1, 0])
+    XCTAssertEqual(unrankPermutation(of: 100, taking: 100, at: Int.max),
+                   cappedPermutations(of: 100, taking: 100)?.unrank(Int.max))
+    let choice = try XCTUnwrap(unrankCombination(of: 67, taking: 33, at: Int.max))
+    XCTAssertEqual(choice.count, 33)
+    // 辞書順で後ろにある組合せを、最初に異なる位置ごとに数える。
+    func choose(_ n: Int, _ k: Int) -> UInt128 {
+      guard k <= n else { return 0 }
+      return (0..<k).reduce(UInt128(1)) { $0 * UInt128(n - $1) / UInt128($1 + 1) }
+    }
+    var after: UInt128 = 0
+    for (i, x) in choice.enumerated() {
+      after += choose(66 - x, 33 - i)
+    }
+    XCTAssertEqual(choose(67, 33) - after - 1, UInt128(Int.max))
+  }
+}
