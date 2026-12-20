@@ -1,3 +1,4 @@
+import Algorithms
 import AlgorithmsAdvance
 import AlgorithmsExtra
 import XCTest
@@ -111,5 +112,28 @@ final class PartitionLabelsTests: XCTestCase {
         XCTAssertEqual(states.map(\.xor), expected)
       }
     }
+  }
+
+  // ARC104 E — 同じ値の位置を組に分け、組に大小順を付ける。
+  func test_weakOrdersIncludeTies() {
+    func orders(_ n: Int) -> [[Int]] {
+      partitionLabels(ofCount: n).flatMap { labels in
+        let count = (labels.max() ?? -1) + 1
+        return (0..<count).permutations().map { ranks in
+          labels.map { ranks[$0] }
+        }
+      }
+    }
+
+    for n in 1...5 {
+      let expected = Set((0..<n).repeatedPermutations(ofCount: n).map { values in
+        let sorted = Set(values).sorted()
+        return values.map { sorted.firstIndex(of: $0)! }
+      })
+      let actual = orders(n)
+      XCTAssertEqual(Set(actual), expected)
+      XCTAssertEqual(actual.count, expected.count)
+    }
+    XCTAssertEqual(orders(6).count, 4683)
   }
 }
