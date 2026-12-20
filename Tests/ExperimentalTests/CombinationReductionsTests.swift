@@ -39,4 +39,10 @@ final class CombinationReductionsTests: XCTestCase {
     XCTAssertEqual(Array(sums.prefix(2)), [6, 7])
     XCTAssertEqual(calls, 4)
   }
+
+  func test_filteredInput() {
+    let forward = "abxba".lazy.filter { $0 != "x" }
+    XCTAssertEqual(Array(forward.combinationReductions(ofCount: 2, "") { $0 + String($1) }),
+                   ["ab", "ab", "aa", "bb", "ba", "ba"])
+  }
 }

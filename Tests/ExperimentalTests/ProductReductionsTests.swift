@@ -1,3 +1,4 @@
+import AlgorithmsExtra
 import XCTest
 
 final class ProductReductionsTests: XCTestCase {
@@ -14,12 +15,32 @@ final class ProductReductionsTests: XCTestCase {
       calls += 1
       return x * 10 + y
     }
-    XCTAssertEqual(values, [134, 135, 234, 235])
+    XCTAssertEqual(Array(values), [134, 135, 234, 235])
     XCTAssertEqual(calls, 2 + 2 + 4)
   }
 
   func test_emptyProductAndEmptyAxis() {
-    XCTAssertEqual([[Int]]().productReductions(1, *), [1])
-    XCTAssertEqual([[1], [], [2]].productReductions(1, *), [])
+    XCTAssertEqual(Array([[Int]]().productReductions(1, *)), [1])
+    XCTAssertEqual(Array([[1], [], [2]].productReductions(1, *)), [])
+  }
+
+  func test_singlePassAndThrowingInputs() {
+    let axes = [[1, 2], [3, 4]]
+    XCTAssertEqual(AnyIterator(axes.makeIterator()).productReductions(0, +), [4, 5, 5, 6])
+    enum Failure: Error { case stop }
+    XCTAssertThrowsError(try axes.productReductions(0) { _, _ in throw Failure.stop })
+  }
+
+  func test_earlyExitWithFlatReduce() {
+    let axes = [[1, 2], [3, 4]]
+    var calls = 0
+    let sums = axes.flatReduce(0) { sum, axis in
+      axis.lazy.map { value in
+        calls += 1
+        return sum + value
+      }
+    }
+    XCTAssertEqual(Array(sums.prefix(1)), [4])
+    XCTAssertEqual(calls, 2)
   }
 }

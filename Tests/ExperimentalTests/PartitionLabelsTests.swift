@@ -1,3 +1,4 @@
+import AlgorithmsExtra
 import XCTest
 
 final class PartitionLabelsTests: XCTestCase {
@@ -32,7 +33,7 @@ final class PartitionLabelsTests: XCTestCase {
     XCTAssertEqual(teams.count, 4)
 
     // 同じ条件で、組数と相性を選択中に調べる場合。
-    let pruned = selections(ofCount: 4) { (labels: [Int]) in
+    let pruned = (0..<4).selections { (labels: [Int], _) in
       let used = (labels.max() ?? -1) + 1
       let remaining = 4 - labels.count
       if used + remaining == 2 { return [used] }

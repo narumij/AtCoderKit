@@ -30,4 +30,10 @@ final class RepeatedCombinationsTests: XCTestCase {
     let rows = "abc".repeatedCombinations(ofCount: 100)
     XCTAssertEqual(rows.prefix(3).map { $0.last! }, ["a", "b", "c"])
   }
+
+  func testSliceWithRepeatedValues() {
+    let input = "xbaa".dropFirst()
+    XCTAssertEqual(input.repeatedCombinations(ofCount: 2).map { String($0) },
+                   ["bb", "ba", "ba", "aa", "aa", "aa"])
+  }
 }

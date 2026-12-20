@@ -1,4 +1,5 @@
 import Algorithms
+import AlgorithmsExtra
 
 extension Sequence where Element: Collection {
 
@@ -16,3 +17,17 @@ extension Sequence where Element: Collection {
     return results
   }
 }
+
+#if false
+extension Collection where Element: Collection {
+  func productReductions<Result>(
+    _ initial: Result,
+    _ combine: @escaping (Result, Element.Element) -> Result
+  ) -> some Sequence<Result> {
+    let empty = contains(where: \.isEmpty)
+    return flatReduce(initial) { value, axis in
+      (empty ? axis.prefix(0) : axis[...]).lazy.map { combine(value, $0) }
+    }
+  }
+}
+#endif

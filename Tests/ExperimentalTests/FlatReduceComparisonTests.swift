@@ -8,8 +8,8 @@ final class FlatReduceComparisonTests: XCTestCase {
       0...(4 - prefix.reduce(0, +))
     }
     for k in 0...4 {
-      let expected = selections(ofCount: k, choices: choices)
-      XCTAssertEqual(Array(selectionsViaFoldM(ofCount: k, choices: choices)), Array(expected))
+      let expected = selectionsUsingStack(ofCount: k, choices: choices)
+      XCTAssertEqual(Array((0..<k).selections { prefix, _ in choices(prefix) }), Array(expected))
     }
   }
 
@@ -24,7 +24,7 @@ final class FlatReduceComparisonTests: XCTestCase {
         return bits.next()
       }
     }
-    let rows = selectionsViaFoldM(ofCount: 10, choices: choices)
+    let rows = (0..<10).selections { prefix, _ in choices(prefix) }
     XCTAssertEqual(calls, 0)
     let first = Array(rows.prefix(1))
     XCTAssertEqual(first, [Array(repeating: 0, count: 10)])
@@ -33,7 +33,7 @@ final class FlatReduceComparisonTests: XCTestCase {
 
     calls = 0
     pulled = 0
-    XCTAssertEqual(Array(selections(ofCount: 10, choices: choices).prefix(1)), first)
+    XCTAssertEqual(Array(selectionsUsingStack(ofCount: 10, choices: choices).prefix(1)), first)
     XCTAssertEqual(calls, 10)
     XCTAssertEqual(pulled, 10)
   }
@@ -42,7 +42,7 @@ final class FlatReduceComparisonTests: XCTestCase {
   func test_productReductions() {
     let rows = [[1, 2], [3, 4], [2, 7]]
     let values = rows.flatReduce(0) { xor, row in row.lazy.map { xor ^ $0 } }
-    XCTAssertEqual(Array(values), rows.productReductions(0, ^))
+    XCTAssertEqual(Array(values), AnyIterator(rows.makeIterator()).productReductions(0, ^))
     XCTAssertTrue(values.contains(0))
   }
 }

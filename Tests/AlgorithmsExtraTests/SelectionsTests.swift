@@ -1,11 +1,20 @@
-import Algorithms
+import AtCoderKit
 import XCTest
 
 final class SelectionsTests: XCTestCase {
+  func test_eachInputLimitsTheNextChoice() {
+    let rows = [2, 3].selections { prefix, limit in
+      (1...limit).filter { prefix.reduce(0, +) + $0 <= 3 }
+    }
+    XCTAssertEqual(Array(rows), [[1, 1], [1, 2], [2, 1]])
+    let letters = ["ab", "c"].selections { _, word in word }
+    XCTAssertEqual(letters.map { String($0) }, ["ac", "bc"])
+  }
+
   // ABC335 B — x + y + z が n 以下になる範囲だけを調べる。
   func test_boundedTriples() {
     let n = 4
-    let triples = selections(ofCount: 3) { (prefix: [Int]) in
+    let triples = (0..<3).selections { (prefix: [Int], _) in
       0...(n - prefix.reduce(0, +))
     }
     var expected = [[Int]]()
@@ -26,7 +35,7 @@ final class SelectionsTests: XCTestCase {
       zip(words[i], words[j]).filter { $0 != $1 }.count == 1
     }
     var visited = [[Int]]()
-    let paths = selections(ofCount: words.count) { (path: [Int]) in
+    let paths = (0..<words.count).selections { (path: [Int], _) in
       visited.append(path)
       return words.indices.filter { i in
         !path.contains(i) && (path.last.map { adjacent($0, i) } ?? true)
@@ -38,8 +47,8 @@ final class SelectionsTests: XCTestCase {
   }
 
   func test_emptyAndDeadEnd() {
-    XCTAssertEqual(Array(selections(ofCount: 0) { _ in [1] }), [[]])
-    let rows = selections(ofCount: 2) { (prefix: [Int]) in
+    XCTAssertEqual(Array((0..<0).selections { _, _ in [1] }), [[]])
+    let rows = (0..<2).selections { (prefix: [Int], _) in
       prefix == [1] ? [] : [1, 2]
     }
     XCTAssertEqual(Array(rows), [[2, 1], [2, 2]])
@@ -47,7 +56,7 @@ final class SelectionsTests: XCTestCase {
 
   func test_stopsAtFirstResult() {
     var calls = 0
-    let rows = selections(ofCount: 10) { _ in
+    let rows = (0..<10).selections { _, _ in
       calls += 1
       return 0...9
     }

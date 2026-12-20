@@ -1,3 +1,5 @@
+import AlgorithmsExtra
+
 extension Collection {
 
   /// k 個の組合せを入力順に畳み込み、combinations と同じ順で一つずつ返す。
@@ -8,6 +10,7 @@ extension Collection {
     _ combine: @escaping (Result, Element) -> Result
   ) -> some Sequence<Result> {
     precondition(k >= 0)
+    #if true
     let n = k == 0 ? 0 : count
     let root = (next: startIndex, remaining: n, value: initial)
     return sequence(state: [root]) { stack -> Result? in
@@ -24,5 +27,12 @@ extension Collection {
       }
       return nil
     }
+    #else
+    return (0..<k).flatReduce((next: startIndex, value: initial)) { state, depth in
+      indices[state.next...].dropLast(k - depth - 1).lazy.map { i in
+        (next: index(after: i), value: combine(state.value, self[i]))
+      }
+    }.lazy.map(\.value)
+    #endif
   }
 }

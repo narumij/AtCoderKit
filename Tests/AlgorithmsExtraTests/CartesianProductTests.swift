@@ -10,4 +10,11 @@ final class EnumerationTests: XCTestCase {
     XCTAssertEqual(Array([[Int]]().cartesianProduct()), [[]])
     XCTAssertEqual(Array([[1], [], [2]].cartesianProduct()), [])
   }
+
+  func testLazyProductAndEmptyLastAxis() {
+    let axes = Array(repeating: [0, 1], count: 60)
+    let zeros = Array(repeating: 0, count: 60)
+    XCTAssertEqual(Array(axes.cartesianProduct().prefix(2)), [zeros, Array(zeros.dropLast()) + [1]])
+    XCTAssertTrue(Array((axes + [[]]).cartesianProduct()).isEmpty)
+  }
 }
