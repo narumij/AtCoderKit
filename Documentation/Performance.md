@@ -24,7 +24,7 @@ ABC390 D 型の 10 要素では、組ごとの和を配列で子に渡す `flatR
 
 ### メモ化 DFS
 
-[ABC041 D 型の着順の数え上げ](AlgorithmsExtra+MemoizedDFS.md) で、16 人の先着条件を変えた。試作の `memoizedDFS` は内部で `(0...).flatReductions` を使う。`memoizedDFS` と再帰メモ化版はどちらも整数をキーとする辞書に結果を保存する。配列 DP は全 65,536 状態分を確保し、到達数が 0 の状態では遷移を省く。
+[ABC041 D 型の着順の数え上げ](../Tests/ExperimentalTests/MemoizedDFSTests.swift) で、16 人の先着条件を変えた。試作の `memoizedDFS` は内部で `(0...).flatReductions` を使う。`memoizedDFS` と再帰メモ化版はどちらも整数をキーとする辞書に結果を保存する。配列 DP は全 65,536 状態分を確保し、到達数が 0 の状態では遷移を省く。
 
 | 先着条件 | 到達状態数 | 配列 DP | 再帰＋辞書 | `memoizedDFS` |
 |---|---:|---:|---:|---:|
