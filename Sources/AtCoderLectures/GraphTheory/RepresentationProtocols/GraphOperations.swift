@@ -63,3 +63,13 @@ extension SuccessorLookup {
   /// 各サイクルを辺の向きに沿った頂点列で一度ずつ返す。
   func cycles() -> [[Int]] { fatalError() }
 }
+
+extension WeightedEdgeEnumeration where Weight: AdditiveArithmetic {
+  /// 各辺を無向辺として指定順に選び、全域木の重みを返す。非連結なら nil を返す。
+  func kruskal(by precedes: (Weight, Weight) -> Bool) -> Weight? { fatalError() }
+}
+
+extension WeightedNeighborEnumeration where Weight: Comparable & AdditiveArithmetic {
+  /// 非負の重みを持つ隣接辺をたどり、始点からの最短距離と経路を求める。
+  func dijkstra(from start: Int) -> DijkstraResult<Weight> { fatalError() }
+}
