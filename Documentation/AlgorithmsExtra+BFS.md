@@ -179,6 +179,82 @@ print(counts[6]!.value)  // 4
 
 [二つの実装例](../Tests/ExperimentalTests/BreadthFirstLayersTests.swift) では、ワープ先の一覧を文字ごとに一度だけ使う。補グラフでは各層で未到達の頂点を調べる。次の層でも調べることになる頂点には、今の層から少なくとも一本の禁止辺がある。したがって全層を通じた確認回数は、頂点数と禁止辺数の和に比例する範囲に収まる。
 
+## 最短で着くのか、ちょうど K 歩で着くのか
+
+同じ隣接列でも、過去に訪れた頂点を除くかどうかで答えが変わる。
+
+```swift
+let star = [[1, 2], [0], [0]]
+let walks = (0..<4).frontierReductions(0, unit: 1) { v, _ in star[v] }
+for layer in walks {
+  print(layer[0, default: 0])  // 0 歩から順に 1, 0, 2, 0, 4
+}
+```
+
+0 → 1 → 0 と 0 → 2 → 0 の 2 通りで始点に戻れる。もう 2 歩進めば戻り方は 4 通りになる。最短距離を求める BFS では、始点の距離は最初に 0 と決まるので、この 4 通りは残らない。
+
+| 操作 | 同じ頂点への再訪 | 保持する情報 |
+|---|---|---|
+| `flatReduce` | 経路ごとに残す | 入力を使い切った状態を候補順に列挙 |
+| [frontierReductions](../Tests/ExperimentalTests/FrontierReductions.swift) | 同じ段だけでまとめる | 各段の状態ごとの件数 |
+| `breadthFirstLayers` | 過去の段への到達を除く | 最短距離と同距離からの集計値 |
+
+`frontierReductions` の初期値は始点に 1 件を置いた辞書。各段で、親の件数を子に足し込んで次の辞書を作る。これは辞書を累積値にした `reductions` として書ける。[比較テスト](../Tests/ExperimentalTests/FrontierReductionsTests.swift) では、各段までの `flatReduce` の結果を集計した辞書とも照合している。
+
+手元の Swift Algorithms では初期値付きの `lazy.reductions` が現在の結果を返す前に次の段を計算した。試作は途中で止めたときの余分な展開を避けるため、次の辞書を要求された時点で作る。辞書には列挙順や親の情報がないので、件数だけから経路を復元することはできない。
+
+## 両側から探索して、出会った層で数える
+
+始点と終点の両方が分かり、逆向きの移動も作れる場合は [bidirectionalBFS](../Tests/ExperimentalTests/BidirectionalBFS.swift) を使える。始点側からは出辺、終点側からは入辺を逆にたどる。
+
+```swift
+let incoming = [[], [0], [0], [1, 2], [3], [3], [4, 5]]
+if let answer = bidirectionalBFS(
+  from: 0, to: 6, through: 4,
+  forward: { graph[$0] }, backward: { incoming[$0] }
+) {
+  print(answer.distance, answer.count!)  // 4 4
+  print(answer.path)                    // 最短経路の一例
+}
+```
+
+試作では現在の層の頂点数が少ない側を一段進める。同数なら浅い側を進める。両側が初めて交わったとき、進んだ段数の和が最短距離になる。もっと短い経路があれば、その経路上で既に両側が交わっていたはずだからだ。
+
+**経路を数えるときは、最初に見つけた共通頂点だけで止めず、その層の共通頂点をすべて調べる。** 上のグラフで切る位置を変えてみる。
+
+| 始点からの歩数 | 合流する頂点 | 始点側の通り数 × 終点側の通り数 |
+|---|---|---|
+| 1 | 1 と 2 | 1 × 2 + 1 × 2 = 4 |
+| 2 | 3 | 2 × 2 = 4 |
+| 3 | 4 と 5 | 2 × 1 + 2 × 1 = 4 |
+
+どこで切っても、各最短経路はその層を一度だけ通る。表の 3 行は同じ 4 経路の別々の数え方なので、行同士は足さない。
+
+`through:` は両側の歩数の合計に対する上限。指定した歩数以内に届かなければ `nil` になる。[ABC336 F](https://atcoder.jp/contests/abc336/tasks/abc336_f) の長方形の 180 度回転はもう一度回すと元に戻るので、両方向に同じ関数を渡せる。[入力例を使ったテスト](../Tests/ExperimentalTests/SearchMeetingTests.swift) では上限 1 で届かず、上限 2 で届く。
+
+返るのは経路の一例で、隣接列の順で最初とは限らない。経路数が `Int` を超えた場合も距離と一例は返り、`count` だけが `nil` になる。双方向でもグラフ全体を調べる場合がある。
+
+### 半分全列挙でも、同じ位置で一度だけ合わせる
+
+重さの合計を 5 にする選び方を数える。前半は 0 から選んだ重さを足し、後半は 5 から選んだ重さを引く。前半の合計と後半から見た残りが同じなら、一つの解につながる。
+
+```swift
+let weights = [0, 2, 1, 2, 0, 3]
+let cut = weights.count / 2
+let left = weights.prefix(cut).frontierReductions(0, unit: 1) { [$0, $0 + $1] }
+let right = weights.dropFirst(cut).reversed().frontierReductions(5, unit: 1) {
+  [$0, $0 - $1]
+}
+let a = left.reduce([Int: Int]()) { _, layer in layer }
+let b = right.reduce([Int: Int]()) { _, layer in layer }
+let ways = a.reduce(0) { $0 + $1.value * (b[$1.key] ?? 0) }
+print(ways)  // 12
+```
+
+重さ 0 の品物も選ぶかどうかで別の解になる。前後の片方に同じ合計が何件あるかを残せば、その重複も数えられる。
+
+双方向 BFS は最短距離が分からないので、初めて交わった層を使う。部分和は全品物を処理すると決まっているので、前半と後半を合わせてちょうど品物の個数になる層を使う。途中で同じ合計が見つかっても残りの選択を省けない。
+
 ## いつ到達を確定できるか
 
 始点を同時に出て、どの辺も 1 歩なら、最初に見つけたときの歩数が最小になる。移動費や初期条件が異なる場合は、先に見つけた経路より安い経路があとから見つかることがある。
