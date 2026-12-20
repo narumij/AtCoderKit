@@ -11,11 +11,11 @@ extension Sequence {
   /// - Throws: The first error thrown by `step`. No further input is read.
   /// - Complexity: O(n) time for constant-time steps and O(n) output storage.
   @inlinable
-  public func compactTransduce<State, Output>(
+  public func maybeTransduce<State, Output>(
     _ initial: State, _ step: (inout State, Element) throws -> Output?
   ) rethrows -> (state: State, outputs: [Output])? {
     var state = initial
-    guard let outputs = try compactCollect({ try step(&state, $0) }) else { return nil }
+    guard let outputs = try maybeCollect({ try step(&state, $0) }) else { return nil }
     return (state, outputs)
   }
 }

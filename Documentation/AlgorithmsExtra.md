@@ -14,20 +14,20 @@
 
 | 変換結果 | 集める | 最終状態 | 途中の状態 |
 |---|---|---|---|
-| Optional。最初の nil で打ち切る | [compactCollect](../Sources/AlgorithmsExtra/Collect/CompactCollect.swift) | [compactReduce](../Sources/AlgorithmsExtra/Reduce/CompactReduce.swift) | [compactReductions](../Sources/AlgorithmsExtra/Reductions/CompactReductions.swift) |
+| Optional。最初の nil で打ち切る | [maybeCollect](../Sources/AlgorithmsExtra/Collect/MaybeCollect.swift) | [maybeReduce](../Sources/AlgorithmsExtra/Reduce/MaybeReduce.swift) | [maybeReductions](../Sources/AlgorithmsExtra/Reductions/MaybeReductions.swift) |
 | 候補列。各選択を列挙する | [flatCollect](../Sources/AlgorithmsExtra/Collect/FlatCollect.swift) | [flatReduce](../Sources/AlgorithmsExtra/Reduce/FlatReduce.swift) | [flatReductions](../Sources/AlgorithmsExtra/Reductions/FlatReductions.swift) |
 | Result。最初の失敗を返す | [resultCollect](../Sources/AlgorithmsExtra/Collect/ResultCollect.swift) | [resultReduce](../Sources/AlgorithmsExtra/Reduce/ResultReduce.swift) | [resultReductions](../Sources/AlgorithmsExtra/Reductions/ResultReductions.swift) |
 
-`compactReductions` と `resultReductions` は成功すると初期値を含む履歴を返す。途中で失敗すると履歴を捨て、以降の入力を読まない。`flatReductions` は分岐を含む全状態を[深さ優先の訪問順](AlgorithmsExtra+DFS.md)で返す。
+`maybeReductions` と `resultReductions` は成功すると初期値を含む履歴を返す。途中で失敗すると履歴を捨て、以降の入力を読まない。`flatReductions` は分岐を含む全状態を[深さ優先の訪問順](AlgorithmsExtra+DFS.md)で返す。
 
 ## 状態と出力から操作を選ぶ
 
 | 操作 | 通常 | Optional | 分岐 | Result |
 |---|---|---|---|---|
-| Reduce | `reduce` | [compactReduce](../Sources/AlgorithmsExtra/Reduce/CompactReduce.swift) | [flatReduce](../Sources/AlgorithmsExtra/Reduce/FlatReduce.swift) | [resultReduce](../Sources/AlgorithmsExtra/Reduce/ResultReduce.swift) |
-| Reductions | `reductions` | [compactReductions](../Sources/AlgorithmsExtra/Reductions/CompactReductions.swift) | [flatReductions](../Sources/AlgorithmsExtra/Reductions/FlatReductions.swift) | [resultReductions](../Sources/AlgorithmsExtra/Reductions/ResultReductions.swift) |
-| Transduce | [transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) | [compactTransduce](../Sources/AlgorithmsExtra/Transduce/CompactTransduce.swift) | [flatTransduce](../Sources/AlgorithmsExtra/Transduce/FlatTransduce.swift) | [resultTransduce](../Sources/AlgorithmsExtra/Transduce/ResultTransduce.swift) |
-| Selections | [selections](../Sources/AlgorithmsExtra/Selections/Selections.swift) | [compactSelections](../Sources/AlgorithmsExtra/Selections/CompactSelections.swift) | [flatSelections](../Sources/AlgorithmsExtra/Selections/FlatSelections.swift) | [resultSelections](../Sources/AlgorithmsExtra/Selections/ResultSelections.swift) |
+| Reduce | `reduce` | [maybeReduce](../Sources/AlgorithmsExtra/Reduce/MaybeReduce.swift) | [flatReduce](../Sources/AlgorithmsExtra/Reduce/FlatReduce.swift) | [resultReduce](../Sources/AlgorithmsExtra/Reduce/ResultReduce.swift) |
+| Reductions | `reductions` | [maybeReductions](../Sources/AlgorithmsExtra/Reductions/MaybeReductions.swift) | [flatReductions](../Sources/AlgorithmsExtra/Reductions/FlatReductions.swift) | [resultReductions](../Sources/AlgorithmsExtra/Reductions/ResultReductions.swift) |
+| Transduce | [transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) | [maybeTransduce](../Sources/AlgorithmsExtra/Transduce/MaybeTransduce.swift) | [flatTransduce](../Sources/AlgorithmsExtra/Transduce/FlatTransduce.swift) | [resultTransduce](../Sources/AlgorithmsExtra/Transduce/ResultTransduce.swift) |
+| Selections | [selections](../Sources/AlgorithmsExtra/Selections/Selections.swift) | [maybeSelections](../Sources/AlgorithmsExtra/Selections/MaybeSelections.swift) | [flatSelections](../Sources/AlgorithmsExtra/Selections/FlatSelections.swift) | [resultSelections](../Sources/AlgorithmsExtra/Selections/ResultSelections.swift) |
 
 - Reduce は最後の状態を返す。
 - Reductions は初期状態からの履歴を返す。分岐版は行き止まりを含めて深さ優先で各状態を返す。
@@ -36,7 +36,7 @@
 
 通常の `reduce` は Swift 標準、`reductions` は Swift Algorithms が提供する。Optional と Result は最初の失敗で全体を打ち切る。分岐版で候補が空になると、その枝だけが止まる。
 
-`compactCollect`、`compactReduce`、`compactReductions`、`compactTransduce`、`compactSelections` は、クロージャが nil を返すと全体の結果を nil にする。エラーを投げるとそのまま呼び出し元に伝える。どちらも次の入力を読まない。
+`maybeCollect`、`maybeReduce`、`maybeReductions`、`maybeTransduce`、`maybeSelections` は、クロージャが nil を返すと全体の結果を nil にする。エラーを投げるとそのまま呼び出し元に伝える。どちらも次の入力を読まない。
 
 ### selections と flatSelections
 
@@ -62,7 +62,7 @@ let depths = [-1, 0, 0, 1, 3, 2].selections { (prefix: [Int], parent) in
 
 `flatSelections` と `flatTransduce` は、探索中に出力を一つずつ追加し、枝を戻るときに取り除く。長さ n の一本道なら、候補の生成と取得が定数時間で、途中の配列を保持しない場合、時間は O(n)。`flatSelections` の候補列が過去の配列を保持すると、配列のコピーに合計 O(n²) 時間かかる場合がある。
 
-親番号が不正なら計算を打ち切る場合は `compactSelections`、失敗した位置も返す場合は `resultSelections` が使える。
+親番号が不正なら計算を打ち切る場合は `maybeSelections`、失敗した位置も返す場合は `resultSelections` が使える。
 
 ### 次の値を決めるのに、過去のどこまで読むか
 
@@ -96,10 +96,10 @@ Optional も成功なら候補が 1 個、nil なら 0 個と読める。例え�
 ```swift
 let scores = ["80", "欠席", "90"]
 scores.compactMap { Int($0) }      // [80, 90]
-scores.compactCollect { Int($0) }  // nil
+scores.maybeCollect { Int($0) }  // nil
 ```
 
-`compactCollect` は「欠席」で止まり、"90" を読まない。`scores.map { Int($0) }.compactCollect()` も結果は nil だが、先に全員分を変換する。`flatCollect` は空の軸があっても、外側の入力を最後まで読む。
+`maybeCollect` は「欠席」で止まり、"90" を読まない。`scores.map { Int($0) }.maybeCollect()` も結果は nil だが、先に全員分を変換する。`flatCollect` は空の軸があっても、外側の入力を最後まで読む。
 
 [検算例](../Tests/ExperimentalTests/CollectLawsTests.swift)では同じ入力から得た結果と、各操作がどこまで入力を読むかを別々に確かめている。
 
@@ -267,7 +267,7 @@ ABC240 D でスタックの履歴まで保存すると、更新時に配列の�
 
 ```swift
 func restore(_ target: [Int]) -> [Int]? {
-  let undo = target.indices.compactTransduce(target) { a, _ -> Int? in
+  let undo = target.indices.maybeTransduce(target) { a, _ -> Int? in
     guard let i = a.indices.last(where: { a[$0] == $0 + 1 }) else { return nil }
     return a.remove(at: i)
   }
@@ -279,10 +279,10 @@ func restore(_ target: [Int]) -> [Int]? {
 
 | 問題 | 打ち切る条件 | 操作 |
 |---|---|---|
-| [ABC265 B](https://atcoder.jp/contests/abc265/tasks/abc265_b) | 到着時のボーナスを足す前に残り時間が 0 以下になる | `compactReduce` |
-| [ABC400 B](https://atcoder.jp/contests/abc400/tasks/abc400_b) | 部分和が上限を超える。後続の項はすべて正 | `compactReduce` |
-| [ABC379 C](https://atcoder.jp/contests/abc379/tasks/abc379_c) | 左側の石が足りない。右の石は左に戻せない | `compactReduce` |
-| [AGC032 A](https://atcoder.jp/contests/agc032/tasks/agc032_a) | 削除できる位置がない。成功時には削除の履歴も必要 | `compactTransduce` |
+| [ABC265 B](https://atcoder.jp/contests/abc265/tasks/abc265_b) | 到着時のボーナスを足す前に残り時間が 0 以下になる | `maybeReduce` |
+| [ABC400 B](https://atcoder.jp/contests/abc400/tasks/abc400_b) | 部分和が上限を超える。後続の項はすべて正 | `maybeReduce` |
+| [ABC379 C](https://atcoder.jp/contests/abc379/tasks/abc379_c) | 左側の石が足りない。右の石は左に戻せない | `maybeReduce` |
+| [AGC032 A](https://atcoder.jp/contests/agc032/tasks/agc032_a) | 削除できる位置がない。成功時には削除の履歴も必要 | `maybeTransduce` |
 | [ARC089 C](https://atcoder.jp/contests/arc089/tasks/arc089_a) | 隣り合う予定の間で距離か偶奇の条件を満たさない | `adjacentPairs().allSatisfy` |
 
 [検算コード](../Tests/ExperimentalTests/FailureSurveyTests.swift)。ABC379 C では最後に総数も確認する。例えば途中で石が余っても、右の空きマスに配れるうちは失敗と判定できない。

@@ -6,7 +6,7 @@ final class FailureSurveyTests: XCTestCase {
   // AGC032 A。逆順に削除する。行き詰まれば途中の手順も使えない。
   func testLimitedInsertion() {
     func restore(_ target: [Int]) -> [Int]? {
-      let undo = target.indices.compactTransduce(target) { a, _ -> Int? in
+      let undo = target.indices.maybeTransduce(target) { a, _ -> Int? in
         guard let i = a.indices.last(where: { a[$0] == $0 + 1 }) else { return nil }
         return a.remove(at: i)
       }
@@ -33,7 +33,7 @@ final class FailureSurveyTests: XCTestCase {
   // ABC265 B。到着後のボーナスで移動中の時間切れは取り消せない。
   func testExplore() {
     func time(_ initial: Int, _ steps: [(Int, Int)]) -> Int? {
-      steps.compactReduce(initial) { t, step in
+      steps.maybeReduce(initial) { t, step in
         let (cost, bonus) = step
         return t > cost ? t - cost + bonus : nil
       }
@@ -45,7 +45,7 @@ final class FailureSurveyTests: XCTestCase {
   // ABC400 B。部分和を n 倍して 1 を加える。失敗後は乗算しない。
   func testGeometricSeries() {
     func sum(_ n: Int, _ m: Int) -> Int? {
-      (0..<m).compactReduce(1) { s, _ in
+      (0..<m).maybeReduce(1) { s, _ in
         let next = s * n + 1
         return next <= 1_000_000_000 ? next : nil
       }
@@ -61,7 +61,7 @@ final class FailureSurveyTests: XCTestCase {
     func moves(_ n: Int, _ piles: [(x: Int, count: Int)]) -> Int? {
       let sorted = piles.sorted { $0.x < $1.x }
       let start = (stones: 0, moves: n * (n + 1) / 2)
-      let end = sorted.compactReduce(start) { state, pile in
+      let end = sorted.maybeReduce(start) { state, pile in
         guard state.stones >= pile.x - 1, state.stones + pile.count <= n else { return nil }
         return (state.stones + pile.count, state.moves - pile.count * pile.x)
       }

@@ -19,8 +19,8 @@ private func partitionUniformBlocks(
   var blocks: [(end: Int, width: Int)] = []
   for i in layers.indices.reversed() {
     record(i, counts)
-    guard let next = layers[i].compactCollect({ edges in
-      edges.compactReduce(0) { total, v in
+    guard let next = layers[i].maybeCollect({ edges in
+      edges.maybeReduce(0) { total, v in
         let (sum, overflow) = total.addingReportingOverflow(counts[v])
         return overflow ? nil : sum
       }

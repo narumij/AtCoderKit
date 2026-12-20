@@ -11,9 +11,9 @@ final class EffectReductionsTests: XCTestCase {
     for keys in [[0, 1, 0], [1, 1], [1, 0, 1]] { _ = trie.insertPath(keys) }
     for n in 0...5 {
       for keys in [0, 1].repeatedPermutations(ofCount: n) {
-        let path = keys.compactReductions(0) { trie[$0, $1] }
+        let path = keys.maybeReductions(0) { trie[$0, $1] }
         XCTAssertEqual(path, trie.path(keys))
-        XCTAssertEqual(path?.last, keys.compactReduce(0) { trie[$0, $1] })
+        XCTAssertEqual(path?.last, keys.maybeReduce(0) { trie[$0, $1] })
         // 各ノードの子を 0 個か 1 個に限った DFS は、失敗する直前までの経路を返す。
         let prefix = Array(keys.flatReductions(0) { trie[$0, $1].map { [$0] } ?? [] })
         XCTAssertEqual(prefix, trie.path(keys.prefix(prefix.count - 1)))
@@ -34,7 +34,7 @@ final class EffectReductionsTests: XCTestCase {
     func step(_ x: Int, _ y: Int) -> Int? { y == 0 ? nil : x + y }
 
     let direct = input()
-    XCTAssertNil(direct.compactReductions(0, step))
+    XCTAssertNil(direct.maybeReductions(0, step))
     XCTAssertEqual(direct.next(), 9)
 
     let checked = input()
@@ -48,7 +48,7 @@ final class EffectReductionsTests: XCTestCase {
     let states = composed.lazy.reductions(Optional(0)) { state, x in
       state.flatMap { step($0, x) }
     }
-    XCTAssertNil(states.compactCollect())
+    XCTAssertNil(states.maybeCollect())
     XCTAssertEqual(composed.next(), 8)
   }
 
@@ -60,7 +60,7 @@ final class EffectReductionsTests: XCTestCase {
   func testSuffixCounts() {
     for n in 0...5 {
       for widths in [1, 2, 3].repeatedPermutations(ofCount: n) {
-        let sizes = widths.reversed().compactReductions(1, multiply)
+        let sizes = widths.reversed().maybeReductions(1, multiply)
         XCTAssertEqual(sizes, (0...n).map { widths.suffix($0).reduce(1, *) })
         let ranked = rankedProduct(widths)!
         let total = sizes!.last!
@@ -70,7 +70,7 @@ final class EffectReductionsTests: XCTestCase {
     }
     for n in 0...22 {
       for k in 0...n {
-        let sizes = (n - k..<n).compactReductions(1) { multiply($0, $1 + 1) }
+        let sizes = (n - k..<n).maybeReductions(1) { multiply($0, $1 + 1) }
         let ranked = rankedPermutations(of: n, taking: k)
         XCTAssertEqual(sizes == nil, ranked == nil)
         if let total = sizes?.last {
@@ -81,7 +81,7 @@ final class EffectReductionsTests: XCTestCase {
     }
     // 直積の空軸を先に扱わないと、空集合と桁あふれを混同する。
     let widths = [0, 2, Int.max]
-    XCTAssertNil(widths.reversed().compactReductions(1, multiply))
+    XCTAssertNil(widths.reversed().maybeReductions(1, multiply))
     XCTAssertNotNil(rankedProduct(widths))
     XCTAssertNil(rankedProduct(widths)?.unrank(0))
   }

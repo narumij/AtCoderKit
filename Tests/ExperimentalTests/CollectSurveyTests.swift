@@ -6,7 +6,7 @@ final class CollectSurveyTests: XCTestCase {
   func testIceRink() {
     for n in 1...5 {
       for a in (2...5).repeatedPermutations(ofCount: n) {
-        let interval = a.reversed().compactReduce(2...2) { range, d -> ClosedRange<Int>? in
+        let interval = a.reversed().maybeReduce(2...2) { range, d -> ClosedRange<Int>? in
           let first = (range.lowerBound + d - 1) / d * d
           let last = range.upperBound / d * d
           return first <= last ? first...(last + d - 1) : nil
@@ -25,8 +25,8 @@ final class CollectSurveyTests: XCTestCase {
     for cells in Array(".RB").repeatedPermutations(ofCount: 6) {
       let groups = Dictionary(grouping: cells.indices) { $0 / 3 + $0 % 3 }
       let colors = groups.values.map { Set($0.map { cells[$0] }).subtracting(["."]) }
-      let choices = colors.compactCollect { $0.count > 1 ? nil : ($0.isEmpty ? 2 : 1) }
-      let count = colors.compactReduce(1) { n, c in
+      let choices = colors.maybeCollect { $0.count > 1 ? nil : ($0.isEmpty ? 2 : 1) }
+      let count = colors.maybeReduce(1) { n, c in
         c.count > 1 ? nil : n * (c.isEmpty ? 2 : 1)
       }
       let expected = Array("RB").repeatedPermutations(ofCount: 4).filter { row in
@@ -56,7 +56,7 @@ final class CollectSurveyTests: XCTestCase {
     for bags in [[1, 2, 2], [2, 3], [3, 4]].repeatedPermutations(ofCount: 3) {
       for target in 1...24 {
         let rows = bags.flatCollect().filter { row in
-          row.compactReduce(target) { rest, x in rest % x == 0 ? rest / x : nil } == 1
+          row.maybeReduce(target) { rest, x in rest % x == 0 ? rest / x : nil } == 1
         }
         let leaves = bags.flatReduce(target) { rest, bag in
           bag.compactMap { x in rest % x == 0 ? rest / x : nil }
@@ -71,7 +71,7 @@ final class CollectSurveyTests: XCTestCase {
   // ABC169 B。後で 0 が来れば、上限を超えた積も 0 になる。
   func testZeroCanRecover() {
     func bounded(_ xs: [Int]) -> Int? {
-      xs.compactReduce(1) { a, b in a > 10 / max(1, b) ? nil : a * b }
+      xs.maybeReduce(1) { a, b in a > 10 / max(1, b) ? nil : a * b }
     }
     XCTAssertNil(bounded([4, 4, 0]))
     for xs in [0, 2, 4].repeatedPermutations(ofCount: 4) {
@@ -89,7 +89,7 @@ final class CollectSurveyTests: XCTestCase {
       for _ in 0..<4 {
         expanded = expanded.flatMap { $0 == "F" ? rule : [$0] }
         let previous = length
-        length = rule.compactReduce(0) { acc, ch -> Int? in
+        length = rule.maybeReduce(0) { acc, ch -> Int? in
           guard let n = ch == "F" ? previous : 1, acc + n <= 9 else { return nil }
           return acc + n
         }
@@ -103,9 +103,9 @@ final class CollectSurveyTests: XCTestCase {
     let rows: [[Int?]] = [[nil, 1], [2], [3, 4]]
     var iterators = rows.map { $0.makeIterator() }
     let indices = Array(iterators.indices)
-    let first: [Int?]? = indices.compactCollect { iterators[$0].next() }
+    let first: [Int?]? = indices.maybeCollect { iterators[$0].next() }
     XCTAssertEqual(first, [nil, 2, 3])
-    XCTAssertNil(indices.compactCollect { iterators[$0].next() })
+    XCTAssertNil(indices.maybeCollect { iterators[$0].next() })
     XCTAssertEqual(iterators[2].next()!, 4)
     XCTAssertEqual(rows.transposed(), [[nil, 2, 3]])
   }

@@ -80,7 +80,7 @@ final class GridStateTests: XCTestCase {
     let floor = board.layer(".")
     let steps = "LULDR".map { moves[$0]! }
     let starts = floor.coordinates().filter { start in
-      steps.compactReduce(start) { p, step in
+      steps.maybeReduce(start) { p, step in
         let q = p &+ step
         return floor[q] ? q : nil  // 外周はすべて壁
       } != nil

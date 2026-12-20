@@ -114,7 +114,7 @@ private struct PartialWords {
   }
 
   func rank(of word: String) -> Int? {
-    guard let keys = word.compactCollect({ indices[$0] }) else { return nil }
+    guard let keys = word.maybeCollect({ indices[$0] }) else { return nil }
     return paths.firstRank(of: keys)
   }
 }

@@ -5,7 +5,7 @@ import AlgorithmsExtra
 /// 軸数・位置が不正、または順位が Int に収まらなければ nil。時間 O(k)。
 public func rankProduct(_ widths: [Int], positions: [Int]) -> Int? {
   guard widths.count == positions.count else { return nil }
-  return zip(widths, positions).compactReduce(0) { rank, axis in
+  return zip(widths, positions).maybeReduce(0) { rank, axis in
     let (width, position) = axis
     guard position >= 0, position < width else { return nil }
     let (base, overflow) = rank.multipliedReportingOverflow(by: width)
@@ -19,7 +19,7 @@ public func rankProduct(_ widths: [Int], positions: [Int]) -> Int? {
 /// 不正な位置・重複・順位の桁あふれなら nil。時間 O(k²)、追加領域 O(k)。
 public func rankPermutation(of n: Int, positions: [Int]) -> Int? {
   guard positions.count <= n else { return nil }
-  let result = positions.compactTransduce([Int]()) { used, x -> Int? in
+  let result = positions.maybeTransduce([Int]()) { used, x -> Int? in
     guard (0..<n).contains(x) else { return nil }
     let i = used.partitioningIndex { $0 >= x }
     guard i == used.count || used[i] != x else { return nil }
@@ -35,7 +35,7 @@ public func rankPermutation(of n: Int, positions: [Int]) -> Int? {
 public func rankCombination(of n: Int, positions: [Int]) -> Int? {
   guard positions.count <= n else { return nil }
   var start = 0
-  return positions.enumerated().compactReduce(0) { rank, pair in
+  return positions.enumerated().maybeReduce(0) { rank, pair in
     let (i, x) = pair
     let k = positions.count - i
     guard start <= x, x <= n - k else { return nil }

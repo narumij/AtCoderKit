@@ -47,7 +47,7 @@ final class MapAccumTests: XCTestCase {
       XCTAssertEqual(end, 3)
       XCTAssertEqual(keys, route.map { $0.0 })
       XCTAssertEqual(paths.path(at: rank), [0] + visited)
-      XCTAssertEqual(paths.path(at: rank), keys.compactReductions(0) { graph[$0][$1] })
+      XCTAssertEqual(paths.path(at: rank), keys.maybeReductions(0) { graph[$0][$1] })
     }
     let best = try XCTUnwrap(paths.optimalPath(by: >) { v, key, _ in
       v == 0 && key == 2 ? 1 : 0

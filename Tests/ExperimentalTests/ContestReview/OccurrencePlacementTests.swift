@@ -12,7 +12,7 @@ final class OccurrencePlacementTests: XCTestCase {
     let after = order.lazy.flatMap { i in repeatElement(i, count: n - i - 1) }
     var left = before.makeIterator()
     var right = after.makeIterator()
-    return (0..<(n * n)).compactCollect { slot in
+    return (0..<(n * n)).maybeCollect { slot in
       if let i = fixed[slot] { return i }
       if let i = left.next() { return slot < positions[i] ? i : nil }
       guard let i = right.next(), positions[i] < slot else { return nil }

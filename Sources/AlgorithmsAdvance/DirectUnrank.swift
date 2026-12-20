@@ -36,7 +36,7 @@ public func unrankCombination(of n: Int, taking k: Int, at index: Int) -> [Int]?
   guard n >= 0, (0...n).contains(k), index >= 0 else { return nil }
   guard k > 0 else { return index == 0 ? [] : nil }
   var remaining = index
-  return (0..<k).reversed().compactSelections { (chosen: [Int], left) in
+  return (0..<k).reversed().maybeSelections { (chosen: [Int], left) in
     let start = (chosen.last ?? -1) + 1
     // 最後の一段では各候補がちょうど 1 通り。
     if left == 0 { return remaining < n - start ? start + remaining : nil }

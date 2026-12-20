@@ -8,14 +8,16 @@
 
 ### Changed
 
-- AlgorithmsExtra の `compactCollect`、`compactSelections`、`compactTransduce` でエラーを投げるクロージャに対応。
+- AlgorithmsExtra で最初の nil で処理を打ち切る5つの API の接頭辞を `compact` から `maybe` に変更。
+
+- AlgorithmsExtra の `maybeCollect`、`maybeSelections`、`maybeTransduce` でエラーを投げるクロージャに対応。
 - `flatSelections` と `flatTransduce` が探索中に出力配列を再利用するように変更。
 
 - AlgorithmsExtra の分岐列挙 `selections` を `flatSelections` に改名。旧名は各入力から値を一つ作る操作に変わるため、既存の呼び出しは[移行例](Documentation/AlgorithmsExtra.md#selections-と-flatselections)を参照。
 
 ### Added
 
-- AlgorithmsExtra に `selections`、`compactSelections`、`resultSelections` と `compactTransduce`、`flatTransduce`、`resultTransduce` を暫定追加。
+- AlgorithmsExtra に `selections`、`maybeSelections`、`resultSelections` と `maybeTransduce`、`flatTransduce`、`resultTransduce` を暫定追加。
 
 - AtCoderKit 統合パッケージを作成
   - `AcFoundation`、`AcCollections`、`AtCoder`、`BigNum`、`Collections`、`Algorithms`、`Numerics` を `@_exported import` で一括公開

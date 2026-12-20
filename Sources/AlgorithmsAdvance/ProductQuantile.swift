@@ -8,7 +8,7 @@ public func productQuantile(
   _ widths: some Sequence<Int>, numerator p: Int, denominator q: Int
 ) -> [Int]? {
   guard p > 0, p <= q else { return nil }
-  return widths.compactTransduce(p) { carry, width in
+  return widths.maybeTransduce(p) { carry, width in
     guard width > 0 else { return nil }
     return quantileDigit(&carry, width: width, denominator: q)
   }?.outputs

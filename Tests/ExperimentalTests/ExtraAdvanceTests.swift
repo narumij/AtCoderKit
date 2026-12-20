@@ -9,7 +9,7 @@ final class ExtraAdvanceTests: XCTestCase {
   // Advance が返す局所的な枝番号を、初期状態込みの経路に戻す。
   private func replay(_ layers: [Layer], _ keys: [Int]) -> [Int]? {
     guard layers.count == keys.count else { return nil }
-    return zip(layers, keys).compactReductions(0) { node, pair -> Int? in
+    return zip(layers, keys).maybeReductions(0) { node, pair -> Int? in
       let (layer, i) = pair
       return layer[node].indices.contains(i) ? layer[node][i] : nil
     }

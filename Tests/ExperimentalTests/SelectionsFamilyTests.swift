@@ -12,7 +12,7 @@ final class SelectionsFamilyTests: XCTestCase {
     }
     for n in 0...5 {
       for input in [-1, 0, 1, 2].repeatedPermutations(ofCount: n) {
-        let maybe = input.compactSelections(depth)
+        let maybe = input.maybeSelections(depth)
         let checked = input.resultSelections { (prefix: [Int], parent) -> Result<Int, Failure> in
           guard let x = depth(prefix, parent) else { return .failure(.invalidReference(prefix.count)) }
           return .success(x)
@@ -56,7 +56,7 @@ final class SelectionsFamilyTests: XCTestCase {
       return prefix[parent] + 1
     }
     for parents in [[-1, 0, 1], [-1, 2, 1], []] {
-      let maybe = parents.compactSelections { try? checkedDepth($0, $1) }
+      let maybe = parents.maybeSelections { try? checkedDepth($0, $1) }
       XCTAssertEqual(try? parents.selections(checkedDepth), maybe)
       let checked = Result { try parents.selections(checkedDepth) }
       if case .failure(let error) = checked {
@@ -70,7 +70,7 @@ final class SelectionsFamilyTests: XCTestCase {
   func testStopsAtFailure() {
     let a = AnyIterator([1, 0, 3].makeIterator())
     let b = AnyIterator([1, 0, 3].makeIterator())
-    XCTAssertNil(a.compactSelections { _, x in x == 0 ? nil : x })
+    XCTAssertNil(a.maybeSelections { _, x in x == 0 ? nil : x })
     let checked = b.resultSelections { (prefix: [Int], x) -> Result<Int, Failure> in
       x == 0 ? .failure(.invalidReference(prefix.count)) : .success(x)
     }

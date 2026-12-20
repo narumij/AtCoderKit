@@ -26,7 +26,7 @@ let (digit, remainder) = (p * w - 1).quotientAndRemainder(dividingBy: q)
 let next = remainder + 1
 ```
 
-割る前に 1 を引くと、ちょうど境界に来たときは左の枝の最後を選ぶ。例えば 4 本の枝の半分は、0 始まりの枝 1 の最後になる。[実装](../Sources/AlgorithmsAdvance/ProductQuantile.swift)では乗算の前に Int128 に変換し、分子だけを `compactTransduce` で次の段へ渡す。返す桁が出力で、分子が状態になる。
+割る前に 1 を引くと、ちょうど境界に来たときは左の枝の最後を選ぶ。例えば 4 本の枝の半分は、0 始まりの枝 1 の最後になる。[実装](../Sources/AlgorithmsAdvance/ProductQuantile.swift)では乗算の前に Int128 に変換し、分子だけを `maybeTransduce` で次の段へ渡す。返す桁が出力で、分子が状態になる。
 
 ARC047 C の順列では幅を N, N−1, …, 1 とする。N = 4、K = 3 なら全 24 通りの 8 番目を選ぶ。
 

@@ -54,7 +54,7 @@ extension CappedPaths where Key: Equatable {
   /// 各段で枝の生成に加え、選んだ枝までを一度ずつ調べる。
   public func firstRank(of path: some Sequence<Key>) -> Int? {
     let limit = UInt(Int.max) + 1
-    let match = path.compactReduce((root, UInt.zero)) { position, key in
+    let match = path.maybeReduce((root, UInt.zero)) { position, key in
       let (state, rank) = position
       let ends = endings(state)
       guard ends < limit - rank else { return nil }

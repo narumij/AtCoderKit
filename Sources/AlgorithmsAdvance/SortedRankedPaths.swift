@@ -42,7 +42,7 @@ public struct SortedRankedPaths<State, Key: Comparable> {
   ) {
     // 一致しない場合も、飛ばした件数がそのまま挿入位置になる。
     var offset = 0
-    let match = path.compactReduce((child: ranking.root, count: Int?.none)) { position, key in
+    let match = path.maybeReduce((child: ranking.root, count: Int?.none)) { position, key in
       offset += ranking.endings(position.child)
       let choices = ranking.branches(position.child)
       assert(zip(choices, choices.dropFirst()).allSatisfy { $0.key < $1.key })

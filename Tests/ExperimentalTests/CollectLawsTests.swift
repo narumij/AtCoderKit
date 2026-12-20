@@ -16,12 +16,12 @@ final class CollectLawsTests: XCTestCase {
       for xs in ["1", "2", "x"].repeatedPermutations(ofCount: n) {
         let axes = xs.map { choices(parse($0)) }
         XCTAssertEqual(xs.compactMap(parse), axes.flatMap { $0 })
-        XCTAssertEqual(choices(xs.compactCollect(parse)), Array(axes.flatCollect()))
+        XCTAssertEqual(choices(xs.maybeCollect(parse)), Array(axes.flatCollect()))
         let checked = xs.enumerated().resultCollect { i, x -> Checked in
           guard let value = parse(x) else { return .failure(.invalid(i)) }
           return .success(value)
         }
-        XCTAssertEqual(try? checked.get(), xs.compactCollect(parse))
+        XCTAssertEqual(try? checked.get(), xs.maybeCollect(parse))
         if let i = xs.firstIndex(of: "x") { XCTAssertEqual(checked, .failure(.invalid(i))) }
       }
     }
@@ -49,8 +49,8 @@ final class CollectLawsTests: XCTestCase {
     }
     for n in 0...6 {
       for xs in [-1, 0, 1].repeatedPermutations(ofCount: n) {
-        let end = xs.compactReduce(0, step)
-        let path = xs.compactReductions(0, step)
+        let end = xs.maybeReduce(0, step)
+        let path = xs.maybeReductions(0, step)
         let ends = xs.flatReduce(0) { self.choices(step($0, $1)) }
         let visits = Array(xs.flatReductions(0) { self.choices(step($0, $1)) })
         XCTAssertEqual(choices(end), Array(ends))
@@ -69,7 +69,7 @@ final class CollectLawsTests: XCTestCase {
     let direct = AnyIterator(["1", "x", "3"].makeIterator())
     let mapped = AnyIterator(["1", "x", "3"].makeIterator())
     let parse: (String) -> Int? = { Int($0) }
-    XCTAssertEqual(direct.compactCollect(parse), mapped.map(parse).compactCollect())
+    XCTAssertEqual(direct.maybeCollect(parse), mapped.map(parse).maybeCollect())
     XCTAssertEqual(direct.next(), "3")
     XCTAssertNil(mapped.next())
 

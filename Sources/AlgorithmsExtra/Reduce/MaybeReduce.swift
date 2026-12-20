@@ -5,7 +5,7 @@ extension Sequence {
   ///
   /// - Complexity: O(n) time for constant-time steps.
   @inlinable
-  public func compactReduce<State>(
+  public func maybeReduce<State>(
     _ initial: State, _ step: (State, Element) throws -> State?
   ) rethrows -> State? {
     var state = initial

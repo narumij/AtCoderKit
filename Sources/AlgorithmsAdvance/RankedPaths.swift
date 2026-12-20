@@ -44,7 +44,7 @@ public struct RankedPaths<State, Key: Equatable> {
   /// Returns the ranks occupied by this exact path, or `nil` if none end here.
   @inlinable
   public func rank(_ path: some Sequence<Key>) -> Range<Int>? {
-    let match = path.compactReduce((root, 0)) { position, key in
+    let match = path.maybeReduce((root, 0)) { position, key in
       let (state, start) = position
       var offset = start + endings(state)
       for branch in branches(state) {

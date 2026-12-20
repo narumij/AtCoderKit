@@ -28,7 +28,7 @@ extension FunctionalGraph {
 
   /// 出次数が 1 でない頂点があれば nil を返す。
   public init?(from list: AdjacencyList) {
-    guard let a = list.rows.compactCollect({ $0.count == 1 ? $0.first : nil }) else { return nil }
+    guard let a = list.rows.maybeCollect({ $0.count == 1 ? $0.first : nil }) else { return nil }
     self.init(a)
   }
 }

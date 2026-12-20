@@ -3,7 +3,7 @@ import AlgorithmsExtra
 // sizes[d] は末尾 d 段の選び方の総数。空の末尾は 1 通り。
 @inlinable
 internal func suffixProducts(_ widths: some BidirectionalCollection<Int>) -> [Int]? {
-  widths.reversed().compactReductions(1) { count, width in
+  widths.reversed().maybeReductions(1) { count, width in
     let (next, overflow) = count.multipliedReportingOverflow(by: width)
     return overflow ? nil : next
   }

@@ -57,7 +57,7 @@ print(path)  // [0, 1, 2, 4]
 | 辺がないとき | 終点だけ返す | 根からの経路を返す |
 | --- | --- | --- |
 | 子を作って進む | `reduce` → `ensureNode` | `reductions` → `insertPath` |
-| そこで止まり nil を返す | `compactReduce` → `node` | `compactReductions` → `path` |
+| そこで止まり nil を返す | `maybeReduce` → `node` | `maybeReductions` → `path` |
 
 どちらの列でも、一歩進む処理は同じで、登録には `advance`、検索には添字を使う。
 `abc` だけを登録しても `ab` の終点は存在する。語として登録されたかを知るには、そのノードで終わった語の数を別に記録する。

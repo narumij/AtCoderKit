@@ -74,7 +74,7 @@ public struct UndirectedGraph<Representation: GraphRepresentation> {
   /// 始点から指定順に辺をたどれるなら、始点を含む頂点列を返す。
   public func walk(from start: Int, edges: [Int]) -> [Int]? {
     guard (0..<vertexCount).contains(start) else { return nil }
-    let path = edges.compactTransduce(start) { v, e -> Int? in
+    let path = edges.maybeTransduce(start) { v, e -> Int? in
       guard pairs.indices.contains(e), let next = other(e, from: v) else { return nil }
       v = next
       return next

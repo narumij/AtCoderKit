@@ -21,7 +21,7 @@ final class TransduceVariantsTests: XCTestCase {
     for n in 0...5 {
       for input in [-1, 0, 1].repeatedPermutations(ofCount: n) {
         // 状態は残高、出力はその時点で残高がゼロかどうか。
-        let maybe = input.compactTransduce(0) { balance, delta -> Bool? in
+        let maybe = input.maybeTransduce(0) { balance, delta -> Bool? in
           balance += delta
           return balance < 0 ? nil : balance == 0
         }
@@ -55,7 +55,7 @@ final class TransduceVariantsTests: XCTestCase {
   func testFailureDoesNotReadAhead() {
     let a = AnyIterator([1, 0, 3].makeIterator())
     let b = AnyIterator([1, 0, 3].makeIterator())
-    XCTAssertNil(a.compactTransduce(0) { _, x in x == 0 ? nil : x })
+    XCTAssertNil(a.maybeTransduce(0) { _, x in x == 0 ? nil : x })
     let result = b.resultTransduce(0) { _, x -> Result<Int, Failure> in
       x == 0 ? .failure(.invalid(1)) : .success(x)
     }
