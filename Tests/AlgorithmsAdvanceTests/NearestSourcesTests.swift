@@ -45,4 +45,36 @@ final class NearestSourcesTests: XCTestCase {
     XCTAssertEqual(visits[2]?.map(\.distance), [1, 2])
     XCTAssertTrue(nearestSources(from: [0], taking: 0) { graph[$0] }.isEmpty)
   }
+
+  func testTakingOneMatchesIndependentBreadthFirstIterators() {
+    let graph = [[2, 2, 3], [3, 2], [4], [4], [0]]
+    let sources = [1, 1, 0]
+    let visits = breadthFirst(from: sources) { graph[$0] }
+    let nearest = nearestSources(from: sources, taking: 1) { graph[$0] }
+    var first = visits.makeIterator()
+    XCTAssertEqual(first.next()?.vertex, 1)
+    let all = Array(visits)
+    XCTAssertEqual(all.map(\.vertex), [1, 0, 3, 2, 4])
+    XCTAssertEqual(Array(IteratorSequence(first)).map(\.vertex), [0, 3, 2, 4])
+    for visit in all {
+      let candidate = nearest[visit.vertex]?.first
+      XCTAssertEqual(candidate?.parent, visit.parent)
+      XCTAssertEqual(candidate?.source, visit.source)
+      XCTAssertEqual(candidate?.distance, visit.distance)
+    }
+  }
+
+  func testNoWorkForEmptyLimits() {
+    let sources = AnyIterator([1, 2].makeIterator())
+    let visits = breadthFirst(from: sources, through: -1) { _ -> [Int] in
+      XCTFail()
+      return []
+    }
+    XCTAssertTrue(Array(visits).isEmpty)
+    XCTAssertTrue(nearestSources(from: sources, taking: 0) { _ -> [Int] in
+      XCTFail()
+      return []
+    }.isEmpty)
+    XCTAssertEqual(sources.next(), 1)
+  }
 }

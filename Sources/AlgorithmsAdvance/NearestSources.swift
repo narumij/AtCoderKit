@@ -6,28 +6,13 @@ public func nearestSources<Vertex: Hashable, Neighbors: Sequence>(
   neighbors: (Vertex) -> Neighbors
 ) -> [Vertex: [BreadthFirstVisit<Vertex>]] where Neighbors.Element == Vertex {
   guard k > 0 else { return [:] }
-  typealias Visit = BreadthFirstVisit<Vertex>
-  var queue: [Visit] = []
-  var seen: [Vertex: Set<Vertex>] = [:]
-  var result: [Vertex: [Visit]] = [:]
-  func enqueue(_ visit: Visit) {
-    let v = visit.vertex
-    guard (seen[v]?.count ?? 0) < k, seen[v, default: []].insert(visit.source).inserted
-    else { return }
-    queue.append(visit)
-    result[v, default: []].append(visit)
+  var queue = BreadthFirstQueue(from: sources, seen: [Vertex: Set<Vertex>]()) {
+    seen, vertex, source in
+    (seen[vertex]?.count ?? 0) < k && seen[vertex, default: []].insert(source).inserted
   }
-  for v in sources {
-    enqueue(Visit(vertex: v, source: v, parent: nil, distance: 0))
-  }
-  var head = 0
-  while head < queue.count {
-    let visit = queue[head]
-    head += 1
-    for v in neighbors(visit.vertex) {
-      enqueue(Visit(vertex: v, source: visit.source, parent: visit.vertex,
-                    distance: visit.distance + 1))
-    }
+  var result: [Vertex: [BreadthFirstVisit<Vertex>]] = [:]
+  while let visit = queue.next(neighbors: neighbors) {
+    result[visit.vertex, default: []].append(visit)
   }
   return result
 }
