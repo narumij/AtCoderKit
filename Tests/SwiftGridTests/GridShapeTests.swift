@@ -1,0 +1,83 @@
+import AlgorithmsExtra
+import SwiftGrid
+import XCTest
+
+final class GridShapeTests: XCTestCase {
+  private typealias Shape = Set<SIMD2<Int>>
+  private let turns: [GridOrientation] = [.up, .right, .down, .left]
+  private func grid(_ rows: String...) -> Grid { Grid(cells: rows.map { Array($0) }) }
+
+  func testABC218C() {
+    func congruent(_ a: Grid, _ b: Grid) -> Bool {
+      let target = b.trimmed().layer("#").coordinates()
+      let shape = a.trimmed()
+      return turns.contains { shape.oriented($0).layer("#").coordinates() == target }
+    }
+    XCTAssertTrue(
+      congruent(
+        grid(".....", "..#..", ".###.", ".....", "....."),
+        grid(".....", ".....", "....#", "...##", "....#")))
+    XCTAssertFalse(
+      congruent(
+        grid("#####", "##..#", "#..##", "#####", "....."),
+        grid("#####", "#..##", "##..#", "#####", ".....")))
+  }
+
+  func testABC404B() {
+    let a = grid("###.", "..#.", "..#.", "..#.")
+    let b = grid("...#", "...#", "###.", "....")
+    let target = Shape(b.layer("#").coordinates())
+    let costs = turns.enumerated().map { steps, turn in
+      steps + target.symmetricDifference(a.oriented(turn).layer("#").coordinates()).count
+    }
+    XCTAssertEqual(costs.min(), 2)
+  }
+
+  func testABC307C() {
+    // 回転不可。黒同士は重なってもよい。
+    func covers(_ a: Grid, _ b: Grid, _ target: Grid) -> Bool {
+      let goal = Shape(target.layer("#").coordinates())
+      let choices = [a, b].map { piece in
+        piece.layer("#").placements(height: target.height, width: target.width)
+          .filter { $0.isSubset(of: goal) }
+      }
+      return choices.productReduce(Shape()) { $0.union($1) }.contains(goal)
+    }
+    XCTAssertTrue(
+      covers(
+        grid("#.#..", ".....", ".#..."), grid("#.", ".#"), grid("...", "#.#", ".#.", ".#.", "...")))
+    XCTAssertTrue(covers(grid("#"), grid("#"), grid("#")))
+    XCTAssertFalse(covers(grid("#.", ".#"), grid("#.", ".#"), grid("##", "##")))
+    XCTAssertFalse(covers(grid("#"), grid("##"), grid("#")))
+  }
+
+  func testABC322D() {
+    // 回転可。重なる配置の先は探索しない。
+    func tiles(_ pieces: [Grid]) -> Bool {
+      guard pieces.map({ $0.layer("#").count }).reduce(0, +) == 16 else { return false }
+      let choices = pieces.map { piece in
+        turns.flatMap { piece.oriented($0).layer("#").placements(height: 4, width: 4) }
+      }
+      let complete = choices.flatReduce(Shape()) { occupied, placements in
+        placements.lazy.filter { occupied.isDisjoint(with: $0) }.map { occupied.union($0) }
+      }
+      return complete.contains { $0.count == 16 }
+    }
+    XCTAssertTrue(
+      tiles([
+        grid("....", "###.", ".#..", "...."), grid("....", ".###", ".##.", "...."),
+        grid("..#.", ".##.", ".##.", ".##."),
+      ]))
+    XCTAssertFalse(
+      tiles([
+        grid("##..", "#..#", "####", "...."), grid("....", "##..", ".##.", "...."),
+        grid(".#..", ".#..", ".#..", ".#.."),
+      ]))
+    // 面積は16だが、3×3と2×2は必ず重なる。
+    XCTAssertFalse(
+      tiles([
+        grid("###.", "###.", "###.", "...."), grid("##..", "##..", "....", "...."),
+        grid("###.", "....", "....", "...."),
+      ]))
+  }
+}

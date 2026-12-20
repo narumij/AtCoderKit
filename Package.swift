@@ -150,6 +150,7 @@ let package = Package(
       name: "SwiftGridTests",
       dependencies: [
         "AlgorithmsAdvance",
+        "AlgorithmsExtra",
         "SwiftGrid",
         "AtCoderLectures",
         .product(name: "TestingUtil", package: "swift-ac-foundation"),
