@@ -136,4 +136,49 @@ final class PartitionLabelsTests: XCTestCase {
     }
     XCTAssertEqual(orders(6).count, 4683)
   }
+
+  // ARC104 E — 同じ順位列を与える値の割り当て数を、直積の全列挙と照合する。
+  func testWeakOrderWeights() {
+    func weight(_ ranks: [Int], _ limits: [Int]) -> Int {
+      let count = ranks.max()! + 1
+      var bounds = Array(repeating: Int.max, count: count)
+      for (rank, limit) in zip(ranks, limits) {
+        bounds[rank] = min(bounds[rank], limit)
+      }
+      var ways = [1] + Array(repeating: 0, count: count)
+      var start = 0
+      for end in Set(bounds).sorted() {
+        let width = end - start
+        var next = ways
+        for i in 0..<count where ways[i] > 0 {
+          var choose = 1
+          for j in i..<count {
+            let n = j - i + 1
+            if bounds[j] < end || n > width { break }
+            choose = choose * (width - n + 1) / n
+            next[j + 1] += ways[i] * choose
+          }
+        }
+        ways = next
+        start = end
+      }
+      return ways[count]
+    }
+
+    for limits in [[1], [2, 2], [1, 3, 2], [4, 2, 4, 3], [6, 6, 6, 6, 6, 6]] {
+      var expected: [[Int]: Int] = [:]
+      for values in limits.map({ 1...$0 }).cartesianProduct() {
+        let sorted = Set(values).sorted()
+        let ranks = values.map { sorted.firstIndex(of: $0)! }
+        expected[ranks, default: 0] += 1
+      }
+      for labels in partitionLabels(ofCount: limits.count) {
+        for order in (0...labels.max()!).permutations() {
+          let ranks = labels.map { order[$0] }
+          XCTAssertEqual(weight(ranks, limits), expected.removeValue(forKey: ranks) ?? 0)
+        }
+      }
+      XCTAssertTrue(expected.isEmpty)
+    }
+  }
 }
