@@ -1,7 +1,7 @@
 /// 重み付き有向グラフ。
-struct WeightedDirectedGraph<Representation: WeightedGraphRepresentation>
+public struct WeightedDirectedGraph<Representation: WeightedGraphRepresentation>
 where Representation.Weight: Comparable & AdditiveArithmetic {
-  typealias Weight = Representation.Weight
+  public typealias Weight = Representation.Weight
 
   /// 入力で選んだ表現を保持する。
   let representation: Representation
@@ -9,7 +9,7 @@ where Representation.Weight: Comparable & AdditiveArithmetic {
   private let reverse: (Representation) -> Self
 
   /// 始点、終点、重みの組から作る。
-  init<W>(vertexCount: Int, edges: [(Int, Int, W)])
+  public init<W>(vertexCount: Int, edges: [(Int, Int, W)])
   where Representation == WeightedEdgeList<W> {
     self.init(from: WeightedEdgeList(vertexCount: vertexCount, edges: edges))
   }
@@ -23,7 +23,7 @@ where Representation.Weight: Comparable & AdditiveArithmetic {
   func reversed() -> Self { reverse(representation) }
 
   /// 辺がすべて非負のとき、始点からの最短距離と経路を求める。
-  func dijkstra(from start: Int) -> DijkstraResult<Weight> { adjacency.dijkstra(from: start) }
+  public func dijkstra(from start: Int) -> DijkstraResult<Weight> { adjacency.dijkstra(from: start) }
 
   /// 到達可能な負閉路があれば全体を nil、到達不能な頂点は各距離を nil とする。
   func bellmanFord(from start: Int) -> [Weight?]? {

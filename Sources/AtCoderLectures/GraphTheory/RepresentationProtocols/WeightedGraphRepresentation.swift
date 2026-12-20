@@ -1,5 +1,5 @@
 /// 重み付きグラフの表現。頂点番号は 0..<vertexCount とする。
-protocol WeightedGraphRepresentation<Weight> {
+public protocol WeightedGraphRepresentation<Weight> {
   associatedtype Weight
 
   /// 孤立点を含む頂点数を返す。

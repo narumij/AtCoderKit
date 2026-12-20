@@ -15,8 +15,8 @@ struct EdgeList {
 }
 
 /// 重み付き辺リスト。重みの比較や加算ができるかは使う側で決める。
-struct WeightedEdgeList<Weight> {
-  let vertexCount: Int
+public struct WeightedEdgeList<Weight> {
+  public let vertexCount: Int
   let edges: [(Int, Int, Weight)]
   /// 各辺の両端と重みを入力順に並べる。
   init(vertexCount: Int, edges: [(Int, Int, Weight)]) {

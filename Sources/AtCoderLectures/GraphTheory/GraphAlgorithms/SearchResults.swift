@@ -18,13 +18,13 @@ struct BFSResult {
   }
 }
 
-struct DijkstraResult<Weight> {
+public struct DijkstraResult<Weight> {
   /// 始点から各頂点への最小コストを返す。到達できない頂点は nil とする。
-  let distances: [Weight?]
+  public let distances: [Weight?]
   let parents: [Int?]
 
   /// 始点と終点を含む最小コストの経路を一本返す。到達できなければ nil を返す。
-  func path(to goal: Int) -> [Int]? {
+  public func path(to goal: Int) -> [Int]? {
     guard distances[goal] != nil else { return nil }
     return restored(goal, parents)
   }
