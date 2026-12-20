@@ -27,25 +27,39 @@ public struct RankedPathReductions<State, Value> {
   /// 同じ経路で終わる結果は、子の先頭に葉として並べる。
   /// 各内部ノードの件数は子の件数の和と一致すること。
   public func rangeReduction(_ range: Range<Int>) -> Value? {
-    guard range.lowerBound >= 0, range.upperBound <= count(root) else { return nil }
-    if range.isEmpty { return identity }
+    let size = count(root)
+    guard range.lowerBound >= 0, range.upperBound <= size else { return nil }
+    return scan(range, size: size, stacking: { children($0).reversed() },
+                append: combine, while: { _ in true }).value
+  }
+
+  // 順位区間を走査し、受け入れた部分の右端と集計値を返す。
+  // スタックには走査と逆の順で子を積む。部分木の範囲は積む時点で確定する。
+  func scan(
+    _ range: Range<Int>, size: Int, stacking childrenInReverse: (State) -> some Sequence<State>,
+    append: (Value, Value) -> Value, while accepts: (Value) -> Bool
+  ) -> (end: Int, value: Value) {
+    if range.isEmpty { return (range.upperBound, identity) }
     var result = identity
-    var stack = [(root, 0)]
-    while let (node, start) = stack.popLast() {
-      let end = start + count(node)
-      if start >= end || start >= range.upperBound || end <= range.lowerBound { continue }
-      if range.lowerBound <= start && end <= range.upperBound {
-        result = combine(result, aggregate(node))
-        continue
+    var stack = [(root, 0..<size)]
+    while let (node, bounds) = stack.popLast() {
+      if range.lowerBound <= bounds.lowerBound && bounds.upperBound <= range.upperBound {
+        let next = append(result, aggregate(node))
+        if accepts(next) {
+          result = next
+          continue
+        }
+        if bounds.count == 1 { return (bounds.lowerBound, result) }
       }
-      var offset = end
-      for child in children(node).reversed() {
-        offset -= count(child)
-        if offset < range.upperBound { stack.append((child, offset)) }
-        if offset <= range.lowerBound { break }
+      var end = bounds.upperBound
+      for child in childrenInReverse(node) {
+        let start = end - count(child)
+        if start < end && start < range.upperBound { stack.append((child, start..<end)) }
+        if start <= range.lowerBound { break }
+        end = start
       }
     }
-    return result
+    return (range.upperBound, result)
   }
 
   /// 先頭からちょうど k 件を集計する。件数が足りなければ nil を返す。

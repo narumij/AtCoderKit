@@ -41,4 +41,40 @@ final class RankedPathBoundaryTests: XCTestCase {
     XCTAssertNil(tree.maxRight(from: 0) { _ in false })
     XCTAssertNil(tree.minLeft(before: 5) { _ in false })
   }
+
+  func testBothDirectionsMatchEverySubstring() {
+    let text = Array("abcdefg")
+    let tree = RankedPathReductions(
+      root: text[...], identity: "", combine: +, count: { $0.count },
+      aggregate: { String($0) },
+      children: { [$0.prefix(1), $0.prefix(0), $0.dropFirst()] })
+    for i in 0...text.count {
+      for j in i...text.count {
+        let expected = String(text[i..<j])
+        XCTAssertEqual(tree.rangeReduction(i..<j), expected)
+        XCTAssertEqual(tree.maxRight(from: i) { expected.hasPrefix($0) }, j)
+        XCTAssertEqual(tree.minLeft(before: j) { expected.hasSuffix($0) }, i)
+      }
+    }
+  }
+
+  func testEachVisitedNodeIsCountedOnce() {
+    var calls: [Int: Int] = [:]
+    let tree = RankedPathReductions(
+      root: 0, identity: "", combine: +,
+      count: { node in
+        calls[node, default: 0] += 1
+        return [3, 1, 0, 2, 1, 1][node]
+      },
+      aggregate: { ["abc", "a", "", "bc", "b", "c"][$0] },
+      children: { $0 == 0 ? [1, 2, 3] : [4, 5] })
+    XCTAssertEqual(tree.rangeReduction(0..<2), "ab")
+    XCTAssertEqual(calls.values.max(), 1)
+    calls.removeAll()
+    XCTAssertEqual(tree.maxRight(from: 0) { "ab".hasPrefix($0) }, 2)
+    XCTAssertEqual(calls.values.max(), 1)
+    calls.removeAll()
+    XCTAssertEqual(tree.minLeft(before: 3) { "c".hasSuffix($0) }, 2)
+    XCTAssertEqual(calls.values.max(), 1)
+  }
 }
