@@ -28,6 +28,19 @@ public func rankedPermutations(of n: Int, taking k: Int) -> RankedPaths<[Int], I
   }
 }
 
+// 0 <= k <= n のとき、上限以下なら正確な件数を、超えたら nil を返す。
+// 各段の値は単調に増える。乗算前の値は Int.max 以下なので積は UInt128 に収まる。
+@inlinable
+internal func combinationCount(_ n: Int, _ k: Int, upTo limit: Int) -> Int? {
+  guard limit >= 1 else { return nil }
+  var count: UInt128 = 1
+  for i in 0..<min(k, n - k) {
+    count = count * UInt128(n - i) / UInt128(i + 1)
+    if count > UInt128(limit) { return nil }
+  }
+  return Int(count)
+}
+
 /// Ranks increasing selections of `k` positions in `0..<n` in lexicographic order.
 ///
 /// Returns `nil` unless `0 <= k <= n` and the count fits in `Int`.
@@ -35,19 +48,11 @@ public func rankedPermutations(of n: Int, taking k: Int) -> RankedPaths<[Int], I
 public func rankedCombinations(of n: Int, taking k: Int) -> RankedPaths<(start: Int, left: Int), Int>? {
   guard n >= 0, (0...n).contains(k) else { return nil }
   // Choosing i leaves C(n - i - 1, left - 1) completions.
-  func choose(_ n: Int, _ k: Int) -> Int? {
-    var result: UInt128 = 1
-    for i in 0..<min(k, n - k) {
-      result = result * UInt128(n - i) / UInt128(i + 1)
-      if result > UInt128(Int.max) { return nil }
-    }
-    return Int(result)
-  }
-  guard choose(n, k) != nil else { return nil }
+  guard combinationCount(n, k, upTo: Int.max) != nil else { return nil }
   return RankedPaths(root: (start: 0, left: k), endings: { $0.left == 0 ? 1 : 0 }) { state in
     guard state.left > 0 else { return [] }
     return (state.start...(n - state.left)).map { i in
-      (i, (i + 1, state.left - 1), choose(n - i - 1, state.left - 1)!)
+      (i, (i + 1, state.left - 1), combinationCount(n - i - 1, state.left - 1, upTo: Int.max)!)
     }
   }
 }

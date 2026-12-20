@@ -114,6 +114,12 @@ let ranks = pairs.rank([1, 2])   // 3..<4
 | 存在しないキーの挿入位置や接頭辞の範囲を知りたい | [bisectLeft、bisectRight、prefixRange](../Sources/AlgorithmsAdvance/SortedRankedPaths.swift)（AlgorithmsAdvance） | 兄弟のキーが昇順で、親で終わる解が子孫より先 |
 | 総数が巨大でも第 K 解だけ欲しい | [CappedPaths](../Sources/AlgorithmsAdvance/CappedPaths.swift)（AlgorithmsAdvance） | 枝の件数を残り順位 + 1 まで求められる |
 | 直積や順列で各段の枝が同じ件数を持つ | [unrankProduct、unrankPermutation](../Sources/AlgorithmsAdvance/DirectUnrank.swift)（AlgorithmsAdvance） | 末尾の軸から幅で割った余りが選択位置になる |
+| 組合せの総数が巨大でも第 K 解だけ欲しい | [unrankCombination](../Sources/AlgorithmsAdvance/DirectUnrank.swift)（AlgorithmsAdvance） | 飛ばす枝の件数だけ正確に求める |
+
+順位を求めるときは、選んだ枝より前の件数を足す。順位から復元するときは、同じ順に件数を引く。どちらも、その頂点で終わる解を子の枝より先に数える。重複する解があれば、一つの経路に複数の順位が対応する。
+
+例えば 0〜4 から 3 個を選ぶと、先頭が 0 の組は 6 通りある。0 始まりの順位 5 はこの枝の最後の組 [0, 3, 4]、順位 6 は次の枝の最初の組 [1, 2, 3] になる。`unrankCombination` は件数が残り順位を超えた時点でその枝に入れる。件数と残り順位が等しい場合は枝を飛ばし、次の枝を順位 0 から調べる。
+
 
 整列の基準は経路の順序。部分和の例では最初の 4 件が `0, 5, 2, 7` で、合計の昇順にはならない。ここでいうコレクションは使い方の対応を指し、Swift の `Collection` への適合や定数時間のアクセスを意味しない。
 

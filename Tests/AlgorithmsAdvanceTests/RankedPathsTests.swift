@@ -68,4 +68,14 @@ final class RankedPathsTests: XCTestCase {
     let expected = words.flatMap { a in words.map { a + $0 } }
     check(paths, expected.sorted().map { Array($0) })
   }
+
+  func testRankUsesBranchOrderAndStopsAtMissingKey() {
+    let paths = RankedPaths<Int, Int>(root: 0, endings: { [1, 2, 3][$0] }) { v in
+      v == 0 ? [(8, 1, 2), (3, 2, 3)] : []
+    }
+    check(paths, [[], [8], [8], [3], [3], [3]])
+    let input = AnyIterator([3, 4, 5].makeIterator())
+    XCTAssertNil(paths.rank(input))
+    XCTAssertEqual(input.next(), 5)
+  }
 }

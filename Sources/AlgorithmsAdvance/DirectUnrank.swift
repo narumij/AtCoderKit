@@ -32,31 +32,24 @@ public func unrankPermutation(of n: Int, taking k: Int, at index: Int) -> [Int]?
 /// 組合せでは枝ごとに件数が違う。通過する枝だけ正確な件数を求める。
 public func unrankCombination(of n: Int, taking k: Int, at index: Int) -> [Int]? {
   guard n >= 0, (0...n).contains(k), index >= 0 else { return nil }
+  guard k > 0 else { return index == 0 ? [] : nil }
   var remaining = index
   var start = 0
   var result: [Int] = []
-  for left in (0..<k).reversed() {
-    if left == 0 {
-      guard remaining < n - start else { return nil }
-      result.append(start + remaining)
-      return result
-    }
-    while start < n - left {
-      let m = n - start - 1
-      var size: UInt128 = 1
-      for i in 0..<min(left, m - left) {
-        size = size * UInt128(m - i) / UInt128(i + 1)
-        if size > UInt128(remaining) { break }
-      }
-      if size > UInt128(remaining) {
-        result.append(start)
-        start += 1
-        break
-      }
-      remaining -= Int(size)
+  for left in (1..<k).reversed() {
+    // 件数が残り順位を超えた枝に入る。飛ばす枝だけ正確な件数が要る。
+    while start < n - left,
+      let size = combinationCount(n - start - 1, left, upTo: remaining)
+    {
+      remaining -= size
       start += 1
     }
-    if result.count != k - left { return nil }
+    guard start < n - left else { return nil }
+    result.append(start)
+    start += 1
   }
-  return remaining == 0 ? result : nil
+  // 最後の一段では各候補がちょうど 1 通り。
+  guard remaining < n - start else { return nil }
+  result.append(start + remaining)
+  return result
 }

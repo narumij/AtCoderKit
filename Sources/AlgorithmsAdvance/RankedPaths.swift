@@ -39,14 +39,17 @@ public struct RankedPaths<State, Key: Equatable> {
   public func rank(_ path: some Sequence<Key>) -> Range<Int>? {
     var state = root
     var offset = 0
-    for key in path {
+    search: for key in path {
       offset += endings(state)
-      let choices = branches(state)
-      guard let i = choices.firstIndex(where: { $0.key == key }), choices[i].count > 0 else {
-        return nil
+      for branch in branches(state) {
+        if branch.key == key {
+          guard branch.count > 0 else { return nil }
+          state = branch.child
+          continue search
+        }
+        offset += branch.count
       }
-      for branch in choices[..<i] { offset += branch.count }
-      state = choices[i].child
+      return nil
     }
     let count = endings(state)
     return count > 0 ? offset..<(offset + count) : nil
@@ -59,21 +62,19 @@ public struct RankedPaths<State, Key: Equatable> {
     var remaining = index
     var state = root
     var path: [Key] = []
-    while true {
+    search: while true {
       let count = endings(state)
       if remaining < count { return path }
       remaining -= count
-      var found = false
       for branch in branches(state) {
         if remaining < branch.count {
           path.append(branch.key)
           state = branch.child
-          found = true
-          break
+          continue search
         }
         remaining -= branch.count
       }
-      if !found { return nil }
+      return nil
     }
   }
 }

@@ -44,4 +44,14 @@ final class DirectUnrankTests: XCTestCase {
     }
     XCTAssertEqual(choose(67, 33) - after - 1, UInt128(Int.max))
   }
+
+  func testCombinationBranchBoundary() {
+    // 先頭が 0 の枝には C(4, 2) = 6 通りある。
+    XCTAssertEqual(unrankCombination(of: 5, taking: 3, at: 5), [0, 3, 4])
+    XCTAssertEqual(unrankCombination(of: 5, taking: 3, at: 6), [1, 2, 3])
+    // 残り順位が 0 で、枝の件数が積を計算せずに 1 と決まる場合。
+    XCTAssertEqual(unrankCombination(of: 3, taking: 3, at: 0), [0, 1, 2])
+    XCTAssertNil(unrankCombination(of: 3, taking: 3, at: 1))
+    XCTAssertEqual(unrankCombination(of: Int.max, taking: 2, at: Int.max), [1, 3])
+  }
 }
