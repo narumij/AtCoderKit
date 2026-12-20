@@ -17,7 +17,8 @@ extension ShortestPaths {
     }, at: rank, by: better)
     guard let best else { return nil }
     // 局所番号で辺を選び、枝刈り前の辺番号を出力する。
-    let (vertices, keys) = best.choices.transduce([start]) { vertices, i in
+    var vertices = [start]
+    let keys = best.choices.map { i in
       let edge = edges[vertices.last!]![i]
       vertices.append(edge.child)
       return edge.key

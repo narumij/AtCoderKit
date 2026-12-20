@@ -8,18 +8,17 @@ public func productQuantile(
   _ widths: some Sequence<Int>, numerator p: Int, denominator q: Int
 ) -> [Int]? {
   guard p > 0, p <= q else { return nil }
-  return widths.maybeTransduce(p) { carry, width in
+  return widths.maybeTransduce(p) { carry, width -> (Int, Int)? in
     guard width > 0 else { return nil }
-    return quantileDigit(&carry, width: width, denominator: q)
+    return quantileDigit(carry, width: width, denominator: q)
   }?.outputs
 }
 
 // carry は 1...q。区切りに一致した場合は左の枝の最後を選ぶ。
-private func quantileDigit(_ carry: inout Int, width: Int, denominator q: Int) -> Int {
+private func quantileDigit(_ carry: Int, width: Int, denominator q: Int) -> (Int, Int) {
   let scaled = Int128(carry) * Int128(width) - 1
   let (digit, remainder) = scaled.quotientAndRemainder(dividingBy: Int128(q))
-  carry = Int(remainder) + 1
-  return Int(digit)
+  return (Int(remainder) + 1, Int(digit))
 }
 
 /// 直積の異なる非空接頭辞を各 1 回ずつ辞書順に並べ、1 始まりの ceil(pT/q) 番目を返す。
@@ -36,7 +35,9 @@ public func productPrefixQuantile(
   path.reserveCapacity(widths.count)
   for width in widths {
     guard width > 0 else { return nil }
-    path.append(quantileDigit(&carry, width: width, denominator: q))
+    let (next, digit) = quantileDigit(carry, width: width, denominator: q)
+    carry = next
+    path.append(digit)
     // この深さの切り上げ誤差に q を掛けた値。全段でも n(q - 1) 以下。
     excess += Int128(q - carry)
   }

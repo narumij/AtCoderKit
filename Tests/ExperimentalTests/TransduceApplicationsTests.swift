@@ -9,8 +9,8 @@ final class TransduceApplicationsTests: XCTestCase {
         let children = counts.enumerated().map { (id: 10 + $0.offset, count: min(limit, $0.element)) }
         let (total, edges) = children.enumerated().transduce(UInt(0)) { sum, pair in
           let (i, child) = pair
-          sum += min(limit - sum, child.count)
-          return (key: i, child: child.id, count: child.count)
+          let next = sum + min(limit - sum, child.count)
+          return (next, (key: i, child: child.id, count: child.count))
         }
         XCTAssertEqual(total, min(limit, counts.reduce(0, +)))
         XCTAssertEqual(edges.map { $0.key }, Array(counts.indices))
@@ -30,8 +30,8 @@ final class TransduceApplicationsTests: XCTestCase {
         let (key, child) = pair
         let gain = Int128(gains[key])
         let size = tails[child].count
-        sum += suffix[child] + gain * Int128(size)
-        return (child, gain, size)
+        let next = sum + (suffix[child] + gain * Int128(size))
+        return (next, (child, gain, size))
       }
       let expected = edges.enumerated().flatMap { key, child in
         tails[child].map { $0 + gains[key] }

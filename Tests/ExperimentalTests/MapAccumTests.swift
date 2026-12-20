@@ -8,8 +8,7 @@ final class MapAccumTests: XCTestCase {
     guard rank >= 0, widths.allSatisfy({ $0 > 0 }) else { return nil }
     let (rest, reversed) = widths.reversed().transduce(rank) { q, width in
       let (next, digit) = q.quotientAndRemainder(dividingBy: width)
-      q = next
-      return digit
+      return (next, digit)
     }
     return rest == 0 ? reversed.reversed() : nil
   }
@@ -41,8 +40,8 @@ final class MapAccumTests: XCTestCase {
     for (rank, route) in routes.enumerated() {
       let keys = try XCTUnwrap(paths.choices(at: rank))
       let (end, visited) = keys.transduce(0) { v, key in
-        v = graph[v][key]
-        return v
+        let next = graph[v][key]
+        return (next, next)
       }
       XCTAssertEqual(end, 3)
       XCTAssertEqual(keys, route.map { $0.0 })

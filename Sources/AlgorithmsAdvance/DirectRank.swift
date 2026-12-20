@@ -19,7 +19,8 @@ public func rankProduct(_ widths: [Int], positions: [Int]) -> Int? {
 /// 不正な位置・重複・順位の桁あふれなら nil。時間 O(k²)、追加領域 O(k)。
 public func rankPermutation(of n: Int, positions: [Int]) -> Int? {
   guard positions.count <= n else { return nil }
-  let result = positions.maybeTransduce([Int]()) { used, x -> Int? in
+  var used = [Int]()
+  let result = positions.maybeCollect { x -> Int? in
     guard (0..<n).contains(x) else { return nil }
     let i = used.partitioningIndex { $0 >= x }
     guard i == used.count || used[i] != x else { return nil }
@@ -27,7 +28,7 @@ public func rankPermutation(of n: Int, positions: [Int]) -> Int? {
     return x - i
   }
   guard let result else { return nil }
-  return rankProduct(positions.indices.map { n - $0 }, positions: result.outputs)
+  return rankProduct(positions.indices.map { n - $0 }, positions: result)
 }
 
 /// 0..<n から昇順に選んだ k 個の位置の辞書順順位を 0 始まりで返す。

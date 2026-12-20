@@ -14,8 +14,8 @@ extension ShortestPaths {
       for v in layer {
         let (sum, outgoing) = edges[v]!.transduce(Int128.zero) { sum, edge in
           let gain = Int128(score(v, edge.key, edge.child))
-          sum += suffix[edge.child]! + gain * Int128(edge.count)
-          return (edge.child, gain, Int(edge.count))
+          let next = sum + (suffix[edge.child]! + gain * Int128(edge.count))
+          return (next, (edge.child, gain, Int(edge.count)))
         }
         steps[v] = outgoing
         suffix[v] = sum

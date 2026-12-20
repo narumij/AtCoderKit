@@ -11,8 +11,7 @@ final class StateOutputSurveyTests: XCTestCase {
       guard deficit >= 0 else { return nil }
       let (left, values) = ranges.transduce(deficit) { left, range in
         let add = min(left, range.upperBound - range.lowerBound)
-        left -= add
-        return range.lowerBound + add
+        return (left - add, range.lowerBound + add)
       }
       return left == 0 ? values : nil
     }
@@ -34,18 +33,18 @@ final class StateOutputSurveyTests: XCTestCase {
     let names = ["newfile", "newfile", "newfolder", "newfile", "newfolder"]
     let files = names.transduce([String: Int]()) { counts, name in
       let n = counts[name, default: 0]
-      counts[name] = n + 1
-      return n == 0 ? name : "\(name)(\(n))"
+      var next = counts
+      next[name] = n + 1
+      return (next, n == 0 ? name : "\(name)(\(n))")
     }
     XCTAssertEqual(files.outputs, ["newfile", "newfile(1)", "newfolder", "newfile(2)", "newfolder(1)"])
   }
 
   // ABC290 B。辞退者は枠を消費しない。
   func testQualifiers() {
-    let result = "xoxooo".transduce(2) { slots, c -> Character in
-      guard c == "o", slots > 0 else { return "x" }
-      slots -= 1
-      return "o"
+    let result = "xoxooo".transduce(2) { slots, c -> (Int, Character) in
+      guard c == "o", slots > 0 else { return (slots, "x") }
+      return (slots - 1, "o")
     }
     XCTAssertEqual(String(result.outputs), "xoxoxx")
   }
@@ -54,7 +53,8 @@ final class StateOutputSurveyTests: XCTestCase {
   func testStrangeBalls() {
     typealias State = (runs: [(value: Int, count: Int)], size: Int)
     func solve(_ balls: [Int]) -> [Int] {
-      balls.transduce(State([], 0)) { state, x in
+      balls.transduce(State([], 0)) { previous, x in
+        var state = previous
         state.size += 1
         if state.runs.last?.value == x {
           let n = state.runs.removeLast().count + 1
@@ -62,7 +62,7 @@ final class StateOutputSurveyTests: XCTestCase {
         } else {
           state.runs.append((x, 1))
         }
-        return state.size
+        return (state, state.size)
       }.outputs
     }
     for balls in [2, 3, 4].repeatedPermutations(ofCount: 7) {

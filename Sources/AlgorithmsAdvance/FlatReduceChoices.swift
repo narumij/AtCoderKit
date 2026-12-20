@@ -31,8 +31,8 @@ extension Collection where Index: Hashable {
     }) { children in
       let (count, outgoing) = children.enumerated().transduce(UInt.zero) { count, pair in
         let (i, child) = pair
-        count += Swift.min(limit - count, child.count)
-        return (i, child.id, child.count)
+        let next = count + Swift.min(limit - count, child.count)
+        return (next, (i, child.id, child.count))
       }
       edges.append(outgoing)
       return (edges.count - 1, count)

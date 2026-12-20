@@ -6,9 +6,11 @@ final class FailureSurveyTests: XCTestCase {
   // AGC032 A。逆順に削除する。行き詰まれば途中の手順も使えない。
   func testLimitedInsertion() {
     func restore(_ target: [Int]) -> [Int]? {
-      let undo = target.indices.maybeTransduce(target) { a, _ -> Int? in
+      let undo = target.indices.maybeTransduce(target) { a, _ -> ([Int], Int)? in
         guard let i = a.indices.last(where: { a[$0] == $0 + 1 }) else { return nil }
-        return a.remove(at: i)
+        var next = a
+        let value = next.remove(at: i)
+        return (next, value)
       }
       return undo.map { Array($0.outputs.reversed()) }
     }

@@ -5,9 +5,9 @@ final class ResultTransduceTests: XCTestCase {
   private enum Failure: Error, Equatable { case deficit(Int) }
 
   func testBalance() throws {
-    func step(_ balance: inout Int, _ delta: Int) -> Result<Bool, Failure> {
-      balance += delta
-      return balance < 0 ? .failure(.deficit(-balance)) : .success(balance == 0)
+    func step(_ balance: Int, _ delta: Int) -> Result<(Int, Bool), Failure> {
+      let next = balance + delta
+      return next < 0 ? .failure(.deficit(-next)) : .success((next, next == 0))
     }
     let empty = try [Int]().resultTransduce(7, step).get()
     XCTAssertEqual(empty.state, 7)

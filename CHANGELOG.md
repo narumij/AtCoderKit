@@ -8,6 +8,8 @@
 
 ### Changed
 
+- `transduce`、`maybeTransduce`、`resultTransduce` のクロージャから `inout` を削除。状態を値で受け取り、次の状態と出力を組にして返すよう変更。
+
 - AlgorithmsExtra で最初の nil で処理を打ち切る5つの API の接頭辞を `compact` から `maybe` に変更。
 
 - AlgorithmsExtra の `maybeCollect`、`maybeSelections`、`maybeTransduce` でエラーを投げるクロージャに対応。

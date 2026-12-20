@@ -216,13 +216,23 @@ for bits in axes.cartesianProduct().prefix(2) {
 ```swift
 let (carry, digits) = [17, 9, 9].transduce(0) { carry, sum in
   let total = sum + carry
-  carry = total / 10
-  return total % 10
+  return (total / 10, total % 10)
 }
 // carry == 1、digits == [7, 0, 0]（下の桁から順に並ぶ）
 ```
 
 最後の繰り上がりを最上位に置くと 1007 になる。[transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) は各入力につき一つの値を出力し、最後の状態も返す。状態と出力は異なる型でもよい。
+
+4つの操作では、クロージャが現在の状態と入力を受け取り、次の状態と出力を組にして返す。
+
+| 操作 | クロージャの戻り値 |
+|---|---|
+| `transduce` | `(State, Output)` |
+| `maybeTransduce` | `(State, Output)?` |
+| `resultTransduce` | `Result<(State, Output), Failure>` |
+| `flatTransduce` | `(State, Output)` を要素とする列 |
+
+`maybeTransduce` で `nil` を返すと処理が止まる。出力が Optional のときに `(next, nil)` を返すと、出力列に `nil` が入り、状態 `next` から処理が続く。
 
 | 欲しいもの | 操作 |
 |---|---|
@@ -243,8 +253,7 @@ func solve(_ ranges: [ClosedRange<Int>]) -> [Int]? {
   guard deficit >= 0 else { return nil }
   let (left, values) = ranges.transduce(deficit) { left, range in
     let add = min(left, range.upperBound - range.lowerBound)
-    left -= add
-    return range.lowerBound + add
+    return (left - add, range.lowerBound + add)
   }
   return left == 0 ? values : nil
 }
@@ -259,7 +268,7 @@ func solve(_ ranges: [ClosedRange<Int>]) -> [Int]? {
 | [ABC240 D](https://atcoder.jp/contests/abc240/tasks/abc240_d) | 同じ数が続く区間のスタックと残数 | 各段の残数だけ | `transduce` |
 | [ABC362 C](https://atcoder.jp/contests/abc362/tasks/abc362_c) | 配り切れていない量 | 最後の残量と各区間の値 | `transduce` |
 
-ABC240 D でスタックの履歴まで保存すると、更新時に配列のコピーが発生しうる。残数だけを出力すれば、スタックは一つで済む。[問題別の検算](../Tests/ExperimentalTests/StateOutputSurveyTests.swift)
+ABC240 D の例では、状態を値で受け取ってスタックを更新するたびに配列がコピーされる場合がある。線形時間で処理するには、スタックをクロージャの外に一つ置き、`map` で各段の残数を返す。[問題別の検算](../Tests/ExperimentalTests/StateOutputSurveyTests.swift)
 
 ### 途中で失敗が確定する場合
 
@@ -267,9 +276,11 @@ ABC240 D でスタックの履歴まで保存すると、更新時に配列の�
 
 ```swift
 func restore(_ target: [Int]) -> [Int]? {
-  let undo = target.indices.maybeTransduce(target) { a, _ -> Int? in
+  let undo = target.indices.maybeTransduce(target) { a, _ -> ([Int], Int)? in
     guard let i = a.indices.last(where: { a[$0] == $0 + 1 }) else { return nil }
-    return a.remove(at: i)
+    var next = a
+    let value = next.remove(at: i)
+    return (next, value)
   }
   return undo.map { Array($0.outputs.reversed()) }
 }

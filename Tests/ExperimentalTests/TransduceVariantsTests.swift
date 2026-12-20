@@ -21,13 +21,13 @@ final class TransduceVariantsTests: XCTestCase {
     for n in 0...5 {
       for input in [-1, 0, 1].repeatedPermutations(ofCount: n) {
         // 状態は残高、出力はその時点で残高がゼロかどうか。
-        let maybe = input.maybeTransduce(0) { balance, delta -> Bool? in
-          balance += delta
-          return balance < 0 ? nil : balance == 0
+        let maybe = input.maybeTransduce(0) { balance, delta -> (Int, Bool)? in
+          let next = balance + delta
+          return next < 0 ? nil : (next, next == 0)
         }
-        let checked = input.enumerated().resultTransduce(0) { balance, pair -> Result<Bool, Failure> in
-          balance += pair.element
-          return balance < 0 ? .failure(.invalid(pair.offset)) : .success(balance == 0)
+        let checked = input.enumerated().resultTransduce(0) { balance, pair -> Result<(Int, Bool), Failure> in
+          let next = balance + pair.element
+          return next < 0 ? .failure(.invalid(pair.offset)) : .success((next, next == 0))
         }
         let paths = Array(input.flatTransduce(0) { x, delta -> [(Int, Bool)] in
           x + delta < 0 ? [] : [(x + delta, x + delta == 0)]
@@ -39,8 +39,8 @@ final class TransduceVariantsTests: XCTestCase {
           guard case .failure(.invalid(i - 1)) = checked else { return XCTFail() }
         } else {
           let plain = input.transduce(0) { balance, delta in
-            balance += delta
-            return balance == 0
+            let next = balance + delta
+            return (next, next == 0)
           }
           XCTAssertEqual(paths.count, 1)
           for result in [try XCTUnwrap(maybe), try checked.get(), try XCTUnwrap(paths.first)] {
@@ -55,9 +55,9 @@ final class TransduceVariantsTests: XCTestCase {
   func testFailureDoesNotReadAhead() {
     let a = AnyIterator([1, 0, 3].makeIterator())
     let b = AnyIterator([1, 0, 3].makeIterator())
-    XCTAssertNil(a.maybeTransduce(0) { _, x in x == 0 ? nil : x })
-    let result = b.resultTransduce(0) { _, x -> Result<Int, Failure> in
-      x == 0 ? .failure(.invalid(1)) : .success(x)
+    XCTAssertNil(a.maybeTransduce(0) { _, x in x == 0 ? nil : (x, x) })
+    let result = b.resultTransduce(0) { _, x -> Result<(Int, Int), Failure> in
+      x == 0 ? .failure(.invalid(1)) : .success((x, x))
     }
     guard case .failure(.invalid(1)) = result else { return XCTFail() }
     XCTAssertEqual(a.next(), 3)

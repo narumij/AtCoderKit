@@ -61,8 +61,7 @@ final class SelectionBoundaryTests: XCTestCase {
     }, at: 0, accepting: { $0.count == 2 }))
     let decoded = zip(input, keys).transduce([Int]()) { state, item in
       let move = moves(state, item.0)[item.1]
-      state = move.state
-      return move.label
+      return (move.state, move.label)
     }
     XCTAssertEqual(keys, [0, 0, 0])
     XCTAssertEqual(decoded.outputs, [0, 1, 0])

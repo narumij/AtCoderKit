@@ -19,7 +19,8 @@ public func unrankPermutation(of n: Int, taking k: Int, at index: Int) -> [Int]?
     let positions = unrankProduct((0..<k).map { n - $0 }, at: index)
   else { return nil }
   // 使用済みの位置だけを昇順に持つ。領域は O(k)、位置の復元は合計 O(k²)。
-  return positions.transduce([Int]()) { used, position in
+  var used = [Int]()
+  return positions.map { position in
     var value = position
     var i = 0
     while i < used.count && used[i] <= value {
@@ -28,7 +29,7 @@ public func unrankPermutation(of n: Int, taking k: Int, at index: Int) -> [Int]?
     }
     used.insert(value, at: i)
     return value
-  }.outputs
+  }
 }
 
 /// 組合せの辞書順順位から k 個の位置を復元する。時間 O(k² log(n + 2))。

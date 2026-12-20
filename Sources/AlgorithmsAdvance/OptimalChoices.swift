@@ -43,11 +43,13 @@ extension Collection where Index: Hashable {
     let root: Optimum<Score>? = try memoizedDFS(start, expand: { position -> ([Score], [Position]) in
       guard position.index != endIndex else { return ([], []) }
       let next = index(after: position.index)
-      return step(position.state, self[position.index]).transduce([Score]()) { scores, edge in
+      var scores = [Score]()
+      let children = step(position.state, self[position.index]).map { edge in
         let (child, gain) = edge
         scores.append(gain)
         return Position(index: next, state: child)
       }
+      return (scores, children)
     }) { position, scores, children in
       if position.index == endIndex {
         guard accepts(position.state) else { return nil }
