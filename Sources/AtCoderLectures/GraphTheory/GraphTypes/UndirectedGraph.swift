@@ -140,9 +140,6 @@ struct UndirectedGraph<Representation: GraphRepresentation> {
 
 /// 隣接リストを取り出さずに使う探索と分類。
 extension UndirectedGraph {
-  /// 始点からの最小辺数と経路を求める。
-  func bfs(from start: Int) -> BFSResult { breadthFirst(self, start) }
-
   /// 深さ優先でパスを一本探す。到達不能なら nil を返す。
   func dfsPath(from start: Int, to goal: Int) -> [Int]? { depthFirstPath(rows, start, goal) }
 

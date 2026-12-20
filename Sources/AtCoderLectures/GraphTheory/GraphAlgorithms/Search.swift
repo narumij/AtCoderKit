@@ -1,4 +1,6 @@
-func breadthFirst<G: GraphRepresentation & NeighborEnumeration<Int>>(_ g: G, _ start: Int)
+func breadthFirst<G: GraphRepresentation & NeighborEnumeration<Int>>(
+  _ g: G, _ start: Int, onShortestEdge: (Int, Int) -> Void = { _, _ in }
+)
   -> BFSResult
 {
   var d = [Int?](repeating: nil, count: g.vertexCount)
@@ -9,10 +11,14 @@ func breadthFirst<G: GraphRepresentation & NeighborEnumeration<Int>>(_ g: G, _ s
   while i < q.count {
     let v = q[i]
     i += 1
-    for u in g.neighbors(of: v) where d[u] == nil {
-      d[u] = d[v]! + 1
-      parent[u] = v
-      q.append(u)
+    let next = d[v]! + 1
+    for u in g.neighbors(of: v) {
+      if d[u] == nil {
+        d[u] = next
+        parent[u] = v
+        q.append(u)
+      }
+      if d[u] == next { onShortestEdge(v, u) }
     }
   }
   return BFSResult(distances: d, parents: parent)

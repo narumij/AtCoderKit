@@ -51,6 +51,8 @@
 
 ## グラフと木
 
+[ABC 6問の幅優先探索](GraphTheory/ABCBreadthFirstTests.swift)では、親を使う道しるべ（168 D）、経路の復元（270 C）、距離の集計（292 E・309 D）、最短経路の数え上げ（021 C・211 D）を比較できる。最短経路を数えるときは、親を一つだけ記録すると合流前の別経路を拾えない。`bfs(from:onShortestEdge:)` で距離が 1 増える辺をすべて受け取り、解答側で経路数を加算する。
+
 [グラフ理論用語集](https://info.atcoder.jp/entry/algorithm_lectures/graph_terms)の用語から型を選び、手元のデータの表し方と組み合わせる。例えば `UndirectedGraph<AdjacencyList>.stdin(n, m)` なら、無向グラフ、隣接リスト、標準入力を別々に指定できる。
 
 | 選ぶもの | 実装 | 呼び出し例 |

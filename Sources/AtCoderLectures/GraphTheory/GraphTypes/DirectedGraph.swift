@@ -51,9 +51,6 @@ extension DirectedGraph {
   /// 有向辺の総数を返す。
   var edgeCount: Int { count }
 
-  /// 辺の向きに沿った最小辺数と経路を求める。
-  func bfs(from start: Int) -> BFSResult { breadthFirst(self, start) }
-
   /// 有向サイクルがなければ DAG として返す。
   func asDAG() -> DAG? { DAG(self) }
 
