@@ -12,6 +12,21 @@ private extension TrieProtocol {
   }
 }
 
+private extension Trie {
+  // 子の列挙順に依存しない集計を、親より後に子が作られる Trie で試す。
+  func subtreeTotals<Value>(
+    _ endings: [Int: Value], identity: Value, combine: (Value, Value) -> Value
+  ) -> [Value] {
+    var totals = Array(repeating: identity, count: children.count)
+    for v in children.indices.reversed() {
+      totals[v] = children[v].values.reduce(endings[v] ?? identity) {
+        combine($0, totals[$1])
+      }
+    }
+    return totals
+  }
+}
+
 final class TrieCompositionTests: XCTestCase {
   func testEndpoints() {
     func check<T: TrieProtocol>(_ empty: T) where T.Key == Int {
@@ -42,12 +57,7 @@ final class TrieCompositionTests: XCTestCase {
         for word in words {
           endings[trie.ensureNode(word), default: 0] += 1
         }
-        var counts = [Int](repeating: 0, count: trie.children.count)
-        for v in trie.children.indices.reversed() {
-          counts[v] = trie.children[v].values.reduce(endings[v, default: 0]) {
-            $0 + counts[$1]
-          }
-        }
+        let counts = trie.subtreeTotals(endings, identity: 0, combine: +)
         for prefix in vocabulary {
           let actual = trie.node(prefix).map { counts[$0] } ?? 0
           XCTAssertEqual(actual, words.filter { $0.hasPrefix(prefix) }.count)
@@ -61,6 +71,22 @@ final class TrieCompositionTests: XCTestCase {
         }
         XCTAssertEqual(answer, expected)
       }
+    }
+  }
+
+  // ABC377 G の既出語の最短長を、登録のたびに終点から再集計した結果と照合する。
+  func testShortestLengthsAfterEachInsertion() {
+    var trie = Trie<Character>()
+    var online: [Int: Int] = [:]
+    var endings: [Int: Int] = [:]
+    for word in ["abcd", "b", "ab", "ace", "ab", "", "ba"] {
+      let path = trie.insertPath(word)
+      for v in path {
+        online[v] = min(online[v] ?? Int.max, word.count)
+      }
+      endings[path.last!] = word.count
+      let shortest = trie.subtreeTotals(endings, identity: Int.max, combine: min)
+      XCTAssertEqual(shortest, trie.children.indices.map { online[$0]! })
     }
   }
 }

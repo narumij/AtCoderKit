@@ -31,7 +31,7 @@
 
 ## 一要素だけ進む
 
-以下のコードは上から順に実行できる。`Trie` は [AlgorithmsAdvance](AlgorithmsAdvance.md) にある。
+各例は冒頭の import と組み合わせて読む。試作と記した例にはテスト内の拡張も必要になる。`Trie` は [AlgorithmsAdvance](AlgorithmsAdvance.md) にある。
 
 ```swift
 import Algorithms
@@ -62,6 +62,21 @@ print(path)  // [0, 1, 2, 4]
 どちらの列でも、一歩進む処理は同じで、登録には `advance`、検索には添字を使う。
 `abc` だけを登録しても `ab` の終点は存在する。語として登録されたかを知るには、そのノードで終わった語の数を別に記録する。
 [試作とテスト](../Tests/ExperimentalTests/TrieCompositionTests.swift)では、同じ操作を `Trie` と `BinaryTrie` で確かめている。
+
+### 問題を解くときに覚えること
+
+Trie に任せるのは、接頭辞をノード番号に変えるところまで。たとえば「この接頭辞を持つ語は何個か」は、番号を使って件数を足す問題になる。
+
+次は試作の `ensureNode` と `node` を含む例。公開 API だけで終点を求める場合は、上の表の左列にある畳み込みを使える。
+
+```swift
+var tree = Trie<Character>()
+let end = tree.ensureNode("abc")
+let route = tree.insertPath("abd")
+print(tree.node("ab") == route[2])  // true
+print(tree.node("abc") == end)      // true
+print(tree.node("abe") == nil)      // true
+```
 
 ## ABC353 E — 共通接頭辞の長さを足す
 
@@ -112,6 +127,45 @@ print(answer)  // 6
 
 登録後の集計は各辺を一度ずつ見るので、ノード数を V とすると時間計算量は O(V)。この順序は `TrieProtocol` では保証していない。兄弟の辞書順が必要な処理ではキーを別途並べる。
 
+### 接頭辞ごとの集計とモノイド
+
+同じ接頭辞を持つ語は、そこで終わる語と、次の文字ごとに分けた語に分かれる。重複する語も登録した回数だけ数える。この分け方で集計できるかは、各グループの集計結果だけから全体の結果を求められるかで決まる。
+
+| 求めるもの | 1 語の値 | 空の場合（単位元） | まとめ方 |
+| --- | --- | --- | --- |
+| 語数 | 1 | 0 | `+` |
+| 最短の語長 | 語長 | `Int.max` | `min` |
+
+単位元があり、まとめるときの括弧の付け方を変えても結果が同じなら、モノイドとして扱える。さらに上の二つは交換もできるので、辞書から子をどの順で取り出してもよい。文字列の連結もモノイドだが、辞書順の結果が欲しければ子の順序を指定する必要がある。
+
+### 経路に配るか、終点から集めるか
+
+たとえば `abcd` の長さ 4 は、根、`a`、`ab`、`abc`、`abcd` の最短長の候補になる。登録時にこの 5 か所を更新しても、終点に 4 を置いて子から親へ集めても、各接頭辞に届く値は同じになる。どの語についても、終点の祖先がちょうどその語の接頭辞だからだ。
+
+| 答えが必要な時点 | 登録時にすること | 集計する場所 |
+| --- | --- | --- |
+| 次の語を読む前 | `insertPath` で経路を得る | 経路上の各ノードで更新する |
+| 全語の登録後 | 終点に値を記録する | 子から親へ一度だけ集める |
+
+試作の `subtreeTotals` に、終点ごとの値と表の単位元・演算を渡すと、同じ木から両方の集計を取り出せる。
+
+```swift
+var tree = Trie<Character>()
+var frequencies: [Int: Int] = [:]
+var lengths: [Int: Int] = [:]
+for word in ["abcd", "ab", "ab", "b"] {
+  let v = tree.ensureNode(word)
+  frequencies[v, default: 0] += 1
+  lengths[v] = word.count
+}
+let counts = tree.subtreeTotals(frequencies, identity: 0, combine: +)
+let shortest = tree.subtreeTotals(lengths, identity: Int.max, combine: min)
+let ab = tree.node("ab")!
+print(counts[ab], shortest[ab])  // 3 2
+```
+
+ABC377 G で使えるのは各時点の既出語だけ。全語をまとめて集計すると未来の語が混ざる。テストでは 1 語追加するたびにその時点の木を再集計し、経路上で更新した最短長と全ノードで照合した。提出時は経路上の更新だけで済む。
+
 ## ABC437 E — 親の位置から作り、根から読む
 
 各列は、前に作った列の末尾に整数を一つ足して作る。親の終点を覚えておけば、毎回先頭からたどる必要がない。
@@ -138,7 +192,7 @@ print(order.flatMap { ids[$0] ?? [] })  // [2, 4, 3, 1]
 
 ## 計算量と使い分け
 
-辞書の検索と更新を平均定数時間とすると、長さ L の語の登録には平均 O(L) 時間かかる。上の `reductions` は経路を配列にするため、一時的に O(L) の領域を使う。通過回数をその場で足すだけなら、次のように直接書けば経路の配列を省ける。
+辞書の検索と更新を平均定数時間とすると、長さ L の語の登録には平均 O(L) 時間かかる。上の `reductions` は経路を配列にするため、一時的に O(L) の領域を使う。ABC353 E の最初の例に続けて通過回数をその場で足すなら、次のように直接書けば経路の配列を省ける。
 
 ```swift
 var current = 0
