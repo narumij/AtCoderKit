@@ -79,3 +79,33 @@ extension Collection {
     }
   }
 }
+
+extension PartialRangeFrom where Bound == Int {
+  /// Lazily visits a tree in depth-first order without specifying a depth limit.
+  ///
+  /// The root is yielded first. To expand a node, `step` receives its state
+  /// and the range's lower bound plus its depth. Return an empty sequence
+  /// to end that branch. Siblings are visited in the order returned by `step`.
+  ///
+  ///     let nodes = (0...).flatReductions(1) { n, _ in
+  ///       n < 3 ? [2 * n, 2 * n + 1] : []
+  ///     }
+  ///     print(Array(nodes))  // [1, 2, 4, 5, 3]
+  ///
+  /// A branch that never ends can prevent later siblings from being visited.
+  /// The traversal uses `lowerBound..<Int.max`, so a node at `Int.max`
+  /// is yielded but never expanded.
+  ///
+  /// - Parameters:
+  ///   - initial: The root state.
+  ///   - step: Returns the child states for a node and its depth label.
+  /// - Returns: A lazy sequence of states in preorder, preserving duplicates.
+  /// - Complexity: O(1) to create. At depth d, iteration stores O(d) pending
+  ///   iterators plus the storage they retain.
+  public func flatReductions<State, Next: Sequence>(
+    _ initial: State,
+    _ step: @escaping (State, Int) -> Next
+  ) -> some Sequence<State> where Next.Element == State {
+    (lowerBound..<Int.max).flatReductions(initial, step)
+  }
+}

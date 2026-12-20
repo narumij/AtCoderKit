@@ -102,4 +102,25 @@ final class FlatReductionsTests: XCTestCase {
     let rows = input.flatReductions { _, value in [value] }
     XCTAssertEqual(Array(rows), [nil, 2])
   }
+
+  func test_partialRangeVisitsBranchesOfDifferentDepths() {
+    var depths: [Int] = []
+    let nodes = (0...).flatReductions(1) { n, depth -> [Int] in
+      depths.append(depth)
+      return n < 3 ? [2 * n, 2 * n + 1] : []
+    }
+    XCTAssertEqual(Array(nodes), [1, 2, 4, 5, 3])
+    XCTAssertEqual(depths, [0, 1, 2, 2, 1])
+  }
+
+  func test_partialRangeStartsAtLowerBoundAndStopsOnDemand() {
+    var depths: [Int] = []
+    let nodes = (7...).flatReductions(0) { n, depth in
+      depths.append(depth)
+      return [n + 1]
+    }
+    XCTAssertTrue(depths.isEmpty)
+    XCTAssertEqual(Array(nodes.prefix(3)), [0, 1, 2])
+    XCTAssertEqual(depths, [7, 8])
+  }
 }
