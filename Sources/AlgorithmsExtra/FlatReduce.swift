@@ -35,6 +35,7 @@ extension Collection {
   ///   one index and one candidate iterator per input element, plus any
   ///   storage retained by those iterators. Work depends on the number of
   ///   branches visited and the cost of generating their candidates.
+  @inlinable
   public func flatReduce<State, Next: Sequence>(
     _ initial: State,
     _ step: @escaping (State, Element) -> Next

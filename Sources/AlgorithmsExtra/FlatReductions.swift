@@ -23,6 +23,7 @@ extension Collection {
   ///   indices and candidate iterators at depth d, plus the state and any
   ///   storage retained by the candidates. Work depends on the branches
   ///   visited and the cost of generating their candidates.
+  @inlinable
   public func flatReductions<State, Next: Sequence>(
     _ initial: State,
     _ step: @escaping (State, Element) -> Next
@@ -71,6 +72,7 @@ extension Collection {
   ///   elements with the first element as the initial state.
   /// - Complexity: O(1) to create the sequence. Iteration stores O(d) indices
   ///   and candidate iterators at depth d, plus any state they retain.
+  @inlinable
   public func flatReductions<Next: Sequence>(
     _ step: @escaping (Element, Element) -> Next
   ) -> some Sequence<Element> where Next.Element == Element {
@@ -102,6 +104,7 @@ extension PartialRangeFrom where Bound == Int {
   /// - Returns: A lazy sequence of states in preorder, preserving duplicates.
   /// - Complexity: O(1) to create. At depth d, iteration stores O(d) pending
   ///   iterators plus the storage they retain.
+  @inlinable
   public func flatReductions<State, Next: Sequence>(
     _ initial: State,
     _ step: @escaping (State, Int) -> Next
