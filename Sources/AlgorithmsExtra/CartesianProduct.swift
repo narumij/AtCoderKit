@@ -50,7 +50,7 @@ extension Collection where Element: Collection {
     }
     #else
     let empty = contains(where: \.isEmpty)
-    return selections { _, axis in empty ? axis.prefix(0) : axis[...] }
+    return flatSelections { _, axis in empty ? axis.prefix(0) : axis[...] }
     #endif
   }
 }

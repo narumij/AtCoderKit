@@ -14,7 +14,7 @@ final class ChoiceAlgebraTests: XCTestCase {
       for axes in [[], [1], [1, 1], [2, 1]].repeatedPermutations(ofCount: n) {
         func append(_ x: Int, _ y: Int) -> Int { x * 10 + y }
         let rows = Array(axes.cartesianProduct())
-        XCTAssertEqual(Array(axes.selections { _, axis in axis }), rows)
+        XCTAssertEqual(Array(axes.flatSelections { _, axis in axis }), rows)
         let expected = rows.map { $0.reduce(0, append) }
         XCTAssertEqual(axes.productReduce(0, append), expected)
         XCTAssertEqual(Array(axes.flatReduce(0) { x, axis in axis.map { append(x, $0) } }), expected)
@@ -49,7 +49,7 @@ final class ChoiceAlgebraTests: XCTestCase {
   // 途中で候補が変わる例。独立な直積に置き換えると選べない組も生まれる。
   func testDependentChoiceLosesInformationWhenDecoupled() {
     let input = [0, 1]
-    let pairs = input.selections { (prefix: [Int], _) in
+    let pairs = input.flatSelections { (prefix: [Int], _) in
       prefix.isEmpty ? [1, 2] : [prefix[0]]
     }
     XCTAssertEqual(Array(pairs), [[1, 1], [2, 2]])

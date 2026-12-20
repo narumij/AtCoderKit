@@ -62,12 +62,12 @@ final class SelectionCompressionTests: XCTestCase {
     }
     XCTAssertEqual(paths.map { $0.outputs }, [[7, 1], [7, 2]])
     // 1 手目の重複を維持すると、同じ履歴には同じ候補しか返せない。
-    let replay = (0..<2).selections { (prefix: [Int], _) in
+    let replay = (0..<2).flatSelections { (prefix: [Int], _) in
       prefix.isEmpty ? [7, 7] : [1, 2]
     }
     XCTAssertEqual(Array(replay), [[7, 1], [7, 2], [7, 1], [7, 2]])
     // 最終結果だけ合わせるなら、分岐を先送りできる。
-    let delayed = (0..<2).selections { (prefix: [Int], _) in
+    let delayed = (0..<2).flatSelections { (prefix: [Int], _) in
       prefix.isEmpty ? [7] : [1, 2]
     }
     XCTAssertEqual(Array(delayed), paths.map { $0.outputs })

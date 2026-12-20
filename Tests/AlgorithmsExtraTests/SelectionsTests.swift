@@ -1,66 +1,44 @@
-import AtCoderKit
+import AlgorithmsExtra
 import XCTest
 
 final class SelectionsTests: XCTestCase {
-  func test_eachInputLimitsTheNextChoice() {
-    let rows = [2, 3].selections { prefix, limit in
-      (1...limit).filter { prefix.reduce(0, +) + $0 <= 3 }
-    }
-    XCTAssertEqual(Array(rows), [[1, 1], [1, 2], [2, 1]])
-    let letters = ["ab", "c"].selections { _, word in word }
-    XCTAssertEqual(letters.map { String($0) }, ["ac", "bc"])
+  func testArrayOutputIsOneValue() {
+    let values = (0..<2).selections { _, _ in [1, 2] }
+    let rows = (0..<2).flatSelections { _, _ in [1, 2] }
+    XCTAssertEqual(values, [[1, 2], [1, 2]])
+    XCTAssertEqual(Array(rows), [[1, 1], [1, 2], [2, 1], [2, 2]])
   }
 
-  // ABC335 B — x + y + z が n 以下になる範囲だけを調べる。
-  func test_boundedTriples() {
-    let n = 4
-    let triples = (0..<3).selections { (prefix: [Int], _) in
-      0...(n - prefix.reduce(0, +))
+  // 親は子より先に現れる。-1 は根。出力した深さを親番号で参照する。
+  func testParentDepths() {
+    let parents = [-1, 0, 0, 1, 3, 2]
+    let depths = parents.selections { (prefix: [Int], parent) in
+      parent == -1 ? 0 : prefix[parent] + 1
     }
-    var expected = [[Int]]()
-    for x in 0...n {
-      for y in 0...(n - x) {
-        for z in 0...(n - x - y) {
-          expected.append([x, y, z])
+    let standard = parents.reduce(into: [Int]()) { prefix, parent in
+      prefix.append(parent == -1 ? 0 : prefix[parent] + 1)
+    }
+    XCTAssertEqual(depths, [0, 1, 1, 2, 3, 2])
+    XCTAssertEqual(depths, standard)
+  }
+
+  // 通常版での自己参照。KMP の prefix function は計算済みの表をたどる。
+  func testPrefixFunction() {
+    for n in 0...9 {
+      for text in [0, 1].repeatedPermutations(ofCount: n) {
+        let table = text.indices.selections { (pi: [Int], i) -> Int in
+          guard i > 0 else { return 0 }
+          var j = pi[i - 1]
+          while j > 0 && text[i] != text[j] { j = pi[j - 1] }
+          return text[i] == text[j] ? j + 1 : j
         }
+        let expected = text.indices.map { i in
+          (0...i).reversed().first { k in
+            text.prefix(k).elementsEqual(text.prefix(i + 1).suffix(k))
+          }!
+        }
+        XCTAssertEqual(table, expected)
       }
     }
-    XCTAssertEqual(Array(triples), expected)
-  }
-
-  // ABC302 C — 未使用で直前の語と一文字だけ違うものを次の候補にする。
-  func test_wordChain() {
-    let words = ["abc", "acc", "bcc", "bcd"]
-    func adjacent(_ i: Int, _ j: Int) -> Bool {
-      zip(words[i], words[j]).filter { $0 != $1 }.count == 1
-    }
-    var visited = [[Int]]()
-    let paths = (0..<words.count).selections { (path: [Int], _) in
-      visited.append(path)
-      return words.indices.filter { i in
-        !path.contains(i) && (path.last.map { adjacent($0, i) } ?? true)
-      }
-    }
-    let expected = words.indices.permutations().filter { $0.adjacentPairs().allSatisfy(adjacent) }
-    XCTAssertEqual(Array(paths), expected)
-    XCTAssertFalse(visited.contains([0, 2]))
-  }
-
-  func test_emptyAndDeadEnd() {
-    XCTAssertEqual(Array((0..<0).selections { _, _ in [1] }), [[]])
-    let rows = (0..<2).selections { (prefix: [Int], _) in
-      prefix == [1] ? [] : [1, 2]
-    }
-    XCTAssertEqual(Array(rows), [[2, 1], [2, 2]])
-  }
-
-  func test_stopsAtFirstResult() {
-    var calls = 0
-    let rows = (0..<10).selections { _, _ in
-      calls += 1
-      return 0...9
-    }
-    XCTAssertEqual(Array(rows.prefix(1)), [Array(repeating: 0, count: 10)])
-    XCTAssertEqual(calls, 10)
   }
 }

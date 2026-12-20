@@ -35,7 +35,7 @@ final class CollectLawsTests: XCTestCase {
           prefixes.flatMap { prefix in axis.map { prefix + [$0] } }
         }
         XCTAssertEqual(Array(axes.flatCollect()), expected)
-        XCTAssertEqual(Array(axes.selections { _, axis in axis }), expected)
+        XCTAssertEqual(Array(axes.flatSelections { _, axis in axis }), expected)
         XCTAssertEqual(Array(axes.flatReduce([Int]()) { prefix, axis in
           axis.map { prefix + [$0] }
         }), expected)

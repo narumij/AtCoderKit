@@ -2,11 +2,11 @@ import AlgorithmsExtra
 import XCTest
 
 final class SelectionHistoryTests: XCTestCase {
-  // 根を除いた経路を selections で作り、初期値を先頭に戻す。
+  // 根を除いた経路を flatSelections で作り、初期値を先頭に戻す。
   private func paths(
     _ depth: Int, _ step: @escaping (Int, Int) -> [Int]
   ) -> [[Int]] {
-    (0..<depth).selections { (prefix: [Int], level) in
+    (0..<depth).flatSelections { (prefix: [Int], level) in
       step(prefix.last ?? 0, level)
     }.map { [0] + $0 }
   }
@@ -51,7 +51,7 @@ final class SelectionHistoryTests: XCTestCase {
   func testRestoreBallIndices() {
     let bags = [[2, 2, 3], [3, 2], [1, 4]]
     typealias Choice = (index: Int, rest: Int)
-    let answers = bags.selections { (path: [Choice], bag) -> [Choice] in
+    let answers = bags.flatSelections { (path: [Choice], bag) -> [Choice] in
       let rest = path.last?.rest ?? 6
       return bag.indices.compactMap { i in
         rest % bag[i] == 0 ? (i, rest / bag[i]) : nil

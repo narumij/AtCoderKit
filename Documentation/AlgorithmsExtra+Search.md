@@ -7,7 +7,7 @@
 | 欲しいもの | 使う操作 | 提供場所 |
 |---|---|---|
 | 各列から一つずつ選んだ組 | [product、cartesianProduct](AlgorithmsExtra.md) | AlgorithmsExtra |
-| それまでの選択に応じて候補が変わる組 | [selections](../Sources/AlgorithmsExtra/Selections.swift) | AlgorithmsExtra |
+| それまでの選択に応じて候補が変わる組 | [flatSelections](../Sources/AlgorithmsExtra/FlatSelections.swift) | AlgorithmsExtra |
 | 組の名前を区別しない集合分割 | [partitionLabels](../Sources/AlgorithmsAdvance/PartitionLabels.swift) | AlgorithmsAdvance |
 | 各部分集合の合計など | [subsetReduce](../Sources/AlgorithmsExtra/SubsetReduce.swift) | AlgorithmsExtra |
 | 入力を最後まで使った状態、または探索途中の全状態 | [flatReduce、flatReductions](AlgorithmsExtra+DFS.md) | AlgorithmsExtra |

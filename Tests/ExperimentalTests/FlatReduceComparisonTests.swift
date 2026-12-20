@@ -9,7 +9,7 @@ final class FlatReduceComparisonTests: XCTestCase {
     }
     for k in 0...4 {
       let expected = selectionsUsingStack(ofCount: k, choices: choices)
-      XCTAssertEqual(Array((0..<k).selections { prefix, _ in choices(prefix) }), Array(expected))
+      XCTAssertEqual(Array((0..<k).flatSelections { prefix, _ in choices(prefix) }), Array(expected))
     }
   }
 
@@ -24,7 +24,7 @@ final class FlatReduceComparisonTests: XCTestCase {
         return bits.next()
       }
     }
-    let rows = (0..<10).selections { prefix, _ in choices(prefix) }
+    let rows = (0..<10).flatSelections { prefix, _ in choices(prefix) }
     XCTAssertEqual(calls, 0)
     let first = Array(rows.prefix(1))
     XCTAssertEqual(first, [Array(repeating: 0, count: 10)])

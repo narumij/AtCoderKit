@@ -6,7 +6,13 @@
 
 ## [Unreleased]
 
+### Changed
+
+- AlgorithmsExtra の分岐列挙 `selections` を `flatSelections` に改名。旧名は各入力から値を一つ作る操作に変わるため、既存の呼び出しは[移行例](Documentation/AlgorithmsExtra.md#selections-と-flatselections)を参照。
+
 ### Added
+
+- AlgorithmsExtra に `selections`、`compactSelections`、`resultSelections` と `compactTransduce`、`flatTransduce`、`resultTransduce` を暫定追加。
 
 - AtCoderKit 統合パッケージを作成
   - `AcFoundation`、`AcCollections`、`AtCoder`、`BigNum`、`Collections`、`Algorithms`、`Numerics` を `@_exported import` で一括公開

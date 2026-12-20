@@ -34,7 +34,7 @@ final class MapAccumTests: XCTestCase {
   func testShortestPaths() throws {
     let graph = [[0, 1, 1, 2], [1, 3], [3], []]
     let paths = try XCTUnwrap(ShortestPaths(from: 0, to: 3) { graph[$0] })
-    let routes = (0..<paths.distance).selections { (prefix: [(Int, Int)], _) in
+    let routes = (0..<paths.distance).flatSelections { (prefix: [(Int, Int)], _) in
       graph[prefix.last?.1 ?? 0].enumerated().map { ($0.offset, $0.element) }
     }.filter { $0.last?.1 == 3 }
     XCTAssertEqual(routes.count, 3)

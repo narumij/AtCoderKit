@@ -7,7 +7,7 @@
 | 受け取りたいもの | 書き方 |
 |---|---|
 | ちょうど K 歩進んだ状態 | `(0..<k).flatReduce(start, step)` |
-| ちょうど K 歩進んだ経路ごとの履歴 | [selections](#経路ごとに履歴を残す) |
+| ちょうど K 歩進んだ経路ごとの履歴 | [flatSelections](#経路ごとに履歴を残す) |
 | 0 歩から K 歩までに訪れる全状態 | `(0..<k).flatReductions(start, step)` |
 | K 歩以内にゴールに着いた状態 | `(0..<k).flatReductions(start, step).lazy.filter(isGoal)` |
 | 枝ごとに行き止まりまで進む | `(0...).flatReductions(start, step)` |
@@ -59,10 +59,10 @@ visit(1, 0)
 
 ## 経路ごとに履歴を残す
 
-先ほどの木で、4 と 5 に着くまでに通った頂点も欲しいとする。[selections](../Sources/AlgorithmsExtra/Selections.swift) の選択結果に各段の状態を残すと、そこまでの経路を次の選択に使える。
+先ほどの木で、4 と 5 に着くまでに通った頂点も欲しいとする。[flatSelections](../Sources/AlgorithmsExtra/FlatSelections.swift) の選択結果に各段の状態を残すと、そこまでの経路を次の選択に使える。
 
 ```swift
-let paths = steps.selections { (path: [Int], depth) in
+let paths = steps.flatSelections { (path: [Int], depth) in
   children(path.last ?? 1, depth)
 }
 print(paths.map { [1] + $0 })  // [[1, 2, 4], [1, 2, 5]]

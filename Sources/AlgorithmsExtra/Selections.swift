@@ -1,31 +1,31 @@
-extension Collection {
-  /// Lazily generates selections by choosing one value for each input element.
+extension Sequence {
+  /// Builds an array from left to right, using earlier outputs to compute each value.
   ///
-  /// The closure receives the values chosen so far and the current input
-  /// element. Return an empty sequence to prune that branch. Candidates are
-  /// visited depth first in the order provided, including duplicates.
+  /// The closure receives the entire output prefix and the next input element.
+  /// It returns exactly one new value. For example, compute vertex depths in
+  /// a tree whose parents precede their children, with -1 denoting the root:
   ///
-  /// For example, choose a positive integer up to each limit, keeping the
-  /// running sum at most three:
-  ///
-  ///     let rows = [2, 3].selections { prefix, limit in
-  ///       (1...limit).filter { prefix.reduce(0, +) + $0 <= 3 }
+  ///     let depths = [-1, 0, 0, 1].selections { (prefix: [Int], parent) in
+  ///       parent == -1 ? 0 : prefix[parent] + 1
   ///     }
-  ///     // [[1, 1], [1, 2], [2, 1]]
+  ///     // [0, 1, 1, 2]
   ///
-  /// - Parameter choices: Returns the candidates for the current input element
-  ///   given the values already selected.
-  /// - Returns: A sequence of complete selections. An empty collection yields
-  ///   one empty array without calling `choices`.
-  /// - Complexity: Extending a prefix of length d takes O(d + 1) time.
-  ///   For n input elements, active prefixes occupy O(n²) space in the
-  ///   worst case, excluding candidate storage.
+  /// An array returned by the closure is a single value. Use `flatSelections`
+  /// to branch over its elements.
+  ///
+  /// - Parameter next: Computes the next value from the output prefix and input.
+  /// - Returns: The completed array, empty for empty input.
+  /// - Throws: Any error thrown by `next`.
+  /// - Complexity: O(n) time for constant-time steps that do not retain
+  ///   prefixes, and O(n) output storage. Retaining prefixes can cause
+  ///   quadratic copying.
   @inlinable
-  public func selections<Choices: Sequence>(
-    _ choices: @escaping ([Choices.Element], Element) -> Choices
-  ) -> some Sequence<[Choices.Element]> {
-    flatReduce([Choices.Element]()) { prefix, element in
-      choices(prefix, element).lazy.map { prefix + [$0] }
+  public func selections<Value>(_ next: ([Value], Element) throws -> Value) rethrows -> [Value] {
+    var prefix = [Value]()
+    for x in self {
+      let value = try next(prefix, x)
+      prefix.append(value)
     }
+    return prefix
   }
 }

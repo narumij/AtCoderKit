@@ -21,7 +21,7 @@ final class ExtraAdvanceTests: XCTestCase {
     for depth in 0...2 {
       for layers in tables.repeatedPermutations(ofCount: depth) {
         func step(_ v: Int, _ edges: Layer) -> [Int] { edges[v] }
-        let histories = Array(layers.selections { (path: [Move], edges) -> [Move] in
+        let histories = Array(layers.flatSelections { (path: [Move], edges) -> [Move] in
           let choices = edges[path.last?.node ?? 0]
           return choices.indices.map { ($0, choices[$0]) }
         })

@@ -20,6 +20,44 @@
 
 `compactReductions` と `resultReductions` は成功すると初期値を含む履歴を返す。途中で失敗すると履歴を捨て、以降の入力を読まない。`flatReductions` は分岐を含む全状態を[深さ優先の訪問順](AlgorithmsExtra+DFS.md)で返す。
 
+## 状態と出力から操作を選ぶ
+
+| 操作 | 通常 | Optional | 分岐 | Result |
+|---|---|---|---|---|
+| Reduce | `reduce` | [compactReduce](../Sources/AlgorithmsExtra/CompactReduce.swift) | [flatReduce](../Sources/AlgorithmsExtra/FlatReduce.swift) | [resultReduce](../Sources/AlgorithmsExtra/ResultReduce.swift) |
+| Reductions | `reductions` | [compactReductions](../Sources/AlgorithmsExtra/CompactReductions.swift) | [flatReductions](../Sources/AlgorithmsExtra/FlatReductions.swift) | [resultReductions](../Sources/AlgorithmsExtra/ResultReductions.swift) |
+| Transduce | [transduce](../Sources/AlgorithmsExtra/Transduce.swift) | [compactTransduce](../Sources/AlgorithmsExtra/CompactTransduce.swift) | [flatTransduce](../Sources/AlgorithmsExtra/FlatTransduce.swift) | [resultTransduce](../Sources/AlgorithmsExtra/ResultTransduce.swift) |
+| Selections | [selections](../Sources/AlgorithmsExtra/Selections.swift) | [compactSelections](../Sources/AlgorithmsExtra/CompactSelections.swift) | [flatSelections](../Sources/AlgorithmsExtra/FlatSelections.swift) | [resultSelections](../Sources/AlgorithmsExtra/ResultSelections.swift) |
+
+- Reduce は最後の状態を返す。
+- Reductions は初期状態からの履歴を返す。分岐版は行き止まりを含めて深さ優先で各状態を返す。
+- Transduce は次へ渡す状態と、各段で出力する値を分ける。分岐版では候補ごとに次の状態と出力を組にする。
+- Selections はこれまでに出力した列をそのまま次の計算に使う。
+
+通常の `reduce` は Swift 標準、`reductions` は Swift Algorithms が提供する。Optional と Result は最初の失敗で全体を打ち切る。分岐版で候補が空になると、その枝だけが止まる。
+
+### selections と flatSelections
+
+**旧版の `selections` で候補を列挙していた箇所は `flatSelections` に変更する。** 配列を返すクロージャは、旧名のままでもコンパイルが通って別の結果になる場合がある。
+
+```swift
+let values = (0..<2).selections { _, _ in [1, 2] }
+let rows = (0..<2).flatSelections { _, _ in [1, 2] }
+// values      == [[1, 2], [1, 2]]
+// Array(rows) == [[1, 1], [1, 2], [2, 1], [2, 2]]
+```
+
+通常版は各段で一つの値を末尾に加える。親が子より先に現れる木では、親番号を添字にして計算済みの深さを引ける。−1 は根を表す。
+
+```swift
+let depths = [-1, 0, 0, 1, 3, 2].selections { (prefix: [Int], parent) in
+  parent == -1 ? 0 : prefix[parent] + 1
+}
+// [0, 1, 1, 2, 3, 2]
+```
+
+親番号が不正なら計算を打ち切る場合は `compactSelections`、失敗した位置も返す場合は `resultSelections` が使える。
+
 ## 候補数を足すか、掛けるか
 
 各入力から候補が出るとき、`flatMap` は候補を順に連結し、`flatCollect` は各位置から一つずつ選んで列を作る。各位置の候補数を並べると、出力件数はそれぞれ**和と積**になる。重複した候補も別々に数える。

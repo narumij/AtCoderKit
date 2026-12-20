@@ -48,7 +48,7 @@ extension Collection {
       return values
     }
     #else
-    return (0..<k).selections { (prefix: [Index], _) in
+    return (0..<k).flatSelections { (prefix: [Index], _) in
       indices[(prefix.last ?? startIndex)...]
     }.lazy.map { positions in positions.map { self[$0] } }
     #endif
