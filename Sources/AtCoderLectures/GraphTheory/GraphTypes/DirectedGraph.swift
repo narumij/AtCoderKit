@@ -1,7 +1,13 @@
 // §3・5・9 有向グラフ
-struct DirectedGraph {
+struct DirectedGraph<Representation: GraphRepresentation> {
+  /// 入力で選んだ表現を保持する。
+  let representation: Representation
+
   /// 各辺を始点と終点の順に読み取り、多重辺とループを残す。
-  init(vertexCount: Int, edges: [(Int, Int)]) { fatalError() }
+  init(vertexCount: Int, edges: [(Int, Int)])
+  where Representation == EdgeList {
+    fatalError()
+  }
 
   /// 有向サイクルがないかを返す。
   var isDAG: Bool { fatalError() }
@@ -50,16 +56,24 @@ extension DirectedGraph {
 
 extension DirectedGraph {
   /// 有向辺として読む。
-  init(from edges: EdgeList) { fatalError() }
+  init(from edges: EdgeList) where Representation == EdgeList {
+    representation = edges
+  }
 
   /// 有向辺として読む。
-  init(from list: AdjacencyList) { fatalError() }
+  init(from list: AdjacencyList) where Representation == AdjacencyList {
+    representation = list
+  }
 
   /// 有向辺として読む。
-  init(from matrix: AdjacencyMatrix) { fatalError() }
+  init(from matrix: AdjacencyMatrix) where Representation == AdjacencyMatrix {
+    representation = matrix
+  }
 
   /// 有向辺として読む。
-  init(from next: SuccessorArray) { fatalError() }
+  init(from next: SuccessorArray) where Representation == SuccessorArray {
+    representation = next
+  }
 }
 
 extension DirectedGraph: DirectedGraphProtocol, NeighborEnumeration {

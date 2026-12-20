@@ -23,7 +23,7 @@ private func orbit(_ graph: some FunctionalGraphProtocol, start: Int) {
   _ = (cycles, count)
 }
 
-private func examples(_ directed: DirectedGraph, _ dag: DAG, _ next: [Int]) {
+private func examples<R>(_ directed: DirectedGraph<R>, _ dag: DAG, _ next: [Int]) {
   dependencies(directed)
   dependencies(dag)
   schedule(dag)
@@ -45,7 +45,7 @@ private func treeRoutes<G: TreeProtocol & NeighborEnumeration<Int>>(_ tree: G) {
   _ = (diameter, path)
 }
 
-private func undirectedExamples(_ graph: UndirectedGraph, _ complete: CompleteGraph, _ tree: Tree) {
+private func undirectedExamples<R>(_ graph: UndirectedGraph<R>, _ complete: CompleteGraph, _ tree: Tree) {
   connectivity(graph)
   connectivity(complete)
   connectivity(tree)

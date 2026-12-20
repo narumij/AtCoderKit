@@ -4,7 +4,7 @@ struct Tree {
   init?(vertexCount: Int, edges: [(Int, Int)]) { fatalError() }
 
   /// 連結でサイクルがないことを確認して作る。
-  init?(_ graph: UndirectedGraph) { fatalError() }
+  init?<R>(_ graph: UndirectedGraph<R>) { fatalError() }
 
   /// 次数が 1 の頂点を返す。頂点が一つならその頂点を返す。
   var leaves: [Int] { fatalError() }

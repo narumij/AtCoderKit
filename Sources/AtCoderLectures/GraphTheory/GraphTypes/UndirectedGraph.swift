@@ -1,8 +1,14 @@
 // https://info.atcoder.jp/entry/algorithm_lectures/graph_terms
-// §3–7 無向グラフ。頂点は 0..<vertexCount、辺番号は入力配列の添字。
-struct UndirectedGraph {
+// §3–7 無向グラフ。頂点は 0..<vertexCount、辺リストでは入力配列の添字が辺番号。
+struct UndirectedGraph<Representation: GraphRepresentation> {
+  /// 入力で選んだ表現を保持する。
+  let representation: Representation
+
   /// 孤立点、多重辺、ループを残して無向グラフを作る。
-  init(vertexCount: Int, edges: [(Int, Int)]) { fatalError() }
+  init(vertexCount: Int, edges: [(Int, Int)])
+  where Representation == EdgeList {
+    fatalError()
+  }
 
   // MARK: - 3. 頂点と辺
 
@@ -97,13 +103,19 @@ extension UndirectedGraph {
 
 extension UndirectedGraph {
   /// 無向辺として読む。
-  init(from edges: EdgeList) { fatalError() }
+  init(from edges: EdgeList) where Representation == EdgeList {
+    representation = edges
+  }
 
   /// 無向辺として読む。
-  init(from list: AdjacencyList) { fatalError() }
+  init(from list: AdjacencyList) where Representation == AdjacencyList {
+    representation = list
+  }
 
   /// 無向辺として読む。
-  init(from matrix: AdjacencyMatrix) { fatalError() }
+  init(from matrix: AdjacencyMatrix) where Representation == AdjacencyMatrix {
+    representation = matrix
+  }
 }
 
 extension UndirectedGraph: UndirectedGraphProtocol, NeighborEnumeration {}

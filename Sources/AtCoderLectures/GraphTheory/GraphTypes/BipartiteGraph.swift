@@ -4,7 +4,7 @@ struct BipartiteGraph {
   init(left: Int, right: Int, edges: [(Int, Int)]) { fatalError() }
 
   /// 各成分を二色に塗り分ける。奇サイクルがあれば nil を返す。
-  init?(_ graph: UndirectedGraph) { fatalError() }
+  init?<R>(_ graph: UndirectedGraph<R>) { fatalError() }
 
   /// 左の番号に対応する元の頂点番号を返す。直接構築した場合は左の番号を使う。
   var leftVertices: [Int] { fatalError() }

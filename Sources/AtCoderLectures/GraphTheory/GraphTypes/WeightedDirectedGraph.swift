@@ -1,7 +1,16 @@
 /// 重み付き有向グラフ。
-struct WeightedDirectedGraph<Weight: Comparable & AdditiveArithmetic> {
+struct WeightedDirectedGraph<Representation: WeightedGraphRepresentation>
+where Representation.Weight: Comparable & AdditiveArithmetic {
+  typealias Weight = Representation.Weight
+
+  /// 入力で選んだ表現を保持する。
+  let representation: Representation
+
   /// 始点、終点、重みの組から作る。
-  init(vertexCount: Int, edges: [(Int, Int, Weight)]) { fatalError() }
+  init<W>(vertexCount: Int, edges: [(Int, Int, W)])
+  where Representation == WeightedEdgeList<W> {
+    fatalError()
+  }
 
   /// 出ていく辺の終点と重みを返す。
   func successors(of vertex: Int) -> [(vertex: Int, weight: Weight)] { fatalError() }
@@ -23,11 +32,17 @@ struct WeightedDirectedGraph<Weight: Comparable & AdditiveArithmetic> {
 
 extension WeightedDirectedGraph {
   /// 有向辺として読む。
-  init(from edges: WeightedEdgeList<Weight>) { fatalError() }
+  init<W>(from edges: WeightedEdgeList<W>) where Representation == WeightedEdgeList<W> {
+    representation = edges
+  }
 
   /// 有向辺として読む。
-  init(from list: WeightedAdjacencyList<Weight>) { fatalError() }
+  init<W>(from list: WeightedAdjacencyList<W>) where Representation == WeightedAdjacencyList<W> {
+    representation = list
+  }
 
   /// 有向辺として読む。
-  init(from matrix: WeightedAdjacencyMatrix<Weight>) { fatalError() }
+  init<W>(from matrix: WeightedAdjacencyMatrix<W>) where Representation == WeightedAdjacencyMatrix<W> {
+    representation = matrix
+  }
 }

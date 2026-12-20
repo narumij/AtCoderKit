@@ -9,7 +9,7 @@ private func assignments(n: Int, m: Int, candidates: [(Int, Int)]) {
   for (worker, job) in graph.maximumMatching() { print(worker, job) }
 }
 
-private func pairing(_ graph: UndirectedGraph) {
+private func pairing<R>(_ graph: UndirectedGraph<R>) {
   guard let groups = graph.asBipartiteGraph() else {
     print(graph.oddCycle()!)
     return
@@ -19,7 +19,7 @@ private func pairing(_ graph: UndirectedGraph) {
   }
 }
 
-private func dependencies(_ graph: DirectedGraph) {
+private func dependencies<R>(_ graph: DirectedGraph<R>) {
   if let dag = graph.asDAG() {
     print(dag.lexicographicallyFirstTopologicalOrder())
     print(dag.longestPath())

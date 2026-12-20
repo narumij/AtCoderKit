@@ -4,7 +4,7 @@ struct DAG {
   init?(vertexCount: Int, edges: [(Int, Int)]) { fatalError() }
 
   /// 閉路がないことを確認して作る。
-  init?(_ graph: DirectedGraph) { fatalError() }
+  init?<R>(_ graph: DirectedGraph<R>) { fatalError() }
 
   /// 入次数が 0 の頂点を返す。
   var sources: [Int] { fatalError() }

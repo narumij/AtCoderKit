@@ -16,13 +16,12 @@ private func sameGraph() {
   let edges = EdgeList(vertexCount: 3, edges: [(0, 1), (1, 2)])
   let list = AdjacencyList([[1], [0, 2], [1]])
   let matrix = AdjacencyMatrix(counts: [[0, 1, 0], [1, 0, 1], [0, 1, 0]])
-  for graph in [
-    UndirectedGraph(from: edges),
-    UndirectedGraph(from: list),
-    UndirectedGraph(from: matrix),
-  ] {
+  func check<R>(_ graph: UndirectedGraph<R>) {
     assert(graph.bfs(from: 0).distances == [0, 1, 2])
   }
+  check(UndirectedGraph(from: edges))
+  check(UndirectedGraph(from: list))
+  check(UndirectedGraph(from: matrix))
 }
 
 // 一つの親配列から、根を利用する場合と、根を決めずに調べる場合。

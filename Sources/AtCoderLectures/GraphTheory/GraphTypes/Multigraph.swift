@@ -19,7 +19,7 @@ struct Multigraph {
   func eulerTrail(from start: Int) -> [Int]? { fatalError() }
 
   /// ループを除き、同じ端点の辺を一本にまとめる。
-  func simplified() -> UndirectedGraph { fatalError() }
+  func simplified() -> UndirectedGraph<EdgeList> { fatalError() }
 }
 
 // MARK: - 表現からの構築
