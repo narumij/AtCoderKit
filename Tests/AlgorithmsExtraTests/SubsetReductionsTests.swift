@@ -120,4 +120,24 @@ final class SubsetReductionsTests: XCTestCase {
     let input = AnyIterator([3, 5, 6].makeIterator())
     XCTAssertEqual(input.subsetReductions(0, ^), [0, 3, 5, 6, 6, 5, 3, 0])
   }
+
+  // ABC246 F
+  func test_inclusionExclusionOverKeyRows() {
+    func count(_ rows: [String], length: Int) -> Int {
+      let masks = rows.map { row in
+        row.utf8.reduce(0) { $0 | (1 << Int($1 - 97)) }
+      }
+      let common = masks.subsetReductions((1 << 26) - 1, &)
+      var total = 0
+      for subset in common.indices.dropFirst() {
+        let letters = common[subset].nonzeroBitCount
+        let words = (0..<length).reduce(1) { value, _ in value * letters }
+        total += subset.nonzeroBitCount.isMultiple(of: 2) ? -words : words
+      }
+      return total
+    }
+    XCTAssertEqual(count(["ab", "ac"], length: 2), 7)
+    XCTAssertEqual(count(["abcdefg", "hijklmnop", "qrstuv", "wxyz"], length: 3), 1352)
+    XCTAssertEqual(count(["ab", "ab", "ab"], length: 2), 4)
+  }
 }

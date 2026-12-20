@@ -39,4 +39,19 @@ final class BreadthFirstTests: XCTestCase {
     XCTAssertTrue(Array(breadthFirst(from: [], neighbors: next)).isEmpty)
     XCTAssertTrue(Array(breadthFirst(from: [0], through: -1, neighbors: next)).isEmpty)
   }
+
+  // AGC049 A
+  func test_expectedSelectionsFromReverseReachability() {
+    func expected(_ rows: [String]) -> Double {
+      let edges = rows.map { Array($0) }
+      return edges.indices.reduce(0.0) { sum, target in
+        let ancestors = breadthFirst(from: [target]) { v in
+          edges.indices.filter { edges[$0][v] == "1" }
+        }
+        return sum + 1.0 / Double(Array(ancestors).count)
+      }
+    }
+    XCTAssertEqual(expected(["010", "001", "010"]), 5.0 / 3.0, accuracy: 1e-12)
+    XCTAssertEqual(expected(["000", "000", "000"]), 3)
+  }
 }
