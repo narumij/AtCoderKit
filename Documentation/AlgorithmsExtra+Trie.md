@@ -27,29 +27,16 @@
 | [ABC437 E](https://atcoder.jp/contests/abc437/tasks/abc437_e) | 親の末尾に整数を一つ足し、構築後に辞書順でたどる | そのノードで終わる列の番号 |
 | [ABC475 E](https://atcoder.jp/contests/abc475/tasks/abc475_e) | 更新前後の正誤列をたどり、順位を調べる | 各部分木に属する列の件数 |
 
-5 問に共通するのは、**同じ親から同じ要素で進むと、同じノードに着く**こと。文字列のほか、整数列や正誤列にも使える。以下ではこの操作だけを試作し、件数や最短長はノード番号を使って外から管理する。
+5 問に共通するのは、**同じ親から同じ要素で進むと、同じノードに着く**こと。文字列のほか、整数列や正誤列にも使える。以下ではこの操作を `Trie` に任せ、件数や最短長はノード番号を使って外から管理する。
 
 ## 一要素だけ進む
 
-以下のコードは上から順に実行できる。`Trie` はこの記事内の試作で、AtCoderKit には未収録。
+以下のコードは上から順に実行できる。`Trie` は [AlgorithmsAdvance](AlgorithmsAdvance.md) にある。
 
 ```swift
 import Algorithms
 import AlgorithmsExtra
-
-struct Trie<Key: Hashable> {
-  private(set) var children: [[Key: Int]] = [[:]]
-
-  mutating func advance(from parent: Int, by key: Key) -> Int {
-    if let child = children[parent][key] {
-      return child
-    }
-    let child = children.count
-    children[parent][key] = child
-    children.append([:])
-    return child
-  }
-}
+import AlgorithmsAdvance
 ```
 
 根の番号は 0。辺がなければ子を作るので、`advance` は登録用に使う。検索だけなら `children[parent][key]` を読み、辺がなければそこで止める。

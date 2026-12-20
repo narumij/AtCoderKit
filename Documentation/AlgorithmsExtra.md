@@ -91,4 +91,16 @@ for bits in axes.cartesianProduct().prefix(2) {
 
 途中まで選んだ段階で条件を満たせないと分かる問題では、再帰や多重ループを使うと、その先の組をまとめて省ける。
 
-全探索の結果から第 K 解を取り出す方法や、DP で選択経路を復元する試作は [全探索から DP へ](AlgorithmsExtra+Search.md) を参照。
+全探索の結果から第 K 解を取り出す方法や、DP で選択経路を復元する方法は [全探索から DP へ](AlgorithmsExtra+Search.md) を参照。
+
+## 直積と組合せを集計する
+
+| 目的 | 書き方 | 結果 |
+|---|---|---|
+| 左の要素ごとに右の列を作り直す | `product(1...2, restarting: { 3...4 })` | (1, 3), (1, 4), (2, 3), (2, 4) |
+| 各桁の候補から数を作る | `[[1, 2], [3, 4]].productReductions(0) { $0 * 10 + $1 }` | [13, 14, 23, 24] |
+| 2 個選んで和を求める | `Array([1, 2, 4].combinationReductions(ofCount: 2, 0, +))` | [3, 5, 6] |
+
+右の列を繰り返し走査できるなら `product(left, right)` を使う。一度しか走査できない場合は `restarting:` に毎回新しい列を返す処理を渡す。
+
+集計する二つの操作は、選び方の先頭が同じなら途中の計算結果を再利用する。`productReductions` は結果を配列で返し、`combinationReductions` は要求された分を順に計算する。途中で同じ状態に合流する場合は [AlgorithmsAdvance](AlgorithmsAdvance.md) も参照。

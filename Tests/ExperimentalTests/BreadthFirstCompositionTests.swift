@@ -1,3 +1,4 @@
+import AlgorithmsAdvance
 import XCTest
 
 final class BreadthFirstCompositionTests: XCTestCase {

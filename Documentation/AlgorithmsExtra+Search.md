@@ -6,21 +6,21 @@
 
 | 欲しいもの | 使う操作 | 提供場所 |
 |---|---|---|
-| 各列から一つずつ選んだ組 | [product、cartesianProduct](AlgorithmsExtra.md) | 公開 |
-| それまでの選択に応じて候補が変わる組 | [selections](../Sources/AlgorithmsExtra/Selections.swift) | 公開 |
-| 各部分集合の合計など | [subsetReductions](../Sources/AlgorithmsExtra/SubsetReductions.swift) | 公開 |
-| 入力を最後まで使った状態、または探索途中の全状態 | [flatReduce、flatReductions](AlgorithmsExtra+DFS.md) | 公開 |
-| ある解の順位範囲、ある順位の解 | [RankedPaths](../Sources/AlgorithmsExtra/RankedPaths.swift) | 公開 |
-| 条件を満たす第 K 解の選択経路 | [flatReduceChoices](../Tests/ExperimentalTests/FlatReduceBlocks.swift) | 試作 |
-| 最大値・最小値と、それを達成する第 K 解の選択経路 | [optimalChoices](../Tests/ExperimentalTests/OptimalChoices.swift) | 試作 |
-| 列挙順の区間集計と、集計値が条件を満たす境界 | [flatReduceBlocks](../Tests/ExperimentalTests/FlatReduceBlocks.swift) | 試作 |
-| 最短経路の復元・最短経路間の得点比較 | [ShortestPaths](../Tests/ExperimentalTests/ShortestPaths.swift) | 試作 |
+| 各列から一つずつ選んだ組 | [product、cartesianProduct](AlgorithmsExtra.md) | AlgorithmsExtra |
+| それまでの選択に応じて候補が変わる組 | [selections](../Sources/AlgorithmsExtra/Selections.swift) | AlgorithmsExtra |
+| 各部分集合の合計など | [subsetReductions](../Sources/AlgorithmsExtra/SubsetReductions.swift) | AlgorithmsExtra |
+| 入力を最後まで使った状態、または探索途中の全状態 | [flatReduce、flatReductions](AlgorithmsExtra+DFS.md) | AlgorithmsExtra |
+| ある解の順位範囲、ある順位の解 | [RankedPaths](../Sources/AlgorithmsExtra/RankedPaths.swift) | AlgorithmsExtra |
+| 条件を満たす第 K 解の選択経路 | [flatReduceChoices](../Sources/AlgorithmsAdvance/FlatReduceChoices.swift) | AlgorithmsAdvance |
+| 最大値・最小値と、それを達成する第 K 解の選択経路 | [optimalChoices](../Sources/AlgorithmsAdvance/OptimalChoices.swift) | AlgorithmsAdvance |
+| 列挙順の区間集計と、集計値が条件を満たす境界 | [flatReduceBlocks](../Sources/AlgorithmsAdvance/FlatReduceBlocks.swift) | AlgorithmsAdvance |
+| 最短経路の復元・最短経路間の得点比較 | [ShortestPaths](../Sources/AlgorithmsAdvance/ShortestPaths.swift) | AlgorithmsAdvance |
 
-公開機能は `import AtCoderKit` で使える。試作は [ExperimentalTests](../Tests/ExperimentalTests/) 内にあり、パッケージをインポートしただけでは使えない。以下の順位と候補番号はすべて 0 始まり。例の `try` はエラーを送出できる場所で使う。
+例では `AlgorithmsExtra` と [AlgorithmsAdvance](AlgorithmsAdvance.md) をインポートする。以下の順位と候補番号はすべて 0 始まり。例の `try` はエラーを送出できる場所で使う。
 
 ## 部分和で判定から復元までを追う
 
-### 1. 合計を 10 にできるか（公開）
+### 1. 合計を 10 にできるか（AlgorithmsExtra）
 
 ```swift
 let weights = [3, 7, 2, 5]
@@ -34,7 +34,7 @@ let exists = weights.flatReduce(0, step).contains(10)  // true
 
 一つの品物に対して「選ばない」「選ぶ」の順に次の合計を返す。`flatReduce` は入力を最後まで使ったときの合計を一つずつ返す。`contains` は最初の 10 で止まる。
 
-### 2. どれを選んだか（試作）
+### 2. どれを選んだか（AlgorithmsAdvance）
 
 ```swift
 let first = try weights.flatReduceChoices(0, step, at: 0) { $0 == 10 }
@@ -65,7 +65,7 @@ let second = try weights.flatReduceChoices(0, step, at: 1) { $0 == 10 }
 
 復元時は先頭の枝から解の件数を見る。求める順位が枝の件数以上なら、その件数を引いて次の枝に進む。小さければその枝に入る。利用者が遷移元の表を用意し、終点から逆にたどって結果を反転する手順は要らない。
 
-## 最適な選び方を復元する（試作）
+## 最適な選び方を復元する（AlgorithmsAdvance）
 
 容量 5 のナップサックに、重さと価値が順に (2, 3)、(3, 4)、(5, 7) の品物を入れる。ここでは各候補に **次の状態と得点の増分** を持たせる。
 
@@ -91,7 +91,7 @@ let another = try items.optimalChoices(5, pack, at: 1, by: >)
 
 残りの品物と空き容量が同じなら、これから追加できる最大価値も同じになる。そこで状態には空き容量だけを持たせる。各候補の増分にその先の最大価値を足し、最大値を達成する枝の件数だけを合計する。あとは部分和と同じ手順で復元できる。
 
-最小化には `by: <` を使う。[終点を指定する最小コスト経路の例](../Tests/ExperimentalTests/OptimalChoicesTests.swift) では、各段で（移動先、コスト）を返し、`accepting: { $0 == 1 }` で終点を絞る。入力一つにつき一段進むので、段数が決まっている経路に使える。得点は加算で大小や同点の関係が保たれ、途中の和も型に収まる必要がある。
+最小化には `by: <` を使う。[終点を指定する最小コスト経路の例](../Tests/AlgorithmsAdvanceTests/OptimalChoicesTests.swift) では、各段で（移動先、コスト）を返し、`accepting: { $0 == 1 }` で終点を絞る。入力一つにつき一段進むので、段数が決まっている経路に使える。得点は加算で大小や同点の関係が保たれ、途中の和も型に収まる必要がある。
 
 ## 全探索の結果を、実体化しない整列済みコレクションとして扱う
 
@@ -110,13 +110,13 @@ let ranks = pairs.rank([1, 2])   // 3..<4
 | 問い | 操作 | 前提 |
 |---|---|---|
 | 順列・組合せ・直積の順位を相互変換したい | [rankedPermutations、rankedCombinations、rankedProduct](../Sources/AlgorithmsExtra/RankedEnumeration.swift) | 総数が `Int` に収まる |
-| 存在しないキーの挿入位置や接頭辞の範囲を知りたい | [bisectLeft、bisectRight、prefixRange](../Tests/ExperimentalTests/SortedRankedPaths.swift)（試作） | 兄弟のキーが昇順で、親で終わる解が子孫より先 |
-| 総数が巨大でも第 K 解だけ欲しい | [CappedPaths](../Tests/ExperimentalTests/CappedPaths.swift)（試作） | 枝の件数を残り順位 + 1 まで求められる |
-| 直積や順列で各段の枝が同じ件数を持つ | [unrankProduct、unrankPermutation](../Tests/ExperimentalTests/DirectUnrank.swift)（試作） | 末尾の軸から幅で割った余りが選択位置になる |
+| 存在しないキーの挿入位置や接頭辞の範囲を知りたい | [bisectLeft、bisectRight、prefixRange](../Sources/AlgorithmsAdvance/SortedRankedPaths.swift)（AlgorithmsAdvance） | 兄弟のキーが昇順で、親で終わる解が子孫より先 |
+| 総数が巨大でも第 K 解だけ欲しい | [CappedPaths](../Sources/AlgorithmsAdvance/CappedPaths.swift)（AlgorithmsAdvance） | 枝の件数を残り順位 + 1 まで求められる |
+| 直積や順列で各段の枝が同じ件数を持つ | [unrankProduct、unrankPermutation](../Sources/AlgorithmsAdvance/DirectUnrank.swift)（AlgorithmsAdvance） | 末尾の軸から幅で割った余りが選択位置になる |
 
 整列の基準は経路の順序。部分和の例では最初の 4 件が `0, 5, 2, 7` で、合計の昇順にはならない。ここでいうコレクションは使い方の対応を指し、Swift の `Collection` への適合や定数時間のアクセスを意味しない。
 
-### 区間を集計する（試作）
+### 区間を集計する（AlgorithmsAdvance）
 
 冒頭の `weights` と `step` を再利用する。各選び方の合計を列挙順に並べ、その列に対して問い合わせる。
 
@@ -142,7 +142,7 @@ if let sums = try weights.flatReduceBlocks(
 
 境界探索では空区間で条件が真になり、区間を広げて一度偽になったら真に戻らないことが必要になる。上の例はすべての重さが非負なので使える。負の値を含む総和ではこの条件が崩れうる。
 
-## BFS で深さが決まる探索（試作）
+## BFS で深さが決まる探索（AlgorithmsAdvance）
 
 始点から終点までの最短距離が分かれば、最短経路の探索を固定深さの問題にできる。たとえば、迷路を最短で抜ける経路のうち、指定したマスを最も多く通るものを復元できる。
 
@@ -154,15 +154,15 @@ if let sums = try weights.flatReduceBlocks(
 |---|---|---|
 | 次の候補を作れる | `flatReduce` | 要求されたところまで探索する |
 | 同じ位置と状態なら続きが同じ | `flatReduceBlocks`、`flatReduceChoices`、`optimalChoices` | 到達する位置と状態の組ごとに候補を調べる |
-| 部分木の件数と集計値を直接計算できる | [RankedPathReductions](../Tests/ExperimentalTests/RankedPathReductions.swift) | 問い合わせ時に必要な枝の情報を求める |
-| 既に作った部分列を繰り返し連結する | [ReductionBlocks](../Tests/ExperimentalTests/ReductionBlocks.swift) | 連結ごとに長さと集計値を保存する |
+| 部分木の件数と集計値を直接計算できる | [RankedPathReductions](../Sources/AlgorithmsAdvance/RankedPathReductions.swift) | 問い合わせ時に必要な枝の情報を求める |
+| 既に作った部分列を繰り返し連結する | [ReductionBlocks](../Sources/AlgorithmsAdvance/ReductionBlocks.swift) | 連結ごとに長さと集計値を保存する |
 
 たとえば 60 個の要素から選んだ**個数**だけを考える。先頭から i 個を処理した段階で、選択済み個数は 0 から i まで。同じ段の同じ個数から先は、どの要素を選んできたかによらず同じ列になる。
 
-[この例のテスト](../Tests/ExperimentalTests/FlatReduceBlocksTests.swift) では、解は 2⁶⁰ 通りあるが、遷移の呼び出しは 1 + 2 + … + 60 = 1,830 回で済む。終状態の 61 通りを含めると 1,891 状態になる。件数は `Int` に収まるが、選択済み個数の総和は 60 × 2⁵⁹ なので `Int128` を使っている。
+[この例のテスト](../Tests/AlgorithmsAdvanceTests/FlatReduceBlocksTests.swift) では、解は 2⁶⁰ 通りあるが、遷移の呼び出しは 1 + 2 + … + 60 = 1,830 回で済む。終状態の 61 通りを含めると 1,891 状態になる。件数は `Int` に収まるが、選択済み個数の総和は 60 × 2⁵⁹ なので `Int128` を使っている。
 
 一方、重さが 1, 2, 4, 8, … の部分和は、同じ段で合計がすべて異なる。合計を状態にすると同じ状態に合流しない。得点の総和だけを求めるなら、[BFS の得点集計](AlgorithmsExtra+BFS.md) のように合計を状態から外せる。先頭の数件だけでよければ、全状態を調べる前に止められる `flatReduce` が向いている。
 
-試作の集計は結果件数が `Int` に収まる場合に使える。空入力には初期状態が 1 件あり、途中ですべての枝が途切れた場合は `flatReduceBlocks` が `nil` を返す。復元の二つの試作は件数に上限を設けるので、総数が `Int` を超えても使える。ただし、状態数や枝数まで減るわけではない。
+区間集計は結果件数が `Int` に収まる場合に使える。空入力には初期状態が 1 件あり、途中ですべての枝が途切れた場合は `flatReduceBlocks` が `nil` を返す。`flatReduceChoices` と `optimalChoices`は件数に上限を設けるので、総数が `Int` を超えても使える。ただし、状態数や枝数まで減るわけではない。
 
 探索途中の状態や深さが決まっていない経路については [DFS](AlgorithmsExtra+DFS.md)、接頭辞を共有する木については [Trie](AlgorithmsExtra+Trie.md) を参照。
