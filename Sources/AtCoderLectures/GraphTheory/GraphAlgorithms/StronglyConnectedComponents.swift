@@ -1,65 +1,55 @@
-import AtCoder
-
 extension OutgoingAdjacency where Self: NeighborEnumeration<Int> {
   /// 強連結成分を縮約後のトポロジカル順に返す。
-  #if ATCODERKIT_SCC_TARJAN
+  ///
+  /// 非再帰の Tarjan 法で各頂点の隣接先を一度だけ列挙する。
   @inlinable
-  #endif
   func stronglyConnectedComponents() -> [[Int]] {
-    // 既定は ACL。比較時は -Xswiftc -DATCODERKIT_SCC_TARJAN または -DATCODERKIT_SCC_KOSARAJU を使う。
-    #if ATCODERKIT_SCC_TARJAN && ATCODERKIT_SCC_KOSARAJU
-      #error("Select only one SCC implementation")
-    #elseif ATCODERKIT_SCC_TARJAN
-      return tarjanComponents()
-    #elseif ATCODERKIT_SCC_KOSARAJU
-      return sccGroups(self)
-    #else
-      guard vertexCount > 0 else { return [] }
-      var graph = SCCGraph(vertexCount)
-      for v in 0..<vertexCount {
-        for u in neighbors(of: v) { graph.add_edge(v, u) }
-      }
-      return graph.scc()
-    #endif
-  }
-}
+    let n = vertexCount
+    // 未訪問は -1、探索中は発見順、成分が確定した頂点は n とする。
+    var order = [Int](repeating: -1, count: n)
+    var low = [Int](repeating: 0, count: n)
+    var next = 0
+    var active = [Int]()
+    var frames = [(vertex: Int, edges: Neighbors.Iterator)]()
+    var groups = [[Int]]()
 
-#if ATCODERKIT_SCC_KOSARAJU
-  private func sccGroups<G: OutgoingAdjacency & NeighborEnumeration<Int>>(_ graph: G) -> [[Int]] {
-    let order = directedTraversal(graph, stopAtCycle: false).finished
-    var back = [[Int]](repeating: [], count: graph.vertexCount)
-    for v in back.indices { for u in graph.neighbors(of: v) { back[u].append(v) } }
-    return components(order.reversed()) { back[$0] }
-  }
-
-  private func directedTraversal<G: OutgoingAdjacency & NeighborEnumeration<Int>>(
-    _ graph: G, stopAtCycle: Bool
-  ) -> (finished: [Int], cycle: [Int]?) {
-    let rows = (0..<graph.vertexCount).map { Array(graph.neighbors(of: $0)) }
-    var status = [Int](repeating: -1, count: rows.count)
-    var next = [Int](repeating: 0, count: rows.count)
-    var finished = [Int]()
-    for s in rows.indices where status[s] == -1 {
-      var path = [s]
-      status[s] = 0
-      while let v = path.last {
-        if next[v] == rows[v].count {
-          path.removeLast()
-          status[v] = -2
-          finished.append(v)
+    for root in 0..<n where order[root] == -1 {
+      var entering: Int? = root
+      while true {
+        if let v = entering {
+          order[v] = next
+          low[v] = next
+          next += 1
+          active.append(v)
+          frames.append((v, neighbors(of: v).makeIterator()))
+          entering = nil
+        }
+        let i = frames.count - 1
+        let v = frames[i].vertex
+        if let u = frames[i].edges.next() {
+          if order[u] == -1 {
+            entering = u
+          } else {
+            low[v] = min(low[v], order[u])
+          }
           continue
         }
-        let u = rows[v][next[v]]
-        next[v] += 1
-        if status[u] == -1 {
-          status[u] = path.count
-          path.append(u)
-        } else if stopAtCycle && status[u] >= 0 {
-          return (finished, Array(path[status[u]...]) + [u])
+
+        frames.removeLast()
+        if low[v] == order[v] {
+          var group = [Int]()
+          repeat {
+            let u = active.removeLast()
+            order[u] = n
+            group.append(u)
+          } while group.last != v
+          groups.append(group)
         }
+        guard let parent = frames.last?.vertex else { break }
+        low[parent] = min(low[parent], low[v])
       }
     }
-    return (finished, nil)
+    // 成分は行き止まりから確定する。
+    return groups.reversed()
   }
-
-#endif
+}
