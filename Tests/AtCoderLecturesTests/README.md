@@ -55,11 +55,13 @@
 
 | 選ぶもの | 設計案 | 呼び出し例 |
 | --- | --- | --- |
-| グラフの種類 | [GraphTypes](../../Sources/AtCoderLectures/GraphTheory/GraphTypes/) | [二部グラフや DAG として扱う](GraphTheory/GraphTypes.swift) |
-| データの表現 | [Representations](../../Sources/AtCoderLectures/GraphTheory/Representations/) | [同じ辺を異なる種類のグラフで読む](GraphTheory/Representations.swift) |
-| 操作に必要な条件 | [種類の性質](../../Sources/AtCoderLectures/GraphTheory/GraphTypeProtocols/)・[表現から得られる情報](../../Sources/AtCoderLectures/GraphTheory/RepresentationProtocols/) | [親をたどる場合と子を列挙する場合](GraphTheory/GraphTypeProtocolTests.swift) |
-| アルゴリズム | [GraphAlgorithms](../../Sources/AtCoderLectures/GraphTheory/GraphAlgorithms/) | [問題固有の型で使う](GraphTheory/GraphAlgorithmTests.swift) |
-| 標準入力 | [GraphInput](../../Sources/AtCoderLectures/GraphTheory/GraphInput/) | [距離・経路・全域木](GraphTheory/GraphInputTests.swift) |
+| グラフの種類 | [GraphTypes](../../Sources/AtCoderLectures/GraphTheory/GraphTypes/) | [二部グラフや DAG として扱う](GraphTheory/TypeChecks/GraphTypes.swift) |
+| データの表現 | [Representations](../../Sources/AtCoderLectures/GraphTheory/Representations/) | [同じ辺を異なる種類のグラフで読む](GraphTheory/TypeChecks/Representations.swift) |
+| 操作に必要な条件 | [種類の性質](../../Sources/AtCoderLectures/GraphTheory/GraphTypeProtocols/)・[表現から得られる情報](../../Sources/AtCoderLectures/GraphTheory/RepresentationProtocols/) | [親をたどる場合と子を列挙する場合](GraphTheory/TypeChecks/GraphTypeProtocols.swift) |
+| アルゴリズム | [GraphAlgorithms](../../Sources/AtCoderLectures/GraphTheory/GraphAlgorithms/) | [問題固有の型で使う](GraphTheory/TypeChecks/GraphAlgorithms.swift) |
+| 標準入力 | [GraphInput](../../Sources/AtCoderLectures/GraphTheory/GraphInput/) | [距離・経路・全域木](GraphTheory/TypeChecks/GraphInput.swift) |
+
+[用語ごとの例](GraphTheory/TypeChecks/GraphTerms.swift)と[典型問題の例](GraphTheory/TypeChecks/TypicalProblems.swift)からも探せる。入力の形を保って使う例は[重みなし](GraphTheory/TypeChecks/UnweightedInput.swift)と[重み付き](GraphTheory/TypeChecks/WeightedInput.swift)に分けた。
 
 **ここまでの例は型検査用。** 入力や探索には `fatalError()` の仮実装が残っている。
 
