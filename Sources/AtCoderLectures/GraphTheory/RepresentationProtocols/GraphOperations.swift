@@ -1,3 +1,5 @@
+import AlgorithmsAdvance
+
 // 表現を変えずに使える操作の候補。辺の向きが必要な場合は呼び出し側で指定する。
 
 extension EdgeEnumeration {
@@ -32,14 +34,31 @@ extension EdgeEnumeration {
 }
 
 extension NeighborEnumeration where Vertex: Hashable {
+  /// 次の頂点が要求されるまで、直前の頂点の隣接先は列挙しない。
+  @inlinable
+  func visits(from start: Vertex) -> some Sequence<BreadthFirstVisit<Vertex>> {
+    AlgorithmsAdvance.breadthFirst(from: CollectionOfOne(start), neighbors: neighbors(of:))
+  }
+
   /// ゴールまでの最小手数を返す。探索が尽きれば nil を返す。
+  @inlinable
   func distance(from start: Vertex, to goal: Vertex) -> Int? {
-    shortestPath(from: start, to: goal).map { $0.count - 1 }
+    visits(from: start).first { $0.vertex == goal }?.distance
   }
 
   /// 始点と終点を含む最短経路を一本返す。探索が尽きれば nil を返す。
+  @inlinable
   func shortestPath(from start: Vertex, to goal: Vertex) -> [Vertex]? {
-    searchPath(from: start) { $0 == goal }
+    var parent = [Vertex: Vertex]()
+    for visit in visits(from: start) {
+      if let previous = visit.parent { parent[visit.vertex] = previous }
+      if visit.vertex == goal {
+        var path = [goal]
+        while let previous = parent[path.last!] { path.append(previous) }
+        return path.reversed()
+      }
+    }
+    return nil
   }
 }
 

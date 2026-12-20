@@ -11,12 +11,29 @@ final class SearchTests: XCTestCase {
     let f = NeighborFunction<String> { s in s == "a" ? ["b"] : [] }
     XCTAssertNil(f.shortestPath(from: "a", to: "c"))
   }
+  func testStateSearchDoesNotExpandGoal() {
+    var expanded = [Int]()
+    let g = StateGraph<Int> { v in
+      expanded.append(v)
+      return [v, v + 1, v + 1]
+    }
+    XCTAssertEqual(g.distance(from: 0, to: 3), 3)
+    XCTAssertEqual(expanded, [0, 1, 2])
+    expanded.removeAll()
+    XCTAssertEqual(g.firstReachable(from: 5) { $0 >= 5 }, 5)
+    XCTAssertTrue(expanded.isEmpty)
+    XCTAssertEqual(g.shortestPath(from: 0, to: 3), [0, 1, 2, 3])
+    XCTAssertEqual(expanded, [0, 1, 2])
+  }
+
   func testGrid() {
     let g = GridGraph([Array("..#"), Array(".#.")], wall: "#")
     XCTAssertEqual(g.connectedComponents().map { $0.count }, [3, 1])
     XCTAssertEqual(g.eightNeighbors(of: [0, 1]).count, 3)
     XCTAssertEqual(g.fourNeighbors(of: [0, 1]).count, 1)
     XCTAssertNil(g.shortestPath(from: [0, 0], to: [1, 2]))
+    XCTAssertNil(g.distance(from: [-1, 0], to: [0, 0]))
+    XCTAssertEqual(g.shortestPath(from: [1, 0], to: [0, 1]), [[1, 0], [0, 0], [0, 1]])
     XCTAssertNil(g.distance(from: [1, 1], to: [1, 1]))
     XCTAssertEqual(g.distance(from: [1, 0], to: [0, 1]), 2)
   }

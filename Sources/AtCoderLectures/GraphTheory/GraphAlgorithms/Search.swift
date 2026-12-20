@@ -42,28 +42,6 @@ func depthFirstPath(_ rows: [[Int]], _ s: Int, _ t: Int) -> [Int]? {
   return nil
 }
 
-extension NeighborEnumeration where Vertex: Hashable {
-  func searchPath(from start: Vertex, until goal: (Vertex) -> Bool) -> [Vertex]? {
-    var q = [start]
-    var parent = [start: start]
-    var i = 0
-    while i < q.count {
-      let v = q[i]
-      i += 1
-      if goal(v) {
-        var path = [v]
-        while path.last! != start { path.append(parent[path.last!]!) }
-        return path.reversed()
-      }
-      for u in neighbors(of: v) where parent.index(forKey: u) == nil {
-        parent[u] = v
-        q.append(u)
-      }
-    }
-    return nil
-  }
-}
-
 func components<V: Hashable, N: Sequence<V>>(_ vertices: some Sequence<V>, _ neighbors: (V) -> N)
   -> [[V]]
 {

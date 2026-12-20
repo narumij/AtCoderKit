@@ -85,6 +85,7 @@ let package = Package(
     .target(
       name: "AtCoderLectures",
       dependencies: [
+        "AlgorithmsAdvance",
         "AlgorithmsExtra",
         .product(name: "AcFoundation", package: "swift-ac-foundation"),
         .product(name: "Collections", package: "swift-collections"),

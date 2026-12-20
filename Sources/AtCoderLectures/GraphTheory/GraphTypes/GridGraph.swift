@@ -39,7 +39,8 @@ struct GridGraph {
 
   /// 上下左右での最小移動回数を返す。到達不能なら nil を返す。
   func distance(from start: SIMD2<Int>, to goal: SIMD2<Int>) -> Int? {
-    shortestPath(from: start, to: goal).map { $0.count - 1 }
+    guard valid(start), valid(goal) else { return nil }
+    return NeighborFunction(fourNeighbors(of:)).distance(from: start, to: goal)
   }
 
   /// 上下左右での最短経路を両端込みで返す。到達不能なら nil を返す。
