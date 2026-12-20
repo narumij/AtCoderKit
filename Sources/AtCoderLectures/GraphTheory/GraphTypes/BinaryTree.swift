@@ -9,15 +9,6 @@ struct BinaryTree {
   /// 右の子を返す。いなければ nil を返す。
   func rightChild(of vertex: Int) -> Int? { fatalError() }
 
-  /// 親、左、右の順にたどる。
-  func preorder() -> [Int] { fatalError() }
-
   /// 左、親、右の順にたどる。
   func inorder() -> [Int] { fatalError() }
-
-  /// 左、右、親の順にたどる。
-  func postorder() -> [Int] { fatalError() }
-
-  /// 深さの浅い順に、各段を左から右へたどる。
-  func levelOrder() -> [Int] { fatalError() }
 }

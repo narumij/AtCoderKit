@@ -52,3 +52,24 @@ private func undirectedExamples(_ graph: UndirectedGraph, _ complete: CompleteGr
   treeRoutes(tree)
   if let checked = graph.asTree() { treeRoutes(checked) }
 }
+
+// 親配列と根付き木で同じ問い合わせを使う。
+private func ancestry<T: RootedTreeProtocol & ParentLookup>(_ tree: T, u: Int, v: Int) {
+  let ancestor: Int = tree.lowestCommonAncestor(u, v)
+  let distance: Int = tree.distance(from: u, to: v)
+  let includes: Bool = tree.isAncestor(ancestor, of: u)
+  _ = (distance, includes)
+}
+
+// 子をたどれるなら、根付き木でも二分木でも同じ手順で部分木を切り出せる。
+private func subtree<T: RootedTreeProtocol & ChildEnumeration>(_ tree: T, at v: Int) -> ArraySlice<Int> {
+  tree.preorder()[tree.subtreeRange(of: v)]
+}
+
+private func rootedExamples(_ parents: ParentArray, _ tree: RootedTree, _ binary: BinaryTree) {
+  ancestry(parents, u: 0, v: parents.root)
+  ancestry(tree, u: 0, v: tree.root)
+  _ = subtree(tree, at: 0)
+  _ = subtree(binary, at: 0)
+  _ = binary.inorder()
+}

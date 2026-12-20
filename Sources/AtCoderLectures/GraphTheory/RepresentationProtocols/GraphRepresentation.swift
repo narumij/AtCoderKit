@@ -47,3 +47,11 @@ protocol SuccessorLookup: GraphRepresentation {
   /// 一歩進んだ先を返す。
   func successor(of vertex: Int) -> Int
 }
+
+/// 各頂点の子を決まった順で列挙できる表現。親へ戻る辺は含めない。
+protocol ChildEnumeration: GraphRepresentation {
+  associatedtype Children: Sequence where Children.Element == Int
+
+  /// 指定した頂点の直属の子を順に返す。
+  func children(of vertex: Int) -> Children
+}
