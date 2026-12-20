@@ -52,6 +52,17 @@ print(path)  // [0, 1, 2, 4]
 
 ここでは英小文字を 1 バイトずつ扱う。文字単位でたどるなら `Trie<Character>` にして、文字列を直接渡す。
 
+### 終点だけ使うか、途中の接頭辞も使うか
+
+| 辺がないとき | 終点だけ返す | 根からの経路を返す |
+| --- | --- | --- |
+| 子を作って進む | `reduce` → `ensureNode`（試作） | `reductions` → `insertPath` |
+| そこで止まり nil を返す | `compactReduce` → `node`（試作） | `compactReductions` → `path` |
+
+どちらの列でも、一歩進む処理は同じで、登録には `advance`、検索には添字を使う。
+`abc` だけを登録しても `ab` の終点は存在する。語として登録されたかを知るには、そのノードで終わった語の数を別に記録する。
+[試作とテスト](../Tests/ExperimentalTests/TrieCompositionTests.swift)では、同じ操作を `Trie` と `BinaryTrie` で確かめている。
+
 ## ABC353 E — 共通接頭辞の長さを足す
 
 `abc` と `abd` の共通接頭辞の長さは 2。長さ 1 の `a` と長さ 2 の `ab` で 1 回ずつ数えればよい。空の接頭辞は長さに寄与しないので、根を `dropFirst()` で除く。
@@ -74,6 +85,32 @@ print(answer)  // 6
 最後の `ab` を登録するとき、`a` と `ab` には既に 2 語ずつ通っているので 4 を足す。先に件数を増やすと自分自身も数えてしまう。
 
 ABC377 G では同じ `nodes` を `nodes.enumerated().dropFirst()` でたどる。根が 0 番目なので、添字がそのまま接頭辞の長さになる。長さ d の接頭辞を残すと、長さ m の既出語から m − d 文字を削り、長さ n の新しい語へ n − d 文字を足す。そこで各ノードには m の最小値だけを記録すればよい。
+
+### 最後に一度だけ答えるなら、ノード番号を逆にたどる
+
+今の `Trie` は子を作るたびに `children` の末尾へ追加する。必ず親の番号より子の番号が大きいので、番号を逆順にたどると、親を処理する時点で子の集計がすべて終わっている。DFS のスタックも、語ごとの経路配列もいらない。
+
+```swift
+var trie = Trie<UInt8>()
+var endings: [Int: Int] = [:]
+for word in ["abc", "abd", "ab"] {
+  let v = word.utf8.reduce(0) { trie.advance(from: $0, by: $1) }
+  endings[v, default: 0] += 1
+}
+
+var counts = [Int](repeating: 0, count: trie.children.count)
+for v in trie.children.indices.reversed() {
+  counts[v] = trie.children[v].values.reduce(endings[v, default: 0]) {
+    $0 + counts[$1]
+  }
+}
+let answer = counts.dropFirst().reduce(0) { $0 + $1 * ($1 - 1) / 2 }
+print(answer)  // 6
+```
+
+`ab` で終わる 1 語に、子の `abc` と `abd` の各 1 語を足すと、`ab` を接頭辞に持つ語は 3 語になる。このうち 2 語を選ぶ方法は 3 通り。`a` でも 3 通りなので合計は 6 になる。
+
+登録後の集計は各辺を一度ずつ見るので、ノード数を V とすると時間計算量は O(V)。この順序は `TrieProtocol` では保証していない。兄弟の辞書順が必要な処理ではキーを別途並べる。
 
 ## ABC437 E — 親の位置から作り、根から読む
 
