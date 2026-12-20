@@ -74,3 +74,11 @@ public func rankedProduct(_ widths: [Int]) -> RankedPaths<Int, Int>? {
     return (0..<widths[i]).map { ($0, i + 1, sizes[left - 1]) }
   }
 }
+
+// k >= 1。先頭の枝 C(n-1,k-1) が Int に収まるときだけ C(n,k) を求める。
+// 先に n を掛けても Int.max² 以下。総数そのものは Int.max を超えてよい。
+internal func combinationBlock(_ n: Int, taking k: Int, firstAtMost limit: Int = Int.max) -> UInt128? {
+  guard n >= k else { return 0 }
+  guard let first = combinationCount(n - 1, k - 1, upTo: limit) else { return nil }
+  return UInt128(first) * UInt128(n) / UInt128(k)
+}

@@ -137,6 +137,38 @@ let ranks = pairs.rank([1, 2])   // 3..<4
 
 直積も商を状態、余りを出力とする [transduce の例](../Tests/ExperimentalTests/MapAccumTests.swift)で表せる。余りは末尾の桁から得られるため、実装では出力配列の後ろから書き込み、最後に反転する手間を省いている。
 
+### 総数が Int に収まらないときの順位
+
+[順位の計算](../Sources/AlgorithmsAdvance/DirectRank.swift)も[復元](../Sources/AlgorithmsAdvance/DirectUnrank.swift)も、位置と順位は 0 始まり。総数を求める必要はない。入力が不正な場合や、求める順位が Int に収まらない場合は nil を返す。
+
+| 対象 | 位置から順位へ | 順位から位置へ |
+| --- | --- | --- |
+| 直積 | `rankProduct` で左から「順位 × 幅 ＋ 位置」を繰り返す | `unrankProduct` で右から商と余りに分ける |
+| 順列 | `rankPermutation` で各位置から使用済みの小さい位置の数を引き、直積に戻す | `unrankPermutation` で使用済みの位置を飛ばす |
+| 組合せ | `rankCombination` で飛ばした枝の件数をまとめて足す | `unrankCombination` で該当する枝を二分探索する |
+
+[ABC150 C](https://atcoder.jp/contests/abc150/tasks/abc150_c) では二つの順列を 0 始まりに直して順位の差を取る。順列をすべて並べる手間はかからない。
+
+```swift
+let p = [1, 3, 2], q = [3, 1, 2]
+func rank(_ a: [Int]) -> Int {
+  rankPermutation(of: a.count, positions: a.map { $0 - 1 })!
+}
+print(abs(rank(p) - rank(q)))  // 3
+```
+
+組合せで、残り n 個から k 個選ぶとき、先頭の候補を d 個飛ばすと何通りを飛ばしたことになるか。全体から残りの候補だけで作れる組を引けばよい。
+
+$$
+\binom{n}{k}-\binom{n-d}{k}
+$$
+
+たとえば 5 個から 3 個選び、先頭の候補 0 と 1 を飛ばすと 10 − 1 = 9 通り。飛ばす件数は d に対して単調に増えるので、逆に順位から d を探せる。
+
+最初の枝の件数が残り順位を超えたら、その枝に入る。このとき総数は計算しない。最初の枝を飛ばせる場合だけ、その件数に n を掛けて k で割ると総数が求まる。掛ける二つの数がともに Int に収まるため、64 ビット環境で途中の積は UInt128 に収まる。以降の枝の件数は最初の枝以下なので、引く側にも同じ計算を使える。
+
+k 段の直積の順位計算は O(k) 時間、順列・組合せは O(k²) 時間。組合せの復元は O(k² log(n + 2)) 時間で済む。[小さい列挙と巨大な順位の検算](../Tests/AlgorithmsAdvanceTests/DirectRankTests.swift)
+
 ### 区間を集計する（AlgorithmsAdvance）
 
 冒頭の `weights` と `step` を再利用する。各選び方の合計を列挙順に並べ、その列に対して問い合わせる。

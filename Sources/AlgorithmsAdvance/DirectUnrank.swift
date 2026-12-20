@@ -1,3 +1,4 @@
+import Algorithms
 import AlgorithmsExtra
 
 /// 末尾の軸から余りを取り、直積の総数や各軸の候補配列を作らずに位置を求める。
@@ -30,22 +31,28 @@ public func unrankPermutation(of n: Int, taking k: Int, at index: Int) -> [Int]?
   }.outputs
 }
 
-/// 組合せでは枝ごとに件数が違う。通過する枝だけ正確な件数を求める。
+/// 組合せの辞書順順位から k 個の位置を復元する。時間 O(k² log(n + 2))。
 public func unrankCombination(of n: Int, taking k: Int, at index: Int) -> [Int]? {
   guard n >= 0, (0...n).contains(k), index >= 0 else { return nil }
   guard k > 0 else { return index == 0 ? [] : nil }
   var remaining = index
   return (0..<k).reversed().compactSelections { (chosen: [Int], left) in
-    var start = (chosen.last ?? -1) + 1
+    let start = (chosen.last ?? -1) + 1
     // 最後の一段では各候補がちょうど 1 通り。
     if left == 0 { return remaining < n - start ? start + remaining : nil }
-    // 件数が残り順位を超えた枝に入る。飛ばす枝だけ正確な件数が要る。
-    while start < n - left,
-      let size = combinationCount(n - start - 1, left, upTo: remaining)
-    {
-      remaining -= size
-      start += 1
+    let k = left + 1
+    // 先頭の枝だけで残り順位を覆うなら、総数を計算せずに進める。
+    guard let total = combinationBlock(n - start, taking: k, firstAtMost: remaining) else {
+      return start
     }
-    return start < n - left ? start : nil
+    guard UInt128(remaining) < total else { return nil }
+    // 後ろに残す件数が初めて目標を下回る候補を選ぶ。
+    // 候補を進めると先頭の枝は増えないので、以下の二項係数は必ず求まる。
+    let target = total - UInt128(remaining)
+    let x = ((start + 1)..<(n - left)).partitioningIndex { candidate in
+      combinationBlock(n - candidate - 1, taking: k)! < target
+    }
+    remaining = Int(combinationBlock(n - x, taking: k)! - target)
+    return x
   }
 }
