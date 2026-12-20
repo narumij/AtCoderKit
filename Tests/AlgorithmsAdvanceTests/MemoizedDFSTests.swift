@@ -95,4 +95,54 @@ final class MemoizedDFSTests: XCTestCase {
       XCTAssertEqual(try countOrders(required), expected, "constraints: \\(bits)")
     }
   }
+
+  // AGC035 D
+  func test_lastCardRemovedSplitsTheInterval() throws {
+    struct Interval: Hashable {
+      let left, right, a, b: Int
+    }
+
+    func minimum(_ cards: [Int]) throws -> Int {
+      let root = Interval(left: 0, right: cards.count - 1, a: 1, b: 1)
+      let extra: Int = try memoizedDFS(root) { state in
+        let weight = state.a + state.b
+        return ((state.left + 1)..<state.right).flatMap { i in
+          [
+            Interval(left: state.left, right: i, a: state.a, b: weight),
+            Interval(left: i, right: state.right, a: weight, b: state.b),
+          ]
+        }
+      } combine: { state, costs in
+        // 最後に消す i の値は両端に加わるので、係数は a + b になる。
+        var best = Int.max
+        for j in 0..<(costs.count / 2) {
+          let value = cards[state.left + 1 + j] * (state.a + state.b)
+          best = min(best, costs[2 * j] + value + costs[2 * j + 1])
+        }
+        return costs.isEmpty ? 0 : best
+      }
+      return cards[root.left] + extra + cards[root.right]
+    }
+
+    func enumerate(_ cards: [Int]) -> Int {
+      guard cards.count > 2 else { return cards[0] + cards[1] }
+      return (1..<(cards.count - 1)).map { i in
+        var next = cards
+        next[i - 1] += cards[i]
+        next[i + 1] += cards[i]
+        next.remove(at: i)
+        return enumerate(next)
+      }.min()!
+    }
+
+    XCTAssertEqual(try minimum([3, 1, 4, 2]), 16)
+    XCTAssertEqual(try minimum([5, 2, 4, 1, 6, 9]), 51)
+    XCTAssertEqual(try minimum([3, 1, 4, 1, 5, 9, 2, 6, 5, 3]), 115)
+    for n in 2...7 {
+      for mask in 0..<(1 << n) {
+        let cards = (0..<n).map { (mask >> $0) & 1 }
+        XCTAssertEqual(try minimum(cards), enumerate(cards), "\(cards)")
+      }
+    }
+  }
 }
