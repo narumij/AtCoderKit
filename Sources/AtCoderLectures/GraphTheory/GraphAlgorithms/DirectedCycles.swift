@@ -1,6 +1,6 @@
 extension DirectedGraphProtocol where Self: NeighborEnumeration<Int> {
   /// 有向サイクルを始終点込みで一本返す。存在しなければ nil を返す。
-  func cycle() -> [Int]? {
+  public func cycle() -> [Int]? {
     let rows = (0..<vertexCount).map { Array(neighbors(of: $0)) }
     var status = [Int](repeating: -1, count: rows.count)
     var next = [Int](repeating: 0, count: rows.count)

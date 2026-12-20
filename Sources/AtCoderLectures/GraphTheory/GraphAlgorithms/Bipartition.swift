@@ -1,9 +1,9 @@
 extension UndirectedGraphProtocol where Self: NeighborEnumeration<Int> {
   /// すべての辺が異なる二組の間を結ぶように頂点を分けられるかを返す。
-  var isBipartite: Bool { bipartition() != nil }
+  public var isBipartite: Bool { bipartition() != nil }
 
   /// 二部グラフなら二組の頂点を返す。分けられなければ nil を返す。
-  func bipartition() -> (left: [Int], right: [Int])? {
+  public func bipartition() -> (left: [Int], right: [Int])? {
     let result = twoColor()
     guard result.cycle == nil else { return nil }
     return (
@@ -13,7 +13,7 @@ extension UndirectedGraphProtocol where Self: NeighborEnumeration<Int> {
   }
 
   /// 二部グラフにできない場合に奇サイクルを始終点込みで一本返す。それ以外は nil を返す。
-  func oddCycle() -> [Int]? { twoColor().cycle }
+  public func oddCycle() -> [Int]? { twoColor().cycle }
 
   private func twoColor() -> (color: [Int], cycle: [Int]?) {
     var color = [Int](repeating: -1, count: vertexCount)

@@ -1,10 +1,10 @@
 /// 左の子と右の子を区別する根付き二分木。
-struct BinaryTree {
+public struct BinaryTree {
   private let tree: RootedTree
   private let left, right: [Int?]
 
   /// 左右の子がない箇所を nil で表した木から作る。
-  init(root: Int, left: [Int?], right: [Int?]) {
+  public init(root: Int, left: [Int?], right: [Int?]) {
     precondition(left.count == right.count)
     self.left = left
     self.right = right
@@ -13,13 +13,13 @@ struct BinaryTree {
   }
 
   /// 左の子を返す。いなければ nil を返す。
-  func leftChild(of vertex: Int) -> Int? { left[vertex] }
+  public func leftChild(of vertex: Int) -> Int? { left[vertex] }
 
   /// 右の子を返す。いなければ nil を返す。
-  func rightChild(of vertex: Int) -> Int? { right[vertex] }
+  public func rightChild(of vertex: Int) -> Int? { right[vertex] }
 
   /// 左、親、右の順にたどる。
-  func inorder() -> [Int] {
+  public func inorder() -> [Int] {
     var stack = [Int]()
     var result = [Int]()
     var v: Int? = root
@@ -37,9 +37,9 @@ struct BinaryTree {
 }
 
 extension BinaryTree: RootedTreeProtocol, ChildEnumeration {
-  var vertexCount: Int { left.count }
-  var root: Int { tree.root }
+  public var vertexCount: Int { left.count }
+  public var root: Int { tree.root }
 
   /// 存在する子だけを左、右の順に返す。左右の区別が必要なら leftChild と rightChild を使う。
-  func children(of vertex: Int) -> [Int] { tree.children(of: vertex) }
+  public func children(of vertex: Int) -> [Int] { tree.children(of: vertex) }
 }

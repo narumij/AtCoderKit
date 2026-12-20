@@ -1,7 +1,7 @@
 extension FunctionalGraphProtocol {
   /// 始点自身を含め、訪問できる異なる頂点数を返す。
   @inlinable
-  func reachableCount(from start: Int) -> Int {
+  public func reachableCount(from start: Int) -> Int {
     var seen = Set<Int>()
     var v = start
     while seen.insert(v).inserted { v = successor(of: v) }
@@ -13,7 +13,7 @@ extension FunctionalGraphProtocol where Self: NeighborEnumeration<Int> {
   /// 各頂点から到達できる頂点数を、自分自身を含めて返す。
   /// 各遷移を定数時間でたどれる場合、全始点を合わせて時間計算量は O(V)。
   @inlinable
-  func reachableCounts() -> [Int] {
+  public func reachableCounts() -> [Int] {
     var counts = [Int](repeating: 0, count: vertexCount)
     forEachSCC { group in
       // 閉路なら遷移先も同じ成分にあり、まだ 0。閉路の手前なら遷移先は集計済み。
@@ -29,7 +29,7 @@ extension SuccessorLookup {
   ///
   /// - Complexity: 遷移先を定数時間で取得できるとき、時間・追加領域ともに O(V)。
   @inlinable
-  func cycles() -> [[Int]] {
+  public func cycles() -> [[Int]] {
     var owner = [Int](repeating: -1, count: vertexCount)
     var result: [[Int]] = []
 

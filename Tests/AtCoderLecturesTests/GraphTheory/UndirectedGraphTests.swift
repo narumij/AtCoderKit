@@ -1,6 +1,6 @@
 import XCTest
 
-@testable import AtCoderLectures
+import AtCoderLectures
 
 final class UndirectedGraphTests: XCTestCase {
   func testParallelAndLoop() {

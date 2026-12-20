@@ -3,7 +3,7 @@ extension OutgoingAdjacency where Self: NeighborEnumeration<Int> {
   ///
   /// 非再帰の Tarjan 法で各頂点の隣接先を一度だけ列挙する。
   @inlinable
-  func stronglyConnectedComponents() -> [[Int]] {
+  public func stronglyConnectedComponents() -> [[Int]] {
     var groups = [[Int]]()
     forEachSCC { group in
       groups.append(group.count == 1 ? [group[group.startIndex]] : Array(group.reversed()))
@@ -13,7 +13,7 @@ extension OutgoingAdjacency where Self: NeighborEnumeration<Int> {
 
   /// 各頂点の強連結成分番号を返す。異なる成分への辺は小さい番号から大きい番号へ向かう。
   @inlinable
-  func stronglyConnectedComponentIDs() -> [Int] {
+  public func stronglyConnectedComponentIDs() -> [Int] {
     var ids = [Int](repeating: 0, count: vertexCount)
     var index = 0
     forEachSCC { group in
@@ -26,7 +26,7 @@ extension OutgoingAdjacency where Self: NeighborEnumeration<Int> {
 
   /// 行き止まりの成分から順に、探索スタック上の頂点列を渡す。
   @inlinable
-  func forEachSCC(_ visit: (ArraySlice<Int>) -> Void) {
+  public func forEachSCC(_ visit: (ArraySlice<Int>) -> Void) {
     let n = vertexCount
     // 未訪問は -1、探索中は発見順、成分が確定した頂点は n とする。
     var order = [Int](repeating: -1, count: n)

@@ -1,6 +1,6 @@
 import XCTest
 
-@testable import AtCoderLectures
+import AtCoderLectures
 
 final class SearchTests: XCTestCase {
   func testStateSearchStopsAtGoal() {

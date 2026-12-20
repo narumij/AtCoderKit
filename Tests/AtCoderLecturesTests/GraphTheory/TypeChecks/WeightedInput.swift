@@ -1,4 +1,4 @@
-@testable import AtCoderLectures
+import AtCoderLectures
 
 // ビルドで呼び出し方と型制約を確認する。
 

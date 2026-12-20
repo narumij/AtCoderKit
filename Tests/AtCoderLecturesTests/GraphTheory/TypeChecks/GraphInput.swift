@@ -1,4 +1,4 @@
-@testable import AtCoderLectures
+import AtCoderLectures
 
 // それぞれ独立した問題の呼び出し例。stdin は既定で頂点番号を 1 始まりから 0 始まりに変換する。
 // 型検査では始点と終点を内部の頂点番号で受け取る。

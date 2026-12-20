@@ -1,4 +1,4 @@
-@testable import AtCoderLectures
+import AtCoderLectures
 
 // 既存のグラフ型に変換せず、問題固有の型で使えるかを型検査する。
 // ここではアルゴリズムの呼び出し方を型検査する。

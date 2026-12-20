@@ -1,9 +1,9 @@
 /// 異なる二頂点の各組に一方向だけ辺があるトーナメント。
-struct Tournament {
+public struct Tournament {
   private let out: [Set<Int>]
 
   /// 勝者から敗者への辺を指定する。過不足や重複があれば nil を返す。
-  init?(vertexCount: Int, edges: [(Int, Int)]) {
+  public init?(vertexCount: Int, edges: [(Int, Int)]) {
     guard vertexCount >= 0, edges.count == vertexCount * (vertexCount - 1) / 2 else { return nil }
     var rows = Array(repeating: Set<Int>(), count: vertexCount)
     for (u, v) in edges {
@@ -15,13 +15,13 @@ struct Tournament {
   }
 
   /// 頂点 u から v への辺があるかを返す。
-  func beats(_ u: Int, _ v: Int) -> Bool { out[u].contains(v) }
+  public func beats(_ u: Int, _ v: Int) -> Bool { out[u].contains(v) }
 
   /// 指定した頂点の勝数を返す。
-  func wins(of vertex: Int) -> Int { out[vertex].count }
+  public func wins(of vertex: Int) -> Int { out[vertex].count }
 
   /// すべての頂点を一度ずつ通る有向パスを一本返す。
-  func hamiltonianPath() -> [Int] {
+  public func hamiltonianPath() -> [Int] {
     var path = [Int]()
     for v in out.indices {
       let i = path.firstIndex { beats(v, $0) } ?? path.endIndex
@@ -35,10 +35,10 @@ struct Tournament {
 
 extension Tournament {
   /// ループがある場合や、異なる二頂点の間の辺がちょうど一本でない場合は nil を返す。
-  init?(from edges: EdgeList) { self.init(vertexCount: edges.vertexCount, edges: edges.edges) }
+  public init?(from edges: EdgeList) { self.init(vertexCount: edges.vertexCount, edges: edges.edges) }
 
   /// ループがある場合や、異なる二頂点の間の辺がちょうど一本でない場合は nil を返す。
-  init?(from matrix: AdjacencyMatrix) {
+  public init?(from matrix: AdjacencyMatrix) {
     self.init(from: matrix.adjacency(directed: true).directedEdges())
   }
 }

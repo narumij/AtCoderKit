@@ -1,26 +1,26 @@
 /// 無向多重グラフ。辺番号は入力順で、ループも一本の辺とする。
-struct Multigraph {
+public struct Multigraph {
   private let graph: UndirectedGraph<EdgeList>
 
   /// 同じ二頂点を結ぶ辺を区別して作る。
-  init(vertexCount: Int, edges: [(Int, Int)]) {
+  public init(vertexCount: Int, edges: [(Int, Int)]) {
     self.init(from: EdgeList(vertexCount: vertexCount, edges: edges))
   }
 
   /// 二頂点を結ぶ辺数を返す。同じ頂点ならループの本数を返す。
-  func multiplicity(between u: Int, and v: Int) -> Int { edges(between: u, and: v).count }
+  public func multiplicity(between u: Int, and v: Int) -> Int { edges(between: u, and: v).count }
 
   /// 二頂点を結ぶ辺番号をすべて返す。
-  func edges(between u: Int, and v: Int) -> [Int] { graph.edges(between: u, and: v) }
+  public func edges(between u: Int, and v: Int) -> [Int] { graph.edges(between: u, and: v) }
 
   /// ループを二度数えた次数を返す。
-  func degree(of vertex: Int) -> Int { graph.degree(of: vertex) }
+  public func degree(of vertex: Int) -> Int { graph.degree(of: vertex) }
 
   /// 一本取り除くと連結成分が増える辺の番号を返す。
-  func bridges() -> [Int] { graph.bridges() }
+  public func bridges() -> [Int] { graph.bridges() }
 
   /// 始点から全辺を一度ずつ通る辺番号列を返す。存在しなければ nil を返す。
-  func eulerTrail(from start: Int) -> [Int]? {
+  public func eulerTrail(from start: Int) -> [Int]? {
     let odds = (0..<vertexCount).filter { graph.degree(of: $0) % 2 == 1 }
     guard (0..<vertexCount).contains(start),
       odds.isEmpty || (odds.count == 2 && odds.contains(start))
@@ -47,7 +47,7 @@ struct Multigraph {
   }
 
   /// ループを除き、同じ端点の辺を一本にまとめる。
-  func simplified() -> UndirectedGraph<EdgeList> {
+  public func simplified() -> UndirectedGraph<EdgeList> {
     var seen = Set<SIMD2<Int>>()
     return UndirectedGraph(
       vertexCount: vertexCount,
@@ -61,18 +61,18 @@ struct Multigraph {
 
 extension Multigraph {
   /// 無向辺として読む。
-  init(from edges: EdgeList) { graph = UndirectedGraph(from: edges) }
+  public init(from edges: EdgeList) { graph = UndirectedGraph(from: edges) }
 
   /// 無向辺として読む。
-  init(from list: AdjacencyList) {
+  public init(from list: AdjacencyList) {
     self.init(vertexCount: list.vertexCount, edges: list.undirectedIndex().edges)
   }
 
   /// 無向辺として読む。
-  init(from matrix: AdjacencyMatrix) { self.init(from: matrix.adjacency(directed: false)) }
+  public init(from matrix: AdjacencyMatrix) { self.init(from: matrix.adjacency(directed: false)) }
 }
 
 extension Multigraph: UndirectedGraphProtocol {
   /// 孤立点を含む頂点数を返す。
-  var vertexCount: Int { graph.vertexCount }
+  public var vertexCount: Int { graph.vertexCount }
 }

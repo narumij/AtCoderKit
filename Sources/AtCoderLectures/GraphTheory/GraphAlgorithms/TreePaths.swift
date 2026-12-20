@@ -1,11 +1,11 @@
 extension TreeProtocol where Self: NeighborEnumeration<Int> {
   /// 二頂点を結ぶ唯一のパスを頂点列で返す。
   @inlinable
-  func path(from start: Int, to goal: Int) -> [Int] { bfs(from: start).path(to: goal)! }
+  public func path(from start: Int, to goal: Int) -> [Int] { bfs(from: start).path(to: goal)! }
 
   /// 最も長いパスを頂点列で一本返す。
   @inlinable
-  func diameter() -> [Int] {
+  public func diameter() -> [Int] {
     guard vertexCount > 0 else { return [] }
     func farthest(_ r: BFSResult) -> Int {
       r.distances.indices.max { r.distances[$0]! < r.distances[$1]! }!
@@ -16,7 +16,7 @@ extension TreeProtocol where Self: NeighborEnumeration<Int> {
 
   /// 他の頂点までの最大距離が最小になる頂点を返す。
   @inlinable
-  func centers() -> [Int] {
+  public func centers() -> [Int] {
     let path = diameter()
     guard !path.isEmpty else { return [] }
     return Array(path[((path.count - 1) / 2)...(path.count / 2)])
@@ -24,7 +24,7 @@ extension TreeProtocol where Self: NeighborEnumeration<Int> {
 
   /// 取り除いた後の各成分の大きさが元の頂点数の半分以下になる頂点を返す。
   @inlinable
-  func centroids() -> [Int] {
+  public func centroids() -> [Int] {
     guard vertexCount > 0 else { return [] }
     let (search, order) = breadthFirst(self, 0)
     let half = vertexCount / 2

@@ -1,21 +1,21 @@
 /// 異なる二頂点が必ず一本の辺で結ばれる無向完全グラフ。
-struct CompleteGraph {
+public struct CompleteGraph {
   private let n: Int
 
   /// 辺を列挙せず頂点数だけで指定する。
-  init(vertexCount: Int) {
+  public init(vertexCount: Int) {
     precondition(vertexCount >= 0)
     n = vertexCount
   }
 
   /// 順序を無視した異なる二頂点の組の数を返す。
-  var edgeCount: Int { n * (n - 1) / 2 }
+  public var edgeCount: Int { n * (n - 1) / 2 }
 
   /// 自身を除くすべての頂点を返す。
-  func neighbors(of vertex: Int) -> [Int] { (0..<n).filter { $0 != vertex } }
+  public func neighbors(of vertex: Int) -> [Int] { (0..<n).filter { $0 != vertex } }
 
   /// 対称な重み関数を使い、最小全域木の辺を返す。
-  func minimumSpanningTree<Weight: Comparable>(weight: (Int, Int) -> Weight) -> [(Int, Int)] {
+  public func minimumSpanningTree<Weight: Comparable>(weight: (Int, Int) -> Weight) -> [(Int, Int)] {
     guard n > 1 else { return [] }
     var best = [Weight?](repeating: nil, count: n)
     var used = Array(repeating: false, count: n)
@@ -40,7 +40,7 @@ struct CompleteGraph {
   }
 
   /// 最小色数で辺を塗り分け、同じ色の辺をまとめて返す。
-  func edgeColoring() -> [[(Int, Int)]] {
+  public func edgeColoring() -> [[(Int, Int)]] {
     guard n > 1 else { return [] }
     let m = n + n % 2
     var ring = Array(0..<m)
@@ -62,5 +62,5 @@ struct CompleteGraph {
 
 extension CompleteGraph: UndirectedGraphProtocol, NeighborEnumeration {
   /// 完全グラフの頂点数を返す。
-  var vertexCount: Int { n }
+  public var vertexCount: Int { n }
 }

@@ -1,4 +1,4 @@
-@testable import AtCoderLectures
+import AtCoderLectures
 
 // GraphTypes の型を介さず、配列やクロージャを直接使う案も比較用に残す。
 // 鉄則本の問題で書き味を比べるための仮案。頂点番号は 0 始まり。

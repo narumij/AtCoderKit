@@ -1,5 +1,5 @@
 extension EdgeList {
-  func adjacency(directed: Bool) -> AdjacencyList {
+  public func adjacency(directed: Bool) -> AdjacencyList {
     var rows = [[Int]](repeating: [], count: vertexCount)
     for (a, b) in edges {
       rows[a].append(b)
@@ -7,7 +7,7 @@ extension EdgeList {
     }
     return AdjacencyList(rows)
   }
-  func matrix(directed: Bool) -> AdjacencyMatrix {
+  public func matrix(directed: Bool) -> AdjacencyMatrix {
     var rows = Array(repeating: Array(repeating: 0, count: vertexCount), count: vertexCount)
     for (a, b) in edges {
       rows[a][b] += 1
@@ -18,7 +18,7 @@ extension EdgeList {
 }
 
 extension AdjacencyList {
-  func directedEdges() -> EdgeList {
+  public func directedEdges() -> EdgeList {
     EdgeList(vertexCount: vertexCount, edges: rows.indices.flatMap { v in rows[v].map { (v, $0) } })
   }
   // 両端から見た同一の辺に共通の番号を振り、行内の順序を保つ。
@@ -52,7 +52,7 @@ extension AdjacencyList {
   }
 }
 extension AdjacencyMatrix {
-  func adjacency(directed: Bool) -> AdjacencyList {
+  public func adjacency(directed: Bool) -> AdjacencyList {
     AdjacencyList(
       counts.indices.map { v in
         counts[v].enumerated().flatMap { u, n in
@@ -63,27 +63,27 @@ extension AdjacencyMatrix {
 }
 
 /// 辺の入力順を維持したまま、指定の表現でグラフを組み立てる。
-protocol EdgePairInput: GraphRepresentation {
+public protocol EdgePairInput: GraphRepresentation {
   static func undirected(_ edges: EdgeList) -> UndirectedGraph<Self>
   static func directed(_ edges: EdgeList) -> DirectedGraph<Self>
 }
 extension EdgeList: EdgePairInput {
-  static func undirected(_ edges: EdgeList) -> UndirectedGraph<Self> { .init(from: edges) }
-  static func directed(_ edges: EdgeList) -> DirectedGraph<Self> { .init(from: edges) }
+  public static func undirected(_ edges: EdgeList) -> UndirectedGraph<Self> { .init(from: edges) }
+  public static func directed(_ edges: EdgeList) -> DirectedGraph<Self> { .init(from: edges) }
 }
 extension AdjacencyList: EdgePairInput {
-  static func undirected(_ edges: EdgeList) -> UndirectedGraph<Self> {
+  public static func undirected(_ edges: EdgeList) -> UndirectedGraph<Self> {
     .init(input: edges) { _, list in list }
   }
-  static func directed(_ edges: EdgeList) -> DirectedGraph<Self> {
+  public static func directed(_ edges: EdgeList) -> DirectedGraph<Self> {
     .init(input: edges) { _, list in list }
   }
 }
 extension AdjacencyMatrix: EdgePairInput {
-  static func undirected(_ edges: EdgeList) -> UndirectedGraph<Self> {
+  public static func undirected(_ edges: EdgeList) -> UndirectedGraph<Self> {
     .init(input: edges) { edges, _ in edges.matrix(directed: false) }
   }
-  static func directed(_ edges: EdgeList) -> DirectedGraph<Self> {
+  public static func directed(_ edges: EdgeList) -> DirectedGraph<Self> {
     .init(input: edges) { edges, _ in edges.matrix(directed: true) }
   }
 }

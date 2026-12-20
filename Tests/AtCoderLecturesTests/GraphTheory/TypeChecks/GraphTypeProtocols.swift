@@ -1,5 +1,5 @@
 // 型検査で呼び出し側が必要とする制約を確認する。
-@testable import AtCoderLectures
+import AtCoderLectures
 
 // 一般の有向グラフでは閉路があり得る。縮約後は DAG として扱える。
 private func dependencies<G: DirectedGraphProtocol & NeighborEnumeration<Int>>(_ graph: G) {

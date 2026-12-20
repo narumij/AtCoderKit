@@ -1,6 +1,6 @@
 import XCTest
 
-@testable import AtCoderLectures
+import AtCoderLectures
 
 // 各問の入力例1。入力時に頂点番号を0始まりに変換している。
 final class ABCBreadthFirstTests: XCTestCase {

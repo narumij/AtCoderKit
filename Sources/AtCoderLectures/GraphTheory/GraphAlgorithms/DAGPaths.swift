@@ -1,6 +1,6 @@
 extension DAGProtocol where Self: NeighborEnumeration<Int> {
   /// 辺数が最大のパスを頂点列で一本返す。空なら空配列を返す。
-  func longestPath() -> [Int] {
+  public func longestPath() -> [Int] {
     let order = topologicalOrder()
     var d = [Int](repeating: 0, count: vertexCount)
     var parent = [Int?](repeating: nil, count: vertexCount)
@@ -15,7 +15,7 @@ extension DAGProtocol where Self: NeighborEnumeration<Int> {
   }
 
   /// 始点からの最大辺数を頂点ごとに返す。到達不能なら nil とする。
-  func longestDistances(from start: Int) -> [Int?] {
+  public func longestDistances(from start: Int) -> [Int?] {
     var d = [Int?](repeating: nil, count: vertexCount)
     d[start] = 0
     for v in topologicalOrder() {

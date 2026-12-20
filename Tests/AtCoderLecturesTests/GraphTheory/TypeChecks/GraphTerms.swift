@@ -1,4 +1,4 @@
-@testable import AtCoderLectures
+import AtCoderLectures
 
 // 用語集の定義と呼び出し方を並べ、型検査する。
 private func parallelEdgesAndLoop() {

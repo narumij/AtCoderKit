@@ -1,5 +1,5 @@
 import AtCoderLectures
-@testable import SwiftGrid
+import SwiftGrid
 import TestingUtil
 import XCTest
 

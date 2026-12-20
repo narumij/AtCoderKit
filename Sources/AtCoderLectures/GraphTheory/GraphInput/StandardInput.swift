@@ -7,37 +7,37 @@ private func readEdges(_ n: Int, _ m: Int, _ base: Int) -> EdgeList {
 }
 extension UndirectedGraph where Representation: EdgePairInput {
   /// 各辺を一度ずつ記した無向グラフを読み込む。
-  static func stdin(_ n: Int, _ m: Int, indexBase: Int = 1) -> Self {
+  public static func stdin(_ n: Int, _ m: Int, indexBase: Int = 1) -> Self {
     Representation.undirected(readEdges(n, m, indexBase))
   }
 }
 extension DirectedGraph where Representation: EdgePairInput {
   /// 各行を始点、終点の順に読み込む。
-  static func stdin(_ n: Int, _ m: Int, indexBase: Int = 1) -> Self {
+  public static func stdin(_ n: Int, _ m: Int, indexBase: Int = 1) -> Self {
     Representation.directed(readEdges(n, m, indexBase))
   }
 }
 
-protocol WeightedEdgeInput: WeightedGraphRepresentation
+public protocol WeightedEdgeInput: WeightedGraphRepresentation
 where Weight: Comparable & AdditiveArithmetic & IOReader.Numeric {
   static func undirected(_ edges: WeightedEdgeList<Weight>) -> WeightedGraph<Self>
   static func directed(_ edges: WeightedEdgeList<Weight>) -> WeightedDirectedGraph<Self>
 }
 extension WeightedEdgeList: WeightedEdgeInput
 where Weight: Comparable & AdditiveArithmetic & IOReader.Numeric {
-  static func undirected(_ edges: WeightedEdgeList<Weight>) -> WeightedGraph<Self> {
+  public static func undirected(_ edges: WeightedEdgeList<Weight>) -> WeightedGraph<Self> {
     .init(from: edges)
   }
-  static func directed(_ edges: WeightedEdgeList<Weight>) -> WeightedDirectedGraph<Self> {
+  public static func directed(_ edges: WeightedEdgeList<Weight>) -> WeightedDirectedGraph<Self> {
     .init(from: edges)
   }
 }
 extension WeightedAdjacencyList: WeightedEdgeInput
 where Weight: Comparable & AdditiveArithmetic & IOReader.Numeric {
-  static func undirected(_ edges: WeightedEdgeList<Weight>) -> WeightedGraph<Self> {
+  public static func undirected(_ edges: WeightedEdgeList<Weight>) -> WeightedGraph<Self> {
     .init(input: edges)
   }
-  static func directed(_ edges: WeightedEdgeList<Weight>) -> WeightedDirectedGraph<Self> {
+  public static func directed(_ edges: WeightedEdgeList<Weight>) -> WeightedDirectedGraph<Self> {
     .init(from: edges.adjacency(directed: true))
   }
 }
@@ -49,13 +49,13 @@ private func readWeightedEdges<W: IOReader.Numeric>(_ n: Int, _ m: Int, _ base: 
 }
 extension WeightedGraph where Representation: WeightedEdgeInput {
   /// 各行を両端と重みの順に読み込む。
-  static func stdin(_ n: Int, _ m: Int, indexBase: Int = 1) -> Self {
+  public static func stdin(_ n: Int, _ m: Int, indexBase: Int = 1) -> Self {
     Representation.undirected(readWeightedEdges(n, m, indexBase))
   }
 }
 extension WeightedDirectedGraph where Representation: WeightedEdgeInput {
   /// 各行を始点、終点、重みの順に読み込む。
-  static func stdin(_ n: Int, _ m: Int, indexBase: Int = 1) -> Self {
+  public static func stdin(_ n: Int, _ m: Int, indexBase: Int = 1) -> Self {
     Representation.directed(readWeightedEdges(n, m, indexBase))
   }
 }

@@ -1,4 +1,4 @@
-@testable import AtCoderLectures
+import AtCoderLectures
 
 // 入力の形を保ったまま使う例を型検査する。
 

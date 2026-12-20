@@ -1,7 +1,7 @@
 import AtCoder
 import XCTest
 
-@testable import AtCoderLectures
+import AtCoderLectures
 
 final class TwoSATTests: XCTestCase {
   // 節から解く場合は下の ACL 版を使う。含意グラフが既にあれば、rows の構築を省いて成分番号を求める。

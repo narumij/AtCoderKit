@@ -1,5 +1,5 @@
 extension WeightedEdgeList {
-  func adjacency(directed: Bool) -> WeightedAdjacencyList<Weight> {
+  public func adjacency(directed: Bool) -> WeightedAdjacencyList<Weight> {
     var rows = [[(Int, Weight)]](repeating: [], count: vertexCount)
     for (u, v, w) in edges {
       rows[u].append((v, w))
@@ -10,7 +10,7 @@ extension WeightedEdgeList {
 }
 extension WeightedAdjacencyList {
   // 無向の対称な行では、番号の小さい端点側だけを採番する。ループは二つで一本。
-  var undirectedEdges: [(Int, Int, Weight)] {
+  public var undirectedEdges: [(Int, Int, Weight)] {
     var edges = [(Int, Int, Weight)]()
     for u in rows.indices {
       var loop = false
@@ -25,14 +25,14 @@ extension WeightedAdjacencyList {
     }
     return edges
   }
-  func transpose() -> Self {
+  public func transpose() -> Self {
     var result = [[(Int, Weight)]](repeating: [], count: vertexCount)
     for u in rows.indices { for (v, w) in rows[u] { result[v].append((u, w)) } }
     return Self(result)
   }
 }
 extension WeightedAdjacencyMatrix {
-  func adjacency(directed: Bool) -> WeightedAdjacencyList<Weight> {
+  public func adjacency(directed: Bool) -> WeightedAdjacencyList<Weight> {
     WeightedAdjacencyList(
       weights.indices.map { u in
         var row = neighbors(of: u)

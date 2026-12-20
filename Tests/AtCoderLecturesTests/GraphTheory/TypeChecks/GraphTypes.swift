@@ -1,4 +1,4 @@
-@testable import AtCoderLectures
+import AtCoderLectures
 
 // 型名から操作を探すための呼び出し例を型検査する。
 

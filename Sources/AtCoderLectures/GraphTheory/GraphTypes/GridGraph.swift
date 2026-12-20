@@ -1,11 +1,11 @@
 /// マスを頂点とするグラフ。座標は行、列の順で 0 始まり。
-package struct GridGraph {
-  package let height: Int
-  package let width: Int
+public struct GridGraph {
+  public let height: Int
+  public let width: Int
   private let open: (Int, Int) -> Bool
 
   /// 盤面を保持し、探索時に通行可否を問い合わせる。
-  package init(_ grid: some GridRepresentation) {
+  public init(_ grid: some GridRepresentation) {
     height = grid.height
     width = grid.width
     open = { grid[$0, $1] }
@@ -26,10 +26,10 @@ package struct GridGraph {
   }
 
   /// 長方形の盤面で指定した文字以外を通行可能にする。
-  package init(_ cells: [[Character]], wall: Character) { self.init(cells) { $0 != wall } }
+  public init(_ cells: [[Character]], wall: Character) { self.init(cells) { $0 != wall } }
 
   /// マスの文字から通行可能かを決める。
-  package init(_ cells: [[Character]], isPassable: (Character) -> Bool) {
+  public init(_ cells: [[Character]], isPassable: (Character) -> Bool) {
     let width = cells.first?.count ?? 0
     precondition(cells.allSatisfy { $0.count == width })
     height = cells.count
@@ -39,31 +39,31 @@ package struct GridGraph {
   }
 
   /// 上下左右のうち盤面内で通れるマスを返す。
-  package func fourNeighbors(of cell: SIMD2<Int>) -> [SIMD2<Int>] { neighbors(cell, diagonal: false) }
+  public func fourNeighbors(of cell: SIMD2<Int>) -> [SIMD2<Int>] { neighbors(cell, diagonal: false) }
 
   /// 上下左右と斜めのうち盤面内で通れるマスを返す。
-  package func eightNeighbors(of cell: SIMD2<Int>) -> [SIMD2<Int>] { neighbors(cell, diagonal: true) }
+  public func eightNeighbors(of cell: SIMD2<Int>) -> [SIMD2<Int>] { neighbors(cell, diagonal: true) }
 
   /// 上下左右での最小移動回数を返す。到達不能なら nil を返す。
-  package func distance(from start: SIMD2<Int>, to goal: SIMD2<Int>) -> Int? {
+  public func distance(from start: SIMD2<Int>, to goal: SIMD2<Int>) -> Int? {
     guard valid(start), valid(goal) else { return nil }
     return NeighborFunction(fourNeighbors(of:)).distance(from: start, to: goal)
   }
 
   /// 上下左右での最短経路を両端込みで返す。到達不能なら nil を返す。
-  package func shortestPath(from start: SIMD2<Int>, to goal: SIMD2<Int>) -> [SIMD2<Int>]? {
+  public func shortestPath(from start: SIMD2<Int>, to goal: SIMD2<Int>) -> [SIMD2<Int>]? {
     guard valid(start), valid(goal) else { return nil }
     return NeighborFunction(fourNeighbors(of:)).shortestPath(from: start, to: goal)
   }
 
   /// 始点から上下左右にたどれるマスを返す。始点が盤面外か通行不能なら空にする。
-  package func connectedComponent(containing start: SIMD2<Int>) -> [SIMD2<Int>] {
+  public func connectedComponent(containing start: SIMD2<Int>) -> [SIMD2<Int>] {
     guard valid(start) else { return [] }
     return components(CollectionOfOne(start), fourNeighbors(of:))[0]
   }
 
   /// 上下左右でつながった通行可能なマスをまとめる。
-  package func connectedComponents() -> [[SIMD2<Int>]] {
+  public func connectedComponents() -> [[SIMD2<Int>]] {
     let cells = gridPositions(height: height, width: width)
     return components(cells.lazy.filter(valid), fourNeighbors(of:))
   }

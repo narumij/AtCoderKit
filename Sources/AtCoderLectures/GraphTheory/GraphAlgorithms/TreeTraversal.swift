@@ -1,9 +1,9 @@
 extension RootedTreeProtocol where Self: ChildEnumeration {
   /// 子がいないかを返す。
-  func isLeaf(_ vertex: Int) -> Bool { !children(of: vertex).contains { _ in true } }
+  public func isLeaf(_ vertex: Int) -> Bool { !children(of: vertex).contains { _ in true } }
 
   /// 指定した頂点からその下の最も遠い葉までの辺数を返す。
-  func height(of vertex: Int) -> Int {
+  public func height(of vertex: Int) -> Int {
     var stack = [(vertex, 0)]
     var h = 0
     while let (v, d) = stack.popLast() {
@@ -14,7 +14,7 @@ extension RootedTreeProtocol where Self: ChildEnumeration {
   }
 
   /// 指定した頂点自身を含む部分木の頂点数を返す。
-  func subtreeSize(of vertex: Int) -> Int {
+  public func subtreeSize(of vertex: Int) -> Int {
     var stack = [vertex]
     var n = 0
     while let v = stack.popLast() {
@@ -25,7 +25,7 @@ extension RootedTreeProtocol where Self: ChildEnumeration {
   }
 
   /// 深さ優先で各頂点に入った順に返す。
-  func preorder() -> [Int] {
+  public func preorder() -> [Int] {
     var stack = [root]
     var result = [Int]()
     while let v = stack.popLast() {
@@ -36,7 +36,7 @@ extension RootedTreeProtocol where Self: ChildEnumeration {
   }
 
   /// 深さ優先で各頂点から帰る順に返す。
-  func postorder() -> [Int] {
+  public func postorder() -> [Int] {
     var stack = [root]
     var result = [Int]()
     while let v = stack.popLast() {
@@ -47,13 +47,13 @@ extension RootedTreeProtocol where Self: ChildEnumeration {
   }
 
   /// 行きがけ順の配列で、自身を含む部分木に対応する添字範囲を返す。
-  func subtreeRange(of vertex: Int) -> Range<Int> {
+  public func subtreeRange(of vertex: Int) -> Range<Int> {
     let first = preorder().firstIndex(of: vertex)!
     return first..<(first + subtreeSize(of: vertex))
   }
 
   /// 深さの浅い順に、各段を左から右へたどる。
-  func levelOrder() -> [Int] {
+  public func levelOrder() -> [Int] {
     var q = [root]
     var i = 0
     while i < q.count {

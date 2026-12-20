@@ -2,9 +2,9 @@ import AcFoundation
 import AtCoderLectures
 
 public struct Grid {
-  var cells: [[Character]]
+  public internal(set) var cells: [[Character]]
 
-  package init(cells: [[Character]]) {
+  public init(cells: [[Character]]) {
     let width = cells.first?.count ?? 0
     precondition(cells.allSatisfy { $0.count == width })
     self.cells = cells
@@ -12,25 +12,25 @@ public struct Grid {
 }
 
 extension Grid {
-  package static func stdin(rows: Int, columns: Int) -> Self {
+  public static func stdin(rows: Int, columns: Int) -> Self {
     // 次の盤面に改行を残さないよう、列数を指定した場合も行末まで読む。
     let grid = Self.stdin(rows: rows)
     precondition(rows == 0 || grid.width == columns)
     return grid
   }
 
-  package static func stdin(rows: Int) -> Self {
+  public static func stdin(rows: Int) -> Self {
     Self(cells: [[Character]].stdin(rows: rows))
   }
 }
 
 extension Grid {
-  package func layer(_ c: Character) -> GridLayer {
+  public func layer(_ c: Character) -> GridLayer {
     GridLayer(character: c, grid: self)
   }
 }
 
-package extension Grid {
+public extension Grid {
   subscript(_ row: Int, _ column: Int) -> Character {
     get { cells[row][column] }
     set { cells[row][column] = newValue }
@@ -42,7 +42,7 @@ package extension Grid {
   }
 }
 
-extension SIMD2 where Scalar: FixedWidthInteger {
+public extension SIMD2 where Scalar: FixedWidthInteger {
   var row: Scalar { x }
   var column: Scalar { y }
 
@@ -51,7 +51,7 @@ extension SIMD2 where Scalar: FixedWidthInteger {
   }
 }
 
-package extension Grid {
+public extension Grid {
   var height: Int { cells.count }
   var width: Int { cells.first?.count ?? 0 }
 

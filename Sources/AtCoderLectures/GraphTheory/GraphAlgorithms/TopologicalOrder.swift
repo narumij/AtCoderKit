@@ -26,5 +26,5 @@ func orderedVertices<G: OutgoingAdjacency & NeighborEnumeration<Int>>(_ graph: G
 }
 extension DAGProtocol where Self: NeighborEnumeration<Int> {
   /// 辞書順で最初のトポロジカル順序を返す。
-  func lexicographicallyFirstTopologicalOrder() -> [Int] { orderedVertices(self, lex: true)! }
+  public func lexicographicallyFirstTopologicalOrder() -> [Int] { orderedVertices(self, lex: true)! }
 }

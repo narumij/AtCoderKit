@@ -1,5 +1,5 @@
 import XCTest
-@testable import AtCoderLectures
+import AtCoderLectures
 
 // 試作。辺の型と行き先の取り出し方は入力側で決める。
 private protocol TreeEdges: TreeProtocol {

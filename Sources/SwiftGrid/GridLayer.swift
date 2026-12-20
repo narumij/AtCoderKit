@@ -17,13 +17,13 @@ public struct GridLayer {
     Self(character: character, grid: grid, region: positions)
   }
 
-  package subscript(_ position: SIMD2<Int>) -> Bool {
+  public subscript(_ position: SIMD2<Int>) -> Bool {
     let selected = region?.contains(position) ?? (grid[position] == character)
     return isInverted ? !selected : selected
   }
 
   /// 盤面内の選択を反転する。時間計算量は O(1)。
-  package func inverted() -> Self {
+  public func inverted() -> Self {
     var result = self
     result.isInverted.toggle()
     return result
@@ -40,19 +40,19 @@ extension GridLayer {
     return isInverted ? height * width - region.count : region.count
   }
 
-  package var count: Int {
+  public var count: Int {
     storedCount ?? positions.reduce(0) { n, _ in n + 1 }
   }
 
-  package var isEmpty: Bool {
+  public var isEmpty: Bool {
     if let storedCount { return storedCount == 0 }
     var iterator = positions.makeIterator()
     return iterator.next() == nil
   }
 
-  package func coordinates() -> [SIMD2<Int>] { Array(positions) }
+  public func coordinates() -> [SIMD2<Int>] { Array(positions) }
 
-  package func boundingBox() -> (rows: Range<Int>, columns: Range<Int>)? {
+  public func boundingBox() -> (rows: Range<Int>, columns: Range<Int>)? {
     // 連結成分ごとに盤面全体を走査しない。反転時は領域の外側を調べる。
     if let region, !isInverted { return bounds(of: region) }
     return bounds(of: positions)
@@ -74,7 +74,7 @@ extension GridLayer {
   }
 
   /// 向きは固定し、余白を除いた図形を行優先で配置する。空の図形には配置がない。
-  package func placements(height: Int, width: Int) -> [Set<SIMD2<Int>>] {
+  public func placements(height: Int, width: Int) -> [Set<SIMD2<Int>>] {
     guard let box = boundingBox(), box.rows.count <= height, box.columns.count <= width else {
       return []
     }
@@ -85,20 +85,20 @@ extension GridLayer {
     return origins.map { offset in Set(shape.lazy.map { $0 &+ offset }) }
   }
 
-  package func fourNeighbors(of position: SIMD2<Int>) -> [SIMD2<Int>] {
+  public func fourNeighbors(of position: SIMD2<Int>) -> [SIMD2<Int>] {
     GridGraph(self).fourNeighbors(of: position)
   }
 
-  package func eightNeighbors(of position: SIMD2<Int>) -> [SIMD2<Int>] {
+  public func eightNeighbors(of position: SIMD2<Int>) -> [SIMD2<Int>] {
     GridGraph(self).eightNeighbors(of: position)
   }
 
-  package func diagonalNeighbors(of position: SIMD2<Int>) -> [SIMD2<Int>] {
+  public func diagonalNeighbors(of position: SIMD2<Int>) -> [SIMD2<Int>] {
     eightNeighbors(of: position).filter { $0.row != position.row && $0.column != position.column }
   }
 
   /// 選択領域を上下左右に一マス広げる。盤面外には広げない。
-  package func dilated() -> Self {
+  public func dilated() -> Self {
     let outside = GridGraph(inverted())
     var result = Set<SIMD2<Int>>()
     for p in positions {
@@ -109,17 +109,17 @@ extension GridLayer {
   }
 
   /// 盤面外は未選択として、上下左右すべてが選択されたマスだけを残す。
-  package func eroded() -> Self {
+  public func eroded() -> Self {
     let graph = GridGraph(self)
     return selecting(Set(positions.filter { graph.fourNeighbors(of: $0).count == 4 }))
   }
 
   /// 始点を含む四近傍の連結成分を返す。盤面外や未選択の始点なら空にする。
-  package func floodFill(from position: SIMD2<Int>) -> Self {
+  public func floodFill(from position: SIMD2<Int>) -> Self {
     selecting(Set(GridGraph(self).connectedComponent(containing: position)))
   }
 
-  package func connectedComponents() -> [Self] {
+  public func connectedComponents() -> [Self] {
     GridGraph(self).connectedComponents().map { selecting(Set($0)) }
   }
 }

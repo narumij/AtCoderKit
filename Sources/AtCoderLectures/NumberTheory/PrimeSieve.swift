@@ -10,10 +10,10 @@
 //
 // spf の 0 と 1 は 0 とする（素因数を持たない）。
 
-enum PrimeSieve {
+public enum PrimeSieve {
 
   /// §3 Eratosthenes の篩。isPrime[i] は i が素数か（0 <= i <= n）。
-  static func isPrimeTable(upTo n: Int) -> [Bool] {
+  public static func isPrimeTable(upTo n: Int) -> [Bool] {
     precondition(n >= 0)
     var isPrime = [Bool](repeating: true, count: n + 1)
     isPrime[0] = false
@@ -32,13 +32,13 @@ enum PrimeSieve {
   }
 
   /// §3 問題 1。n 以下の素数を昇順に。
-  static func primes(upTo n: Int) -> [Int] {
+  public static func primes(upTo n: Int) -> [Int] {
     let isPrime = isPrimeTable(upTo: n)
     return isPrime.indices.filter { isPrime[$0] }
   }
 
   /// §3.5 最小素因数配列。spf[i] は i の最小の素因数（0 <= i <= n）。spf[0] = spf[1] = 0。
-  static func smallestPrimeFactors(upTo n: Int) -> [Int] {
+  public static func smallestPrimeFactors(upTo n: Int) -> [Int] {
     var spf = [Int](repeating: 0, count: n + 1)
     // 素数を大きい順に、その倍数を上書きする
     for p in primes(upTo: n).reversed() {
@@ -50,7 +50,7 @@ enum PrimeSieve {
   }
 
   /// §4 線形篩。最小素因数配列と素数の列を O(N) で求める。
-  static func linearSieve(upTo n: Int) -> (spf: [Int], primes: [Int]) {
+  public static func linearSieve(upTo n: Int) -> (spf: [Int], primes: [Int]) {
     var spf = [Int](repeating: 0, count: n + 1)
     var primes: [Int] = []
     if n < 2 { return (spf, primes) }
@@ -70,7 +70,7 @@ enum PrimeSieve {
   }
 
   /// §5.1 素因数分解。x の素因数と指数を素因数の昇順に。1 <= x < spf.count。
-  static func factorize(_ x: Int, spf: [Int]) -> [(prime: Int, exponent: Int)] {
+  public static func factorize(_ x: Int, spf: [Int]) -> [(prime: Int, exponent: Int)] {
     precondition(1 <= x && x < spf.count)
     var x = x
     var result: [(prime: Int, exponent: Int)] = []
@@ -89,7 +89,7 @@ enum PrimeSieve {
   /// §5.2 乗法的関数 f の値を 1 ... N について求める。結果の添字 0 は 0。
   ///
   /// `primePower(p, e)` は f(p^e)。f(1) = 1 とする。
-  static func multiplicative(
+  public static func multiplicative(
     upTo n: Int, spf: [Int], _ primePower: (_ p: Int, _ e: Int) -> Int
   ) -> [Int] {
     var f = [Int](repeating: 0, count: n + 1)
@@ -109,7 +109,7 @@ enum PrimeSieve {
   }
 
   /// §6 区間篩。[l, r] の素数を昇順に。1 <= l <= r。
-  static func primes(in range: ClosedRange<Int>) -> [Int] {
+  public static func primes(in range: ClosedRange<Int>) -> [Int] {
     let (l, r) = (range.lowerBound, range.upperBound)
     precondition(l >= 1)
     // isPrime[i] は l + i が素数か

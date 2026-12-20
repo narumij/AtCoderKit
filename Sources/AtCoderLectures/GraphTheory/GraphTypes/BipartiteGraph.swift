@@ -1,7 +1,7 @@
 import AtCoder
 
 /// 二部グラフ。左右の頂点番号はそれぞれ 0 から始める。
-struct BipartiteGraph {
+public struct BipartiteGraph {
   private let lhs, rhs: [Int]
   private let fromLeft, fromRight: [[Int]]
   private init(lhs: [Int], rhs: [Int], edges: [(Int, Int)]) {
@@ -37,12 +37,12 @@ struct BipartiteGraph {
   }
 
   /// 左右の頂点数と、左から右への組で作る。
-  init(left: Int, right: Int, edges: [(Int, Int)]) {
+  public init(left: Int, right: Int, edges: [(Int, Int)]) {
     self.init(lhs: Array(0..<left), rhs: Array(0..<right), edges: edges)
   }
 
   /// 各成分を二色に塗り分ける。奇サイクルがあれば nil を返す。
-  init?<R>(_ graph: UndirectedGraph<R>) {
+  public init?<R>(_ graph: UndirectedGraph<R>) {
     guard let (l, r) = graph.bipartition() else { return nil }
     let ids = Dictionary(uniqueKeysWithValues: r.enumerated().map { ($1, $0) })
     self.init(
@@ -51,27 +51,27 @@ struct BipartiteGraph {
   }
 
   /// 左の番号に対応する元の頂点番号を返す。直接構築した場合は左の番号を使う。
-  var leftVertices: [Int] { lhs }
+  public var leftVertices: [Int] { lhs }
 
   /// 右の番号に対応する元の頂点番号を返す。直接構築した場合は右の番号を使う。
-  var rightVertices: [Int] { rhs }
+  public var rightVertices: [Int] { rhs }
 
   /// 左の頂点に隣接する右の頂点を返す。
-  func neighbors(ofLeft vertex: Int) -> [Int] { fromLeft[vertex] }
+  public func neighbors(ofLeft vertex: Int) -> [Int] { fromLeft[vertex] }
 
   /// 右の頂点に隣接する左の頂点を返す。
-  func neighbors(ofRight vertex: Int) -> [Int] { fromRight[vertex] }
+  public func neighbors(ofRight vertex: Int) -> [Int] { fromRight[vertex] }
 
   // MARK: - マッチングと被覆
 
   /// 端点を共有しない組を最大個数選ぶ。
-  func maximumMatching() -> [(left: Int, right: Int)] { solve().matching }
+  public func maximumMatching() -> [(left: Int, right: Int)] { solve().matching }
 
   /// すべての辺を覆う最小個数の頂点を左右に分けて返す。
-  func minimumVertexCover() -> (left: [Int], right: [Int]) { solve().cover }
+  public func minimumVertexCover() -> (left: [Int], right: [Int]) { solve().cover }
 
   /// 互いに隣接しない最大個数の頂点を左右に分けて返す。
-  func maximumIndependentSet() -> (left: [Int], right: [Int]) {
+  public func maximumIndependentSet() -> (left: [Int], right: [Int]) {
     let (l, r) = minimumVertexCover()
     let a = Set(l)
     let b = Set(r)
@@ -83,11 +83,11 @@ struct BipartiteGraph {
 
 extension BipartiteGraph {
   /// 無向辺として読み、二色に塗り分けられなければ nil を返す。
-  init?(from edges: EdgeList) { self.init(UndirectedGraph(from: edges)) }
+  public init?(from edges: EdgeList) { self.init(UndirectedGraph(from: edges)) }
 
   /// 無向辺として読み、二色に塗り分けられなければ nil を返す。
-  init?(from list: AdjacencyList) { self.init(UndirectedGraph(from: list)) }
+  public init?(from list: AdjacencyList) { self.init(UndirectedGraph(from: list)) }
 
   /// 無向辺として読み、二色に塗り分けられなければ nil を返す。
-  init?(from matrix: AdjacencyMatrix) { self.init(UndirectedGraph(from: matrix)) }
+  public init?(from matrix: AdjacencyMatrix) { self.init(UndirectedGraph(from: matrix)) }
 }

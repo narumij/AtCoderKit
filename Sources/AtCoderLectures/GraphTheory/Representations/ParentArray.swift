@@ -1,10 +1,10 @@
 /// 親配列。添字を頂点番号とする。
-struct ParentArray {
-  let parents: [Int?]
-  let root: Int
+public struct ParentArray {
+  public let parents: [Int?]
+  public let root: Int
 
   /// 根の位置を nil とし、他の位置には親の頂点番号を置く。
-  init(_ parents: [Int?]) {
+  public init(_ parents: [Int?]) {
     guard let root = parents.firstIndex(of: nil) else { preconditionFailure("Missing root") }
     self.parents = parents
     self.root = root
@@ -23,9 +23,9 @@ struct ParentArray {
 }
 
 extension ParentArray: ParentLookup {
-  var vertexCount: Int { parents.count }
+  public var vertexCount: Int { parents.count }
 
-  func parent(of vertex: Int) -> Int? { parents[vertex] }
+  public func parent(of vertex: Int) -> Int? { parents[vertex] }
 }
 
 extension ParentArray: RootedTreeProtocol {}
