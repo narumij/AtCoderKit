@@ -50,4 +50,73 @@ final class TrieTests: XCTestCase {
     }
     XCTAssertEqual(order.flatMap { ids[$0] ?? [] }, [2, 4, 5, 3, 6, 1])
   }
+
+  // ABC377 G — 深さ d の接頭辞を残し、末尾だけを削除・追加する。
+  func test_editToMatch() {
+    let words = ["abc", "ab", "abd", "x", "abc", "abcd", "ab"]
+    var trie = Trie<Character>()
+    var shortest = [0: 0]
+    for (i, word) in words.enumerated() {
+      let n = word.count
+      var best = n
+      for (depth, v) in trie.insertPath(word).enumerated() {
+        if let m = shortest[v] {
+          best = min(best, n + m - 2 * depth)
+        }
+        shortest[v] = min(shortest[v] ?? n, n)
+      }
+
+      let expected = words.prefix(i).reduce(n) { cost, previous in
+        let common = zip(previous, word).prefix { $0 == $1 }.count
+        return min(cost, n + previous.count - 2 * common)
+      }
+      XCTAssertEqual(best, expected)
+    }
+    XCTAssertEqual(trie.path("abc"), trie.path("abcd").map { Array($0.dropLast()) })
+    let size = trie.children.count
+    XCTAssertNil(trie.path("abz"))
+    XCTAssertEqual(trie.children.count, size)
+    XCTAssertEqual(trie.path(""), [0])
+  }
+
+  // ABC403 E — 有効な語の通過数を持ち、禁止した部分木の件数だけ祖先から引く。
+  func test_forbiddenPrefixes() {
+    enum Query {
+      case forbid(String)
+      case add(String)
+    }
+    let queries: [Query] = [
+      .add("abc"), .add("abc"), .add("ab"), .add("a"), .forbid("abc"),
+      .forbid("abc"), .forbid("ab"), .add("abd"), .add("ac"), .forbid("a"),
+      .forbid("ac"), .add("a"), .forbid("x"), .add("xy"), .add("y"),
+    ]
+    var trie = Trie<Character>()
+    var blocked = Set<Int>()
+    var counts: [Int: Int] = [:]
+    var forbidden: [String] = []
+    var words: [String] = []
+    for query in queries {
+      switch query {
+      case .add(let word):
+        words.append(word)
+        let path = trie.insertPath(word)
+        if !path.contains(where: blocked.contains) {
+          for v in path { counts[v, default: 0] += 1 }
+        }
+      case .forbid(let prefix):
+        forbidden.append(prefix)
+        let path = trie.insertPath(prefix)
+        if !path.contains(where: blocked.contains) {
+          let v = path.last!
+          blocked.insert(v)
+          let removed = counts[v, default: 0]
+          for u in path { counts[u, default: 0] -= removed }
+        }
+      }
+      let expected = words.filter { word in
+        !forbidden.contains(where: word.hasPrefix)
+      }.count
+      XCTAssertEqual(counts[0, default: 0], expected)
+    }
+  }
 }
