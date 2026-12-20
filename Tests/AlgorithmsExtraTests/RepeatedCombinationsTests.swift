@@ -1,0 +1,33 @@
+import AtCoderKit
+import XCTest
+
+final class RepeatedCombinationsTests: XCTestCase {
+  func testInputOrderAndDistinctPositions() {
+    let rows = [9, 7, 7].repeatedCombinations(ofCount: 2)
+    let expected = [[9, 9], [9, 7], [9, 7], [7, 7], [7, 7], [7, 7]]
+    XCTAssertEqual(Array(rows), expected)
+    XCTAssertEqual(Array(rows), expected)
+  }
+
+  func testEmptySelections() {
+    XCTAssertEqual(Array([Int]().repeatedCombinations(ofCount: 0)), [[]])
+    XCTAssertEqual(Array([1].repeatedCombinations(ofCount: 0)), [[]])
+    XCTAssertEqual(Array([Int]().repeatedCombinations(ofCount: 1)), [])
+  }
+
+  func testNondecreasingIndices() {
+    for n in 0...4 {
+      for k in 0...5 {
+        let expected = (0..<n).repeatedPermutations(ofCount: k).filter {
+          $0 == $0.sorted()
+        }
+        XCTAssertEqual(Array((0..<n).repeatedCombinations(ofCount: k)), expected)
+      }
+    }
+  }
+
+  func testPrefix() {
+    let rows = "abc".repeatedCombinations(ofCount: 100)
+    XCTAssertEqual(rows.prefix(3).map { $0.last! }, ["a", "b", "c"])
+  }
+}
