@@ -22,7 +22,21 @@ extension Collection where Index: Hashable {
     accepting accepts: (State) -> Bool = { _ in true }
   ) throws -> (score: Score, choices: [Int])? where Next.Element == (State, Score) {
     guard rank >= 0 else { return nil }
-    let limit = UInt(rank) + 1
+    guard let best = try rankedOptimalChoices(initial, step, by: better, accepting: accepts),
+      let choices = best.paths.unrank(rank)
+    else { return nil }
+    return (best.score, choices)
+  }
+
+  /// 最適値と、同点の候補番号列だけを元の順序でたどれる経路表を返す。該当なしなら nil。
+  /// optimalChoices と同じ前提の下で全到達状態を調べ、得点の再計算なしで複数回検索できる。
+  public func rankedOptimalChoices<State: Hashable, Score: AdditiveArithmetic, Next: Sequence>(
+    _ initial: State,
+    _ step: @escaping (State, Element) -> Next,
+    by better: (Score, Score) -> Bool,
+    accepting accepts: (State) -> Bool = { _ in true }
+  ) throws -> (score: Score, paths: CappedPaths<Int, Int>)? where Next.Element == (State, Score) {
+    let limit = UInt(Int.max) + 1
     typealias Position = SuffixPosition<Index, State>
     let start = Position(index: startIndex, state: initial)
     var edges: [[CappedPaths<Int, Int>.Branch]] = []
@@ -61,11 +75,10 @@ extension Collection where Index: Hashable {
       edges.append(winners)
       return Optimum(id: edges.count - 1, score: best, count: count)
     }
-    guard let root, root.count == limit else { return nil }
+    guard let root else { return nil }
     let paths = CappedPaths<Int, Int>(
       root: root.id, endings: { edges[$0].isEmpty ? 1 : 0 },
       branches: { id, _ in edges[id] })
-    guard let choices = paths.unrank(rank) else { return nil }
-    return (root.score, choices)
+    return (root.score, paths)
   }
 }

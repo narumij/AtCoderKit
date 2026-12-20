@@ -9,11 +9,17 @@ final class FlatReduceChoicesTests: XCTestCase {
     let sums = Array(weights.flatReduce(0, step))
     for target in 0...6 {
       let matches = sums.indices.filter { sums[$0] == target }
+      let paths = try weights.rankedChoices(0, step) { $0 == target }
+      XCTAssertEqual(paths == nil, matches.isEmpty)
       for rank in -1...matches.count {
         let path = try weights.flatReduceChoices(0, step, at: rank) { $0 == target }
         let expected = matches.indices.contains(rank) ? matches[rank] : nil
         XCTAssertEqual(path?.reduce(0) { 2 * $0 + $1 }, expected)
-        if let path { XCTAssertEqual(path.count, weights.count) }
+        XCTAssertEqual(paths?.unrank(rank), path)
+        if let path {
+          XCTAssertEqual(path.count, weights.count)
+          XCTAssertEqual(paths?.firstRank(of: path), rank)
+        }
       }
     }
   }
@@ -29,5 +35,22 @@ final class FlatReduceChoicesTests: XCTestCase {
     let path = try (0..<100).flatReduceChoices(0, { s, _ in [s, s] }, at: Int.max) { _ in true }
     let ones = Int.bitWidth - 1
     XCTAssertEqual(path, Array(repeating: 0, count: 100 - ones) + Array(repeating: 1, count: ones))
+  }
+
+  func testReuseWithDeadEndsAndParallelEdges() throws {
+    var visits = 0
+    let paths = try XCTUnwrap([0, 1].rankedChoices(0, { state, _ in
+      visits += 1
+      return state == 0 ? [1, 0, 0] : []
+    }) { $0 == 0 })
+    XCTAssertEqual(visits, 3)
+    XCTAssertNil(paths.firstRank(of: [0]))
+    XCTAssertNil(paths.firstRank(of: [1, 0]))
+    for (i, path) in [[1, 1], [1, 2], [2, 1], [2, 2]].enumerated() {
+      XCTAssertEqual(paths.unrank(i), path)
+      XCTAssertEqual(paths.firstRank(of: path), i)
+    }
+    XCTAssertNil(paths.unrank(4))
+    XCTAssertEqual(visits, 3)
   }
 }

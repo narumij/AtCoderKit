@@ -2,17 +2,35 @@ import AlgorithmsAdvance
 import XCTest
 
 final class OptimalChoicesTests: XCTestCase {
+  func testReusePreservesOriginalIndicesOfTies() throws {
+    var visits = 0
+    let best = try XCTUnwrap((0..<100).rankedOptimalChoices(0, { state, _ in
+      visits += 1
+      return [(state, 1), (state, 0), (state, 1)]
+    }, by: >))
+    XCTAssertEqual(best.score, 100)
+    XCTAssertEqual(visits, 100)
+    for rank in [0, 1, 123, Int.max] {
+      let path = try XCTUnwrap(best.paths.unrank(rank))
+      XCTAssertEqual(path.count, 100)
+      XCTAssertFalse(path.contains(1))
+      XCTAssertEqual(best.paths.firstRank(of: path), rank)
+    }
+    XCTAssertNil(best.paths.firstRank(of: Array(repeating: 1, count: 100)))
+    XCTAssertEqual(visits, 100)
+  }
+
   func testABC322ECappedSkills() throws {
     let plans = [(3, [2, 0]), (2, [0, 2]), (5, [2, 2]), (4, [1, 1])]
     for target in 1...6 {
       let goal = [target, target]
-      let result = try plans.optimalChoices(
+      let result = try plans.rankedOptimalChoices(
         [0, 0], { skills, plan in
           let next = zip(skills, plan.1).map { min(target, $0 + $1) }
           return [(skills, 0), (next, plan.0)]
         }, by: <, accepting: { $0 == goal })
       var best: Int?
-      var choices: [Int]?
+      var choices: [[Int]] = []
       for mask in 0..<(1 << plans.count) {
         let bits = plans.indices.map { (mask >> (plans.count - 1 - $0)) & 1 }
         let selected = plans.indices.filter { bits[$0] == 1 }
@@ -22,11 +40,16 @@ final class OptimalChoicesTests: XCTestCase {
         let cost = selected.reduce(0) { $0 + plans[$1].0 }
         if cost < (best ?? Int.max) {
           best = cost
-          choices = bits
+          choices.removeAll()
         }
+        if cost == best { choices.append(bits) }
       }
       XCTAssertEqual(result?.score, best)
-      XCTAssertEqual(result?.choices, choices)
+      for (rank, row) in choices.enumerated() {
+        XCTAssertEqual(result?.paths.unrank(rank), row)
+        XCTAssertEqual(result?.paths.firstRank(of: row), rank)
+      }
+      XCTAssertNil(result?.paths.unrank(choices.count))
     }
   }
 

@@ -21,10 +21,12 @@ final class SelectionCompressionTests: XCTestCase {
       let groups = Dictionary(grouping: rows) { ($0.max() ?? -1) + 1 }
       XCTAssertEqual(counts, groups.mapValues { $0.count })
       for (k, subset) in groups {
+        let paths = try XCTUnwrap(steps.rankedChoices(0, next) { $0 == k })
         for (rank, labels) in subset.enumerated() {
-          XCTAssertEqual(try steps.flatReduceChoices(0, next, at: rank) { $0 == k }, labels)
+          XCTAssertEqual(paths.unrank(rank), labels)
+          XCTAssertEqual(paths.firstRank(of: labels), rank)
         }
-        XCTAssertNil(try steps.flatReduceChoices(0, next, at: subset.count) { $0 == k })
+        XCTAssertNil(paths.unrank(subset.count))
       }
     }
   }
@@ -42,8 +44,10 @@ final class SelectionCompressionTests: XCTestCase {
     let counts = Array((0..<n).frontierReductions(0, unit: UInt128(1), next)).last!
     XCTAssertEqual(counts.values.reduce(0, +), ways[n][0])
     XCTAssertEqual(ways[n][0], 49_631_246_523_618_756_274)
+    let paths = try XCTUnwrap((0..<n).rankedChoices(0, next) { _ in true })
     for rank in [0, 1, 42, Int.max] {
-      let labels = try XCTUnwrap((0..<n).flatReduceChoices(0, next, at: rank) { _ in true })
+      let labels = try XCTUnwrap(paths.unrank(rank))
+      XCTAssertEqual(paths.firstRank(of: labels), rank)
       XCTAssertEqual(labels.count, n)
       var k = 0
       var before: UInt128 = 0

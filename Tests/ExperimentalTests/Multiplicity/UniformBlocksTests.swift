@@ -83,7 +83,7 @@ final class UniformBlocksTests: XCTestCase {
 }
 
 extension UniformBlocksTests {
-  func testUnrankAgainstEveryEdgePath() {
+  func testUnrankAgainstEveryEdgePath() throws {
     let rows = [[], [1], [0, 0], [1, 0]]
     let matrices = Array(rows.repeatedPermutations(ofCount: 2))
     for layers in matrices.repeatedPermutations(ofCount: 3) {
@@ -94,8 +94,11 @@ extension UniformBlocksTests {
           let edges = layer[path.last?.node ?? start]
           return edges.indices.map { ($0, edges[$0]) }
         }
+        let table = try XCTUnwrap(layers.rankedChoices(start, { v, layer in layer[v] }) { _ in true })
         var count = 0
         for path in paths {
+          XCTAssertEqual(table.unrank(count), path.map { $0.edge })
+          XCTAssertEqual(table.firstRank(of: path.map { $0.edge }), count)
           XCTAssertEqual(unrankUniformPath(layers, from: start, at: count), path.map { $0.edge })
           count += 1
         }

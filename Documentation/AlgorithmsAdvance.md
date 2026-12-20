@@ -45,6 +45,29 @@ let second = try weights.flatReduceChoices(0, step, at: 1) { $0 == 10 }
 
 復元と区間集計は、同じ入力位置・同じ状態から先の結果を一度だけ計算する。この部分を内部の [foldSuffixes](../Sources/AlgorithmsAdvance/FoldSuffixes.swift) で共有する。同じ状態へ進む候補が二つあれば、結果は二度使う。過去の選択によって次の候補が変わるなら、その違いを状態に含める必要がある。
 
+### 一度調べた選択肢を、順位と復元の両方に使う
+
+上の `weights` と `step` で、合計 10 の選び方を何度も調べる場合は `rankedChoices` で経路表を作っておく。
+
+```swift
+if let paths = try weights.rankedChoices(0, step, accepting: { $0 == 10 }) {
+  print(paths.unrank(0)!)                     // [1, 0, 1, 1]
+  print(paths.unrank(1)!)                     // [1, 1, 0, 0]
+  print(paths.firstRank(of: [1, 1, 0, 0])!)   // 1
+}
+```
+
+候補番号は各段の元の並びを指す。たとえば 3 通りのうち真ん中の候補が落ちても、残る番号は 0 と 2 のまま。終状態が同じでも、そこに至る選び方は区別できる。
+
+| 問い | 一つの順位を復元する | 経路表を保存して往復する |
+| --- | --- | --- |
+| 条件を満たす選び方 | `flatReduceChoices` | `rankedChoices` |
+| 条件を満たし得点も最適な選び方 | `optimalChoices` | `rankedOptimalChoices` の `paths` |
+
+経路表を作るときにだけ遷移と得点を計算する。到達状態数 V、調べた候補数 E とし、ハッシュや演算が平均定数時間なら構築は平均 O(V + E) 時間。検索は経路上で調べた枝数と経路長に比例する。解がなければ表は nil。各枝の件数は Int.max + 1 で打ち切れるので、総数が Int を超えても Int に収まる順位を検索できる。
+
+[ABC322 E の検算](../Tests/AlgorithmsAdvanceTests/OptimalChoicesTests.swift)では、目標を達成する最小費用のプランを同点も含めて全探索と照合した。[集合分割の検算](../Tests/ExperimentalTests/SelectionCompressionTests.swift)では、新しい組を作るか既存の組に入るかの履歴を、使用済みの組数だけで管理している。
+
 ## 次の候補を決める情報と、最後に返す情報
 
 [集合分割](../Sources/AlgorithmsAdvance/PartitionLabels.swift)で、すでに 0、1、0 と組番号を付けたとする。次の要素を入れる先は既存の 0、1 と、新しく作る 2 の三つ。履歴が 0、0、1 の場合も候補は同じになる。

@@ -11,7 +11,18 @@ extension Collection where Index: Hashable {
     accepting accepts: (State) -> Bool
   ) throws -> [Int]? where Next.Element == State {
     guard rank >= 0 else { return nil }
-    let limit = UInt(rank) + 1
+    return try rankedChoices(initial, step, accepting: accepts)?.unrank(rank)
+  }
+
+  /// 条件を満たす候補番号列の順位と復元に使う経路表を一度作る。該当なしなら nil。
+  /// 同じ入力位置・状態の続きは共有する。候補の順序と終端判定は固定すること。
+  /// 到達状態数 V、候補総数 E に対して平均 O(V + E) 時間・領域（各操作が定数時間の場合）。
+  public func rankedChoices<State: Hashable, Next: Sequence>(
+    _ initial: State,
+    _ step: @escaping (State, Element) -> Next,
+    accepting accepts: (State) -> Bool
+  ) throws -> CappedPaths<Int, Int>? where Next.Element == State {
+    let limit = UInt(Int.max) + 1
     var edges: [[CappedPaths<Int, Int>.Branch]] = []
     let root: (id: Int, count: UInt) = try foldSuffixes(initial, step, finish: { state in
       let id = edges.count
@@ -26,11 +37,11 @@ extension Collection where Index: Hashable {
       edges.append(outgoing)
       return (edges.count - 1, count)
     }
-    guard root.count == limit else { return nil }
+    guard root.count > 0 else { return nil }
     // 件数 0 の枝には降りないため、到達する葉は必ず条件を満たす。
     return CappedPaths<Int, Int>(
       root: root.id, endings: { edges[$0].isEmpty ? 1 : 0 },
       branches: { id, _ in edges[id] }
-    ).unrank(rank)
+    )
   }
 }
