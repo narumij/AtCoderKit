@@ -181,4 +181,17 @@ final class PartitionLabelsTests: XCTestCase {
       XCTAssertTrue(expected.isEmpty)
     }
   }
+
+  func testOrderMatchesPrefixDefinition() {
+    for n in 0...7 {
+      var rows = [[Int]()]
+      for _ in 0..<n {
+        rows = rows.flatMap { prefix in
+          (0...((prefix.max() ?? -1) + 1)).map { prefix + [$0] }
+        }
+      }
+      XCTAssertEqual(Array(partitionLabels(ofCount: n)), rows)
+    }
+    XCTAssertEqual(partitionLabels(ofCount: 2048).first(where: { _ in true }), Array(repeating: 0, count: 2048))
+  }
 }

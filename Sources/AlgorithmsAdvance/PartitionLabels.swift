@@ -4,8 +4,10 @@ import AlgorithmsExtra
 /// 組番号は初めて現れた順に 0 から振る。例えば 001 と 110 は 001 だけを返す。
 @inlinable
 public func partitionLabels(ofCount n: Int) -> some Sequence<[Int]> {
-  (0..<n).flatSelections { (labels: [Int], _) in
-    let newGroup = (labels.max() ?? -1) + 1
-    return 0...newGroup
-  }
+  // 次の候補を決めるには、既に使った組の数だけで足りる。
+  (0..<n).flatTransduce(0) { groups, _ in
+    (0...groups).lazy.map { label in
+      (label == groups ? groups + 1 : groups, label)
+    }
+  }.lazy.map { $0.outputs }
 }

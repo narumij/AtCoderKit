@@ -1,3 +1,5 @@
+import AlgorithmsExtra
+
 extension ShortestPaths {
   /// 最短経路を隣接列の順に並べ、各経路の得点を区間集計する。
   /// 経路数は Int、累積得点と途中の積・和は Int128 に収まること。
@@ -10,12 +12,12 @@ extension ShortestPaths {
     var steps: [Vertex: [(Vertex, Int128, Int)]] = [:]
     for layer in layers.dropLast().reversed() {
       for v in layer {
-        var sum: Int128 = 0
-        steps[v] = edges[v]!.map { edge in
+        let (sum, outgoing) = edges[v]!.transduce(Int128.zero) { sum, edge in
           let gain = Int128(score(v, edge.key, edge.child))
           sum += suffix[edge.child]! + gain * Int128(edge.count)
           return (edge.child, gain, Int(edge.count))
         }
+        steps[v] = outgoing
         suffix[v] = sum
       }
     }

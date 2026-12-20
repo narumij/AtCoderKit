@@ -12,10 +12,11 @@ final class SelectionCompressionTests: XCTestCase {
     for n in 0...7 {
       let steps = 0..<n
       let rows = Array(partitionLabels(ofCount: n))
-      let compressed = steps.flatTransduce(0) { used, _ in
-        (0...used).map { label in (max(used, label + 1), label) }
+      // 以前の実装は出力履歴から毎段、次の組番号を計算していた。
+      let histories = steps.flatSelections { (prefix: [Int], _) in
+        0...((prefix.max() ?? -1) + 1)
       }
-      XCTAssertEqual(compressed.map { $0.outputs }, rows)
+      XCTAssertEqual(Array(histories), rows)
       let counts = Array(steps.frontierReductions(0, unit: 1, next)).last!
       let groups = Dictionary(grouping: rows) { ($0.max() ?? -1) + 1 }
       XCTAssertEqual(counts, groups.mapValues { $0.count })

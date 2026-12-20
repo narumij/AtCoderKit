@@ -38,4 +38,17 @@ final class ShortestPathScoreTests: XCTestCase {
     let huge = try XCTUnwrap(ShortestPaths(from: 0, to: 100) { [$0 + 1, $0 + 1] })
     XCTAssertNil(huge.scoreSums { _, _, _ in 1 })
   }
+
+  func testScoreEachParallelEdgeOnceAcrossQueries() throws {
+    let paths = try XCTUnwrap(ShortestPaths(from: 0, to: 2) { [$0 + 1, $0 + 1] })
+    var calls = 0
+    let sums = try XCTUnwrap(paths.scoreSums { v, key, _ in
+      calls += 1
+      return (v == 0 ? 10 : 1) * key
+    })
+    XCTAssertEqual(sums.rangeReduction(0..<4), 22)
+    XCTAssertEqual(sums.rangeReduction(2..<4), 21)
+    XCTAssertEqual(sums.rangeReduction(1..<2), 1)
+    XCTAssertEqual(calls, 4)
+  }
 }
