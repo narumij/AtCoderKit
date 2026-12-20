@@ -1,7 +1,8 @@
+@inlinable
 func breadthFirst<G: GraphRepresentation & NeighborEnumeration<Int>>(
   _ g: G, _ start: Int, onShortestEdge: (Int, Int) -> Void = { _, _ in }
 )
-  -> BFSResult
+  -> (result: BFSResult, order: [Int])
 {
   var d = [Int?](repeating: nil, count: g.vertexCount)
   var parent = d
@@ -21,7 +22,7 @@ func breadthFirst<G: GraphRepresentation & NeighborEnumeration<Int>>(
       if d[u] == next { onShortestEdge(v, u) }
     }
   }
-  return BFSResult(distances: d, parents: parent)
+  return (BFSResult(distances: d, parents: parent), q)
 }
 
 func depthFirstPath(_ rows: [[Int]], _ s: Int, _ t: Int) -> [Int]? {

@@ -30,6 +30,18 @@ final class TreeTraversalTests: XCTestCase {
     XCTAssertEqual(t.diameter().count, 6)
     XCTAssertEqual(t.rooted(at: 4).children(of: 4), [3, 5])
   }
+  func testCenterAndCentroid() {
+    // 0 に葉を 3 枚と、長さ 3 の枝をつなぐ。
+    let tree = Tree(vertexCount: 7, edges: [
+      (0, 1), (0, 2), (0, 3), (0, 4), (4, 5), (5, 6),
+    ])!
+    // 一番遠い頂点までの距離を最小にするなら 4。
+    XCTAssertEqual(tree.centers(), [4])
+    // 取り除いた後の最大の成分を最小にするなら 0。
+    XCTAssertEqual(tree.centroids(), [0])
+    XCTAssertEqual(Tree(vertexCount: 1, edges: [])!.centroids(), [0])
+  }
+
   func testBinaryOrder() {
     let tree = BinaryTree(root: 0, left: [1, nil, nil, nil], right: [2, 3, nil, nil])
     XCTAssertEqual(tree.inorder(), [1, 3, 0, 2])

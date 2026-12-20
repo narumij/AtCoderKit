@@ -46,12 +46,14 @@ extension NeighborEnumeration where Vertex: Hashable {
 extension NeighborEnumeration where Self: GraphRepresentation, Vertex == Int {
   /// 始点からの距離が 1 増える辺を、始点に近い順に渡す。合流する辺や多重辺も一本ずつ渡す。
   @discardableResult
+  @inlinable
   func bfs(from start: Int, onShortestEdge: (Int, Int) -> Void) -> BFSResult {
-    breadthFirst(self, start, onShortestEdge: onShortestEdge)
+    breadthFirst(self, start, onShortestEdge: onShortestEdge).result
   }
 
   /// 全頂点への最小辺数と、各頂点までの経路を求める。
-  func bfs(from start: Int) -> BFSResult { breadthFirst(self, start) }
+  @inlinable
+  func bfs(from start: Int) -> BFSResult { breadthFirst(self, start).result }
 }
 
 // 向きをまだ決めていない入力は、各行を出辺として読むこともできる。
