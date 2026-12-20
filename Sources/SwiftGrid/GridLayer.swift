@@ -32,18 +32,20 @@ public struct GridLayer {
 
 extension GridLayer {
   private var positions: some Sequence<SIMD2<Int>> {
-    (0..<height).lazy.flatMap { r in
-      (0..<width).lazy.map { SIMD2(r, $0) }
-    }.filter { self[$0] }
+    gridPositions(height: height, width: width).lazy.filter { self[$0] }
+  }
+
+  private var storedCount: Int? {
+    guard let region else { return nil }
+    return isInverted ? height * width - region.count : region.count
   }
 
   package var count: Int {
-    if let region { return isInverted ? height * width - region.count : region.count }
-    return positions.reduce(0) { n, _ in n + 1 }
+    storedCount ?? positions.reduce(0) { n, _ in n + 1 }
   }
 
   package var isEmpty: Bool {
-    if region != nil { return count == 0 }
+    if let storedCount { return storedCount == 0 }
     var iterator = positions.makeIterator()
     return iterator.next() == nil
   }
@@ -78,13 +80,9 @@ extension GridLayer {
     }
     let origin = SIMD2(box.rows.lowerBound, box.columns.lowerBound)
     let shape = positions.map { $0 &- origin }
-    var result = [Set<SIMD2<Int>>]()
-    for r in 0...(height - box.rows.count) {
-      for c in 0...(width - box.columns.count) {
-        result.append(Set(shape.map { $0 &+ SIMD2(r, c) }))
-      }
-    }
-    return result
+    let origins = gridPositions(
+      height: height - box.rows.count + 1, width: width - box.columns.count + 1)
+    return origins.map { offset in Set(shape.lazy.map { $0 &+ offset }) }
   }
 
   package func fourNeighbors(of position: SIMD2<Int>) -> [SIMD2<Int>] {

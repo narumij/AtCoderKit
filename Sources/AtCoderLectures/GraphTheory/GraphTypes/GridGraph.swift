@@ -64,7 +64,7 @@ package struct GridGraph {
 
   /// 上下左右でつながった通行可能なマスをまとめる。
   package func connectedComponents() -> [[SIMD2<Int>]] {
-    let cells = (0..<height).lazy.flatMap { r in (0..<width).lazy.map { SIMD2(r, $0) } }
-    return components(cells.filter(valid), fourNeighbors(of:))
+    let cells = gridPositions(height: height, width: width)
+    return components(cells.lazy.filter(valid), fourNeighbors(of:))
   }
 }

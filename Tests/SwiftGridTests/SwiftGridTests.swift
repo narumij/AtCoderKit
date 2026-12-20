@@ -17,6 +17,24 @@ final class SwiftGridTests: XCTestCase {
     XCTAssertEqual(g.row(1), Array("dxf"))
   }
 
+  func testSingleCellPlacementsInRowMajorOrder() {
+    let point = grid("...", "..#").layer("#")
+    let expected: [SIMD2<Int>] = [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2]]
+    XCTAssertEqual(point.placements(height: 2, width: 3), expected.map { Set([$0]) })
+    XCTAssertTrue(grid("", "").coordinates().isEmpty)
+    XCTAssertTrue(grid("", "").layer("#").inverted().isEmpty)
+  }
+
+  func testInvertedComponentCount() {
+    let full = grid("###", "###").layer("#").floodFill(from: [0, 0])
+    XCTAssertEqual(full.count, 6)
+    XCTAssertFalse(full.isEmpty)
+    let empty = full.inverted()
+    XCTAssertEqual(empty.count, 0)
+    XCTAssertTrue(empty.isEmpty)
+    XCTAssertTrue(empty.coordinates().isEmpty)
+  }
+
   func testRectangularOrientations() {
     let g = grid("abc", "def")
     let expected: [(GridOrientation, Grid)] = [

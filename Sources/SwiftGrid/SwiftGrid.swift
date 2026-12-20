@@ -1,4 +1,5 @@
 import AcFoundation
+import AtCoderLectures
 
 public struct Grid {
   var cells: [[Character]]
@@ -63,6 +64,6 @@ package extension Grid {
   func column(_ index: Int) -> [Character] { cells.map { $0[index] } }
 
   func coordinates() -> [SIMD2<Int>] {
-    cells.indices.flatMap { r in cells[r].indices.map { SIMD2(r, $0) } }
+    Array(gridPositions(height: height, width: width))
   }
 }
