@@ -1,4 +1,5 @@
 /// 頂点番号が 0..<vertexCount のグラフ表現。
+@usableFromInline
 protocol GraphRepresentation {
   /// 孤立点を含む頂点数を返す。
   var vertexCount: Int { get }
@@ -16,6 +17,7 @@ protocol EdgeEnumeration: GraphRepresentation {
 }
 
 /// 一歩で進める頂点を列挙できる表現。状態空間の大きさは問わない。
+@usableFromInline
 protocol NeighborEnumeration<Vertex> {
   associatedtype Vertex
   associatedtype Neighbors: Sequence where Neighbors.Element == Vertex
@@ -25,6 +27,7 @@ protocol NeighborEnumeration<Vertex> {
 }
 
 /// 隣接先を出辺の終点として扱える表現。無向と確定した型には付けない。
+@usableFromInline
 protocol OutgoingAdjacency: GraphRepresentation {}
 
 /// 二頂点を指定して辺を調べられる表現。

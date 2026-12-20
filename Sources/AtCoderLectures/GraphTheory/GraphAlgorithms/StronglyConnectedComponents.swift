@@ -2,9 +2,16 @@ import AtCoder
 
 extension OutgoingAdjacency where Self: NeighborEnumeration<Int> {
   /// 強連結成分を縮約後のトポロジカル順に返す。
+  #if ATCODERKIT_SCC_TARJAN
+  @inlinable
+  #endif
   func stronglyConnectedComponents() -> [[Int]] {
-    // 旧実装との比較時は -Xswiftc -DATCODERKIT_SCC_KOSARAJU を指定する。
-    #if ATCODERKIT_SCC_KOSARAJU
+    // 既定は ACL。比較時は -Xswiftc -DATCODERKIT_SCC_TARJAN または -DATCODERKIT_SCC_KOSARAJU を使う。
+    #if ATCODERKIT_SCC_TARJAN && ATCODERKIT_SCC_KOSARAJU
+      #error("Select only one SCC implementation")
+    #elseif ATCODERKIT_SCC_TARJAN
+      return tarjanComponents()
+    #elseif ATCODERKIT_SCC_KOSARAJU
       return sccGroups(self)
     #else
       guard vertexCount > 0 else { return [] }
