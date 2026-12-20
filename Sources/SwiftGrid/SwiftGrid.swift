@@ -26,6 +26,7 @@ extension Grid {
 public struct GridLayer {
   let character: Character
   let grid: Grid
+  private(set) var isInverted = false
 }
 
 extension Grid {
@@ -144,8 +145,11 @@ extension GridLayer {
 }
 
 extension GridLayer {
-  func inverted() -> Self {
-    fatalError()
+  /// 盤面内で選択したマスと選択していないマスを入れ替える。
+  package func inverted() -> Self {
+    var result = self
+    result.isInverted.toggle()
+    return result
   }
 }
 

@@ -29,6 +29,18 @@ final class GridGraphTests: XCTestCase {
     XCTAssertNil(GridGraph(grid.layer(".")).distance(from: [0, 0], to: [1, 2]))
   }
 
+  func testInvertedWallLayer() {
+    let cells = [Array("S#G"), Array("...")]
+    let walls = Grid(cells: cells).layer("#")
+    let graph = GridGraph(walls.inverted())
+    XCTAssertEqual(graph.distance(from: [0, 0], to: [0, 2]), 4)
+    XCTAssertEqual(graph.connectedComponents(), GridGraph(cells, wall: "#").connectedComponents())
+    XCTAssertTrue(walls[0, 1])
+    XCTAssertFalse(walls[0, 0])
+    XCTAssertEqual(GridGraph(walls.inverted().inverted()).connectedComponents(), [[[0, 1]]])
+    XCTAssertTrue(GridGraph(Grid(cells: []).layer("#").inverted()).connectedComponents().isEmpty)
+  }
+
   func testEmptyLayer() {
     let graph = GridGraph(Grid(cells: []).layer("."))
     XCTAssertTrue(graph.connectedComponents().isEmpty)
