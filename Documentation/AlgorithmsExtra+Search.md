@@ -169,6 +169,22 @@ $$
 
 k 段の直積の順位計算は O(k) 時間、順列・組合せは O(k²) 時間。組合せの復元は O(k² log(n + 2)) 時間で済む。[小さい列挙と巨大な順位の検算](../Tests/AlgorithmsAdvanceTests/DirectRankTests.swift)
 
+### 同じ文字を区別するかどうかで、順位が変わる
+
+`aab` の 2 個の a に別の番号を付けると位置の順列は 6 通りになる。文字列として並べると `aab`、`aba`、`baa` の 3 通りで、`aba` の順位は 0 始まりで 1 になる。何を一つの枝と数えるかを先に決める。
+
+| 問題 | 一つの枝 | 順位を求める方法 |
+| --- | --- | --- |
+| [ABC150 C](https://atcoder.jp/contests/abc150/tasks/abc150_c) | まだ使っていない値 | 全て異なるので `rankPermutation` が使える |
+| [ABC202 D](https://atcoder.jp/contests/abc202/tasks/abc202_d) | a または b | a を置く位置の組合せと同じ辞書順になる |
+| [ABC215 C](https://atcoder.jp/contests/abc215/tasks/abc215_c) | 残りが 1 個以上ある文字を 1 種類ずつ | 文字を一つ減らしてから、残りの異なる並べ方を数える |
+
+2 種類で a の位置だけを見ればよい理由は、最初に文字が違う箇所で a が現れた側のほうが、次の a の位置も小さいからだ。
+
+[重複を含む順列の実験](../Tests/ExperimentalTests/UniquePermutationRankTests.swift)では、各文字の残り個数を状態にして `CappedPaths` に渡した。長さ L − 1 の列に同じ文字の j 個目を挿入する位置は L 通り。挿入後のどの列も、その文字を 1 個取り除く方法が j 通りある。したがって件数は「直前の件数 × L ÷ j」で更新できる。L は j 以上なので、順位を調べるのに十分な件数に達したら打ち切れる。
+
+この実験では枝ごとに個数の配列をコピーしている。全要素を一度ずつ使う場合だけを扱い、途中の長さで止める順列は対象に含めていない。
+
 ### 隣との最小差が決まっていれば、通常の組合せに戻せる
 
 [ABC165 C](https://atcoder.jp/contests/abc165/tasks/abc165_c) の非減少列も、[ABC382 D](https://atcoder.jp/contests/abc382/tasks/abc382_d) の 10 以上離す列も、同じ変換で順位を求められる。以下では値を 0 始まりにそろえる。
