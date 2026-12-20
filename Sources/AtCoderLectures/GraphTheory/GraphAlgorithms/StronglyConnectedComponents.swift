@@ -1,11 +1,13 @@
-extension DirectedGraphProtocol where Self: NeighborEnumeration<Int> {
-  /// 互いに行き来できる頂点を強連結成分ごとにまとめる。
-  func stronglyConnectedComponents() -> [[Int]] { sccGroups(self) }
-}
+import AtCoder
 
-func sccGroups<G: OutgoingAdjacency & NeighborEnumeration<Int>>(_ graph: G) -> [[Int]] {
-  let order = directedTraversal(graph, stopAtCycle: false).finished
-  var back = [[Int]](repeating: [], count: graph.vertexCount)
-  for v in back.indices { for u in graph.neighbors(of: v) { back[u].append(v) } }
-  return components(order.reversed()) { back[$0] }
+extension OutgoingAdjacency where Self: NeighborEnumeration<Int> {
+  /// 強連結成分を縮約後のトポロジカル順に返す。
+  func stronglyConnectedComponents() -> [[Int]] {
+    guard vertexCount > 0 else { return [] }
+    var graph = SCCGraph(vertexCount)
+    for v in 0..<vertexCount {
+      for u in neighbors(of: v) { graph.add_edge(v, u) }
+    }
+    return graph.scc()
+  }
 }

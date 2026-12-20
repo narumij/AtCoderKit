@@ -59,9 +59,6 @@ extension AdjacencyList: OutgoingAdjacency {}
 extension AdjacencyMatrix: OutgoingAdjacency {}
 
 extension OutgoingAdjacency where Self: NeighborEnumeration<Int> {
-  /// 各行を出辺として読み、強連結成分ごとに頂点をまとめる。
-  func stronglyConnectedComponents() -> [[Int]] { sccGroups(self) }
-
   /// 各行を出辺として読み、トポロジカル順序を一つ返す。閉路があれば nil を返す。
   func topologicalOrder() -> [Int]? { orderedVertices(self, lex: false) }
 }

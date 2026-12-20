@@ -9,6 +9,14 @@ final class DirectedGraphTests: XCTestCase {
     XCTAssertEqual(g.reversed().successors(of: 1), [2, 0, 2])
   }
 
+  func testSCCRepresentations() {
+    XCTAssertEqual(AdjacencyList([]).stronglyConnectedComponents(), [])
+    let rows = AdjacencyList([[1, 1], [0, 2], [2]])
+    let graph = DirectedGraph(from: rows)
+    XCTAssertEqual(rows.stronglyConnectedComponents().map { $0.sorted() }, [[0, 1], [2]])
+    XCTAssertEqual(graph.stronglyConnectedComponents().map { $0.sorted() }, [[0, 1], [2]])
+  }
+
   func testThreeVertices() {
     for mask in 0..<512 {
       let edges = (0..<9).filter { (mask >> $0) & 1 == 1 }.map { ($0 / 3, $0 % 3) }
@@ -26,6 +34,7 @@ final class DirectedGraphTests: XCTestCase {
         for (u, v) in zip(path, path.dropFirst()) { XCTAssertTrue(g.successors(of: u).contains(v)) }
       }
       let (dag, ids) = g.condensation()
+      for (u, v) in edges { XCTAssertLessThanOrEqual(ids[u], ids[v]) }
       for u in 0..<3 {
         for v in 0..<3 {
           XCTAssertEqual(ids[u] == ids[v], u == v || (reach[u][v] && reach[v][u]))
