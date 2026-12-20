@@ -169,6 +169,33 @@ $$
 
 k 段の直積の順位計算は O(k) 時間、順列・組合せは O(k²) 時間。組合せの復元は O(k² log(n + 2)) 時間で済む。[小さい列挙と巨大な順位の検算](../Tests/AlgorithmsAdvanceTests/DirectRankTests.swift)
 
+### 隣との最小差が決まっていれば、通常の組合せに戻せる
+
+[ABC165 C](https://atcoder.jp/contests/abc165/tasks/abc165_c) の非減少列も、[ABC382 D](https://atcoder.jp/contests/abc382/tasks/abc382_d) の 10 以上離す列も、同じ変換で順位を求められる。以下では値を 0 始まりにそろえる。
+
+| 隣との最小差 | 元の列の i 番目から引く数 | 変換後 |
+| --- | --- | --- |
+| 0 | −i | 同じ値が続いても 1 ずつ増える |
+| 1 | 0 | もともと狭義増加列 |
+| 10 | 9i | 10 離れた 2 項が 1 離れる |
+
+隣ごとに最小差が異なる場合も、各差から 1 を引いた累積和を使えばよい。たとえば最小差が 0、2、1 なら、補正量は 0、−1、0、0 になる。
+
+```swift
+let gaps = [0, 2, 1]
+let offsets = gaps.reductions(0) { $0 + $1 - 1 }
+let row = [1, 1, 3, 5]  // 0..<6
+let positions = zip(row, offsets).map(-)  // [1, 2, 3, 5]
+let width = 6 - offsets.last!
+let rank = rankCombination(of: width, positions: positions)!
+let chosen = unrankCombination(of: width, taking: row.count, at: rank)!
+print(zip(chosen, offsets).map(+))  // [1, 1, 3, 5]
+```
+
+隣り合う補正量の差は「最小差 − 1」なので、変換後の隣接差は必ず 1 以上になる。逆に補正量を足せば元の条件が戻る。どの列からも各位置で同じ数を引くため、最初に異なる位置の大小は変わらず、辞書順も保たれる。
+
+この変換は非空の列で、最小差が非負かつ位置だけで決まる場合に使える。補正量や変換後の幅は Int に収まるものとする。前に選んだ値によって最小差が変わる場合は、同じ補正量を全列に使えるとは限らない。[全列挙と順位の照合](../Tests/ExperimentalTests/SpacedCombinationTests.swift)
+
 ### 区間を集計する（AlgorithmsAdvance）
 
 冒頭の `weights` と `step` を再利用する。各選び方の合計を列挙順に並べ、その列に対して問い合わせる。
