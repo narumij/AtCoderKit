@@ -1,0 +1,81 @@
+extension Collection {
+  /// Lazily visits every state of a branching reduction in depth-first order.
+  ///
+  /// The sequence starts with `initial`. Each time you request another result,
+  /// iteration explores the children of the previous state in the order
+  /// returned by `step`. If a branch has no children, iteration resumes at
+  /// the nearest ancestor with an unexplored choice.
+  ///
+  ///     let sums = [1, 2].flatReductions(0) { sum, x in [sum, sum + x] }
+  ///     print(Array(sums))  // [0, 0, 0, 2, 1, 1, 3]
+  ///
+  /// Equal values reached along different paths appear separately. When
+  /// every step returns exactly one choice, the result order matches
+  /// `reductions(_:_:)`. Use `flatReduce(_:_:)` to visit only final states.
+  ///
+  /// - Parameters:
+  ///   - initial: The first result, before consuming any input.
+  ///   - step: Returns the possible next states for a state and an element.
+  ///     An empty sequence ends the branch without discarding its last state.
+  /// - Returns: A sequence of initial, intermediate, and final states.
+  ///   An empty collection yields only `initial`.
+  /// - Complexity: O(1) to create the sequence. Each iterator stores O(d)
+  ///   indices and candidate iterators at depth d, plus the state and any
+  ///   storage retained by the candidates. Work depends on the branches
+  ///   visited and the cost of generating their candidates.
+  public func flatReductions<State, Next: Sequence>(
+    _ initial: State,
+    _ step: @escaping (State, Element) -> Next
+  ) -> some Sequence<State> where Next.Element == State {
+    typealias Node = (next: Index, value: State)
+    let start = (
+      started: false,
+      pending: Node(next: startIndex, value: initial),
+      stack: [(next: Index, choices: Next.Iterator)]()
+    )
+    return sequence(state: start) { search -> State? in
+      if !search.started {
+        search.started = true
+        return .some(initial)
+      }
+
+      let i = search.pending.next
+      if i != endIndex {
+        let choices = step(search.pending.value, self[i])
+        search.stack.append((index(after: i), choices.makeIterator()))
+      }
+      while let top = search.stack.indices.last {
+        guard let value = search.stack[top].choices.next() else {
+          search.stack.removeLast()
+          continue
+        }
+        search.pending = (search.stack[top].next, value)
+        return .some(value)
+      }
+      return nil
+    }
+  }
+
+  /// Lazily visits the states of a branching reduction starting with the
+  /// first element of the collection.
+  ///
+  /// The first element is yielded unchanged. Each remaining element supplies
+  /// one level of choices, visited in depth-first order.
+  ///
+  ///     let values = [1, 2, 3].flatReductions { x, y in [x + y, x - y] }
+  ///     print(Array(values))  // [1, 3, 6, 0, -1, 2, -4]
+  ///
+  /// - Parameter step: Returns the next states for a state and an element.
+  /// - Returns: An empty sequence for an empty collection. Otherwise, the
+  ///   result is equivalent to calling `flatReductions(_:_:)` on the remaining
+  ///   elements with the first element as the initial state.
+  /// - Complexity: O(1) to create the sequence. Iteration stores O(d) indices
+  ///   and candidate iterators at depth d, plus any state they retain.
+  public func flatReductions<Next: Sequence>(
+    _ step: @escaping (Element, Element) -> Next
+  ) -> some Sequence<Element> where Next.Element == Element {
+    prefix(1).lazy.flatMap { initial in
+      dropFirst().flatReductions(initial, step)
+    }
+  }
+}
