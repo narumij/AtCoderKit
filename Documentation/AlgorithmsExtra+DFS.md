@@ -40,9 +40,9 @@ print(Array(steps.flatReduce(1, children)))      // [4, 5]
 print(Array(steps.flatReductions(1, children)))  // [1, 2, 4, 5, 3]
 ```
 
-**3 も葉なのに、最初の結果には入らない。** [flatReduce](../Sources/AlgorithmsExtra/FlatReduce.swift) は入力を最後まで使った状態を返す。3 からは次に進めず、あと 1 歩を消費できない。
+**3 も葉なのに、最初の結果には入らない。** [flatReduce](../Sources/AlgorithmsExtra/Reduce/FlatReduce.swift) は入力を最後まで使った状態を返す。3 からは次に進めず、あと 1 歩を消費できない。
 
-[flatReductions](../Sources/AlgorithmsExtra/FlatReductions.swift) は、子を調べる前に現在の状態を返す。再帰で書くと、次の `print` と同じ順になる。
+[flatReductions](../Sources/AlgorithmsExtra/Reductions/FlatReductions.swift) は、子を調べる前に現在の状態を返す。再帰で書くと、次の `print` と同じ順になる。
 
 ```swift
 func visit(_ n: Int, _ depth: Int) {
@@ -59,7 +59,7 @@ visit(1, 0)
 
 ## 経路ごとに履歴を残す
 
-先ほどの木で、4 と 5 に着くまでに通った頂点も欲しいとする。[flatSelections](../Sources/AlgorithmsExtra/FlatSelections.swift) の選択結果に各段の状態を残すと、そこまでの経路を次の選択に使える。
+先ほどの木で、4 と 5 に着くまでに通った頂点も欲しいとする。[flatSelections](../Sources/AlgorithmsExtra/Selections/FlatSelections.swift) の選択結果に各段の状態を残すと、そこまでの経路を次の選択に使える。
 
 ```swift
 let paths = steps.flatSelections { (path: [Int], depth) in

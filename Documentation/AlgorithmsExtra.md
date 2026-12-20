@@ -14,9 +14,9 @@
 
 | 変換結果 | 集める | 最終状態 | 途中の状態 |
 |---|---|---|---|
-| Optional。最初の nil で打ち切る | [compactCollect](../Sources/AlgorithmsExtra/CompactCollect.swift) | [compactReduce](../Sources/AlgorithmsExtra/CompactReduce.swift) | [compactReductions](../Sources/AlgorithmsExtra/CompactReductions.swift) |
-| 候補列。各選択を列挙する | [flatCollect](../Sources/AlgorithmsExtra/FlatCollect.swift) | [flatReduce](../Sources/AlgorithmsExtra/FlatReduce.swift) | [flatReductions](../Sources/AlgorithmsExtra/FlatReductions.swift) |
-| Result。最初の失敗を返す | [resultCollect](../Sources/AlgorithmsExtra/ResultCollect.swift) | [resultReduce](../Sources/AlgorithmsExtra/ResultReduce.swift) | [resultReductions](../Sources/AlgorithmsExtra/ResultReductions.swift) |
+| Optional。最初の nil で打ち切る | [compactCollect](../Sources/AlgorithmsExtra/Collect/CompactCollect.swift) | [compactReduce](../Sources/AlgorithmsExtra/Reduce/CompactReduce.swift) | [compactReductions](../Sources/AlgorithmsExtra/Reductions/CompactReductions.swift) |
+| 候補列。各選択を列挙する | [flatCollect](../Sources/AlgorithmsExtra/Collect/FlatCollect.swift) | [flatReduce](../Sources/AlgorithmsExtra/Reduce/FlatReduce.swift) | [flatReductions](../Sources/AlgorithmsExtra/Reductions/FlatReductions.swift) |
+| Result。最初の失敗を返す | [resultCollect](../Sources/AlgorithmsExtra/Collect/ResultCollect.swift) | [resultReduce](../Sources/AlgorithmsExtra/Reduce/ResultReduce.swift) | [resultReductions](../Sources/AlgorithmsExtra/Reductions/ResultReductions.swift) |
 
 `compactReductions` と `resultReductions` は成功すると初期値を含む履歴を返す。途中で失敗すると履歴を捨て、以降の入力を読まない。`flatReductions` は分岐を含む全状態を[深さ優先の訪問順](AlgorithmsExtra+DFS.md)で返す。
 
@@ -24,10 +24,10 @@
 
 | 操作 | 通常 | Optional | 分岐 | Result |
 |---|---|---|---|---|
-| Reduce | `reduce` | [compactReduce](../Sources/AlgorithmsExtra/CompactReduce.swift) | [flatReduce](../Sources/AlgorithmsExtra/FlatReduce.swift) | [resultReduce](../Sources/AlgorithmsExtra/ResultReduce.swift) |
-| Reductions | `reductions` | [compactReductions](../Sources/AlgorithmsExtra/CompactReductions.swift) | [flatReductions](../Sources/AlgorithmsExtra/FlatReductions.swift) | [resultReductions](../Sources/AlgorithmsExtra/ResultReductions.swift) |
-| Transduce | [transduce](../Sources/AlgorithmsExtra/Transduce.swift) | [compactTransduce](../Sources/AlgorithmsExtra/CompactTransduce.swift) | [flatTransduce](../Sources/AlgorithmsExtra/FlatTransduce.swift) | [resultTransduce](../Sources/AlgorithmsExtra/ResultTransduce.swift) |
-| Selections | [selections](../Sources/AlgorithmsExtra/Selections.swift) | [compactSelections](../Sources/AlgorithmsExtra/CompactSelections.swift) | [flatSelections](../Sources/AlgorithmsExtra/FlatSelections.swift) | [resultSelections](../Sources/AlgorithmsExtra/ResultSelections.swift) |
+| Reduce | `reduce` | [compactReduce](../Sources/AlgorithmsExtra/Reduce/CompactReduce.swift) | [flatReduce](../Sources/AlgorithmsExtra/Reduce/FlatReduce.swift) | [resultReduce](../Sources/AlgorithmsExtra/Reduce/ResultReduce.swift) |
+| Reductions | `reductions` | [compactReductions](../Sources/AlgorithmsExtra/Reductions/CompactReductions.swift) | [flatReductions](../Sources/AlgorithmsExtra/Reductions/FlatReductions.swift) | [resultReductions](../Sources/AlgorithmsExtra/Reductions/ResultReductions.swift) |
+| Transduce | [transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) | [compactTransduce](../Sources/AlgorithmsExtra/Transduce/CompactTransduce.swift) | [flatTransduce](../Sources/AlgorithmsExtra/Transduce/FlatTransduce.swift) | [resultTransduce](../Sources/AlgorithmsExtra/Transduce/ResultTransduce.swift) |
+| Selections | [selections](../Sources/AlgorithmsExtra/Selections/Selections.swift) | [compactSelections](../Sources/AlgorithmsExtra/Selections/CompactSelections.swift) | [flatSelections](../Sources/AlgorithmsExtra/Selections/FlatSelections.swift) | [resultSelections](../Sources/AlgorithmsExtra/Selections/ResultSelections.swift) |
 
 - Reduce は最後の状態を返す。
 - Reductions は初期状態からの履歴を返す。分岐版は行き止まりを含めて深さ優先で各状態を返す。
@@ -80,7 +80,7 @@ scores.compactCollect { Int($0) }  // nil
 
 [検算例](../Tests/ExperimentalTests/CollectLawsTests.swift)では同じ入力から得た結果と、各操作がどこまで入力を読むかを別々に確かめている。
 
-以下の例は冒頭に `import AtCoderKit` を書くと使える。2引数の `product` は Swift Algorithms の実装が優先される。可変長引数の [product](../Sources/AlgorithmsExtra/Product.swift) と [cartesianProduct()](../Sources/AlgorithmsExtra/CartesianProduct.swift) は AlgorithmsExtra が提供する。
+以下の例は冒頭に `import AtCoderKit` を書くと使える。2引数の `product` は Swift Algorithms の実装が優先される。可変長引数の [product](../Sources/AlgorithmsExtra/Enumeration/Product.swift) と [cartesianProduct()](../Sources/AlgorithmsExtra/Enumeration/CartesianProduct.swift) は AlgorithmsExtra が提供する。
 
 ## product — 三重ループを1つのループで書く
 
@@ -199,7 +199,7 @@ let (carry, digits) = [17, 9, 9].transduce(0) { carry, sum in
 // carry == 1、digits == [7, 0, 0]（下の桁から順に並ぶ）
 ```
 
-最後の繰り上がりを最上位に置くと 1007 になる。[transduce](../Sources/AlgorithmsExtra/Transduce.swift) は各入力につき一つの値を出力し、最後の状態も返す。状態と出力は異なる型でもよい。
+最後の繰り上がりを最上位に置くと 1007 になる。[transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) は各入力につき一つの値を出力し、最後の状態も返す。状態と出力は異なる型でもよい。
 
 | 欲しいもの | 操作 |
 |---|---|

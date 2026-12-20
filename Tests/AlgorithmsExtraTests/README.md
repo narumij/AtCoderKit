@@ -5,8 +5,8 @@
 
 | 問題 | 試作 | 行数 | 省ける処理 |
 |---|---|---:|---|
-| [ABC367 C](https://atcoder.jp/contests/abc367/tasks/abc367_c) | [cartesianProduct](../../Sources/AlgorithmsExtra/CartesianProduct.swift) | 13 → 4 | 再帰と配列の追加・取り消し |
-| [ABC404 D](https://atcoder.jp/contests/abc404/tasks/abc404_d) | [repeatedPermutations](../../Sources/AlgorithmsExtra/RepeatedPermutations.swift) | 8 → 1 | 列の総数の計算と三進数への変換 |
+| [ABC367 C](https://atcoder.jp/contests/abc367/tasks/abc367_c) | [cartesianProduct](../../Sources/AlgorithmsExtra/Enumeration/CartesianProduct.swift) | 13 → 4 | 再帰と配列の追加・取り消し |
+| [ABC404 D](https://atcoder.jp/contests/abc404/tasks/abc404_d) | [repeatedPermutations](../../Sources/AlgorithmsExtra/Enumeration/RepeatedPermutations.swift) | 8 → 1 | 列の総数の計算と三進数への変換 |
 | [鉄則 A04](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_d) | [String](../../Sources/CheatCoder/Digits.swift) | 2 → 1 | 先頭に足すゼロの個数の計算 |
 | [ABC324 D](https://atcoder.jp/contests/abc324/tasks/abc324_d) | `[Character]` | 3 → 2 | 平方数のゼロ埋めと比較用の文字列への変換 |
 | [ABC357 C](https://atcoder.jp/contests/abc357/tasks/abc357_c) | `[Int]` | 7 → 2 | 行と列を同時に3で割るループ。別途1行で桁列を用意する |
@@ -52,7 +52,7 @@ for a in ranges.cartesianProduct() where a.reduce(0, +) % x[1] == 0 {
 
 ## 列の数が決まっているとき — 三重ループをタプルで受け取る
 
-[Parameter Pack 版](../../Sources/AlgorithmsExtra/Product.swift) では、列ごとに要素の型を変えられる。
+[Parameter Pack 版](../../Sources/AlgorithmsExtra/Enumeration/Product.swift) では、列ごとに要素の型を変えられる。
 例えば、番号・ラベル・フラグの全8通りを調べる三重ループを、7行から3行にまとめられる。
 
 **変更前**
