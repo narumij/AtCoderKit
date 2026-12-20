@@ -8,6 +8,18 @@
 | 行と列と向きを選ぶ | `product(0..<h, 0..<w, directions)` | `(Int, Int, Character)` |
 | N 個の範囲から整数を1個ずつ選ぶ | `ranges.cartesianProduct()` | 長さ N の `[Int]` |
 
+候補列を各要素から作る場合は、`xs.flatCollect { [$0, -$0] }` と書ける。これは `xs.map { [$0, -$0] }.cartesianProduct()` と同じ順で列挙する。候補列は先に作り、組み合わせは必要な分だけ取り出す。
+
+[Collect と Reduce](../Sources/AlgorithmsExtra/EffectTraversal.swift) は、次の値がいくつあり、失敗をどう扱うかで選べる。
+
+| 変換結果 | そのまま集める | 変換して集める | 前の状態を使う |
+|---|---|---|---|
+| Optional。最初の nil で打ち切る | `compactCollect()` | `compactCollect(_:)` | `compactReduce(_:_:)` |
+| 候補列。全ての選択を列挙する | `flatCollect()` | `flatCollect(_:)` | [flatReduce](../Sources/AlgorithmsExtra/FlatReduce.swift) |
+| Result。最初の失敗を返す | `resultCollect()` | `resultCollect(_:)` | `resultReduce(_:_:)` |
+
+例えば `["3", "x", "1"].compactCollect { Int($0) }` は "x" で nil を返す。同じ入力に `compactMap` を使うと "x" を飛ばして `[3, 1]` を返す。
+
 以下の例は冒頭に `import AtCoderKit` を書くと使える。2引数の `product` は Swift Algorithms の実装が優先される。可変長引数の [product](../Sources/AlgorithmsExtra/Product.swift) と [cartesianProduct()](../Sources/AlgorithmsExtra/CartesianProduct.swift) は AlgorithmsExtra が提供する。
 
 ## product — 三重ループを1つのループで書く
