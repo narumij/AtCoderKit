@@ -1,3 +1,4 @@
+import Algorithms
 import AlgorithmsAdvance
 import XCTest
 
@@ -24,6 +25,20 @@ final class DirectUnrankTests: XCTestCase {
         }
       }
     }
+  }
+
+  func testOrderAgainstExplicitEnumeration() {
+    let values = Array(0..<5)
+    for k in 0...values.count {
+      for (i, expected) in values.permutations(ofCount: k).enumerated() {
+        XCTAssertEqual(unrankPermutation(of: values.count, taking: k, at: i), expected)
+      }
+      for (i, expected) in values.combinations(ofCount: k).enumerated() {
+        XCTAssertEqual(unrankCombination(of: values.count, taking: k, at: i), expected)
+      }
+    }
+    XCTAssertEqual(unrankCombination(of: Int.max, taking: 1, at: Int.max - 1), [Int.max - 1])
+    XCTAssertNil(unrankCombination(of: Int.max, taking: 1, at: Int.max))
   }
 
   func testLargeRanks() throws {
