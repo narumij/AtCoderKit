@@ -35,6 +35,19 @@ final class FrontierSurveyTests: XCTestCase {
     return layers.reduce(0) { _, layer in layer[h-1]?.squares ?? 0 }
   }
 
+  private func indexedScore(_ rows: [String]) -> Int {
+    let a = rows.map { Array($0.utf8) }
+    let h = a.count, w = a[0].count
+    var start = [Moments?](repeating: nil, count: h)
+    start[0] = Moments(count: 1, sum: 0, squares: 0)
+    let layers = (0..<(h+w-2)).frontierReductions(start, merging: +) { r, value, t, emit in
+      let c = t-r
+      if r+1 < h { emit(r+1, a[r][c] == 89 && a[r+1][c] == 89 ? value.incremented : value) }
+      if c+1 < w { emit(r, a[r][c] == 89 && a[r][c+1] == 89 ? value.incremented : value) }
+    }
+    return layers.reduce(0) { _, layer in layer[h-1]?.squares ?? 0 }
+  }
+
   func testARC157C() {
     XCTAssertEqual(score(["YY", "XY"]), 4)
     XCTAssertEqual(score(["XY", "YY"]), 2)
@@ -51,6 +64,7 @@ final class FrontierSurveyTests: XCTestCase {
         return (i < 6 ? move(i+3) : 0) + (i % 3 < 2 ? move(i+1) : 0)
       }
       XCTAssertEqual(score(rows), enumerate(0, 0))
+      XCTAssertEqual(indexedScore(rows), enumerate(0, 0))
     }
   }
 
