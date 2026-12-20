@@ -70,3 +70,36 @@ final class GridSearchTests: XCTestCase {
     XCTAssertEqual(result[1, 1], "#")
   }
 }
+
+extension GridSearchTests {
+  func testABC276E() {
+    // S を除いても、異なる二つの出口がつながっていれば一周できる。
+    func hasCycle(_ board: Grid) -> Bool {
+      let start = board.layer("S").coordinates()[0]
+      let road = board.layer(".")
+      let exits = Set(road.fourNeighbors(of: start))
+      return components(road.coordinates(), road.fourNeighbors).contains {
+        exits.intersection($0).count >= 2
+      }
+    }
+    XCTAssertTrue(hasCycle(grid("....", "#.#.", ".S..", ".##.")))
+    XCTAssertFalse(hasCycle(grid("S.", ".#")))
+  }
+
+  func testABC351D() {
+    // 磁石の隣は到達数に含めるが、そこから別の領域へは進めない。
+    func freedom(_ board: Grid) -> Int {
+      let magnets = board.layer("#")
+      let floor = magnets.inverted()
+      let safe = Set(floor.coordinates().filter { magnets.fourNeighbors(of: $0).isEmpty })
+      let regions = components(safe) { floor.fourNeighbors(of: $0).filter(safe.contains) }
+      return regions.map { region in
+        Set(region).union(region.flatMap(floor.fourNeighbors)).count
+      }.max() ?? (floor.isEmpty ? 0 : 1)
+    }
+    XCTAssertEqual(freedom(grid(".#...", ".....", ".#..#")), 9)
+    XCTAssertEqual(freedom(grid("..#", "#..", "..#")), 1)
+    // 中央下の停止マスは左右どちらからも到達できる。
+    XCTAssertEqual(freedom(grid(".#.", "...")), 3)
+  }
+}
