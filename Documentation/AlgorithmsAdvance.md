@@ -126,3 +126,5 @@ let paths = (0..<4).flatTransduce(0) { groups, _ in
 | 共通の先頭部分を持つ列をまとめたい | [Trie](AlgorithmsExtra+Trie.md) |
 
 [総数を計算せず、直積の分位点を取り出す](AlgorithmsAdvance+Quantiles.md)では、順位そのものが Int に収まらない場合を扱う。
+
+[AtCoder 12問で見る列挙と復元](AlgorithmsAdvance+ContestReview.md)では、順位の選択、添字の合成、辞書順の復元、出現位置の指定を扱う。
