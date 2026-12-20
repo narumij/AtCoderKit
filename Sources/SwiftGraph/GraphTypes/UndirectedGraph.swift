@@ -86,3 +86,37 @@ struct UndirectedGraph {
   /// 選んだ辺がループを含まず、互いに端点を共有しないかを返す。
   func isMatching(edges: Set<Int>) -> Bool { fatalError() }
 }
+
+/// 隣接リストを取り出さずに使う探索と分類。
+extension UndirectedGraph {
+  /// 始点からの最小辺数と経路を求める。
+  func bfs(from start: Int) -> BFSResult { fatalError() }
+
+  /// 深さ優先でパスを一本探す。到達不能なら nil を返す。
+  func dfsPath(from start: Int, to goal: Int) -> [Int]? { fatalError() }
+
+  /// 二部グラフにできない場合に奇サイクルを始終点込みで一本返す。それ以外は nil を返す。
+  func oddCycle() -> [Int]? { fatalError() }
+
+  /// 二組に分けられれば左右別の番号で扱う二部グラフを返す。
+  func asBipartiteGraph() -> BipartiteGraph? { fatalError() }
+
+  /// 木なら根を指定しない木として返す。
+  func asTree() -> Tree? { fatalError() }
+
+  /// 単純グラフで、異なる二頂点間の辺の有無を反転する。
+  func complement() -> UndirectedGraph { fatalError() }
+}
+
+// MARK: - 表現からの構築
+
+extension UndirectedGraph {
+  /// 無向辺として読む。
+  init(from edges: EdgeList) { fatalError() }
+
+  /// 無向辺として読む。
+  init(from list: AdjacencyList) { fatalError() }
+
+  /// 無向辺として読む。
+  init(from matrix: AdjacencyMatrix) { fatalError() }
+}

@@ -1,4 +1,4 @@
-// 用語別の案は UndirectedGraph・RootedTree・DirectedGraph に分け、ここには隣接リストなどを直接使う案を残す。
+// GraphTypes の型を介さず、配列やクロージャを直接使う案も比較用に残す。
 // 鉄則本の問題で書き味を比べるための仮案。頂点番号は 0 始まり。
 
 // MARK: - A61・B61・A62・A63・B62
@@ -33,14 +33,6 @@ func bfs<State: Hashable>(
 ) -> Int? { fatalError() }
 
 // MARK: - A64・B64
-
-struct WeightedGraph<Weight: Comparable & AdditiveArithmetic> {
-  /// 両方向の移動に同じ重みを使うグラフを作る。
-  init(vertexCount: Int, undirectedEdges: [(Int, Int, Weight)]) { fatalError() }
-
-  /// 辺の重みがすべて非負のとき、始点からの最短距離を求める。
-  func dijkstra(from start: Int) -> DijkstraResult<Weight> { fatalError() }
-}
 
 struct DijkstraResult<Weight> {
   /// 始点から各頂点への最小コストを返す。到達できない頂点は nil とする。
