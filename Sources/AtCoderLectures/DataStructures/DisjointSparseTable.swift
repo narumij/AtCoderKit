@@ -39,7 +39,7 @@ public struct DisjointSparseTable<O: RangeQueryOperator>: ~Copyable {
   public init(_ a: [S]) {
     let n = a.count
     count = n
-    let levels = n <= 1 ? 0 : bitLength(n - 1)  // K
+    let levels = n <= 1 ? 0 : Int.bitWidth - (n - 1).leadingZeroBitCount  // K
     rows = levels + 1
     storage = .allocate(capacity: rows * n)
     _ = UnsafeMutableBufferPointer(start: storage, count: n).initialize(from: a)
@@ -77,7 +77,7 @@ public struct DisjointSparseTable<O: RangeQueryOperator>: ~Copyable {
     // §4.4 長さ 1 なら A_L
     if r - l == 1 { return storage[l] }
     // §4.4 k は L ⊕ (R - 1) の最上位セットビットの位置
-    let k = bitLength(l ^ (r - 1)) - 1
+    let k = Int.bitWidth - 1 - (l ^ (r - 1)).leadingZeroBitCount
     return O.op(table(k)[l], table(k)[r - 1])
   }
 

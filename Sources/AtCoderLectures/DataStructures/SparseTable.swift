@@ -45,7 +45,7 @@ public struct SparseTable<O: RangeQueryOperator>: ~Copyable {
   public init(_ a: [S]) {
     let n = a.count
     count = n
-    levels = bitLength(n)
+    levels = n == 0 ? 0 : Int.bitWidth - n.leadingZeroBitCount
     storage = .allocate(capacity: Self.storageCount(count: n, levels: levels))
     // §4.1 table[0][i] = A_i
     _ = UnsafeMutableBufferPointer(start: table(0), count: n).initialize(from: a)
@@ -69,7 +69,7 @@ public struct SparseTable<O: RangeQueryOperator>: ~Copyable {
   public func prod(_ l: Int, _ r: Int) -> S {
     precondition(0 <= l && l < r && r <= count)
     // §4.3 方法 2: k = ⌊log₂(R - L)⌋ は R - L の最上位セットビットの位置
-    let k = bitLength(r - l) - 1
+    let k = Int.bitWidth - 1 - (r - l).leadingZeroBitCount
     return O.op(table(k)[l], table(k)[r - (1 << k)])
   }
 

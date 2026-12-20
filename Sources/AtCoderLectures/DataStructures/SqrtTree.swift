@@ -64,7 +64,7 @@ public struct SqrtTree<O: RangeQueryOperator>: ~Copyable {
     let n = a.count
     count = n
     // 2^K >= N の最小の K
-    let k = n <= 1 ? 0 : bitLength(n - 1)
+    let k = n <= 1 ? 0 : Int.bitWidth - (n - 1).leadingZeroBitCount
 
     // §4.3 段 lv のノードの長さ 2^K1。K1 = K, ⌊K/2⌋, ... と K1 > 1 の間だけ作る
     var logs: [Int] = []
@@ -138,7 +138,7 @@ public struct SqrtTree<O: RangeQueryOperator>: ~Copyable {
     let r = r - 1  // 以下 R - 1 を r と書く
     if l == r { return storage[l] }
     // §4.3 L ⊕ (R - 1) の最上位ビットから段を決める
-    let lv = levelOfBit[bitLength(l ^ r) - 1]
+    let lv = levelOfBit[Int.bitWidth - 1 - (l ^ r).leadingZeroBitCount]
     if lv < 0 { return O.op(storage[l], storage[r]) }
     let (k1, k2) = (levelLog[lv], levelLog[lv] / 2)
     // §4.1 Suffix[L] * Between * Prefix[R - 1]
