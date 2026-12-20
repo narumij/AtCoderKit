@@ -1,4 +1,4 @@
-@testable import SwiftGraph
+@testable import AtCoderLectures
 
 // 型名から操作を探すための呼び出し例。仮実装の間は実行せず、型だけを検査する。
 

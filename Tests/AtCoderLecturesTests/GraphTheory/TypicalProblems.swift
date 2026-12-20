@@ -1,4 +1,4 @@
-@testable import SwiftGraph
+@testable import AtCoderLectures
 
 // 呼び出し方を読み比べるための例。実装前なのでテストとして実行しない。
 // 入力の頂点番号は 0 始まりに変換済みとする。

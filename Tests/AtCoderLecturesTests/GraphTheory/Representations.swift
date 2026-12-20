@@ -1,4 +1,4 @@
-@testable import SwiftGraph
+@testable import AtCoderLectures
 
 // 同じ辺リストを、問題文に応じて異なる種類のグラフとして読む。
 private func sameEdges() {

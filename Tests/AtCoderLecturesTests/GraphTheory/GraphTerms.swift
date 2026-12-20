@@ -1,4 +1,4 @@
-@testable import SwiftGraph
+@testable import AtCoderLectures
 
 // 用語集の定義と呼び出し方を並べる。仮実装なのでビルドだけで確認する。
 private func parallelEdgesAndLoop() {

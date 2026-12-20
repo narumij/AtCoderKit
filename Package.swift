@@ -74,7 +74,6 @@ let package = Package(
       ]
     ),
     .target(name: "SwiftGrid"),
-    .target(name: "SwiftGraph"),
     .target(name: "SwiftCheat"),
     .target(
       name: "AtCoderAdditionals",
@@ -140,10 +139,6 @@ let package = Package(
     .testTarget(
       name: "SwiftGridTests",
       dependencies: ["SwiftGrid"]
-    ),
-    .testTarget(
-      name: "SwiftGraphTests",
-      dependencies: ["SwiftGraph"]
     ),
     .testTarget(
       name: "IOUtilExtraTests",
