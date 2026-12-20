@@ -2,30 +2,6 @@ import AcFoundation
 
 // 入力は既定で 1 始まり。0 始まりなら indexBase: 0 を指定する。
 // n, m と探索の始点・終点は呼び出し側で扱う。
-protocol EdgePairInput: GraphRepresentation {
-  static func undirected(_ edges: EdgeList) -> UndirectedGraph<Self>
-  static func directed(_ edges: EdgeList) -> DirectedGraph<Self>
-}
-extension EdgeList: EdgePairInput {
-  static func undirected(_ edges: EdgeList) -> UndirectedGraph<Self> { .init(from: edges) }
-  static func directed(_ edges: EdgeList) -> DirectedGraph<Self> { .init(from: edges) }
-}
-extension AdjacencyList: EdgePairInput {
-  static func undirected(_ edges: EdgeList) -> UndirectedGraph<Self> {
-    .init(from: edges.adjacency(directed: false))
-  }
-  static func directed(_ edges: EdgeList) -> DirectedGraph<Self> {
-    .init(from: edges.adjacency(directed: true))
-  }
-}
-extension AdjacencyMatrix: EdgePairInput {
-  static func undirected(_ edges: EdgeList) -> UndirectedGraph<Self> {
-    .init(from: edges.matrix(directed: false))
-  }
-  static func directed(_ edges: EdgeList) -> DirectedGraph<Self> {
-    .init(from: edges.matrix(directed: true))
-  }
-}
 private func readEdges(_ n: Int, _ m: Int, _ base: Int) -> EdgeList {
   EdgeList(vertexCount: n, edges: (0..<m).map { _ in (Int.stdin - base, Int.stdin - base) })
 }
@@ -59,7 +35,7 @@ where Weight: Comparable & AdditiveArithmetic & IOReader.Numeric {
 extension WeightedAdjacencyList: WeightedEdgeInput
 where Weight: Comparable & AdditiveArithmetic & IOReader.Numeric {
   static func undirected(_ edges: WeightedEdgeList<Weight>) -> WeightedGraph<Self> {
-    .init(from: edges.adjacency(directed: false))
+    .init(input: edges)
   }
   static func directed(_ edges: WeightedEdgeList<Weight>) -> WeightedDirectedGraph<Self> {
     .init(from: edges.adjacency(directed: true))

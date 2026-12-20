@@ -63,8 +63,13 @@ extension DirectedGraph {
 extension DirectedGraph {
   /// 有向辺として読む。
   init(from edges: EdgeList) where Representation == EdgeList {
-    representation = edges
-    outgoing = edges.adjacency(directed: true).rows
+    self.init(input: edges) { edges, _ in edges }
+  }
+
+  init(input edges: EdgeList, make: (EdgeList, AdjacencyList) -> Representation) {
+    let list = edges.adjacency(directed: true)
+    representation = make(edges, list)
+    outgoing = list.rows
     var back = [[Int]](repeating: [], count: edges.vertexCount)
     for (u, v) in edges.edges { back[v].append(u) }
     incoming = back
@@ -92,17 +97,29 @@ extension DirectedGraph: DirectedGraphProtocol, NeighborEnumeration {
   func neighbors(of vertex: Int) -> [Int] { successors(of: vertex) }
 }
 
+extension DirectedGraph {
+  private init(reversing graph: Self, representation: Representation) {
+    self.representation = representation
+    outgoing = graph.incoming
+    incoming = graph.outgoing
+    count = graph.count
+  }
+}
+
 extension DirectedGraph where Representation == EdgeList {
   func reversed() -> Self {
-    Self(vertexCount: vertexCount, edges: representation.edges.map { ($1, $0) })
+    let reversed = EdgeList(vertexCount: vertexCount, edges: representation.edges.map { ($1, $0) })
+    return Self(reversing: self, representation: reversed)
   }
 }
 extension DirectedGraph where Representation == AdjacencyList {
-  func reversed() -> Self { Self(from: AdjacencyList(incoming)) }
+  func reversed() -> Self { Self(reversing: self, representation: AdjacencyList(incoming)) }
 }
 extension DirectedGraph where Representation == AdjacencyMatrix {
   func reversed() -> Self {
-    Self(from: AdjacencyList(incoming).directedEdges().matrix(directed: true))
+    let rows = representation.counts
+    let transpose = rows.indices.map { u in rows.map { $0[u] } }
+    return Self(reversing: self, representation: AdjacencyMatrix(counts: transpose))
   }
 }
 extension DirectedGraph where Representation == SuccessorArray {

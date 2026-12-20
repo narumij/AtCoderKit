@@ -165,11 +165,12 @@ extension UndirectedGraph {
 extension UndirectedGraph {
   /// 無向辺として読む。
   init(from edges: EdgeList) where Representation == EdgeList {
-    self.init(edges, make: { $0 })
+    self.init(input: edges) { edges, _ in edges }
   }
 
-  private init(_ edges: EdgeList, make: @escaping (EdgeList) -> Representation) {
-    representation = make(edges)
+  init(input edges: EdgeList, make: @escaping (EdgeList, AdjacencyList) -> Representation) {
+    let list = edges.adjacency(directed: false)
+    representation = make(edges, list)
     pairs = edges.edges
     var ids = [[Int]](repeating: [], count: edges.vertexCount)
     for (i, (a, b)) in pairs.enumerated() {
@@ -177,19 +178,19 @@ extension UndirectedGraph {
       if a != b { ids[b].append(i) }
     }
     incident = ids
-    rows = edges.adjacency(directed: false).rows
-    rebuild = { Self($0, make: make) }
+    rows = list.rows
+    rebuild = { Self(input: $0, make: make) }
   }
 
   /// 無向辺として読む。
   init(from list: AdjacencyList) where Representation == AdjacencyList {
-    self.init(list, list) { Self($0, make: { $0.adjacency(directed: false) }) }
+    self.init(list, list) { AdjacencyList.undirected($0) }
   }
 
   /// 無向辺として読む。
   init(from matrix: AdjacencyMatrix) where Representation == AdjacencyMatrix {
     self.init(matrix, matrix.adjacency(directed: false)) {
-      Self($0, make: { $0.matrix(directed: false) })
+      AdjacencyMatrix.undirected($0)
     }
   }
 }

@@ -61,3 +61,29 @@ extension AdjacencyMatrix {
       })
   }
 }
+
+/// 辺の入力順を維持したまま、指定の表現でグラフを組み立てる。
+protocol EdgePairInput: GraphRepresentation {
+  static func undirected(_ edges: EdgeList) -> UndirectedGraph<Self>
+  static func directed(_ edges: EdgeList) -> DirectedGraph<Self>
+}
+extension EdgeList: EdgePairInput {
+  static func undirected(_ edges: EdgeList) -> UndirectedGraph<Self> { .init(from: edges) }
+  static func directed(_ edges: EdgeList) -> DirectedGraph<Self> { .init(from: edges) }
+}
+extension AdjacencyList: EdgePairInput {
+  static func undirected(_ edges: EdgeList) -> UndirectedGraph<Self> {
+    .init(input: edges) { _, list in list }
+  }
+  static func directed(_ edges: EdgeList) -> DirectedGraph<Self> {
+    .init(input: edges) { _, list in list }
+  }
+}
+extension AdjacencyMatrix: EdgePairInput {
+  static func undirected(_ edges: EdgeList) -> UndirectedGraph<Self> {
+    .init(input: edges) { edges, _ in edges.matrix(directed: false) }
+  }
+  static func directed(_ edges: EdgeList) -> DirectedGraph<Self> {
+    .init(input: edges) { edges, _ in edges.matrix(directed: true) }
+  }
+}

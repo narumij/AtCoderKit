@@ -49,6 +49,14 @@ extension WeightedGraph {
     pairs = edges.edges
   }
 
+  /// 入力順の辺番号を維持し、隣接リストからの再採番を避ける。
+  init<W>(input edges: WeightedEdgeList<W>) where Representation == WeightedAdjacencyList<W> {
+    let list = edges.adjacency(directed: false)
+    representation = list
+    adjacency = list
+    pairs = edges.edges
+  }
+
   /// 無向辺として読む。
   init<W>(from list: WeightedAdjacencyList<W>) where Representation == WeightedAdjacencyList<W> {
     representation = list
