@@ -25,6 +25,7 @@ final class ShortestPathsTests: XCTestCase {
       for (i, path) in expected.enumerated() {
         XCTAssertEqual(paths?.path(at: i), path)
         let keys = zip(path, path.dropFirst()).map { graph[$0].firstIndex(of: $1)! }
+        XCTAssertEqual(paths?.rank(of: keys), i)
         XCTAssertEqual(paths?.ranking?.rank(keys), i..<(i + 1))
       }
       XCTAssertNil(paths?.path(at: expected.count))
@@ -55,6 +56,10 @@ final class ShortestPathsTests: XCTestCase {
     let paths = try XCTUnwrap(ShortestPaths(from: 0, to: 100) { [$0 + 1, $0 + 1] })
     XCTAssertNil(paths.count)
     XCTAssertNil(paths.ranking)
+    let last = try XCTUnwrap(paths.choices(at: Int.max))
+    XCTAssertEqual(paths.rank(of: last), Int.max)
+    XCTAssertNil(paths.rank(of: last.dropLast()))
+    XCTAssertNil(paths.rank(of: [1] + Array(repeating: 0, count: 99)))
     XCTAssertEqual(paths.path(at: Int.max), Array(0...100))
     XCTAssertEqual(paths.choices(at: Int.max)?.reduce(0) { $0 * 2 + $1 }, Int.max)
   }

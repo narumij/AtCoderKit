@@ -151,7 +151,21 @@ print(sums.rangeReduction(1..<3)!)  // 順位 1 と 2 の得点を足して 11
 
 BFS が発見した頂点数を V、調べた辺数を E とする。隣接列を辺数に比例する時間で生成でき、辞書操作が平均定数時間なら、前処理の時間と必要な領域は O(V + E)。経路の復元では、選んだ経路上で各頂点の候補を順に調べる。距離だけ欲しい場合は、単純な BFS なら復元用の辺を保存せずに済む。
 
-到達不能なら初期化が失敗する。始点と終点が同じなら 0 歩の経路が 1 本ある。経路数が `Int` を超えたときは `count`、`ranking`、`scoreSums` が `nil` になるが、`path(at:)` と `choices(at:)` は使える。 得点の区間集計では、途中の積と和も `Int128` に収まる必要がある。
+到達不能なら初期化が失敗する。始点と終点が同じなら 0 歩の経路が 1 本ある。経路数が `Int` を超えたときは `count`、`ranking`、`scoreSums` が `nil` になるが、`path(at:)`、`choices(at:)`、`rank(of:)` は使える。得点の区間集計では、途中の積と和も `Int128` に収まる必要がある。
+
+### 経路の総数と、ある経路の順位は別に考えられる
+
+各段に同じ頂点へ進む辺が 2 本ずつあれば、100 段で 2 の 100 乗通りになる。頂点列は全経路で同じなので、経路を指定するときは元の隣接列の辺番号を渡す。
+
+```swift
+let paths = ShortestPaths(from: 0, to: 100) { [$0 + 1, $0 + 1] }!
+let choices = paths.choices(at: Int.max)!
+print(paths.rank(of: choices) == Int.max)  // true
+```
+
+`rank(of:)` は、選んだ辺より先に並ぶ枝の件数だけを足す。選んだ枝の下に何通りあっても、その件数を順位に加える必要はない。最短経路にならない辺番号列や、順位自体が Int を超える場合は nil を返す。
+
+一般の [CappedPaths](../Sources/AlgorithmsAdvance/CappedPaths.swift) では、同じキー列が複数回現れることがある。`firstRank(of:)` は最初の 0 始まりの順位を返す。重複のない最短経路の辺番号列なら、復元してから順位を求めると元の順位に戻る。[小さな有向グラフと巨大な経路数での検算](../Tests/AlgorithmsAdvanceTests/ShortestPathsTests.swift)
 
 ## 同じ距離の頂点をまとめて処理する
 
