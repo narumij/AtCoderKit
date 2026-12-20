@@ -1,3 +1,4 @@
+import AtCoder
 import AlgorithmsAdvance
 import AlgorithmsExtra
 import XCTest
@@ -70,7 +71,7 @@ final class BracketTests: XCTestCase {
 
 extension BracketTests {
   // ? を含まない断片は、相殺できない閉じ括弧と開き括弧だけを残せばよい。
-  private struct Fragment: Equatable {
+  private struct Fragment: Hashable {
     let closes: Int
     let opens: Int
 
@@ -167,5 +168,110 @@ extension BracketTests {
     XCTAssertEqual(Fragment("()").between(empty, empty), 1)
     XCTAssertEqual(Fragment(")(").between(empty, empty), 0)
     XCTAssertEqual(Fragment(")()(").between([1: 1], [1: 1]), 1)
+  }
+}
+
+extension BracketTests {
+  private struct Extremes: Equatable, SegTreeOperator {
+    let low: Fragment
+    let high: Fragment
+
+    static var e: Self { Self(low: Fragment(""), high: Fragment("")) }
+
+    static func letter(_ c: Character) -> Self {
+      Self(low: Fragment(c == "(" ? "(" : ")"), high: Fragment(c == ")" ? ")" : "("))
+    }
+
+    static func op(_ x: Self, _ y: Self) -> Self {
+      Self(low: x.low + y.low, high: x.high + y.high)
+    }
+
+    var possible: Bool {
+      high.closes == 0 && low.opens == 0 && high.opens.isMultiple(of: 2)
+    }
+  }
+
+  func testExistenceAfterEdits() {
+    for n in 0...6 {
+      for input in Array("()?").repeatedPermutations(ofCount: n) {
+        var text = input
+        var tree = SegTree<Extremes>(text.map(Extremes.letter))
+        for i in 0...n {
+          if i > 0 {
+            text[i - 1] = "?"
+            tree.set(i - 1, .letter("?"))
+          }
+          for j in 0...n {
+            for k in j...n {
+              XCTAssertEqual(tree.prod(j, k).possible, bruteForce(Array(text[j..<k])) > 0)
+            }
+          }
+        }
+      }
+    }
+  }
+
+  func testExtremesLoseMultiplicity() {
+    let a = "(??)".map(Extremes.letter).reduce(.e, Extremes.op)
+    let b = "(?)?".map(Extremes.letter).reduce(.e, Extremes.op)
+    XCTAssertEqual(a, b)
+    XCTAssertEqual(bruteForce(Array("(??)")), 2)
+    XCTAssertEqual(bruteForce(Array("(?)?")), 1)
+  }
+
+  private struct Distribution: Equatable {
+    var counts: [Fragment: Int] = [:]
+
+    static var unit: Self { Self(counts: [Fragment(""): 1]) }
+
+    static func letter(_ c: Character) -> Self {
+      if c == "?" { return Self(counts: [Fragment("("): 1, Fragment(")"): 1]) }
+      return Self(counts: [Fragment(String(c)): 1])
+    }
+
+    static func + (lhs: Self, rhs: Self) -> Self {
+      var result = Self()
+      for (a, m) in lhs.counts {
+        for (b, n) in rhs.counts {
+          result.counts[a + b, default: 0] += m * n
+        }
+      }
+      return result
+    }
+  }
+
+  func testEveryContextRecoversDistribution() {
+    for n in 0...5 {
+      for text in Array("()?").repeatedPermutations(ofCount: n) {
+        func summary(_ slice: ArraySlice<Character>) -> Distribution {
+          slice.map(Distribution.letter).reduce(.unit, +)
+        }
+        let whole = summary(text[...])
+        for i in 0...n {
+          for j in i...n {
+            let a = summary(text[..<i]), b = summary(text[i..<j]), c = summary(text[j...])
+            XCTAssertEqual((a + b) + c, whole)
+            XCTAssertEqual(a + (b + c), whole)
+          }
+        }
+
+        func ways(_ i: Int, _ j: Int) -> Int {
+          guard i >= 0, j >= 0 else { return 0 }
+          let context = String(repeating: "(", count: i) + String(text) + String(repeating: ")", count: j)
+          return bruteForce(Array(context))
+        }
+        var recovered = Distribution()
+        for i in 0...n {
+          for j in 0...n {
+            let count = ways(i, j) - ways(i - 1, j - 1)
+            if count != 0 {
+              let key = Fragment(String(repeating: ")", count: i) + String(repeating: "(", count: j))
+              recovered.counts[key] = count
+            }
+          }
+        }
+        XCTAssertEqual(recovered, whole)
+      }
+    }
   }
 }
