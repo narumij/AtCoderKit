@@ -123,4 +123,63 @@ final class FlatReductionsTests: XCTestCase {
     XCTAssertEqual(Array(nodes.prefix(3)), [0, 1, 2])
     XCTAssertEqual(depths, [7, 8])
   }
+
+  private enum Event: Equatable {
+    case enter(Int)
+    case leave(Int)
+  }
+
+  // ABC448 D — 同じ値が兄弟に現れても、現在の経路にだけ注目する。
+  func test_leaveRestoresPathBeforeEnteringSibling() {
+    let children = [[1, 3], [2], [], []]
+    let labels = ["a", "b", "a", "b"]
+    let events = (0...).flatReductions(Event.enter(0)) { event, _ -> [Event] in
+      guard case .enter(let v) = event else { return [] }
+      return children[v].map(Event.enter) + [.leave(v)]
+    }
+
+    var frequencies: [String: Int] = [:]
+    var duplicates: [Int] = []
+    var order: [Event] = []
+    for event in events {
+      order.append(event)
+      switch event {
+      case .enter(let v):
+        frequencies[labels[v], default: 0] += 1
+        if frequencies.values.contains(where: { $0 > 1 }) { duplicates.append(v) }
+      case .leave(let v):
+        frequencies[labels[v]]! -= 1
+      }
+    }
+    XCTAssertEqual(order, [
+      .enter(0), .enter(1), .enter(2), .leave(2),
+      .leave(1), .enter(3), .leave(3), .leave(0),
+    ])
+    XCTAssertEqual(duplicates, [2])
+    XCTAssertEqual(frequencies, ["a": 0, "b": 0])
+  }
+
+  // ABC315 E — 0 と 1 がともに 2 に依存する。2 の処理は 1 より先に一度だけ終える。
+  func test_sharedPrerequisiteLeavesOnce() {
+    let prerequisites = [[1, 2], [2], []]
+    var seen: Set<Int> = []
+    let events = (0...).flatReductions(Event.enter(0)) { event, _ -> [Event] in
+      guard case .enter(let v) = event, seen.insert(v).inserted else { return [] }
+      return prerequisites[v].map(Event.enter) + [.leave(v)]
+    }
+    XCTAssertEqual(Array(events), [
+      .enter(0), .enter(1), .enter(2), .leave(2), .leave(1), .enter(2), .leave(0),
+    ])
+  }
+
+  func test_stoppingAtChildDoesNotEmitPendingLeaves() {
+    var expanded: [Event] = []
+    let events = (0...).flatReductions(Event.enter(0)) { event, _ -> [Event] in
+      expanded.append(event)
+      guard case .enter(let v) = event else { return [] }
+      return [.enter(v + 1), .leave(v)]
+    }
+    XCTAssertEqual(Array(events.prefix(2)), [.enter(0), .enter(1)])
+    XCTAssertEqual(expanded, [.enter(0)])
+  }
 }
