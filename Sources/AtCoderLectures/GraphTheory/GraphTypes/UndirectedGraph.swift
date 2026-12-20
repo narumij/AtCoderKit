@@ -46,12 +46,6 @@ struct UndirectedGraph {
 
   // MARK: - 5. 連結性
 
-  /// 全頂点がつながっているかを返す。
-  var isConnected: Bool { fatalError() }
-
-  /// 孤立点を含め、連結成分ごとに頂点をまとめる。
-  func connectedComponents() -> [[Int]] { fatalError() }
-
   /// 一本だけ取り除くと連結成分が増える辺の番号を返す。
   func bridges() -> [Int] { fatalError() }
 

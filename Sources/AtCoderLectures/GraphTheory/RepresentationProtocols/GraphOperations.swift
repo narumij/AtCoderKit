@@ -25,7 +25,13 @@ extension NeighborEnumeration where Vertex: Hashable {
 extension NeighborEnumeration where Self: GraphRepresentation, Vertex == Int {
   /// 全頂点への最小辺数と、各頂点までの経路を求める。
   func bfs(from start: Int) -> BFSResult { fatalError() }
+}
 
+// 向きをまだ決めていない入力は、各行を出辺として読むこともできる。
+extension AdjacencyList: OutgoingAdjacency {}
+extension AdjacencyMatrix: OutgoingAdjacency {}
+
+extension OutgoingAdjacency where Self: NeighborEnumeration<Int> {
   /// 各行を出辺として読み、強連結成分ごとに頂点をまとめる。
   func stronglyConnectedComponents() -> [[Int]] { fatalError() }
 

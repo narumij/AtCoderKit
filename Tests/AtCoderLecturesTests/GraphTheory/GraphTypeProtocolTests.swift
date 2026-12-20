@@ -31,3 +31,24 @@ private func examples(_ directed: DirectedGraph, _ dag: DAG, _ next: [Int]) {
   orbit(SuccessorArray(next), start: 0)
   dependencies(SuccessorArray(next))
 }
+
+// 連結性は全頂点と隣接先を使う。辺番号が必要な橋の検出とは条件が異なる。
+private func connectivity<G: UndirectedGraphProtocol & NeighborEnumeration<Int>>(_ graph: G) {
+  let connected: Bool = graph.isConnected
+  let components: [[Int]] = graph.connectedComponents()
+  _ = (connected, components)
+}
+
+private func treeRoutes<G: TreeProtocol & NeighborEnumeration<Int>>(_ tree: G) {
+  let diameter: [Int] = tree.diameter()
+  let path: [Int] = tree.path(from: 0, to: tree.vertexCount - 1)
+  _ = (diameter, path)
+}
+
+private func undirectedExamples(_ graph: UndirectedGraph, _ complete: CompleteGraph, _ tree: Tree) {
+  connectivity(graph)
+  connectivity(complete)
+  connectivity(tree)
+  treeRoutes(tree)
+  if let checked = graph.asTree() { treeRoutes(checked) }
+}

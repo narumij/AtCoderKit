@@ -24,6 +24,9 @@ protocol NeighborEnumeration<Vertex> {
   func neighbors(of vertex: Vertex) -> Neighbors
 }
 
+/// 隣接先を出辺の終点として扱える表現。無向と確定した型には付けない。
+protocol OutgoingAdjacency: GraphRepresentation {}
+
 /// 二頂点を指定して辺を調べられる表現。
 protocol EdgeLookup: GraphRepresentation {
   /// u から v への辺が一本以上あるかを返す。
