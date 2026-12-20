@@ -50,4 +50,17 @@ final class RankedEnumerationTests: XCTestCase {
     XCTAssertEqual(q.lowerBound - p.upperBound, 2_432_902_008_176_639_998)
     XCTAssertEqual(paths.unrank(q.lowerBound), Array((0..<20).reversed()))
   }
+
+  // ABC202 D
+  func test_lexicographicOrderOfTwoLetters() throws {
+    func word(_ a: Int, _ b: Int, at k: Int) throws -> String {
+      let paths = try XCTUnwrap(rankedCombinations(of: a + b, taking: a))
+      let positions = Set(try XCTUnwrap(paths.unrank(k - 1)))
+      return String((0..<(a + b)).map { positions.contains($0) ? Character("a") : "b" })
+    }
+    XCTAssertEqual(try word(2, 2, at: 4), "baab")
+    XCTAssertEqual(
+      try word(30, 30, at: 118_264_581_564_861_424),
+      String(repeating: "b", count: 30) + String(repeating: "a", count: 30))
+  }
 }

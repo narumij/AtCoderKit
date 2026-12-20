@@ -89,4 +89,17 @@ final class BreadthFirstLayersTests: XCTestCase {
       }
     }
   }
+
+  // ABC211 D
+  func test_countShortestRoutesModuloPrime() {
+    let graph = [[], [2, 3], [4, 1, 3], [2, 1, 4], [2, 3]]
+    let visits = breadthFirstLayers(from: [1: 1], combining: { ($0 + $1) % 1_000_000_007 }) {
+      layer, send in
+      for (city, ways) in layer {
+        for next in graph[city] { send(next, ways) }
+      }
+    }
+    XCTAssertEqual(visits[4]?.distance, 2)
+    XCTAssertEqual(visits[4]?.value, 2)
+  }
 }

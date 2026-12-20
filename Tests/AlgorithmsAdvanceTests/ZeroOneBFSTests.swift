@@ -60,4 +60,23 @@ final class ZeroOneBFSTests: XCTestCase {
     XCTAssertEqual(distances, [0: 0, 1: 0, 2: 0])
     XCTAssertEqual(visits, [1, 1, 1])
   }
+
+  // ABC277 E
+  func test_switchesChangeTheAvailableEdgesAtNoCost() {
+    typealias State = SIMD2<Int>
+    let edges = [(1, 3, 0), (2, 3, 1), (5, 4, 1), (2, 1, 1), (1, 4, 0)]
+    var graph: [State: [(State, Int)]] = [:]
+    for (a, b, mode) in edges {
+      graph[State(a, mode), default: []].append((State(b, mode), 1))
+      graph[State(b, mode), default: []].append((State(a, mode), 1))
+    }
+    for city in [3, 4] {
+      for mode in 0...1 {
+        graph[State(city, mode), default: []].append((State(city, 1 - mode), 0))
+      }
+    }
+    let distances = zeroOneBFS(from: [State(1, 1)]) { graph[$0] ?? [] }
+    XCTAssertEqual(distances[State(5, 1)], 5)
+    XCTAssertNil(distances[State(5, 0)])
+  }
 }
