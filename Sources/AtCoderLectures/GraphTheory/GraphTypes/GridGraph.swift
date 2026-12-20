@@ -56,6 +56,12 @@ package struct GridGraph {
     return NeighborFunction(fourNeighbors(of:)).shortestPath(from: start, to: goal)
   }
 
+  /// 始点から上下左右にたどれるマスを返す。始点が盤面外か通行不能なら空にする。
+  package func connectedComponent(containing start: SIMD2<Int>) -> [SIMD2<Int>] {
+    guard valid(start) else { return [] }
+    return components(CollectionOfOne(start), fourNeighbors(of:))[0]
+  }
+
   /// 上下左右でつながった通行可能なマスをまとめる。
   package func connectedComponents() -> [[SIMD2<Int>]] {
     let cells = (0..<height).lazy.flatMap { r in (0..<width).lazy.map { SIMD2(r, $0) } }

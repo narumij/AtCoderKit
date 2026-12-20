@@ -6,7 +6,6 @@ extension GridLayer: GridRepresentation {
 
   /// レイヤーに含まれるマスを通行可能とする。
   package subscript(_ row: Int, _ column: Int) -> Bool {
-    let matches = grid[row, column] == character
-    return isInverted ? !matches : matches
+    self[SIMD2(row, column)]
   }
 }
