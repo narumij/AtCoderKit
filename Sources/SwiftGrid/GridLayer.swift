@@ -51,13 +51,19 @@ extension GridLayer {
   package func coordinates() -> [SIMD2<Int>] { Array(positions) }
 
   package func boundingBox() -> (rows: Range<Int>, columns: Range<Int>)? {
+    // 連結成分ごとに盤面全体を走査しない。反転時は領域の外側を調べる。
+    if let region, !isInverted { return bounds(of: region) }
+    return bounds(of: positions)
+  }
+
+  private func bounds(of points: some Sequence<SIMD2<Int>>) -> (rows: Range<Int>, columns: Range<Int>)? {
     var top = height
     var bottom = -1
     var left = width
     var right = -1
-    for p in positions {
+    for p in points {
       top = min(top, p.row)
-      bottom = p.row
+      bottom = max(bottom, p.row)
       left = min(left, p.column)
       right = max(right, p.column)
     }
