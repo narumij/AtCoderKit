@@ -1,0 +1,131 @@
+# Trie と Algorithms — 接頭辞をたどる、枝をたどる
+
+`abc` と `abd` を Trie に入れると、先頭の `a` と `ab` は同じ経路を通る。各ノードに番号を振ると、接頭辞の比較や集計にその番号を使える。
+
+```text
+0 ── a ── 1 ── b ── 2 ── c ── 3
+                     └── d ── 4
+```
+
+| 欲しいもの | 操作 | 上の例 |
+|---|---|---|
+| 一つの語の終点 | Swift 標準の `reduce` | `abd` → 4 |
+| 一つの語が通る全ノード | Swift Algorithms の [reductions](SwiftAlgorithms+reductions.md) | `abd` → 0, 1, 2, 4 |
+| 根から分岐する全ノード | AlgorithmsExtra の [flatReductions](AlgorithmsExtra+DFS.md) | 子を文字順にたどると 0, 1, 2, 3, 4 |
+
+`reductions` では入力の次の文字が進む枝を決める。`flatReductions` では今いるノードから進める枝をすべて返す。どちらも根を最初に受け取れる。
+
+## 何を Trie に持たせるか
+
+手元の ABC の調査記録で Trie を使う 5 問を比べた。
+
+| 問題 | たどり方 | 問題ごとに記録するもの |
+|---|---|---|
+| [ABC353 E](https://atcoder.jp/contests/abc353/tasks/abc353_e) | 新しい語の接頭辞を順にたどる | その接頭辞を持つ既出語の数 |
+| [ABC377 G](https://atcoder.jp/contests/abc377/tasks/abc377_g) | 同じ経路を深さとともにたどる | その接頭辞を持つ既出語の最短長 |
+| [ABC403 E](https://atcoder.jp/contests/abc403/tasks/abc403_e) | 禁止された接頭辞を通るか調べる | 禁止の印と、その接頭辞を持つ登録番号 |
+| [ABC437 E](https://atcoder.jp/contests/abc437/tasks/abc437_e) | 親の末尾に整数を一つ足し、構築後に辞書順でたどる | そのノードで終わる列の番号 |
+| [ABC475 E](https://atcoder.jp/contests/abc475/tasks/abc475_e) | 更新前後の正誤列をたどり、順位を調べる | 各部分木に属する列の件数 |
+
+5 問に共通するのは、**同じ親から同じ要素で進むと、同じノードに着く**こと。文字列のほか、整数列や正誤列にも使える。以下ではこの操作だけを試作し、件数や最短長はノード番号を使って外から管理する。
+
+## 一要素だけ進む
+
+以下のコードは上から順に実行できる。`Trie` はこの記事内の試作で、AtCoderKit には未収録。
+
+```swift
+import Algorithms
+import AlgorithmsExtra
+
+struct Trie<Key: Hashable> {
+  private(set) var children: [[Key: Int]] = [[:]]
+
+  mutating func advance(from parent: Int, by key: Key) -> Int {
+    if let child = children[parent][key] {
+      return child
+    }
+    let child = children.count
+    children[parent][key] = child
+    children.append([:])
+    return child
+  }
+}
+```
+
+根の番号は 0。辺がなければ子を作るので、`advance` は登録用に使う。検索だけなら `children[parent][key]` を読み、辺がなければそこで止める。
+
+```swift
+var words = Trie<UInt8>()
+let end = "abc".utf8.reduce(0) { words.advance(from: $0, by: $1) }
+let path = "abd".utf8.reductions(0) { words.advance(from: $0, by: $1) }
+
+print(end)   // 3
+print(path)  // [0, 1, 2, 4]
+```
+
+ここでは英小文字を 1 バイトずつ扱う。文字単位でたどるなら `Trie<Character>` にして、文字列を直接渡す。
+
+## ABC353 E — 共通接頭辞の長さを足す
+
+`abc` と `abd` の共通接頭辞の長さは 2。長さ 1 の `a` と長さ 2 の `ab` で 1 回ずつ数えればよい。空の接頭辞は長さに寄与しないので、根を `dropFirst()` で除く。
+
+```swift
+var trie = Trie<UInt8>()
+var count: [Int: Int] = [:]
+var answer = 0
+
+for word in ["abc", "abd", "ab"] {
+  let nodes = word.utf8.reductions(0) { trie.advance(from: $0, by: $1) }
+  for v in nodes.dropFirst() {
+    answer += count[v, default: 0]
+    count[v, default: 0] += 1
+  }
+}
+print(answer)  // 6
+```
+
+最後の `ab` を登録するとき、`a` と `ab` には既に 2 語ずつ通っているので 4 を足す。先に件数を増やすと自分自身も数えてしまう。
+
+ABC377 G では同じ `nodes` を `nodes.enumerated().dropFirst()` でたどる。根が 0 番目なので、添字がそのまま接頭辞の長さになる。長さ d の接頭辞を残すと、長さ m の既出語から m − d 文字を削り、長さ n の新しい語へ n − d 文字を足す。そこで各ノードには m の最小値だけを記録すればよい。
+
+## ABC437 E — 親の位置から作り、根から読む
+
+各列は、前に作った列の末尾に整数を一つ足して作る。親の終点を覚えておけば、毎回先頭からたどる必要がない。
+
+```swift
+let input = [(0, 2), (0, 1), (2, 3), (0, 1)]
+var arrays = Trie<Int>()
+var node = [0]
+var ids: [Int: [Int]] = [:]
+
+for (parent, value) in input {
+  let v = arrays.advance(from: node[parent], by: value)
+  ids[v, default: []].append(node.count)
+  node.append(v)
+}
+
+let order = (0...).flatReductions(0) { v, _ in
+  arrays.children[v].sorted { $0.key < $1.key }.map(\.value)
+}
+print(order.flatMap { ids[$0] ?? [] })  // [2, 4, 3, 1]
+```
+
+2 番と 4 番はどちらも `[1]` なので、同じノードに番号が二つ残る。`flatReductions` は親を子より先に返すため、`[1]` の両方を出してから `[1, 3]` を出せる。最後に根の次の枝へ移り、`[2]` を出す。子を並べるときにだけキーの大小を比較する。
+
+## 計算量と使い分け
+
+辞書の検索と更新を平均定数時間とすると、長さ L の語の登録には平均 O(L) 時間かかる。上の `reductions` は経路を配列にするため、一時的に O(L) の領域を使う。通過回数をその場で足すだけなら、次のように直接書けば経路の配列を省ける。
+
+```swift
+var current = 0
+for byte in "abe".utf8 {
+  current = trie.advance(from: current, by: byte)
+  answer += count[current, default: 0]
+  count[current, default: 0] += 1
+}
+print(answer)  // 12
+```
+
+ABC437 E の例では、N 列から作るノードは根を含めて最大 N + 1 個。各ノードで子を並べ替える時間は合計で最悪 O(N log N) になる。子の順序を問わない問題では並べ替えを省ける。
+
+この試作はノードごとに辞書を持つ。正誤の 2 通りしかない場合には、子の番号を二つ持つ実装とも比較したい。ここではメモリ使用量や実行時間の比較までは行っていない。
