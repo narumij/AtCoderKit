@@ -7,7 +7,7 @@ public protocol GridRepresentation {
 
 /// 長方形の座標を行優先で一つずつ返す。マスの値や通行条件は参照しない。
 @inlinable
-package func gridPositions(height: Int, width: Int) -> some Sequence<SIMD2<Int>> {
+public func gridPositions(height: Int, width: Int) -> some Sequence<SIMD2<Int>> {
   (0..<height).lazy.flatMap { row in
     (0..<width).lazy.map { SIMD2(row, $0) }
   }

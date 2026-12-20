@@ -7,6 +7,7 @@ let package = Package(
   platforms: [.macOS(.v15)],
   products: [
     .library(name: "AtCoderKit", targets: ["AtCoderKit"]),
+    .library(name: "IOUtilExtra", targets: ["IOUtilExtra"]),
     .library(name: "AtCoderLectures", targets: ["AtCoderLectures"]),
     .library(name: "SwiftGrid", targets: ["SwiftGrid"]),
     .library(name: "AlgorithmsAdvance", targets: ["AlgorithmsAdvance"]),

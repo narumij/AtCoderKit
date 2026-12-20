@@ -46,4 +46,13 @@ final class CheatCoderKitTests: XCTestCase {
     let dag = DirectedGraph(vertexCount: 3, edges: [(0, 2), (0, 1)])
     XCTAssertEqual(orderedVertices(dag, lex: true), [0, 1, 2])
   }
+
+  func testDirectHelpers() throws {
+    XCTAssertEqual(Array(gridPositions(height: 2, width: 1)), [[0, 0], [1, 0]])
+    XCTAssertEqual(restored(1, [nil, 2, 0]), [0, 2, 1])
+    let sum: Int = try memoizedDFS(3, expand: { n in
+      (context: n, children: n > 0 ? [n - 1] : [])
+    }, combine: { _, n, children in children.reduce(n, +) })
+    XCTAssertEqual(sum, 6)
+  }
 }

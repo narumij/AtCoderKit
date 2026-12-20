@@ -29,8 +29,10 @@ public struct DijkstraResult<Weight> {
   }
 }
 
-@usableFromInline
-func restored(_ end: Int, _ parents: [Int?]) -> [Int] {
+/// 親配列をたどり、根から end までの経路を返す。親が nil ならその頂点を根とする。
+/// end とたどる親は有効な添字で、親の列は循環せず nil に到達すること。
+@inlinable
+public func restored(_ end: Int, _ parents: [Int?]) -> [Int] {
   var p = [end]
   while let v = parents[p.last!] { p.append(v) }
   return p.reversed()

@@ -22,8 +22,9 @@ public func memoizedDFS<State: Hashable, Value>(
   }
 }
 
-// 行きがけに得た情報は帰りがけまで保持する。メモのキーは状態だけ。
-func memoizedDFS<State: Hashable, Context, Value>(
+/// 行きがけに expand が返す情報を帰りがけの combine に渡す。メモのキーは状態だけ。
+/// 同じ状態からは常に同じ結果が得られること。循環を検出すると MemoizedDFSError.cycle を投げる。
+public func memoizedDFS<State: Hashable, Context, Value>(
   _ root: State,
   expand: @escaping (State) -> (context: Context, children: [State]),
   combine: (State, Context, [Value]) -> Value
