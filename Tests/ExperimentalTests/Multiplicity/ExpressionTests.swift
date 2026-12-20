@@ -84,3 +84,75 @@ final class ExpressionTests: XCTestCase {
     XCTAssertEqual(three.appending(4).reduce(.zero, +).total, 41)
   }
 }
+
+extension ExpressionTests {
+  // ARC061 C の追加実験。残りの桁をすべて処理した後の総和を、今の三つの値から求める。
+  private struct Suffix: Equatable {
+    let settled: Int
+    let last: Int
+    let count: Int
+
+    func callAsFunction(_ group: Expressions) -> Int {
+      settled * group.settled + last * group.last + count * group.count
+    }
+
+    // 三つの入力を一つずつ1にして、左側と同じ操作に通す。
+    func usingForwardStep(_ digit: Int) -> Self {
+      func coefficient(_ basis: Expressions) -> Int {
+        self(basis.appending(digit).reduce(.zero, +))
+      }
+      return Self(
+        settled: coefficient(Expressions(count: 0, settled: 1, last: 0)),
+        last: coefficient(Expressions(count: 0, settled: 0, last: 1)),
+        count: coefficient(Expressions(count: 1, settled: 0, last: 0))
+      )
+    }
+
+    func prepending(_ digit: Int) -> Self {
+      Self(settled: 2 * settled, last: settled + 10 * last, count: 2 * (count + digit * last))
+    }
+  }
+
+  // 各隙間について [連結する式の総和, + を入れる式の総和] を返す。
+  private func sumsByGap(_ digits: [Int]) -> [[Int]] {
+    let start = Expressions(count: 1, settled: 0, last: digits[0])
+    let rest = digits.dropFirst()
+    let left = rest.reductions(start) { $0.appending($1).reduce(.zero, +) }
+    let end = Suffix(settled: 1, last: 1, count: 0)
+    let right = rest.reversed().reductions(end) { $0.usingForwardStep($1) }.reversed()
+    return zip(zip(left, rest), right.dropFirst()).map { pair, finish in
+      let (prefix, digit) = pair
+      return prefix.appending(digit).map { finish($0) }
+    }
+  }
+
+  func testSuffixCoefficientsFromForwardStep() {
+    for digits in [1, 5, 9].repeatedPermutations(ofCount: 5) {
+      var finish = Suffix(settled: 1, last: 1, count: 0)
+      for digit in digits.reversed() {
+        let calculated = finish.usingForwardStep(digit)
+        finish = finish.prepending(digit)
+        XCTAssertEqual(calculated, finish)
+      }
+    }
+  }
+
+  func testEveryGapAgainstAllExpressions() {
+    XCTAssertEqual(sumsByGap([1, 2, 5]), [[142, 34], [151, 25]])
+    for n in 1...6 {
+      for digits in [1, 9].repeatedPermutations(ofCount: n) {
+        var expected = Array(repeating: [0, 0], count: n - 1)
+        for mask in 0..<(1 << (n - 1)) {
+          var text = String(digits[0])
+          for gap in expected.indices {
+            if mask & (1 << gap) != 0 { text += "+" }
+            text += String(digits[gap + 1])
+          }
+          let value = text.split(separator: "+").reduce(0) { $0 + Int($1)! }
+          for gap in expected.indices { expected[gap][(mask >> gap) & 1] += value }
+        }
+        XCTAssertEqual(sumsByGap(digits), expected)
+      }
+    }
+  }
+}
