@@ -9,7 +9,8 @@ private struct Candidate<W: Comparable>: Comparable {
   }
 }
 
-func shortestDistances<G: WeightedNeighborEnumeration>(_ g: G, _ start: Int) -> DijkstraResult<
+/// 非負の重みを持つグラフで、始点からの最短距離と親を返す。到達できない頂点の距離は nil。
+public func shortestDistances<G: WeightedNeighborEnumeration>(_ g: G, _ start: Int) -> DijkstraResult<
   G.Weight
 > where G.Weight: Comparable & AdditiveArithmetic {
   var d = [G.Weight?](repeating: nil, count: g.vertexCount)
@@ -33,7 +34,8 @@ func shortestDistances<G: WeightedNeighborEnumeration>(_ g: G, _ start: Int) -> 
   return DijkstraResult(distances: d, parents: p)
 }
 
-func allDistances<W: Comparable & AdditiveArithmetic>(_ rows: [[(Int, W)]]) -> [[W?]] {
+/// 隣接リストから全点対の最短距離を求める。到達不能は nil。負閉路がある場合は負の対角成分を検出した時点で返す。
+public func allDistances<W: Comparable & AdditiveArithmetic>(_ rows: [[(Int, W)]]) -> [[W?]] {
   let indices = rows.indices
   var d = Array(repeating: [W?](repeating: nil, count: rows.count), count: rows.count)
   for u in indices {
@@ -55,7 +57,8 @@ func allDistances<W: Comparable & AdditiveArithmetic>(_ rows: [[(Int, W)]]) -> [
   return d
 }
 
-func spanningTree<W: AdditiveArithmetic>(
+/// 無向辺を指定順に選び、全域木の重みと入力辺の添字を返す。昇順なら最小、降順なら最大。非連結なら nil。
+public func spanningTree<W: AdditiveArithmetic>(
   _ n: Int, _ edges: [(Int, Int, W)], _ before: (W, W) -> Bool
 ) -> (weight: W, edges: [Int])? {
   var dsu = DSU(n)

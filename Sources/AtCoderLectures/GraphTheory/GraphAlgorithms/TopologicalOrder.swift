@@ -1,6 +1,7 @@
 import Collections
 
-func orderedVertices<G: OutgoingAdjacency & NeighborEnumeration<Int>>(_ graph: G, lex: Bool)
+/// トポロジカル順を返す。lex が true なら辞書順最小を選び、閉路があれば nil を返す。
+public func orderedVertices<G: OutgoingAdjacency & NeighborEnumeration<Int>>(_ graph: G, lex: Bool)
   -> [Int]?
 {
   let n = graph.vertexCount

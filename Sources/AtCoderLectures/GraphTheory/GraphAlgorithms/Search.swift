@@ -1,5 +1,7 @@
+/// 始点からの最短距離と親、幅優先探索で頂点を発見した順序を返す。
+/// 距離が1増えるすべての辺について onShortestEdge を呼ぶ。
 @inlinable
-func breadthFirst<G: GraphRepresentation & NeighborEnumeration<Int>>(
+public func breadthFirst<G: GraphRepresentation & NeighborEnumeration<Int>>(
   _ g: G, _ start: Int, onShortestEdge: (Int, Int) -> Void = { _, _ in }
 )
   -> (result: BFSResult, order: [Int])
@@ -25,7 +27,8 @@ func breadthFirst<G: GraphRepresentation & NeighborEnumeration<Int>>(
   return (BFSResult(distances: d, parents: parent), q)
 }
 
-func depthFirstPath(_ rows: [[Int]], _ s: Int, _ t: Int) -> [Int]? {
+/// 0始まりの隣接リストを深さ優先でたどり、最初に見つけた経路を両端込みで返す。到達できなければ nil。
+public func depthFirstPath(_ rows: [[Int]], _ s: Int, _ t: Int) -> [Int]? {
   var path = [s]
   var seen: Set<Int> = [s]
   var index = [Int](repeating: 0, count: rows.count)
@@ -44,7 +47,7 @@ func depthFirstPath(_ rows: [[Int]], _ s: Int, _ t: Int) -> [Int]? {
 
 /// 無向グラフの頂点を連結成分に分ける。隣接先はすべて vertices に含める。
 @inlinable
-package func components<V: Hashable, N: Sequence<V>>(_ vertices: some Sequence<V>, _ neighbors: (V) -> N)
+public func components<V: Hashable, N: Sequence<V>>(_ vertices: some Sequence<V>, _ neighbors: (V) -> N)
   -> [[V]]
 {
   var seen = Set<V>()
