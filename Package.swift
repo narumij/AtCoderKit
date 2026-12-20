@@ -73,7 +73,13 @@ let package = Package(
         .product(name: "Algorithms", package: "swift-algorithms"),
       ]
     ),
-    .target(name: "SwiftGrid"),
+    .target(
+      name: "SwiftGrid",
+      dependencies: [
+        "AtCoderLectures",
+        .product(name: "AcFoundation", package: "swift-ac-foundation"),
+      ]
+    ),
     .target(name: "SwiftCheat"),
     .target(
       name: "AtCoderAdditionals",
@@ -142,7 +148,11 @@ let package = Package(
     ),
     .testTarget(
       name: "SwiftGridTests",
-      dependencies: ["SwiftGrid"]
+      dependencies: [
+        "SwiftGrid",
+        "AtCoderLectures",
+        .product(name: "TestingUtil", package: "swift-ac-foundation"),
+      ]
     ),
     .testTarget(
       name: "IOUtilExtraTests",

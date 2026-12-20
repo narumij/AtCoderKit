@@ -1,16 +1,25 @@
+import AcFoundation
 
 public struct Grid {
   var cells: [[Character]]
+
+  package init(cells: [[Character]]) {
+    let width = cells.first?.count ?? 0
+    precondition(cells.allSatisfy { $0.count == width })
+    self.cells = cells
+  }
 }
 
 extension Grid {
-  
-  static func stdin(rows: Int, columns: Int) -> Self {
-    fatalError()
+  package static func stdin(rows: Int, columns: Int) -> Self {
+    // 次の盤面に改行を残さないよう、列数を指定した場合も行末まで読む。
+    let grid = Self.stdin(rows: rows)
+    precondition(rows == 0 || grid.width == columns)
+    return grid
   }
-  
-  static func stdin(rows: Int) -> Self {
-    fatalError()
+
+  package static func stdin(rows: Int) -> Self {
+    Self(cells: [[Character]].stdin(rows: rows))
   }
 }
 
@@ -20,9 +29,8 @@ public struct GridLayer {
 }
 
 extension Grid {
-  
-  func layer(_ c: Character) -> GridLayer {
-    fatalError()
+  package func layer(_ c: Character) -> GridLayer {
+    GridLayer(character: c, grid: self)
   }
 }
 
@@ -38,12 +46,6 @@ extension Grid {
   }
 }
 
-extension GridLayer {
-  subscript(_ row: Int, _ column: Int) -> Bool {
-    grid.cells[row][column] == character
-  }
-}
-
 extension Grid {
   func coordinates() -> [SIMD2<Int>] {
     fatalError()
@@ -56,7 +58,7 @@ extension Grid {
 
 extension GridLayer {
   subscript(_ position: SIMD2<Int>) -> Bool {
-    fatalError()
+    self[position.row, position.column]
   }
 
   func coordinates() -> [SIMD2<Int>] {
@@ -78,8 +80,8 @@ extension SIMD2 where Scalar: FixedWidthInteger {
 }
 
 extension Grid {
-  var height: Int { fatalError() }
-  var width: Int { fatalError() }
+  var height: Int { cells.count }
+  var width: Int { cells.first?.count ?? 0 }
 
   func contains(_ position: SIMD2<Int>) -> Bool {
     fatalError()
