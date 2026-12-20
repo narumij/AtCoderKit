@@ -22,6 +22,7 @@ let package = Package(
     .testTarget(
       name: "ExperimentalTests",
       dependencies: [
+        "AlgorithmsExtra",
         .product(name: "Algorithms", package: "swift-algorithms"),
         .product(name: "AtCoder", package: "swift-ac-library"),
         .product(name: "Collections", package: "swift-collections"),
