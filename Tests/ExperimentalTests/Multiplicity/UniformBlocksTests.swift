@@ -81,3 +81,39 @@ final class UniformBlocksTests: XCTestCase {
     XCTAssertEqual(blocks?.count, Int.bitWidth)
   }
 }
+
+extension UniformBlocksTests {
+  func testUnrankAgainstEveryEdgePath() {
+    let rows = [[], [1], [0, 0], [1, 0]]
+    let matrices = Array(rows.repeatedPermutations(ofCount: 2))
+    for layers in matrices.repeatedPermutations(ofCount: 3) {
+      guard !validCuts(layers).isEmpty else { continue }
+      for start in 0..<2 {
+        typealias Move = (edge: Int, node: Int)
+        let paths = layers.selections { (path: [Move], layer) -> [Move] in
+          let edges = layer[path.last?.node ?? start]
+          return edges.indices.map { ($0, edges[$0]) }
+        }
+        var count = 0
+        for path in paths {
+          XCTAssertEqual(unrankUniformPath(layers, from: start, at: count), path.map { $0.edge })
+          count += 1
+        }
+        XCTAssertNil(unrankUniformPath(layers, from: start, at: count))
+      }
+    }
+  }
+
+  func testUnrankWithoutRepresentableTotal() {
+    let layers = Array(repeating: [[1], [0, 2], [1]], count: 200)
+    // 2^100 通り。端から始めれば偶数番目の手だけが二択になる。
+    for rank in [0, 1, 42, Int.max] {
+      let expected = (0..<100).reversed().flatMap { bit in [0, (rank >> bit) & 1] }
+      XCTAssertEqual(unrankUniformPath(layers, from: 0, at: rank), expected)
+    }
+    XCTAssertNil(unrankUniformPath(layers, from: 0, at: -1))
+    XCTAssertEqual(unrankUniformPath([], from: 0, at: 0), [])
+    XCTAssertNil(unrankUniformPath([], from: 0, at: 1))
+    XCTAssertNil(unrankUniformPath([[[0], [0, 1]]], from: 0, at: 0))
+  }
+}
