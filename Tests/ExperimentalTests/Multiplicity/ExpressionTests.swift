@@ -156,3 +156,40 @@ extension ExpressionTests {
     }
   }
 }
+
+extension ExpressionTests {
+  // ARC061 C。各桁が全ての式で何倍されるかは桁数だけで決まる。
+  private func coefficients(length n: Int) -> [Int] {
+    precondition(n > 0)
+    let count = 1 << (n - 1)
+    // 右隣との間で区切ると1倍、つなぐと右隣の位の10倍。それぞれ半数ずつ。
+    return (1..<n).reductions(count) { next, _ in count / 2 + 5 * next }.reversed()
+  }
+
+  func testDigitEdits() {
+    let digits = [1, 2, 5]
+    let weights = coefficients(length: digits.count)
+    XCTAssertEqual(weights, [112, 22, 4])
+    let total = zip(digits, weights).reduce(0) { $0 + $1.0 * $1.1 }
+    XCTAssertEqual(total, 176)
+    XCTAssertEqual(total + (7 - 2) * weights[1], 175 + (17 + 5) + (1 + 75) + (1 + 7 + 5))
+  }
+
+  func testSuccessiveEditsAgainstEnumeration() {
+    for n in 1...6 {
+      let weights = coefficients(length: n)
+      for initial in [1, 9].repeatedPermutations(ofCount: n) {
+        var digits = initial
+        var total = zip(digits, weights).reduce(0) { $0 + $1.0 * $1.1 }
+        for i in Array(digits.indices) + digits.indices.reversed() {
+          let replacement = digits[i] == 5 ? initial[i] : 5
+          total += (replacement - digits[i]) * weights[i]
+          digits[i] = replacement
+          let start = Expressions(count: 1, settled: 0, last: digits[0])
+          let all = digits.dropFirst().flatReduce(start) { $0.appending($1) }
+          XCTAssertEqual(total, all.reduce(0) { $0 + $1.total })
+        }
+      }
+    }
+  }
+}
