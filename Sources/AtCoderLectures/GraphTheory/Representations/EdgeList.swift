@@ -9,3 +9,15 @@ struct WeightedEdgeList<Weight> {
   /// 各辺の両端と重みを入力順に並べる。
   init(vertexCount: Int, edges: [(Int, Int, Weight)]) { fatalError() }
 }
+
+extension WeightedEdgeList: WeightedEdgeEnumeration {
+  var vertexCount: Int { fatalError() }
+  var edgeCount: Int { fatalError() }
+  var edges: [(Int, Int, Weight)] { fatalError() }
+}
+
+extension EdgeList: EdgeEnumeration {
+  var vertexCount: Int { fatalError() }
+  var edgeCount: Int { fatalError() }
+  var edges: [(Int, Int)] { fatalError() }
+}

@@ -3,3 +3,7 @@ struct NeighborFunction<Vertex: Hashable> {
   /// 頂点から一歩で移れる頂点を返す関数を受け取る。
   init(_ neighbors: @escaping (Vertex) -> [Vertex]) { fatalError() }
 }
+
+extension NeighborFunction: NeighborEnumeration {
+  func neighbors(of vertex: Vertex) -> [Vertex] { fatalError() }
+}

@@ -9,3 +9,17 @@ struct WeightedAdjacencyList<Weight> {
   /// 各行に隣接先と重みの組を並べる。無向なら両方向で重みも揃える。
   init(_ rows: [[(Int, Weight)]]) { fatalError() }
 }
+
+extension WeightedAdjacencyList: WeightedNeighborEnumeration {
+  var vertexCount: Int { fatalError() }
+
+  /// 指定した頂点の行を入力順に返す。
+  func neighbors(of vertex: Int) -> [(Int, Weight)] { fatalError() }
+}
+
+extension AdjacencyList: GraphRepresentation, NeighborEnumeration {
+  var vertexCount: Int { fatalError() }
+
+  /// 指定した頂点の行を入力順に返す。
+  func neighbors(of vertex: Int) -> [Int] { fatalError() }
+}
