@@ -1,4 +1,4 @@
-@testable import AtCoderAdditionals
+import AtCoderAdditionals
 import XCTest
 
 /// 再現できる乱数

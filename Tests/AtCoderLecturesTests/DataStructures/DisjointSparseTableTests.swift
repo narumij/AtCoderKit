@@ -1,4 +1,4 @@
-@testable import AtCoderLectures
+import AtCoderLectures
 import XCTest
 
 final class DisjointSparseTableTests: XCTestCase {

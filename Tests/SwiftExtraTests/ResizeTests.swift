@@ -1,4 +1,4 @@
-@testable import SwiftExtra
+import SwiftExtra
 import XCTest
 
 final class ResizeTests: XCTestCase {

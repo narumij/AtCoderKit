@@ -1,4 +1,4 @@
-@testable import AtCoderAdditionals
+import AtCoderAdditionals
 import XCTest
 
 final class PrimesTests: XCTestCase {

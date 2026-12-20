@@ -1,4 +1,4 @@
-@testable import AtCoderAdditionals
+import AtCoderAdditionals
 import Recipes
 import XCTest
 

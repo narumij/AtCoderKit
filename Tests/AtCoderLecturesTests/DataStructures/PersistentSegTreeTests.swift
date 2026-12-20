@@ -1,4 +1,4 @@
-@testable import AtCoderLectures
+import AtCoderLectures
 import AtCoder
 import XCTest
 

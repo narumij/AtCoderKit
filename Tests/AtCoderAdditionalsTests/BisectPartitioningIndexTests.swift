@@ -1,4 +1,4 @@
-@testable import AtCoderAdditionals
+import AtCoderAdditionals
 import func AtCoder.suffix_array
 import XCTest
 
