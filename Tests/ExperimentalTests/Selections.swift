@@ -1,3 +1,5 @@
+import AlgorithmsExtra
+
 /// 先頭から選んだ値をもとに次の候補を決め、長さ k の列を深さ優先で返す。
 /// 次の候補を空にすると、その先は調べない。
 func selections<Choices: Sequence>(
@@ -31,5 +33,16 @@ func selections<Choices: Sequence>(
     }
     state.done = true
     return nil
+  }
+}
+
+/// selections と比較するため、選択済みの列を状態として渡す。
+func selectionsViaFoldM<Choices: Sequence>(
+  ofCount k: Int,
+  choices: @escaping ([Choices.Element]) -> Choices
+) -> some Sequence<[Choices.Element]> {
+  precondition(k >= 0)
+  return (0..<k).flatReduce([Choices.Element]()) { prefix, _ in
+    choices(prefix).lazy.map { prefix + [$0] }
   }
 }

@@ -1,17 +1,6 @@
 import AlgorithmsExtra
 import XCTest
 
-/// selections と比較するため、選択済みの列を状態として渡す。
-func selectionsViaFoldM<Choices: Sequence>(
-  ofCount k: Int,
-  choices: @escaping ([Choices.Element]) -> Choices
-) -> some Sequence<[Choices.Element]> {
-  precondition(k >= 0)
-  return (0..<k).flatReduce([Choices.Element]()) { prefix, _ in
-    choices(prefix).lazy.map { prefix + [$0] }
-  }
-}
-
 final class FlatReduceComparisonTests: XCTestCase {
   // ABC335 B
   func test_matchesSelections() {
