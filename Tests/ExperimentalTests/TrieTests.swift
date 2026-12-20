@@ -119,4 +119,30 @@ final class TrieTests: XCTestCase {
       XCTAssertEqual(counts[0, default: 0], expected)
     }
   }
+
+  func test_trieCountsTerminalsBeforeChildren() {
+    let words = ["ab", "a", "", "ab", "apple", "b"]
+    var trie = Trie<Character>()
+    var totals: [Int: Int] = [:]
+    var ends: [Int: Int] = [:]
+    for word in words {
+      let path = trie.insertPath(word)
+      for v in path { totals[v, default: 0] += 1 }
+      ends[path.last!, default: 0] += 1
+    }
+    let paths = RankedPaths<Int, Character>(root: 0, endings: { ends[$0] ?? 0 }) { v in
+      trie.children[v].sorted { $0.key < $1.key }.map { key, child in
+        (key, child, totals[child]!)
+      }
+    }
+    for (i, word) in words.sorted().enumerated() {
+      XCTAssertEqual(paths.unrank(i), Array(word))
+      XCTAssertTrue(paths.rank(word)?.contains(i) == true)
+    }
+    XCTAssertNil(paths.unrank(-1))
+    XCTAssertNil(paths.unrank(words.count))
+    XCTAssertEqual(paths.rank("ab"), 2..<4)
+    XCTAssertNil(paths.rank("ap"))
+    XCTAssertNil(paths.rank("z"))
+  }
 }

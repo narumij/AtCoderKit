@@ -1,0 +1,53 @@
+import AtCoderKit
+import XCTest
+
+final class RankedEnumerationTests: XCTestCase {
+  private func check<State, Rows: Sequence>(
+    _ paths: RankedPaths<State, Int>, _ rows: Rows
+  ) where Rows.Element == [Int] {
+    var count = 0
+    for row in rows {
+      XCTAssertEqual(paths.rank(row), count..<(count + 1))
+      XCTAssertEqual(paths.unrank(count), row)
+      count += 1
+    }
+    XCTAssertNil(paths.unrank(count))
+  }
+
+  func test_fixedLengthPermutationsAndCombinations() throws {
+    for n in 0...7 {
+      for k in 0...n {
+        let positions = 0..<n
+        check(try XCTUnwrap(rankedPermutations(of: n, taking: k)), positions.permutations(ofCount: k))
+        check(try XCTUnwrap(rankedCombinations(of: n, taking: k)), positions.combinations(ofCount: k))
+      }
+    }
+  }
+
+  func test_cartesianProducts() throws {
+    for widths in [[], [0], [2, 0, 3], [2, 3, 4], [3, 1, 2, 2]] {
+      check(try XCTUnwrap(rankedProduct(widths)), widths.map { 0..<$0 }.cartesianProduct())
+    }
+  }
+
+  func test_invalidPathsAndSizes() throws {
+    let permutations = try XCTUnwrap(rankedPermutations(of: 4, taking: 2))
+    XCTAssertNil(permutations.rank([0]))
+    XCTAssertNil(permutations.rank([0, 0]))
+    XCTAssertNil(permutations.rank([0, 1, 2]))
+    XCTAssertNil(rankedCombinations(of: 4, taking: 2)?.rank([2, 1]))
+    XCTAssertNil(rankedProduct([2, 3])?.rank([0, 3]))
+    XCTAssertNil(rankedPermutations(of: 21, taking: 21))
+    XCTAssertNil(rankedCombinations(of: 67, taking: 33))
+    XCTAssertNil(rankedProduct([Int.max, 2]))
+  }
+
+  // ABC468 C — 順列そのものは列挙せず、両端の順位から開区間の長さを求める。
+  func test_betweenPermutations() throws {
+    let paths = try XCTUnwrap(rankedPermutations(of: 20, taking: 20))
+    let p = try XCTUnwrap(paths.rank(0..<20))
+    let q = try XCTUnwrap(paths.rank((0..<20).reversed()))
+    XCTAssertEqual(q.lowerBound - p.upperBound, 2_432_902_008_176_639_998)
+    XCTAssertEqual(paths.unrank(q.lowerBound), Array((0..<20).reversed()))
+  }
+}
