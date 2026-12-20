@@ -36,6 +36,11 @@ public struct RankedPaths<State, Key: Equatable> {
     self.branches = branches
   }
 
+  /// The root has no incoming branch to supply its count.
+  var totalCount: Int {
+    branches(root).reduce(endings(root)) { $0 + $1.count }
+  }
+
   /// Returns the ranks occupied by this exact path, or `nil` if none end here.
   @inlinable
   public func rank(_ path: some Sequence<Key>) -> Range<Int>? {

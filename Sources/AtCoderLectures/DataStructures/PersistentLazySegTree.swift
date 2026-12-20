@@ -31,7 +31,6 @@ public struct PersistentLazySegTree<O: LazySegTreeOperator>: ~Copyable {
   public typealias F = O.F
 
   @usableFromInline typealias NodePtr = UnsafeMutablePointer<Node>
-  @usableFromInline typealias BucketPtr = UnsafeMutablePointer<Bucket>
 
   /// 版。講座 §4.1 のとおり根と 1 対 1 に対応する。
   /// `initial`、`apply`、`copy` の戻り値だけが有効で、木が消えた後は使えない。
@@ -49,42 +48,21 @@ public struct PersistentLazySegTree<O: LazySegTreeOperator>: ~Copyable {
     @usableFromInline var lazy: F
   }
 
-  /// 塊の先頭に置くヘッダ。直後（アライメント調整後）にノードが capacity 個並ぶ。
-  @usableFromInline
-  struct Bucket: ~Copyable {
-    /// 一つ前に作った塊。
-    @usableFromInline var next: BucketPtr?
-    @usableFromInline let capacity: Int
-    @usableFromInline var count: Int
-  }
+  private var storage: PersistentNodeStorage<Node>
 
   /// 列の長さ。
   public let count: Int
   /// 作ったノードの総数。
-  public private(set) var nodeCount: Int
+  public var nodeCount: Int { storage.count }
   /// 元の列の版。
   public private(set) var initial: Version
-  /// 最後に作った塊。古い塊へ next でたどれる。
-  @usableFromInline var newest: BucketPtr?
 
   public init(_ elements: [S]) {
     count = elements.count
-    nodeCount = 0
-    newest = nil
+    storage = PersistentNodeStorage(capacity: elements.isEmpty ? 0 : 2 * elements.count - 1)
     initial = Version(root: nil)
     if count > 0 {
-      reserve(2 * count - 1)
       initial = Version(root: build(elements, 0, count))
-    }
-  }
-
-  deinit {
-    var bucket = newest
-    while let b = bucket {
-      bucket = b.pointee.next
-      Self.nodes(of: b).deinitialize(count: b.pointee.count)
-      b.deinitialize(count: 1)
-      UnsafeMutableRawPointer(b).deallocate()
     }
   }
 
@@ -191,46 +169,9 @@ extension PersistentLazySegTree {
     if m < r { result = O.op(result, prod(node.pointee.right!, m, nr, l, r, g)) }
     return result
   }
-}
-
-// MARK: - 塊
-
-extension PersistentLazySegTree {
-
-  /// 塊の先頭から最初のノードまでのバイト数。
-  @usableFromInline
-  static var nodeOffset: Int {
-    let a = MemoryLayout<Node>.alignment
-    return (MemoryLayout<Bucket>.stride + a - 1) & ~(a - 1)
-  }
-
-  @usableFromInline
-  static func nodes(of b: BucketPtr) -> NodePtr {
-    UnsafeMutableRawPointer(b).advanced(by: nodeOffset).assumingMemoryBound(to: Node.self)
-  }
-
-  /// ノード capacity 個分の空きがある塊を新しく作る。
-  @usableFromInline
-  mutating func reserve(_ capacity: Int) {
-    let bytes = Self.nodeOffset + MemoryLayout<Node>.stride * capacity
-    let alignment = Swift.max(MemoryLayout<Bucket>.alignment, MemoryLayout<Node>.alignment)
-    let raw = UnsafeMutableRawPointer.allocate(byteCount: bytes, alignment: alignment)
-    let b = raw.bindMemory(to: Bucket.self, capacity: 1)
-    b.initialize(to: Bucket(next: newest, capacity: capacity, count: 0))
-    newest = b
-  }
 
   @usableFromInline
   mutating func makeNode(_ left: NodePtr?, _ right: NodePtr?, _ value: S, _ lazy: F) -> NodePtr {
-    if newest == nil || newest!.pointee.count == newest!.pointee.capacity {
-      // 塊の大きさを全体のノード数に合わせて倍々に増やす
-      reserve(Swift.max(16, nodeCount))
-    }
-    let b = newest!
-    let p = Self.nodes(of: b) + b.pointee.count
-    p.initialize(to: Node(left: left, right: right, value: value, lazy: lazy))
-    b.pointee.count += 1
-    nodeCount += 1
-    return p
+    storage.append(Node(left: left, right: right, value: value, lazy: lazy))
   }
 }

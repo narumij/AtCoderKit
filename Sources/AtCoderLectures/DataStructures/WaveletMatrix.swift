@@ -46,7 +46,7 @@ public struct WaveletMatrix: ~Copyable {
   public init(_ values: [Int]) {
     precondition(values.allSatisfy { $0 >= 0 })
     count = values.count
-    height = Int.bitWidth - (values.max() ?? 0).leadingZeroBitCount
+    height = bitLength(values.max() ?? 0)
     blocksPerLevel = count >> 6 + 1
     blocks = .allocate(capacity: height * blocksPerLevel)
     blocks.initialize(repeating: Block(word: 0, rankBefore: 0), count: height * blocksPerLevel)

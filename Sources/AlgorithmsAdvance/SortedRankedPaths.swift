@@ -5,23 +5,15 @@ import AlgorithmsExtra
 public struct SortedRankedPaths<State, Key: Comparable> {
   public typealias Branch = RankedPaths<State, Key>.Branch
 
-  let root: State
-  let endings: (State) -> Int
-  let branches: (State) -> [Branch]
+  /// 同じ列挙順で経路と順位を相互変換する。
+  public let ranking: RankedPaths<State, Key>
 
   public init(
     root: State,
     endings: @escaping (State) -> Int,
     branches: @escaping (State) -> [Branch]
   ) {
-    self.root = root
-    self.endings = endings
-    self.branches = branches
-  }
-
-  /// 同じ列挙順で経路と順位を相互変換する。
-  public var ranking: RankedPaths<State, Key> {
-    RankedPaths(root: root, endings: endings, branches: branches)
+    ranking = RankedPaths(root: root, endings: endings, branches: branches)
   }
 
   /// この経路より辞書順で小さい結果の個数。
@@ -33,14 +25,14 @@ public struct SortedRankedPaths<State, Key: Comparable> {
   public func bisectRight(_ path: some Sequence<Key>) -> Int {
     let (offset, match) = locate(path)
     guard let match else { return offset }
-    return offset + endings(match.child)
+    return offset + ranking.endings(match.child)
   }
 
   /// この接頭辞で始まる全結果の順位範囲。空の接頭辞なら全範囲。
   public func prefixRange(_ prefix: some Sequence<Key>) -> Range<Int> {
     let (offset, match) = locate(prefix)
     guard let match else { return offset..<offset }
-    let count = match.count ?? branches(root).reduce(endings(root)) { $0 + $1.count }
+    let count = match.count ?? ranking.totalCount
     return offset..<(offset + count)
   }
 
@@ -50,9 +42,9 @@ public struct SortedRankedPaths<State, Key: Comparable> {
   ) {
     // 一致しない場合も、飛ばした件数がそのまま挿入位置になる。
     var offset = 0
-    let match = path.compactReduce((child: root, count: Int?.none)) { position, key in
-      offset += endings(position.child)
-      let choices = branches(position.child)
+    let match = path.compactReduce((child: ranking.root, count: Int?.none)) { position, key in
+      offset += ranking.endings(position.child)
+      let choices = ranking.branches(position.child)
       assert(zip(choices, choices.dropFirst()).allSatisfy { $0.key < $1.key })
       for branch in choices {
         if branch.key < key {

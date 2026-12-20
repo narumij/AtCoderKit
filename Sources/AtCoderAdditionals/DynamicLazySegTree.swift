@@ -251,6 +251,12 @@ extension DynamicLazySegTree {
 
   @inlinable
   public mutating func set(_ p: Int, _ x: S) {
+    updatePoint(p) { $0 = x }
+  }
+
+  /// 一点更新のときだけ祖先を記録し、葉の変更後に根まで再集計する。
+  @inlinable
+  mutating func updatePoint(_ p: Int, _ change: (inout S) -> Void) {
     assert(lo <= p && p < hi)
     var ptr = rootNode()
     var (nl, nr) = (lo, hi)
@@ -268,7 +274,7 @@ extension DynamicLazySegTree {
         nl = mid
       }
     }
-    ptr.pointee.value = x
+    change(&ptr.pointee.value)
     updateStack(depth)
   }
 
@@ -322,25 +328,7 @@ extension DynamicLazySegTree {
 
   @inlinable
   public mutating func apply(_ p: Int, _ f: F) {
-    assert(lo <= p && p < hi)
-    var ptr = rootNode()
-    var (nl, nr) = (lo, hi)
-    var depth = 0
-    while nr &- nl > 1 {
-      let (lc, rc) = push(ptr, nl, nr)
-      stack[depth] = ptr
-      depth &+= 1
-      let mid = nl &+ (nr &- nl) >> 1
-      if p < mid {
-        ptr = lc
-        nr = mid
-      } else {
-        ptr = rc
-        nl = mid
-      }
-    }
-    ptr.pointee.value = mapping(f, ptr.pointee.value)
-    updateStack(depth)
+    updatePoint(p) { $0 = O.mapping(f, $0) }
   }
 
   @inlinable
