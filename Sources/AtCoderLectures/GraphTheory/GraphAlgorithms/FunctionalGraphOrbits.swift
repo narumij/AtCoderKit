@@ -1,7 +1,13 @@
 extension FunctionalGraphProtocol {
   /// 始点自身を含め、訪問できる異なる頂点数を返す。
-  func reachableCount(from start: Int) -> Int { fatalError() }
+  func reachableCount(from start: Int) -> Int {
+    let o = orbit(from: start)
+    return o.prefix.count + o.cycle.count
+  }
 
+}
+
+extension SuccessorLookup {
   /// 各サイクルを辺の向きに沿った頂点列で一度ずつ返す。
   ///
   /// - Complexity: 遷移先を定数時間で取得できるとき、時間・追加領域ともに O(V)。
@@ -29,6 +35,4 @@ extension FunctionalGraphProtocol {
     return result
   }
 
-  /// 始点からの列をサイクルに入る前と一周分に分ける。
-  func orbit(from start: Int) -> (prefix: [Int], cycle: [Int]) { fatalError() }
 }

@@ -1,55 +1,64 @@
 // §3・5・9 有向グラフ
 struct DirectedGraph<Representation: GraphRepresentation> {
+  private let incoming: [[Int]]
+  private let outgoing: [[Int]]
+  private let count: Int
+  private init(_ rep: Representation, rows: [[Int]]) {
+    representation = rep
+    outgoing = rows
+    var back = [[Int]](repeating: [], count: rows.count)
+    for v in rows.indices { for u in rows[v] { back[u].append(v) } }
+    incoming = back
+    count = rows.reduce(0) { $0 + $1.count }
+  }
+
   /// 入力で選んだ表現を保持する。
   let representation: Representation
 
   /// 各辺を始点と終点の順に読み取り、多重辺とループを残す。
   init(vertexCount: Int, edges: [(Int, Int)])
   where Representation == EdgeList {
-    fatalError()
+    self.init(from: EdgeList(vertexCount: vertexCount, edges: edges))
   }
 
   /// 有向サイクルがないかを返す。
-  var isDAG: Bool { fatalError() }
+  var isDAG: Bool { topologicalOrder() != nil }
 
   /// すべての頂点の出次数が 1 かを返す。
-  var isFunctional: Bool { fatalError() }
+  var isFunctional: Bool { outgoing.allSatisfy { $0.count == 1 } }
 
   /// 指定した頂点に入る辺の数を返す。
-  func inDegree(of vertex: Int) -> Int { fatalError() }
+  func inDegree(of vertex: Int) -> Int { incoming[vertex].count }
 
   /// 指定した頂点から出る辺の数を返す。
-  func outDegree(of vertex: Int) -> Int { fatalError() }
+  func outDegree(of vertex: Int) -> Int { outgoing[vertex].count }
 
   /// 入ってくる辺の始点を辺ごとに入力順で返す。
-  func predecessors(of vertex: Int) -> [Int] { fatalError() }
+  func predecessors(of vertex: Int) -> [Int] { incoming[vertex] }
 
   /// 出ていく辺の終点を辺ごとに入力順で返す。
-  func successors(of vertex: Int) -> [Int] { fatalError() }
+  func successors(of vertex: Int) -> [Int] { outgoing[vertex] }
 
   /// 各辺の始点が終点より前に来る頂点列を一つ返す。閉路があれば nil を返す。
-  func topologicalOrder() -> [Int]? { fatalError() }
+  func topologicalOrder() -> [Int]? { orderedVertices(self, lex: false) }
 }
 
 /// 有向辺をたどる探索と強連結成分の利用。
 extension DirectedGraph {
   /// 孤立点を含む頂点数を返す。
-  var vertexCount: Int { fatalError() }
+  var vertexCount: Int { representation.vertexCount }
 
   /// 有向辺の総数を返す。
-  var edgeCount: Int { fatalError() }
+  var edgeCount: Int { count }
 
   /// 辺の向きに沿った最小辺数と経路を求める。
-  func bfs(from start: Int) -> BFSResult { fatalError() }
-
-  /// すべての辺の向きを反転する。
-  func reversed() -> Self { fatalError() }
+  func bfs(from start: Int) -> BFSResult { breadthFirst(self, start) }
 
   /// 有向サイクルがなければ DAG として返す。
-  func asDAG() -> DAG? { fatalError() }
+  func asDAG() -> DAG? { DAG(self) }
 
   /// 各頂点の出次数が 1 なら遷移先配列のグラフとして返す。
-  func asFunctionalGraph() -> FunctionalGraph? { fatalError() }
+  func asFunctionalGraph() -> FunctionalGraph? { FunctionalGraph(from: AdjacencyList(outgoing)) }
 }
 
 // MARK: - 表現からの構築
@@ -58,25 +67,50 @@ extension DirectedGraph {
   /// 有向辺として読む。
   init(from edges: EdgeList) where Representation == EdgeList {
     representation = edges
+    outgoing = edges.adjacency(directed: true).rows
+    var back = [[Int]](repeating: [], count: edges.vertexCount)
+    for (u, v) in edges.edges { back[v].append(u) }
+    incoming = back
+    count = edges.edgeCount
   }
 
   /// 有向辺として読む。
   init(from list: AdjacencyList) where Representation == AdjacencyList {
-    representation = list
+    self.init(list, rows: list.rows)
   }
 
   /// 有向辺として読む。
   init(from matrix: AdjacencyMatrix) where Representation == AdjacencyMatrix {
-    representation = matrix
+    self.init(matrix, rows: matrix.adjacency(directed: true).rows)
   }
 
   /// 有向辺として読む。
   init(from next: SuccessorArray) where Representation == SuccessorArray {
-    representation = next
+    self.init(next, rows: (0..<next.vertexCount).map { [next.successor(of: $0)] })
   }
 }
 
 extension DirectedGraph: DirectedGraphProtocol, NeighborEnumeration {
   /// 出辺の終点を辺ごとに返す。
   func neighbors(of vertex: Int) -> [Int] { successors(of: vertex) }
+}
+
+extension DirectedGraph where Representation == EdgeList {
+  func reversed() -> Self {
+    Self(vertexCount: vertexCount, edges: representation.edges.map { ($1, $0) })
+  }
+}
+extension DirectedGraph where Representation == AdjacencyList {
+  func reversed() -> Self { Self(from: AdjacencyList(incoming)) }
+}
+extension DirectedGraph where Representation == AdjacencyMatrix {
+  func reversed() -> Self {
+    Self(from: AdjacencyList(incoming).directedEdges().matrix(directed: true))
+  }
+}
+extension DirectedGraph where Representation == SuccessorArray {
+  /// 反転後は出次数が1とは限らない。
+  func reversed() -> DirectedGraph<EdgeList> {
+    DirectedGraph<EdgeList>(from: AdjacencyList(incoming).directedEdges())
+  }
 }

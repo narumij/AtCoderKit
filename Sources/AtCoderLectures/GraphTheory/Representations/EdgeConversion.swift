@@ -1,0 +1,63 @@
+extension EdgeList {
+  func adjacency(directed: Bool) -> AdjacencyList {
+    var rows = [[Int]](repeating: [], count: vertexCount)
+    for (a, b) in edges {
+      rows[a].append(b)
+      if !directed { rows[b].append(a) }
+    }
+    return AdjacencyList(rows)
+  }
+  func matrix(directed: Bool) -> AdjacencyMatrix {
+    var rows = Array(repeating: Array(repeating: 0, count: vertexCount), count: vertexCount)
+    for (a, b) in edges {
+      rows[a][b] += 1
+      if !directed && a != b { rows[b][a] += 1 }
+    }
+    return AdjacencyMatrix(counts: rows)
+  }
+}
+
+extension AdjacencyList {
+  func directedEdges() -> EdgeList {
+    EdgeList(vertexCount: vertexCount, edges: rows.indices.flatMap { v in rows[v].map { (v, $0) } })
+  }
+  // 両端から見た同一の辺に共通の番号を振り、行内の順序を保つ。
+  func undirectedIndex() -> (edges: [(Int, Int)], incident: [[Int]]) {
+    var edges: [(Int, Int)] = []
+    var incident = [[Int]](repeating: [], count: vertexCount)
+    var pending = [[Int: [Int]]](repeating: [:], count: vertexCount)
+    for u in rows.indices {
+      var loop = false
+      var used: [Int: Int] = [:]
+      for v in rows[u] {
+        if v < u {
+          let i = used[v, default: 0]
+          incident[u].append(pending[u][v]![i])
+          used[v] = i + 1
+        } else {
+          if u == v {
+            loop.toggle()
+            if !loop { continue }
+          } else {
+            pending[v][u, default: []].append(edges.count)
+          }
+          incident[u].append(edges.count)
+          edges.append((u, v))
+        }
+      }
+      precondition(
+        !loop && pending[u].allSatisfy { used[$0.key] == $0.value.count }, "Asymmetric adjacency")
+    }
+    return (edges, incident)
+  }
+}
+extension AdjacencyMatrix {
+  func adjacency(directed: Bool) -> AdjacencyList {
+    AdjacencyList(
+      counts.indices.map { v in
+        counts[v].enumerated().flatMap { u, n in
+          repeatElement(u, count: !directed && v == u ? 2 * n : n)
+        }
+      })
+  }
+}

@@ -2,29 +2,50 @@
 
 extension EdgeEnumeration {
   /// 各辺を無向辺として数えた次数を頂点ごとに返す。ループは二度数える。
-  func undirectedDegrees() -> [Int] { fatalError() }
+  func undirectedDegrees() -> [Int] {
+    var d = Array(repeating: 0, count: vertexCount)
+    for (a, b) in edges {
+      d[a] += 1
+      d[b] += 1
+    }
+    return d
+  }
 
   /// 各辺を始点と終点の組として読み、頂点ごとの入次数を返す。
-  func inDegrees() -> [Int] { fatalError() }
+  func inDegrees() -> [Int] {
+    var d = Array(repeating: 0, count: vertexCount)
+    for (_, b) in edges { d[b] += 1 }
+    return d
+  }
 
   /// 各辺を始点と終点の組として読み、頂点ごとの出次数を返す。
-  func outDegrees() -> [Int] { fatalError() }
+  func outDegrees() -> [Int] {
+    var d = Array(repeating: 0, count: vertexCount)
+    for (a, _) in edges { d[a] += 1 }
+    return d
+  }
 
   /// 辺の向きを無視して孤立点を含む連結成分を返す。
-  func undirectedComponents() -> [[Int]] { fatalError() }
+  func undirectedComponents() -> [[Int]] {
+    UndirectedGraph(vertexCount: vertexCount, edges: Array(edges)).connectedComponents()
+  }
 }
 
 extension NeighborEnumeration where Vertex: Hashable {
   /// ゴールまでの最小手数を返す。探索が尽きれば nil を返す。
-  func distance(from start: Vertex, to goal: Vertex) -> Int? { fatalError() }
+  func distance(from start: Vertex, to goal: Vertex) -> Int? {
+    shortestPath(from: start, to: goal).map { $0.count - 1 }
+  }
 
   /// 始点と終点を含む最短経路を一本返す。探索が尽きれば nil を返す。
-  func shortestPath(from start: Vertex, to goal: Vertex) -> [Vertex]? { fatalError() }
+  func shortestPath(from start: Vertex, to goal: Vertex) -> [Vertex]? {
+    searchPath(from: start) { $0 == goal }
+  }
 }
 
 extension NeighborEnumeration where Self: GraphRepresentation, Vertex == Int {
   /// 全頂点への最小辺数と、各頂点までの経路を求める。
-  func bfs(from start: Int) -> BFSResult { fatalError() }
+  func bfs(from start: Int) -> BFSResult { breadthFirst(self, start) }
 }
 
 // 向きをまだ決めていない入力は、各行を出辺として読むこともできる。
@@ -33,43 +54,106 @@ extension AdjacencyMatrix: OutgoingAdjacency {}
 
 extension OutgoingAdjacency where Self: NeighborEnumeration<Int> {
   /// 各行を出辺として読み、強連結成分ごとに頂点をまとめる。
-  func stronglyConnectedComponents() -> [[Int]] { fatalError() }
+  func stronglyConnectedComponents() -> [[Int]] { sccGroups(self) }
 
   /// 各行を出辺として読み、トポロジカル順序を一つ返す。閉路があれば nil を返す。
-  func topologicalOrder() -> [Int]? { fatalError() }
+  func topologicalOrder() -> [Int]? { orderedVertices(self, lex: false) }
 }
 
 extension ParentLookup {
   /// 根まで親をたどる回数を返す。
-  func depth(of vertex: Int) -> Int { fatalError() }
+  func depth(of vertex: Int) -> Int {
+    var v = vertex
+    var d = 0
+    while let p = parent(of: v) {
+      v = p
+      d += 1
+    }
+    return d
+  }
 
   /// 指定回数だけ親をたどる。0 回なら自身、根を越えれば nil を返す。
-  func ancestor(of vertex: Int, steps: Int) -> Int? { fatalError() }
+  func ancestor(of vertex: Int, steps: Int) -> Int? {
+    precondition(steps >= 0)
+    var v = vertex
+    for _ in 0..<steps {
+      guard let p = parent(of: v) else { return nil }
+      v = p
+    }
+    return v
+  }
 
   /// 二頂点に共通する最も深い祖先を返す。自身も祖先に含める。
-  func lowestCommonAncestor(_ u: Int, _ v: Int) -> Int { fatalError() }
+  func lowestCommonAncestor(_ u: Int, _ v: Int) -> Int {
+    let a = depth(of: u)
+    let b = depth(of: v)
+    var x = ancestor(of: u, steps: max(0, a - b))!
+    var y = ancestor(of: v, steps: max(0, b - a))!
+    while x != y {
+      x = parent(of: x)!
+      y = parent(of: y)!
+    }
+    return x
+  }
 
   /// 各頂点の子孫の数を返す。自身は数えない。
-  func descendantCounts() -> [Int] { fatalError() }
+  func descendantCounts() -> [Int] {
+    var remaining = Array(repeating: 0, count: vertexCount)
+    var result = remaining
+    for v in remaining.indices { if let p = parent(of: v) { remaining[p] += 1 } }
+    var q = remaining.indices.filter { remaining[$0] == 0 }
+    while let v = q.popLast() {
+      if let p = parent(of: v) {
+        result[p] += result[v] + 1
+        remaining[p] -= 1
+        if remaining[p] == 0 { q.append(p) }
+      }
+    }
+    return result
+  }
 }
 
 extension SuccessorLookup {
   /// 指定歩数だけ進んだ先を返す。0 歩なら自身を返す。
-  func successor(of vertex: Int, steps: Int) -> Int { fatalError() }
+  func successor(of vertex: Int, steps: Int) -> Int {
+    precondition(steps >= 0)
+    var v = vertex
+    var visited = [Int: Int]()
+    for i in 0..<steps {
+      if let j = visited[v] {
+        for _ in 0..<((steps - i) % (i - j)) { v = successor(of: v) }
+        break
+      }
+      visited[v] = i
+      v = successor(of: v)
+    }
+    return v
+  }
 
   /// 始点からの列をサイクルに入る前と一周分に分ける。
-  func orbit(from start: Int) -> (prefix: [Int], cycle: [Int]) { fatalError() }
+  func orbit(from start: Int) -> (prefix: [Int], cycle: [Int]) {
+    var route = [Int]()
+    var index = [Int: Int]()
+    var v = start
+    while index[v] == nil {
+      index[v] = route.count
+      route.append(v)
+      v = successor(of: v)
+    }
+    let i = index[v]!
+    return (Array(route[..<i]), Array(route[i...]))
+  }
 
-  /// 各サイクルを辺の向きに沿った頂点列で一度ずつ返す。
-  func cycles() -> [[Int]] { fatalError() }
 }
 
 extension WeightedEdgeEnumeration where Weight: AdditiveArithmetic {
   /// 各辺を無向辺として指定順に選び、全域木の重みを返す。非連結なら nil を返す。
-  func kruskal(by precedes: (Weight, Weight) -> Bool) -> Weight? { fatalError() }
+  func kruskal(by precedes: (Weight, Weight) -> Bool) -> Weight? {
+    spanningTree(vertexCount, Array(edges), precedes)?.weight
+  }
 }
 
 extension WeightedNeighborEnumeration where Weight: Comparable & AdditiveArithmetic {
   /// 非負の重みを持つ隣接辺をたどり、始点からの最短距離と経路を求める。
-  func dijkstra(from start: Int) -> DijkstraResult<Weight> { fatalError() }
+  func dijkstra(from start: Int) -> DijkstraResult<Weight> { shortestDistances(self, start) }
 }

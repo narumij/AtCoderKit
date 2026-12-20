@@ -6,7 +6,7 @@
 | --- | --- |
 | [整数・変換・畳み込み](#整数変換畳み込み) | 素数篩は Sources に実装した。部分集合変換と畳み込みは Tests で試している。 |
 | [区間クエリ](#区間クエリ) | 演算とデータ構造を分けて Sources に実装した。 |
-| [グラフと木](#グラフと木) | グラフの API は設計中。木の符号化と帰りがけの処理は Tests で動かせる。 |
+| [グラフと木](#グラフと木) | 探索、最短路、マッチング、木の走査と符号化をテストする。 |
 | [平面幾何](#平面幾何) | Tests で実装と検証を進めている。[座標系と既存 API の比較](Geometry/README.md)も参照。 |
 | [線形漸化式](#線形漸化式) | 検証方法まで決めた段階。 |
 
@@ -53,7 +53,7 @@
 
 [グラフ理論用語集](https://info.atcoder.jp/entry/algorithm_lectures/graph_terms)の用語から型を選び、手元のデータの表し方と組み合わせる。例えば `UndirectedGraph<AdjacencyList>.stdin(n, m)` なら、無向グラフ、隣接リスト、標準入力を別々に指定できる。
 
-| 選ぶもの | 設計案 | 呼び出し例 |
+| 選ぶもの | 実装 | 呼び出し例 |
 | --- | --- | --- |
 | グラフの種類 | [GraphTypes](../../Sources/AtCoderLectures/GraphTheory/GraphTypes/) | [二部グラフや DAG として扱う](GraphTheory/TypeChecks/GraphTypes.swift) |
 | データの表現 | [Representations](../../Sources/AtCoderLectures/GraphTheory/Representations/) | [同じ辺を異なる種類のグラフで読む](GraphTheory/TypeChecks/Representations.swift) |
@@ -63,7 +63,9 @@
 
 [用語ごとの例](GraphTheory/TypeChecks/GraphTerms.swift)と[典型問題の例](GraphTheory/TypeChecks/TypicalProblems.swift)からも探せる。入力の形を保って使う例は[重みなし](GraphTheory/TypeChecks/UnweightedInput.swift)と[重み付き](GraphTheory/TypeChecks/WeightedInput.swift)に分けた。
 
-**ここまでの例は型検査用。** 入力や探索には `fatalError()` の仮実装が残っている。
+`stdin(n, m)` は頂点番号を 1 始まりで読み、内部では 0 始まりで扱う。入力が 0 始まりなら `stdin(n, m, indexBase: 0)` と指定する。
+
+`TypeChecks` では呼び出し方を型検査する。実行例は[無向グラフ](GraphTheory/UndirectedGraphTests.swift)、[有向グラフ](GraphTheory/DirectedGraphTests.swift)、[探索](GraphTheory/SearchTests.swift)、[重み付きグラフ](GraphTheory/WeightedGraphTests.swift)、[木の走査](GraphTheory/TreeTraversalTests.swift)を参照。
 
 ### 実行できる試作
 
