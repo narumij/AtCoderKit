@@ -1,3 +1,4 @@
+import Algorithms
 import AlgorithmsAdvance
 import XCTest
 
@@ -56,5 +57,20 @@ final class ShortestPathsTests: XCTestCase {
     XCTAssertNil(paths.ranking)
     XCTAssertEqual(paths.path(at: Int.max), Array(0...100))
     XCTAssertEqual(paths.choices(at: Int.max)?.reduce(0) { $0 * 2 + $1 }, Int.max)
+  }
+
+  func testVerticesMatchOriginalEdgesAfterPruning() throws {
+    let graph = [[0, 2, 1, 2, 4], [3], [1, 3], [], [5], []]
+    let paths = try XCTUnwrap(ShortestPaths(from: 0, to: 3) { graph[$0] })
+    for rank in 0..<3 {
+      let keys = try XCTUnwrap(paths.choices(at: rank))
+      let vertices = keys.reductions(0) { graph[$0][$1] }
+      XCTAssertEqual(paths.path(at: rank), vertices)
+      let best = try XCTUnwrap(paths.optimalPath(at: rank, by: >) { _, _, _ in 0 })
+      XCTAssertEqual(best.vertices, vertices)
+      XCTAssertEqual(best.choices, keys)
+    }
+    XCTAssertNil(paths.path(at: -1))
+    XCTAssertNil(paths.path(at: 3))
   }
 }

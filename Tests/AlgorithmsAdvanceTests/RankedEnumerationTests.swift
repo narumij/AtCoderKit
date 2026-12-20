@@ -65,4 +65,12 @@ final class RankedEnumerationTests: XCTestCase {
       try word(30, 30, at: 118_264_581_564_861_424),
       String(repeating: "b", count: 30) + String(repeating: "a", count: 30))
   }
+
+  func testEmptyAxisPrecedesOverflow() throws {
+    for widths in [[0, Int.max, 2], [Int.max, 2, 0]] {
+      let paths = try XCTUnwrap(rankedProduct(widths))
+      XCTAssertNil(paths.unrank(0))
+    }
+    XCTAssertNil(rankedProduct([0, -1]))
+  }
 }

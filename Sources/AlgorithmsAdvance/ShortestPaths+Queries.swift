@@ -1,3 +1,5 @@
+import AlgorithmsExtra
+
 extension ShortestPaths {
   /// すべての最短経路が通る頂点を始点から順に返す。始点と終点を含む。
   public var mandatoryVertices: [Vertex] {
@@ -14,12 +16,11 @@ extension ShortestPaths {
       (edges[v] ?? []).map { ($0.child, score(v, $0.key, $0.child)) }
     }, at: rank, by: better)
     guard let best else { return nil }
-    var vertices = [start]
-    var keys: [Int] = []
-    for i in best.choices {
+    // 局所番号で辺を選び、枝刈り前の辺番号を出力する。
+    let (vertices, keys) = best.choices.transduce([start]) { vertices, i in
       let edge = edges[vertices.last!]![i]
-      keys.append(edge.key)
       vertices.append(edge.child)
+      return edge.key
     }
     return (best.score, vertices, keys)
   }

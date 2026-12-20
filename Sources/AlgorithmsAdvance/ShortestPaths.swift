@@ -59,22 +59,21 @@ public struct ShortestPaths<Vertex: Hashable> {
     total = ways[start]!
   }
 
-  /// 各段で選んだ辺の番号を返す。最短経路から外れた辺も番号に含める。
-  public func choices(at rank: Int) -> [Int]? {
+  private var paths: CappedPaths<Vertex, Int> {
     CappedPaths<Vertex, Int>(
       root: start, endings: { $0 == goal ? 1 : 0 },
       branches: { v, _ in edges[v] ?? [] }
-    ).unrank(rank)
+    )
   }
 
+  /// 各段で選んだ辺の番号を返す。最短経路から外れた辺も番号に含める。
+  public func choices(at rank: Int) -> [Int]? {
+    paths.unrank(rank)
+  }
+
+  /// 選んだ辺の行き先を始点から順に記録する。
   public func path(at rank: Int = 0) -> [Vertex]? {
-    guard let keys = choices(at: rank) else { return nil }
-    var result = [start]
-    for key in keys {
-      let edge = edges[result.last!]!.first { $0.key == key }!
-      result.append(edge.child)
-    }
-    return result
+    paths.unrank(rank, startingWith: [start]) { $0.child }
   }
 
   /// 経路数が Int に収まる場合は辺番号列から順位も引ける。

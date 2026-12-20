@@ -1,3 +1,14 @@
+import AlgorithmsExtra
+
+// sizes[d] は末尾 d 段の選び方の総数。空の末尾は 1 通り。
+@inlinable
+internal func suffixProducts(_ widths: some BidirectionalCollection<Int>) -> [Int]? {
+  widths.reversed().compactReductions(1) { count, width in
+    let (next, overflow) = count.multipliedReportingOverflow(by: width)
+    return overflow ? nil : next
+  }
+}
+
 /// Ranks length-`k` permutations of positions in `0..<n` in lexicographic order.
 ///
 /// Returns `nil` unless `0 <= k <= n` and the count fits in `Int`.
@@ -5,12 +16,7 @@
 @inlinable
 public func rankedPermutations(of n: Int, taking k: Int) -> RankedPaths<[Int], Int>? {
   guard n >= 0, (0...n).contains(k) else { return nil }
-  var sizes = [1]
-  for i in (0..<k).reversed() {
-    let (count, overflow) = sizes.last!.multipliedReportingOverflow(by: n - i)
-    guard !overflow else { return nil }
-    sizes.append(count)
-  }
+  guard let sizes = suffixProducts((0..<k).lazy.map { n - $0 }) else { return nil }
   return RankedPaths(root: Array(0..<n), endings: { $0.count == n - k ? 1 : 0 }) { available in
     let left = available.count - (n - k)
     guard left > 0 else { return [] }
@@ -56,14 +62,10 @@ public func rankedProduct(_ widths: [Int]) -> RankedPaths<Int, Int>? {
   if widths.contains(0) {
     return RankedPaths(root: 0, endings: { _ in 0 }, branches: { _ in [] })
   }
-  var sizes = Array(repeating: 1, count: widths.count + 1)
-  for i in widths.indices.reversed() {
-    let (count, overflow) = sizes[i + 1].multipliedReportingOverflow(by: widths[i])
-    guard !overflow else { return nil }
-    sizes[i] = count
-  }
+  guard let sizes = suffixProducts(widths) else { return nil }
   return RankedPaths(root: 0, endings: { $0 == widths.count ? 1 : 0 }) { i in
-    guard i < widths.count else { return [] }
-    return (0..<widths[i]).map { ($0, i + 1, sizes[i + 1]) }
+    let left = widths.count - i
+    guard left > 0 else { return [] }
+    return (0..<widths[i]).map { ($0, i + 1, sizes[left - 1]) }
   }
 }

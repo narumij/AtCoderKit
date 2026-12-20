@@ -18,17 +18,24 @@ public struct CappedPaths<State, Key> {
   }
 
   public func unrank(_ index: Int) -> [Key]? {
+    unrank(index, startingWith: []) { $0.key }
+  }
+
+  // 順位で枝を選んだ時点で、呼び出し側が必要とする値を記録する。
+  func unrank<Value>(
+    _ index: Int, startingWith prefix: [Value], recording value: (Branch) -> Value
+  ) -> [Value]? {
     guard index >= 0 else { return nil }
     var offset = UInt(index)
     var state = root
-    var path: [Key] = []
+    var path = prefix
     search: while true {
       let count = endings(state)
       if offset < count { return path }
       offset -= count
       for branch in branches(state, offset + 1) {
         if offset < branch.count {
-          path.append(branch.key)
+          path.append(value(branch))
           state = branch.child
           continue search
         }

@@ -1,4 +1,5 @@
 import Algorithms
+import AlgorithmsExtra
 
 /// 根の番号を 0 とし、親とキーの組ごとに一つの子を持つ。
 public protocol TrieProtocol {
@@ -24,13 +25,6 @@ extension TrieProtocol {
 
   /// 根から辺をたどり、途中で辺が欠けたら nil を返す。語の終端かどうかは判定しない。
   public func path(_ keys: some Sequence<Key>) -> [Int]? {
-    var node = 0
-    var path = [node]
-    for key in keys {
-      guard let child = self[node, key] else { return nil }
-      node = child
-      path.append(node)
-    }
-    return path
+    keys.compactReductions(0) { self[$0, $1] }
   }
 }
