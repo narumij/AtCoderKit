@@ -1,5 +1,5 @@
 import AtCoderAdditionals
-@testable import CheatCoder
+import CheatCoder
 import AtCoderKit
 import XCTest
 

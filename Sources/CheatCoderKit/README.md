@@ -11,3 +11,13 @@ let weight = g.minimumSpanningTree()?.weight  // 5
 ```
 
 [日本語名と英語名の一覧](../../Tests/CheatCoderTests/README.md)
+
+グラフ、素数篩、盤面、探索も同じ import で使えます。
+
+```swift
+let grid = Grid(cells: [Array("S#"), Array(".G")])
+let graph = GridGraph(grid.layer("#").inverted())
+let distance = graph.distance(from: [0, 0], to: [1, 1])  // 2
+```
+
+必要な機能だけを使う場合は、SwiftPM で AtCoderLectures、SwiftGrid、AlgorithmsExtra、AlgorithmsAdvance、AtCoderAdditionals、CheatCoder を個別に選べます。従来の AtCoderKit の再エクスポートは変わりません。

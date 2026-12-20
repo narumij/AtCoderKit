@@ -1,5 +1,5 @@
 import AtCoderKit
-@testable import CheatCoder
+import CheatCoder
 import XCTest
 
 final class EnumerationCandidateTests: XCTestCase {

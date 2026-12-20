@@ -1,4 +1,4 @@
-@testable import CheatCoder
+import CheatCoder
 import XCTest
 
 final class SubmaskSurveyTests: XCTestCase {

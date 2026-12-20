@@ -11,4 +11,13 @@ final class CheatCoderKitTests: XCTestCase {
     XCTAssertEqual([1, 2].subsetReduce(0, +), [0, 1, 2, 3])
     XCTAssertEqual([".#"].coordinates { $0 == "#" }, [[0, 1]])
   }
+
+  func testGridAndGraphFromKitImport() {
+    let grid = Grid(cells: [Array("S#"), Array(".G")])
+    let graph = GridGraph(grid.layer("#").inverted())
+    XCTAssertEqual(graph.distance(from: [0, 0], to: [1, 1]), 2)
+    let g = UndirectedGraph(vertexCount: 3, edges: [(0, 1), (1, 2)])
+    XCTAssertEqual(g.bfs(from: 0).path(to: 2), [0, 1, 2])
+    XCTAssertEqual(PrimeSieve.primes(upTo: 5), [2, 3, 5])
+  }
 }

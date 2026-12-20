@@ -7,6 +7,12 @@ let package = Package(
   platforms: [.macOS(.v15)],
   products: [
     .library(name: "AtCoderKit", targets: ["AtCoderKit"]),
+    .library(name: "AtCoderLectures", targets: ["AtCoderLectures"]),
+    .library(name: "SwiftGrid", targets: ["SwiftGrid"]),
+    .library(name: "AlgorithmsAdvance", targets: ["AlgorithmsAdvance"]),
+    .library(name: "AlgorithmsExtra", targets: ["AlgorithmsExtra"]),
+    .library(name: "AtCoderAdditionals", targets: ["AtCoderAdditionals"]),
+    .library(name: "CheatCoder", targets: ["CheatCoder"]),
     .library(name: "CheatCoderKit", targets: ["CheatCoderKit"])
   ],
   dependencies: [
@@ -121,7 +127,7 @@ let package = Package(
     ),
     .target(
       name: "CheatCoderKit",
-      dependencies: ["AtCoderKit", "CheatCoder", "SwiftCheat", "AtCoderLectures"]
+      dependencies: ["AtCoderKit", "CheatCoder", "SwiftCheat", "AtCoderLectures", "SwiftGrid", "AlgorithmsAdvance", "AtCoderAdditionals"]
     ),
     .testTarget(
       name: "AtCoderKitTests",

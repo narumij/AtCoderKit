@@ -36,7 +36,7 @@ let graph = GridGraph(cells, wall: "#")
 let path = graph.shortestPath(from: start, to: goal)
 ```
 
-盤面の探索にはパッケージ内で `import AtCoderLectures` を使う。レイヤーには SwiftGrid も必要。最後の BFS の例は AtCoderLectures 内部か、テストの `@testable import AtCoderLectures` で使う。
+以下の例は `import CheatCoderKit` で使える。個別に使う場合は、グラフには AtCoderLectures、盤面とレイヤーには SwiftGrid を追加する。
 
 | 操作 | 書き方 |
 |---|---|

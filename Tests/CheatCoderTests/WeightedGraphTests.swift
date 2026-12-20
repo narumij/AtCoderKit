@@ -1,5 +1,5 @@
 import AtCoderLectures
-@testable import CheatCoder
+import CheatCoder
 import XCTest
 
 final class CheatWeightedGraphTests: XCTestCase {
