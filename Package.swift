@@ -149,6 +149,7 @@ let package = Package(
     .testTarget(
       name: "SwiftGridTests",
       dependencies: [
+        "AlgorithmsAdvance",
         "SwiftGrid",
         "AtCoderLectures",
         .product(name: "TestingUtil", package: "swift-ac-foundation"),

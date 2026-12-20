@@ -42,7 +42,9 @@ func depthFirstPath(_ rows: [[Int]], _ s: Int, _ t: Int) -> [Int]? {
   return nil
 }
 
-func components<V: Hashable, N: Sequence<V>>(_ vertices: some Sequence<V>, _ neighbors: (V) -> N)
+/// 無向グラフの頂点を連結成分に分ける。隣接先はすべて vertices に含める。
+@inlinable
+package func components<V: Hashable, N: Sequence<V>>(_ vertices: some Sequence<V>, _ neighbors: (V) -> N)
   -> [[V]]
 {
   var seen = Set<V>()
