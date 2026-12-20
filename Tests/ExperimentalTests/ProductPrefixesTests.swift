@@ -1,17 +1,21 @@
 import Algorithms
+import AlgorithmsExtra
 import XCTest
 
 final class ProductPrefixesTests: XCTestCase {
   func testEveryLowerBox() {
     for shape in [[], [1], [5], [2, 3], [3, 1, 4], [2, 3, 2, 5]] {
       let a = Array(1...shape.reduce(1, *))
-      let strides = shape.reductions(1, *)
+      let points = Array(shape.map { 0..<$0 }.cartesianProduct())
+      let ranks = rankedProduct(shape)!
+      XCTAssertEqual(points.count, a.count)
       var result = a
       result.formProductPrefixes(shape: shape, +)
       for i in a.indices {
+        XCTAssertEqual(points[i], ranks.unrank(i))
         let lower = a.indices.filter { j in
           shape.indices.allSatisfy { k in
-            j / strides[k] % shape[k] <= i / strides[k] % shape[k]
+            points[j][k] <= points[i][k]
           }
         }
         XCTAssertEqual(result[i], lower.map { a[$0] }.reduce(0, +))
