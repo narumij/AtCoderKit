@@ -18,8 +18,6 @@ struct FunctionalGraph {
   /// 初めて到達するまでの歩数を返す。到達不能なら nil を返す。
   func distance(from start: Int, to goal: Int) -> Int? { fatalError() }
 
-  /// 始点自身を含め、訪問できる異なる頂点数を返す。
-  func reachableCount(from start: Int) -> Int { fatalError() }
 }
 
 // MARK: - 表現からの構築

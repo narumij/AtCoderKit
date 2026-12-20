@@ -21,14 +21,6 @@ struct DAG {
   /// 各辺の始点が終点より先に来る頂点列を一つ返す。
   func topologicalOrder() -> [Int] { fatalError() }
 
-  /// 辞書順で最初のトポロジカル順序を返す。
-  func lexicographicallyFirstTopologicalOrder() -> [Int] { fatalError() }
-
-  /// 辺数が最大のパスを頂点列で一本返す。空なら空配列を返す。
-  func longestPath() -> [Int] { fatalError() }
-
-  /// 始点からの最大辺数を頂点ごとに返す。到達不能なら nil とする。
-  func longestDistances(from start: Int) -> [Int?] { fatalError() }
 }
 
 // MARK: - 表現からの構築

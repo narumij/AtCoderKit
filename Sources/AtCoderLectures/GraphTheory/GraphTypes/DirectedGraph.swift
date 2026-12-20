@@ -48,9 +48,6 @@ extension DirectedGraph {
   /// 有向サイクルがなければ DAG として返す。
   func asDAG() -> DAG? { fatalError() }
 
-  /// 強連結成分を一頂点に縮約し、元の頂点から縮約後の頂点への対応も返す。
-  func condensation() -> (graph: DAG, componentOf: [Int]) { fatalError() }
-
   /// 各頂点の出次数が 1 なら遷移先配列のグラフとして返す。
   func asFunctionalGraph() -> FunctionalGraph? { fatalError() }
 }
