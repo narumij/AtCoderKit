@@ -215,3 +215,31 @@ let (carry, digits) = [17, 9, 9].transduce(0) { carry, sum in
 | 最後の状態と、各段で出力した値の列 | `transduce` |
 
 空入力では初期値と空配列が返る。各段の処理が定数時間なら、入力 n 件の時間計算量は O(n)。
+
+### 状態と出力の両方を使う例
+
+[ABC362 C](https://atcoder.jp/contests/abc362/tasks/abc362_c) では、各区間から整数を一つずつ選んで合計を 0 にする。すべて下限を選んだ時点で、合計が正なら解はない。あとは 0 までの不足分を順番に配る。
+
+```swift
+func solve(_ ranges: [ClosedRange<Int>]) -> [Int]? {
+  let deficit = -ranges.reduce(0) { $0 + $1.lowerBound }
+  guard deficit >= 0 else { return nil }
+  let (left, values) = ranges.transduce(deficit) { left, range in
+    let add = min(left, range.upperBound - range.lowerBound)
+    left -= add
+    return range.lowerBound + add
+  }
+  return left == 0 ? values : nil
+}
+```
+
+各区間で増やせる量は 0 から上限と下限の差までのすべての整数を取れる。先に多く配っても、後の区間では増分を 0 にできる。最後の残量が 0 なら出力列がそのまま解になる。時間計算量は O(n)。
+
+| 問題 | 次の入力へ引き継ぐもの | 答えに使うもの | 操作 |
+|---|---|---|---|
+| [AGC005 A](https://atcoder.jp/contests/agc005/tasks/agc005_a) | 未消去の S と T の個数 | 最後の個数の合計 | `reduce(into:)` |
+| [ABC133 D](https://atcoder.jp/contests/abc133/tasks/abc133_d) | 直前の雨量 | 初期値を含む雨量の列 | `reductions` |
+| [ABC240 D](https://atcoder.jp/contests/abc240/tasks/abc240_d) | 同じ数が続く区間のスタックと残数 | 各段の残数だけ | `transduce` |
+| [ABC362 C](https://atcoder.jp/contests/abc362/tasks/abc362_c) | 配り切れていない量 | 最後の残量と各区間の値 | `transduce` |
+
+ABC240 D でスタックの履歴まで保存すると、更新時に配列のコピーが発生しうる。残数だけを出力すれば、スタックは一つで済む。[問題別の検算](../Tests/ExperimentalTests/StateOutputSurveyTests.swift)
