@@ -1,3 +1,5 @@
+import Algorithms
+
 /// 無向木で各隣接点から届く値を隣接リスト順に返す。
 /// send は送信元、宛先、宛先以外からの集約値を受け取る。merge は結合的で identity は両側単位元。
 func treeMessages<Value>(
@@ -31,8 +33,7 @@ func treeMessages<Value>(
   for v in order {
     let values = graph[v].map { $0 == parent[v] ? fromParent[v] : towardParent[$0] }
     incoming[v] = values
-    var prefix = [identity]
-    for value in values { prefix.append(merge(prefix.last!, value)) }
+    let prefix = values.reductions(identity, merge)
     var suffix = identity
     for j in graph[v].indices.reversed() {
       let u = graph[v][j]

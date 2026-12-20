@@ -11,6 +11,17 @@ final class GrundyTests: XCTestCase {
     XCTAssertEqual((0..<5).mex(), 5)
   }
 
+  func testGrundyReadsEachMoveListOnceInOrder() {
+    var visited: [Int] = []
+    let values = grundy(upTo: 8) { i in
+      visited.append(i)
+      var moves = (0..<i).makeIterator()
+      return AnyIterator { moves.next() }
+    }
+    XCTAssertEqual(visited, Array(0...8))
+    XCTAssertEqual(values, Array(0...8))
+  }
+
   func test_grundyUsesValuesOfReachableStates() {
     let moves = [[], [], [0, 1], [2], [1, 2, 2]]
     XCTAssertEqual(grundy(upTo: 4) { moves[$0] }, [0, 0, 1, 0, 2])

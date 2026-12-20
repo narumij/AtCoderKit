@@ -3,6 +3,16 @@ import AtCoderKit
 import XCTest
 
 final class EnumerationCandidateTests: XCTestCase {
+  func testDigitConversionStopsAtFailure() {
+    var input = [2, 5, 6, 7].makeIterator()
+    XCTAssertNil(UInt8(digits: AnyIterator { input.next() }, radix: 10))
+    XCTAssertEqual(input.next(), 7)
+    XCTAssertEqual(UInt8(digits: [0, 0, 255], radix: 256), 255)
+    XCTAssertNil(UInt8(digits: [1, 0], radix: 256))
+    XCTAssertNil(Int8(digits: [128], radix: 256))
+    XCTAssertNil(Int8(digits: [0, -1], radix: 10))
+  }
+
   func testOneEditAgainstDynamicProgramming() {
     let words = (0...4).flatMap { [0, 1].repeatedPermutations(ofCount: $0) }
     for s in words {

@@ -1,3 +1,4 @@
+import AtCoderKit
 
 // 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 
@@ -37,13 +38,9 @@ extension Sequence where Element == Int {
 ///   constant time per call to `next` plus constant time per move generated.
 func grundy<Moves: Sequence<Int>>(upTo n: Int, _ next: (Int) -> Moves) -> [Int] {
   precondition(n >= 0)
-  var g: [Int] = []
-  g.reserveCapacity(n + 1)
-  for i in 0...n {
-    let value = next(i).map { g[$0] }.mex()
-    g.append(value)
+  return (0...n).selections { (g: [Int], i) in
+    next(i).lazy.map { g[$0] }.mex()
   }
-  return g
 }
 
 /// 石取りゲームで、山の石の数ごとにグランディ数を求める（鉄則本 A34）。

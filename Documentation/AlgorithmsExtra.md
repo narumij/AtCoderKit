@@ -64,6 +64,23 @@ let depths = [-1, 0, 0, 1, 3, 2].selections { (prefix: [Int], parent) in
 
 親番号が不正なら計算を打ち切る場合は `compactSelections`、失敗した位置も返す場合は `resultSelections` が使える。
 
+### 次の値を決めるのに、過去のどこまで読むか
+
+[Grundy 数](../Sources/CheatCoder/Grundy.swift)では、石が i 個のときに移れる状態を `next(i)` で列挙する。移動先がすべて i 未満なら、直前までに出力した配列がそのまま DP 表になる。
+
+```swift
+let g = (0...6).selections { (g: [Int], i) in
+  let moves = [i - 1, i - 2].filter { $0 >= 0 }
+  let seen = Set(moves.map { g[$0] })
+  return (0...).first { !seen.contains($0) }!
+}
+// [0, 1, 2, 0, 1, 2, 0]
+```
+
+たとえば石が 4 個なら、3 個と 2 個のときの値は 0 と 2。どちらにも現れない最小の非負整数は 1 になる。CheatCoder ではこの計算を `next(i).lazy.map { g[$0] }.mex()` と書ける。移動先の総数を M とすると、各移動先を定数時間で生成できる場合の時間計算量は平均 O(n + 1 + M)。
+
+一方、[全方位木 DP](../Tests/ExperimentalTests/TreeMessages.swift) で各隣接点の左側をまとめるときは、直前の集計値だけで次の値が決まる。`values.reductions(identity, merge)` の添字 j には j 番目の手前までの集計値が入る。右側は後ろから走査し、`merge(values[j], suffix)` の順で更新すると、文字列連結のように左右を交換できない演算でも元の並びを保てる。
+
 ## 候補数を足すか、掛けるか
 
 各入力から候補が出るとき、`flatMap` は候補を順に連結し、`flatCollect` は各位置から一つずつ選んで列を作る。各位置の候補数を並べると、出力件数はそれぞれ**和と積**になる。重複した候補も別々に数える。
