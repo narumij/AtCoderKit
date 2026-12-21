@@ -26,11 +26,19 @@ final class RecoveryTests: XCTestCase {
     var blue: [Int] = []
   }
 
-  // 左の青を逆に読むと右の赤になる。右の青は左の赤の逆順。
+  // 青、赤の順に分岐すると、列挙番号は先頭を最上位ビットとした塗り分けになる。
+  private func colorings(_ letters: ArraySlice<Int>) -> some Sequence<Colors> {
+    letters.lazy.flatReduce(Colors()) { colors, letter in
+      var blue = colors, red = colors
+      blue.blue.append(letter)
+      red.red.append(letter)
+      return [blue, red]
+    }
+  }
+
   // 右の先頭から i 文字を塗り、青を b 文字使ったら赤は i-b 文字。
   private func interleave(_ suffix: ArraySlice<Int>, matching target: Colors, at rank: Int) -> Int? {
-    let blue = Array(target.red.reversed())
-    let red = Array(target.blue.reversed())
+    let blue = target.blue, red = target.red
     var ways = Array(repeating: Array(repeating: 0, count: red.count + 1), count: blue.count + 1)
     ways[blue.count][red.count] = 1
     for b in (0...blue.count).reversed() {
@@ -61,32 +69,23 @@ final class RecoveryTests: XCTestCase {
   private func coloring(_ letters: [Int], at rank: Int, rescan: Bool) -> Int? {
     guard rank >= 0 else { return nil }
     let n = letters.count / 2
-    let masks = 0..<(1 << n)
-    func key(_ mask: Int, right: Bool) -> Colors {
-      var pair = Colors()
-      for i in 0..<n {
-        let j = right ? n - 1 - i : i
-        let value = letters[right ? n + j : j]
-        let red = mask & (1 << (n - 1 - j)) != 0
-        if red != right { pair.red.append(value) } else { pair.blue.append(value) }
-      }
-      return pair
-    }
+    let rightHalf = letters.suffix(n)
     var counts: [Colors: Int] = [:]
-    for mask in masks { counts[key(mask, right: true), default: 0] += 1 }
+    for colors in colorings(rightHalf) { counts[colors, default: 0] += 1 }
     var offset = rank
-    for left in masks {
-      let target = key(left, right: false)
+    for (left, colors) in colorings(letters.prefix(n)).enumerated() {
+      // 左の青を逆に読むと右の赤になる。右の青は左の赤の逆順。
+      let target = Colors(red: colors.blue.reversed(), blue: colors.red.reversed())
       let size = counts[target, default: 0]
       if offset >= size {
         offset -= size
         continue
       }
       if !rescan {
-        return interleave(letters.suffix(n), matching: target, at: offset).map { (left << n) | $0 }
+        return interleave(rightHalf, matching: target, at: offset).map { (left << n) | $0 }
       }
       // 右のマスクを保存せず、該当する組だけ元の順で数え直す。
-      for right in masks where key(right, right: true) == target {
+      for (right, candidate) in colorings(rightHalf).enumerated() where candidate == target {
         if offset == 0 { return (left << n) | right }
         offset -= 1
       }
