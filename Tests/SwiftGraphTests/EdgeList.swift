@@ -102,3 +102,20 @@ extension EdgeListTests {
     }
   }
 }
+
+extension EdgeListTests {
+  func testNegativeCycleInfluence() {
+    let edges = [(3, 4, 1), (2, 3, 5), (1, 2, -2), (2, 1, 1), (0, 1, 3), (0, 5, -4), (6, 6, -1)]
+    let result = edges.bellmanFord(vertexCount: 7, from: 0)
+    XCTAssertEqual(result.distances, [0, nil, nil, nil, nil, -4, nil])
+    XCTAssertEqual(result.unbounded, [false, true, true, true, true, false, false])
+    XCTAssertTrue([(0, 0, -1)].bellmanFord(vertexCount: 1, from: 0).unbounded[0])
+  }
+
+  func testFiniteNegativePaths() {
+    let edges = [(1, 2, -5), (0, 1, 3), (2, 1, 5)]
+    let result = edges.bellmanFord(vertexCount: 3, from: 0)
+    XCTAssertEqual(result.distances, [0, 3, -2])
+    XCTAssertEqual(result.unbounded, [false, false, false])
+  }
+}

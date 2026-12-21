@@ -188,3 +188,45 @@ extension Array where Element == (Int, Int) {
             delta.map { components + $0 })
   }
 }
+
+// MARK: - 負辺を含む有向グラフの単一始点最短距離
+
+extension Array {
+  /// Bellman–Ford 法で有限の最短距離を返す。到達不能と下限のない頂点は nil、後者だけ unbounded が true。
+  /// 無向辺は両方向に登録する。途中の和は Weight に収める。時間 O(V + VE)。
+  public func bellmanFord<Weight: AdditiveArithmetic & Comparable>(
+    vertexCount n: Int, from start: Int
+  ) -> (distances: [Weight?], unbounded: [Bool]) where Element == (Int, Int, Weight) {
+    var distance = [Weight?](repeating: nil, count: n)
+    var unbounded = [Bool](repeating: false, count: n)
+    distance[start] = .zero
+    for _ in 1..<n {
+      var changed = false
+      for (u, v, weight) in self {
+        guard let d = distance[u] else { continue }
+        let next = d + weight
+        if let old = distance[v], old <= next { continue }
+        distance[v] = next
+        changed = true
+      }
+      if !changed { return (distance, unbounded) }
+    }
+
+    // さらに短縮できる辺の先からは、距離を加算せずに負閉路の影響だけを伝える。
+    for (u, v, weight) in self {
+      if let d = distance[u], let old = distance[v], d + weight < old {
+        unbounded[v] = true
+      }
+    }
+    for _ in 1..<n {
+      var changed = false
+      for (u, v, _) in self where unbounded[u] && !unbounded[v] {
+        unbounded[v] = true
+        changed = true
+      }
+      if !changed { break }
+    }
+    for v in distance.indices where unbounded[v] { distance[v] = nil }
+    return (distance, unbounded)
+  }
+}
