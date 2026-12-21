@@ -136,6 +136,10 @@ final class SearchOrderTests: XCTestCase {
   }
 
   func testAllOutputOrders() {
+    // 出力順の先頭が最上位の選択。重さや目標値に依存しない。
+    let orders = (0..<4).permutations().map { order in
+      (order, order.map { [0, 1 << $0] }.productReduce(0, |))
+    }
     for weights in (1...2).repeatedPermutations(ofCount: 4) {
       let sums = weights.subsetReduce(0, +)
       let masksBySum = sums.indices.grouped { sums[$0] }
@@ -145,9 +149,9 @@ final class SearchOrderTests: XCTestCase {
         XCTAssertEqual(table.counts[target], answers.count)
         var searches = Search.allCases.map { Packing(weights, target: target, search: $0) }
         for i in searches.indices { XCTAssertEqual(searches[i].count(), answers.count) }
-        for order in weights.indices.permutations() {
-          func bits(_ mask: Int) -> [Int] { order.map { (mask >> $0) & 1 } }
-          let sorted = answers.sorted { bits($0).lexicographicallyPrecedes(bits($1)) }
+        for (order, masks) in orders {
+          let sorted = masks.filter { sums[$0] == target }
+          XCTAssertEqual(sorted.count, answers.count)
           for rank in -1...sorted.count {
             let expected = sorted.indices.contains(rank) ? sorted[rank] : nil
             XCTAssertEqual(table.solution(at: rank, order: order), expected)
