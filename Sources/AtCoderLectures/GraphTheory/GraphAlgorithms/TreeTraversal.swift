@@ -1,3 +1,5 @@
+import AlgorithmsAdvance
+
 extension RootedTreeProtocol where Self: ChildEnumeration {
   /// 子がいないかを返す。
   public func isLeaf(_ vertex: Int) -> Bool { !children(of: vertex).contains { _ in true } }
@@ -26,13 +28,7 @@ extension RootedTreeProtocol where Self: ChildEnumeration {
 
   /// 深さ優先で各頂点に入った順に返す。
   public func preorder() -> [Int] {
-    var stack = [root]
-    var result = [Int]()
-    while let v = stack.popLast() {
-      result.append(v)
-      stack.append(contentsOf: children(of: v).reversed())
-    }
-    return result
+    Array((0...).lazy.preorder(root) { v, _ in children(of: v) })
   }
 
   /// 深さ優先で各頂点から帰る順に返す。
@@ -43,13 +39,24 @@ extension RootedTreeProtocol where Self: ChildEnumeration {
       result.append(v)
       stack.append(contentsOf: children(of: v))
     }
-    return result.reversed()
+    result.reverse()
+    return result
   }
 
   /// 行きがけ順の配列で、自身を含む部分木に対応する添字範囲を返す。
   public func subtreeRange(of vertex: Int) -> Range<Int> {
-    let first = preorder().firstIndex(of: vertex)!
-    return first..<(first + subtreeSize(of: vertex))
+    // 行きがけ順では、同じ深さかそれより浅い頂点で部分木が終わる。
+    let visits = (0...).lazy.preorder((root, 0)) { node, depth in
+      children(of: node.0).lazy.map { ($0, depth + 1) }
+    }
+    var first: (index: Int, depth: Int)?
+    var end = 0
+    for (v, depth) in visits {
+      if let first, depth <= first.depth { break }
+      if v == vertex { first = (end, depth) }
+      end += 1
+    }
+    return first!.index..<end
   }
 
   /// 深さの浅い順に、各段を左から右へたどる。

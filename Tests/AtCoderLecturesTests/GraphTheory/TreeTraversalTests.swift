@@ -3,6 +3,23 @@ import XCTest
 import AtCoderLectures
 
 final class TreeTraversalTests: XCTestCase {
+  func testSubtreeRangeSkipsUnrelatedDescendants() {
+    final class Probe: RootedTreeProtocol, ChildEnumeration {
+      let vertexCount = 5
+      let root = 0
+      var expanded = [Int]()
+      func children(of vertex: Int) -> [Int] {
+        expanded.append(vertex)
+        return [[1, 2], [3], [4], [], []][vertex]
+      }
+    }
+    let tree = Probe()
+    XCTAssertEqual(tree.subtreeRange(of: 1), 1..<3)
+    XCTAssertEqual(tree.expanded, [0, 1, 3])
+    XCTAssertEqual(tree.subtreeRange(of: 2), 3..<5)
+    XCTAssertEqual(tree.subtreeRange(of: 0), 0..<5)
+  }
+
   func testChildOrderAndParentQueries() {
     let t = RootedTree(root: 2, children: [[1], [], [3, 0], [4, 5], [], []])
     XCTAssertEqual(t.preorder(), [2, 3, 4, 5, 0, 1])
