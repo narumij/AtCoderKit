@@ -21,8 +21,8 @@ final class SelectionHistoryTests: XCTestCase {
       level == 0 ? [1, 2] : node == 2 ? [2] : []
     }
     let levels = 0..<2
-    XCTAssertEqual(Array(levels.lazy.flatReductions(0, a)), [0, 1, 2, 2])
-    XCTAssertEqual(Array(levels.lazy.flatReductions(0, b)), [0, 1, 2, 2])
+    XCTAssertEqual(Array(levels.lazy._flatReductions(0, a)), [0, 1, 2, 2])
+    XCTAssertEqual(Array(levels.lazy._flatReductions(0, b)), [0, 1, 2, 2])
     XCTAssertEqual(Array(levels.lazy.flatReduce(0, a)), [2])
     XCTAssertEqual(Array(levels.lazy.flatReduce(0, b)), [2])
     XCTAssertEqual(paths(2, a), [[0, 1, 2]])

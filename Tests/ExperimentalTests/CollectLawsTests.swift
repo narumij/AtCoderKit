@@ -52,7 +52,7 @@ final class CollectLawsTests: XCTestCase {
         let end = xs.maybeReduce(0, step)
         let path = xs.maybeReductions(0, step)
         let ends = xs.lazy.flatReduce(0) { self.choices(step($0, $1)) }
-        let visits = Array(xs.lazy.flatReductions(0) { self.choices(step($0, $1)) })
+        let visits = Array(xs.lazy._flatReductions(0) { self.choices(step($0, $1)) })
         XCTAssertEqual(choices(end), Array(ends))
         XCTAssertEqual(path, visits.count == n + 1 ? visits : nil)
         let checkedStep: (Int, Int) -> Checked = { balance, delta in

@@ -8,7 +8,7 @@
 
 ### Changed
 
-- AlgorithmsExtra の `flatReduce`、`flatReductions`、`flatTransduce`、`flatSelections`、`flatCollect` は結果を配列で返す。従来の遅延列挙を使う場合は [呼び出し前に .lazy を付ける](Documentation/AlgorithmsExtra.md#flat-系の即時評価と遅延評価)。
+- AlgorithmsExtra の `flatReduce`、`_flatReductions`、`flatTransduce`、`flatSelections`、`flatCollect` は結果を配列で返す。従来の遅延列挙を使う場合は [呼び出し前に .lazy を付ける](Documentation/AlgorithmsExtra.md#flat-系の即時評価と遅延評価)。
 
 - `transduce`、`maybeTransduce`、`resultTransduce` のクロージャから `inout` を削除。状態を値で受け取り、次の状態と出力を組にして返すよう変更。
 

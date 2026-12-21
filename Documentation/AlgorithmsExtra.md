@@ -15,17 +15,17 @@
 | 変換結果 | 集める | 最終状態 | 途中の状態 |
 |---|---|---|---|
 | Optional。最初の nil で打ち切る | [maybeCollect](../Sources/AlgorithmsExtra/Collect/MaybeCollect.swift) | [maybeReduce](../Sources/AlgorithmsExtra/Reduce/MaybeReduce.swift) | [maybeReductions](../Sources/AlgorithmsExtra/Reductions/MaybeReductions.swift) |
-| 候補列。各選択を列挙する | [flatCollect](../Sources/AlgorithmsExtra/Collect/FlatCollect.swift) | [flatReduce](../Sources/AlgorithmsExtra/Reduce/FlatReduce.swift) | [flatReductions](../Sources/AlgorithmsExtra/Reductions/FlatReductions.swift) |
+| 候補列。各選択を列挙する | [flatCollect](../Sources/AlgorithmsExtra/Collect/FlatCollect.swift) | [flatReduce](../Sources/AlgorithmsExtra/Reduce/FlatReduce.swift) | [_flatReductions](../Sources/AlgorithmsExtra/Reductions/_FlatReductions.swift) |
 | Result。最初の失敗を返す | [resultCollect](../Sources/AlgorithmsExtra/Collect/ResultCollect.swift) | [resultReduce](../Sources/AlgorithmsExtra/Reduce/ResultReduce.swift) | [resultReductions](../Sources/AlgorithmsExtra/Reductions/ResultReductions.swift) |
 
-`maybeReductions` と `resultReductions` は成功すると初期値を含む履歴を返す。途中で失敗すると履歴を捨て、以降の入力を読まない。`flatReductions` は分岐を含む全状態を[深さ優先の訪問順](AlgorithmsExtra+DFS.md)で返す。
+`maybeReductions` と `resultReductions` は成功すると初期値を含む履歴を返す。途中で失敗すると履歴を捨て、以降の入力を読まない。`_flatReductions` は分岐を含む全状態を[深さ優先の訪問順](AlgorithmsExtra+DFS.md)で返す。
 
 ## 状態と出力から操作を選ぶ
 
 | 操作 | 通常 | Optional | 分岐 | Result |
 |---|---|---|---|---|
 | Reduce | `reduce` | [maybeReduce](../Sources/AlgorithmsExtra/Reduce/MaybeReduce.swift) | [flatReduce](../Sources/AlgorithmsExtra/Reduce/FlatReduce.swift) | [resultReduce](../Sources/AlgorithmsExtra/Reduce/ResultReduce.swift) |
-| Reductions | `reductions` | [maybeReductions](../Sources/AlgorithmsExtra/Reductions/MaybeReductions.swift) | [flatReductions](../Sources/AlgorithmsExtra/Reductions/FlatReductions.swift) | [resultReductions](../Sources/AlgorithmsExtra/Reductions/ResultReductions.swift) |
+| Reductions | `reductions` | [maybeReductions](../Sources/AlgorithmsExtra/Reductions/MaybeReductions.swift) | [_flatReductions](../Sources/AlgorithmsExtra/Reductions/_FlatReductions.swift) | [resultReductions](../Sources/AlgorithmsExtra/Reductions/ResultReductions.swift) |
 | Transduce | [transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) | [maybeTransduce](../Sources/AlgorithmsExtra/Transduce/MaybeTransduce.swift) | [flatTransduce](../Sources/AlgorithmsExtra/Transduce/FlatTransduce.swift) | [resultTransduce](../Sources/AlgorithmsExtra/Transduce/ResultTransduce.swift) |
 | Selections | [selections](../Sources/AlgorithmsExtra/Selections/Selections.swift) | [maybeSelections](../Sources/AlgorithmsExtra/Selections/MaybeSelections.swift) | [flatSelections](../Sources/AlgorithmsExtra/Selections/FlatSelections.swift) | [resultSelections](../Sources/AlgorithmsExtra/Selections/ResultSelections.swift) |
 
@@ -45,7 +45,7 @@
 | 操作 | 即時評価 | 遅延評価 |
 |---|---|---|
 | 各経路の最終状態 | `xs.flatReduce(s, step)` | `xs.lazy.flatReduce(s, step)` |
-| 根から訪れた全状態 | `xs.flatReductions(s, step)` | `xs.lazy.flatReductions(s, step)` |
+| 根から訪れた全状態 | `xs._flatReductions(s, step)` | `xs.lazy._flatReductions(s, step)` |
 | 最終状態と出力列 | `xs.flatTransduce(s, step)` | `xs.lazy.flatTransduce(s, step)` |
 | 履歴に応じた選択 | `xs.flatSelections(next)` | `xs.lazy.flatSelections(next)` |
 | 独立した選択の直積 | `xs.flatCollect(f)` | `xs.lazy.flatCollect(f)` |
@@ -53,7 +53,7 @@
 入力と探索が有限で、候補が引数だけで決まるとき、両版は重複を含めて同じ順に結果を返す。[比較テスト](../Tests/ExperimentalTests/EagerTransduceTests.swift)では、枝が途中で消える場合と空入力も調べている。
 
 - `flatReduce`、`flatTransduce`、`flatSelections` の即時版は同じ深さの枝をまとめて進める。遅延版は一つの枝を深くたどる。クロージャが呼ばれる順番は異なる。
-- `flatReductions` は両版とも深さ優先の行きがけ順で、途中で途切れた枝の状態も残す。終わりが決まっていない探索で先頭だけを使うなら `(0...).lazy.flatReductions` を使う。
+- `_flatReductions` は両版とも深さ優先の行きがけ順で、途中で途切れた枝の状態も残す。終わりが決まっていない探索で先頭だけを使うなら `(0...).lazy._flatReductions` を使う。
 - `flatCollect` は両版とも各入力を先に一度ずつ変換する。遅延版は組み合わせを要求された分だけ作る。
 
 ### selections と flatSelections

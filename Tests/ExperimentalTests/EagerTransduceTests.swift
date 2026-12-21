@@ -124,11 +124,11 @@ final class EagerTransduceTests: XCTestCase {
         XCTAssertEqual(axes.flatReduce(0, step), axes.eagerFlatReduce(0, step))
         XCTAssertEqual(axes.flatSelections(next), axes.flatPrefixes(next))
         XCTAssertEqual(axes.flatCollect(), axes.eagerFlatCollect { $0 })
-        XCTAssertEqual(axes.flatReductions(0, step), axes.eagerFlatReductions(0, step))
+        XCTAssertEqual(axes._flatReductions(0, step), axes.eagerFlatReductions(0, step))
         XCTAssertEqual(axes.eagerFlatReduce(0, step), Array(axes.lazy.flatReduce(0, step)))
         XCTAssertEqual(axes.flatPrefixes(next), Array(axes.lazy.flatSelections(next)))
         XCTAssertEqual(axes.eagerFlatCollect { $0 }, Array(axes.lazy.flatCollect()))
-        XCTAssertEqual(axes.eagerFlatReductions(0, step), Array(axes.lazy.flatReductions(0, step)))
+        XCTAssertEqual(axes.eagerFlatReductions(0, step), Array(axes.lazy._flatReductions(0, step)))
         let eager = axes.flatPaths(0, pair)
         let paths = axes.flatTransduce(0, pair)
         XCTAssertEqual(paths.map { $0.state }, eager.map { $0.0 })
@@ -175,13 +175,13 @@ final class EagerTransduceTests: XCTestCase {
   func testOverloadsAndDepthLabels() {
     func step(_ x: Int, _ y: Int) -> [Int] { [x + y, x - y] }
     for xs in [[], [1], [1, 2, 3]] {
-      XCTAssertEqual(xs.flatReductions(step), Array(xs.lazy.flatReductions(step)))
+      XCTAssertEqual(xs._flatReductions(step), Array(xs.lazy._flatReductions(step)))
     }
     func children(_ s: Int, _ depth: Int) -> [Int] {
       depth < 9 ? [s + depth, s - depth] : []
     }
-    XCTAssertEqual((7...).flatReductions(0, children), Array((7...).lazy.flatReductions(0, children)))
-    XCTAssertEqual((Int.max...).flatReductions(1, children), [1])
+    XCTAssertEqual((7...)._flatReductions(0, children), Array((7...).lazy._flatReductions(0, children)))
+    XCTAssertEqual((Int.max...)._flatReductions(1, children), [1])
   }
 
   func testPrunedPrefixIsStillVisited() {

@@ -33,7 +33,7 @@ public func memoizedDFS<State: Hashable, Context, Value>(
   var memo: [State: Value] = [:]
   var active: Set<State> = []
 
-  let events = (0...).lazy.flatReductions(Event.enter(root)) { event, _ -> [Event] in
+  let events = (0...).lazy._flatReductions(Event.enter(root)) { event, _ -> [Event] in
     guard case .enter(let state) = event, memo.index(forKey: state) == nil else {
       return []
     }
