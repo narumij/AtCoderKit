@@ -7,6 +7,8 @@
 | 欲しいもの | 使う操作 | 提供場所 |
 |---|---|---|
 | 各列から一つずつ選んだ組 | [product、cartesianProduct](AlgorithmsExtra.md) | AlgorithmsExtra |
+| 初期値から完走までの状態の列 | [flatReductions](../Sources/AlgorithmsExtra/Reductions/FlatReductions.swift) | AlgorithmsExtra |
+| 状態と別に残す出力列（平行辺の番号など） | [flatTransduce](../Sources/AlgorithmsExtra/Transduce/FlatTransduce.swift) | AlgorithmsExtra |
 | それまでの選択に応じて候補が変わる組 | [flatSelections](../Sources/AlgorithmsExtra/Selections/FlatSelections.swift) | AlgorithmsExtra |
 | 組の名前を区別しない集合分割 | [partitionLabels](../Sources/AlgorithmsAdvance/PartitionLabels.swift) | AlgorithmsAdvance |
 | 各部分集合の合計など | [subsetReduce](../Sources/AlgorithmsExtra/EnumerationReduce/SubsetReduce.swift) | AlgorithmsExtra |

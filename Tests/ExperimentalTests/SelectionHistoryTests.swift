@@ -52,13 +52,11 @@ final class SelectionHistoryTests: XCTestCase {
   // ABC233 C。同じ数が書かれた玉も、添字を残すと選んだ玉を区別できる。
   func testRestoreBallIndices() {
     let bags = [[2, 2, 3], [3, 2], [1, 4]]
-    typealias Choice = (index: Int, rest: Int)
-    let answers = bags.lazy.flatSelections { (path: [Choice], bag) -> [Choice] in
-      let rest = path.last?.rest ?? 6
-      return bag.indices.compactMap { i in
-        rest % bag[i] == 0 ? (i, rest / bag[i]) : nil
+    let answers = bags.lazy.flatTransduce(6) { rest, bag in
+      bag.indices.compactMap { i in
+        rest % bag[i] == 0 ? (rest / bag[i], i) : nil
       }
-    }.filter { $0.last?.rest == 1 }
-    XCTAssertEqual(answers.map { $0.map { $0.index } }, [[0, 0, 0], [1, 0, 0], [2, 1, 0]])
+    }.filter { $0.state == 1 }
+    XCTAssertEqual(answers.map { $0.outputs }, [[0, 0, 0], [1, 0, 0], [2, 1, 0]])
   }
 }

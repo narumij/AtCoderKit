@@ -20,9 +20,9 @@ extension Collection {
   public func flatReductions<State, Next: Sequence>(
     _ initial: State, _ step: (State, Element) -> Next
   ) -> [[State]] where Next.Element == State {
-    flatReduce([initial]) { states, element in
-      step(states[states.count - 1], element).map { states + [$0] }
-    }
+    flatSelections { (prefix: [State], element) in
+      step(prefix.last ?? initial, element)
+    }.map { [initial] + $0 }
   }
 }
 
@@ -42,14 +42,8 @@ extension LazyCollectionProtocol {
   public func flatReductions<State, Next: Sequence>(
     _ initial: State, _ step: @escaping (State, Element) -> Next
   ) -> some Sequence<[State]> where Next.Element == State {
-    #if true
     flatSelections { (prefix: [State], element) in
       step(prefix.last ?? initial, element)
     }.lazy.map { [initial] + $0 }
-    #else
-    flatReduce([initial]) { states, element in
-      step(states[states.count - 1], element).lazy.map { states + [$0] }
-    }
-    #endif
   }
 }

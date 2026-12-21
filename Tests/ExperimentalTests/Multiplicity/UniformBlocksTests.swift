@@ -58,12 +58,12 @@ final class UniformBlocksTests: XCTestCase {
       let blocks = try XCTUnwrap(uniformBlocks(layers))
       XCTAssertEqual(blocks.map { $0.width }, Array(repeating: 2, count: pairs))
       for start in line.indices {
-        let expected = layers.lazy.flatSelections { (path: [Int], edges) in edges[path.last ?? start] }
+        let expected = layers.lazy.flatReductions(start) { v, edges in edges[v] }
         for (rank, path) in expected.enumerated() {
           let digits = try XCTUnwrap(unrankProduct(blocks.map { $0.width }, at: rank))
-          var restored = [Int]()
+          var restored = [start]
           for digit in digits {
-            let v = restored.last ?? start
+            let v = restored.last!
             let options = line[v].flatMap { w in line[w].map { [w, $0] } }
             restored += options[digit]
           }
@@ -89,17 +89,16 @@ extension UniformBlocksTests {
     for layers in matrices.repeatedPermutations(ofCount: 3) {
       guard !validCuts(layers).isEmpty else { continue }
       for start in 0..<2 {
-        typealias Move = (edge: Int, node: Int)
-        let paths = layers.lazy.flatSelections { (path: [Move], layer) -> [Move] in
-          let edges = layer[path.last?.node ?? start]
-          return edges.indices.map { ($0, edges[$0]) }
+        // 平行辺は頂点列が同じでも、選んだ辺番号が異なる。
+        let paths = layers.lazy.flatTransduce(start) { v, layer in
+          layer[v].enumerated().map { ($0.element, $0.offset) }
         }
         let table = try XCTUnwrap(layers.rankedChoices(start, { v, layer in layer[v] }) { _ in true })
         var count = 0
         for path in paths {
-          XCTAssertEqual(table.unrank(count), path.map { $0.edge })
-          XCTAssertEqual(table.firstRank(of: path.map { $0.edge }), count)
-          XCTAssertEqual(unrankUniformPath(layers, from: start, at: count), path.map { $0.edge })
+          XCTAssertEqual(table.unrank(count), path.outputs)
+          XCTAssertEqual(table.firstRank(of: path.outputs), count)
+          XCTAssertEqual(unrankUniformPath(layers, from: start, at: count), path.outputs)
           count += 1
         }
         XCTAssertNil(unrankUniformPath(layers, from: start, at: count))
