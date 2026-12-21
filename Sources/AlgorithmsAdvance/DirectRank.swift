@@ -1,17 +1,19 @@
 import Algorithms
 import AlgorithmsExtra
 
+// 直積と順列の順位は、各段で残っている候補数を基数にした混合基数表現。
+private func appendingDigit(_ digit: Int, radix: Int, to rank: Int) -> Int? {
+  guard 0 <= digit, digit < radix else { return nil }
+  return Int(exactly: Int128(rank) * Int128(radix) + Int128(digit))
+}
+
 /// 直積の各軸の位置から 0 始まりの順位を求める。末尾の軸が最も速く進む。
 /// 軸数・位置が不正、または順位が Int に収まらなければ nil。時間 O(k)。
 public func rankProduct(_ widths: [Int], positions: [Int]) -> Int? {
   guard widths.count == positions.count else { return nil }
   return zip(widths, positions).maybeReduce(0) { rank, axis in
     let (width, position) = axis
-    guard position >= 0, position < width else { return nil }
-    let (base, overflow) = rank.multipliedReportingOverflow(by: width)
-    guard !overflow else { return nil }
-    let (next, carry) = base.addingReportingOverflow(position)
-    return carry ? nil : next
+    return appendingDigit(position, radix: width, to: rank)
   }
 }
 
@@ -20,15 +22,14 @@ public func rankProduct(_ widths: [Int], positions: [Int]) -> Int? {
 public func rankPermutation(of n: Int, positions: [Int]) -> Int? {
   guard positions.count <= n else { return nil }
   var used = [Int]()
-  let result = positions.maybeCollect { x -> Int? in
+  return positions.maybeReduce(0) { rank, x in
     guard (0..<n).contains(x) else { return nil }
     let i = used.partitioningIndex { $0 >= x }
     guard i == used.count || used[i] != x else { return nil }
+    let radix = n - used.count
     used.insert(x, at: i)
-    return x - i
+    return appendingDigit(x - i, radix: radix, to: rank)
   }
-  guard let result else { return nil }
-  return rankProduct(positions.indices.map { n - $0 }, positions: result)
 }
 
 /// 0..<n から昇順に選んだ k 個の位置の辞書順順位を 0 始まりで返す。
