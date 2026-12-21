@@ -30,11 +30,9 @@ final class ProductQuantileTests: XCTestCase {
   func testMixedLengthQuantiles() {
     for n in 1...5 {
       for widths in [1, 2, 3].repeatedPermutations(ofCount: n) {
-        var rows: [[Int]] = []
-        for length in 1...n {
-          rows.append(contentsOf: widths.prefix(length).lazy.flatCollect { 0..<$0 })
-        }
-        rows.sort { $0.lexicographicallyPrecedes($1) }
+        let axes = widths.map { 0..<$0 }
+        let layers = axes.productReductions([Int]()) { $0 + [$1] }
+        let rows = layers.dropFirst().joined().sorted { $0.lexicographicallyPrecedes($1) }
         for q in 1...9 {
           for p in 1...q {
             let expected = rows[(p * rows.count - 1) / q]
