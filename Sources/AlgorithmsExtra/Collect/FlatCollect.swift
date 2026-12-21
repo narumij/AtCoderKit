@@ -34,7 +34,7 @@ extension LazySequenceProtocol {
   /// The last collection varies fastest. An empty axis yields no rows.
   /// Empty input yields one empty row.
   ///
-  ///     Array([1, 2].lazy.flatCollect { [$0, -$0] })
+  ///     Array([1, 2].lazy.flatCollect { (x: Int) in [x, -x] })
   ///     // [[1, 2], [1, -2], [-1, 2], [-1, -2]]
   ///
   /// - Complexity: O(n) setup time for constant-time transformations and

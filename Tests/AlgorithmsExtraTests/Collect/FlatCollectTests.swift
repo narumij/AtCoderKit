@@ -5,7 +5,7 @@ final class FlatCollectTests: XCTestCase {
   func testProduct() {
     let xs = [1, 2]
     let choices = { (x: Int) in [x, -x] }
-    let rows = Array(xs.lazy.flatCollect(choices))
+    let rows = Array([1, 2].lazy.flatCollect { (x: Int) in [x, -x] })
     XCTAssertEqual(rows, [[1, 2], [1, -2], [-1, 2], [-1, -2]])
     XCTAssertEqual(rows, Array(xs.map(choices).cartesianProduct()))
     XCTAssertEqual(Array(xs.lazy.flatCollect { [$0, $0] }).count, 4)
