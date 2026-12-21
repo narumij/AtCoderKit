@@ -4,6 +4,15 @@ import AlgorithmsExtra
 import XCTest
 
 final class TrieTests: XCTestCase {
+  func testMatchesStopsAtMissingEdge() {
+    var trie = Trie<Int>()
+    trie.insert([0, 1])
+    var prefix = [0, 0, 1].makeIterator()
+    let matches = trie.matches(withPrefix: AnyIterator { prefix.next() })
+    XCTAssertEqual(prefix.next(), 1)
+    XCTAssertTrue(Array(matches).isEmpty)
+  }
+
   func testMatchesResumeAndRestartFromSinglePassPrefix() {
     var trie = Trie<Int>()
     trie.insert([0])

@@ -2,6 +2,15 @@ import AtCoderAdditionals
 import XCTest
 
 final class BinaryTrieTests: XCTestCase {
+  func testMatchesStopsAtMissingEdge() {
+    var trie = BinaryTrie()
+    trie.insert([0, 1])
+    var prefix = [0, 0, 1].makeIterator()
+    let matches = trie.matches(withPrefix: AnyIterator { prefix.next() })
+    XCTAssertEqual(prefix.next(), 1)
+    XCTAssertTrue(Array(matches).isEmpty)
+  }
+
   func testMatchesResumeAndRestartFromSinglePassPrefix() {
     var trie = BinaryTrie()
     trie.insert([0])

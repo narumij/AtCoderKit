@@ -31,6 +31,8 @@ public struct Trie<Key: Hashable> {
   }
 }
 
+// MARK: - 登録語
+
 extension Trie {
   /// 語を登録し、終端のノード番号を返す。同じ語を再登録しても終端は一つ。空列なら根を登録する。
   @discardableResult
@@ -45,6 +47,50 @@ extension Trie {
     node(keys).map(_terminals.contains) ?? false
   }
 
+  /// 完全一致する語の登録を解除した場合に `true` を返す。
+  ///
+  /// 終端の印だけを取り除く（Lazy delete）。経路が残るため、削除後も同じノード番号を使える。
+  /// 不要になったノードのメモリは解放されない。
+  @discardableResult
+  public mutating func remove(_ keys: some Sequence<Key>) -> Bool {
+    guard let end = node(keys) else { return false }
+    return _terminals.remove(end) != nil
+  }
+
+  /// すべての登録語と経路を削除し、根だけの初期状態に戻す。
+  /// 根以外のノード番号は無効になる。
+  public mutating func removeAll() {
+    self = Self()
+  }
+}
+
+// MARK: - 経路
+
+extension Trie {
+  /// 足りない辺を作り、終点だけを返す。空の列なら根（0）を返す。
+  public mutating func _ensureNode(_ keys: some Sequence<Key>) -> Int {
+    keys.reduce(0) { _advance(from: $0, by: $1) }
+  }
+
+  /// 最初の欠けた辺で nil を返す。終点の存在は語の登録を意味しない。
+  public func node(_ keys: some Sequence<Key>) -> Int? {
+    keys.maybeReduce(0) { self[$0, $1] }
+  }
+
+  /// 足りない辺を作り、根から終点までのノード番号を順に返す。語は登録しない。
+  public mutating func insertPath(_ keys: some Sequence<Key>) -> [Int] {
+    keys.reductions(0) { _advance(from: $0, by: $1) }
+  }
+
+  /// 根から辺をたどり、途中で辺が欠けたら nil を返す。語の終端かどうかは判定しない。
+  public func path(_ keys: some Sequence<Key>) -> [Int]? {
+    keys.maybeReductions(0) { self[$0, $1] }
+  }
+}
+
+// MARK: - 接頭辞検索
+
+extension Trie {
   /// 入力の接頭辞となる最長の登録語を返す。一致がなければ nil、空列だけが一致すれば [] を返す。
   public func longestPrefix(of input: some Sequence<Key>) -> [Key]? {
     var v = 0
@@ -65,19 +111,12 @@ extension Trie {
   /// 接頭辞は呼び出し時に一度だけたどる。部分木は結果を取り出すたびに必要な分だけ探索する。
   /// 空の接頭辞なら全登録語が対象。削除後に残った経路も探索する。
   public func matches(withPrefix prefix: some Sequence<Key>) -> some Sequence<[Key]> {
-    var node: Int? = 0
-    var word = [Key]()
-    for key in prefix {
-      guard let v = node, let child = self[v, key] else {
-        node = nil
-        break
-      }
-      node = child
-      word.append(key)
+    let match = prefix.maybeTransduce(0) { v, key in
+      self[v, key].map { ($0, key) }
     }
-
     let stack = [Dictionary<Key, Int>.Iterator]()
-    return sequence(state: (node: node, word: word, stack: stack)) { state -> [Key]? in
+    let initial = (node: match?.accumulator, word: match?.outputs ?? [], stack: stack)
+    return sequence(state: initial) { state -> [Key]? in
       while true {
         if let v = state.node {
           state.node = nil
@@ -95,43 +134,9 @@ extension Trie {
       }
     }
   }
-
-  /// 完全一致する語の登録を解除した場合に `true` を返す。
-  ///
-  /// 終端の印だけを取り除く（Lazy delete）。経路が残るため、削除後も同じノード番号を使える。
-  /// 不要になったノードのメモリは解放されない。
-  @discardableResult
-  public mutating func remove(_ keys: some Sequence<Key>) -> Bool {
-    guard let end = node(keys) else { return false }
-    return _terminals.remove(end) != nil
-  }
-
-  /// すべての登録語と経路を削除し、根だけの初期状態に戻す。
-  /// 根以外のノード番号は無効になる。
-  public mutating func removeAll() {
-    self = Self()
-  }
-
-  /// 足りない辺を作り、終点だけを返す。空の列なら根（0）を返す。
-  public mutating func _ensureNode(_ keys: some Sequence<Key>) -> Int {
-    keys.reduce(0) { _advance(from: $0, by: $1) }
-  }
-
-  /// 最初の欠けた辺で nil を返す。終点の存在は語の登録を意味しない。
-  public func node(_ keys: some Sequence<Key>) -> Int? {
-    keys.maybeReduce(0) { self[$0, $1] }
-  }
-
-  /// 足りない辺を作り、根から終点までのノード番号を順に返す。
-  public mutating func insertPath(_ keys: some Sequence<Key>) -> [Int] {
-    keys.reductions(0) { _advance(from: $0, by: $1) }
-  }
-
-  /// 根から辺をたどり、途中で辺が欠けたら nil を返す。語の終端かどうかは判定しない。
-  public func path(_ keys: some Sequence<Key>) -> [Int]? {
-    keys.maybeReductions(0) { self[$0, $1] }
-  }
 }
+
+// MARK: - 部分木の集計
 
 extension Trie {
   /// 各ノードを根とする部分木の集計値を、ノード番号で引ける配列で返す。
@@ -151,8 +156,11 @@ extension Trie {
   }
 }
 
+// MARK: - 辞書順の順位検索
+
 extension Trie where Key: Comparable {
   /// 登録済みの列を辞書順で検索するため、現在の終端件数と枝の順序を保存する。
+  /// 件数は _terminals を参照せず、引数の endings から取得する。
   /// 件数は非負で総数は Int に収まること。空列は根の件数に含める。
   /// V ノード、最大分岐数 D で平均 O(V log(D + 2)) 時間、O(V) 追加領域。
   public func sortedPaths(endings: [Int: Int]) -> TriePaths<Key> {
