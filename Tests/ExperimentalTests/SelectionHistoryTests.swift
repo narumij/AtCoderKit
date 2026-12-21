@@ -42,6 +42,8 @@ final class SelectionHistoryTests: XCTestCase {
         visit([0])
         let histories = paths(n, step)
         XCTAssertEqual(histories, expected)
+        XCTAssertEqual((0..<n).flatReductions(0, step), expected)
+        XCTAssertEqual(Array((0..<n).lazy.flatReductions(0, step)), expected)
         XCTAssertEqual(histories.map { $0.last! }, Array((0..<n).lazy.flatReduce(0, step)))
       }
     }

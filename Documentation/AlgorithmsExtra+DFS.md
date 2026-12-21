@@ -9,7 +9,7 @@
 | 受け取りたいもの | 書き方 |
 |---|---|
 | ちょうど K 歩進んだ状態 | `(0..<k).lazy.flatReduce(start, step)` |
-| ちょうど K 歩進んだ経路ごとの履歴 | [flatSelections](#経路ごとに履歴を残す) |
+| ちょうど K 歩進んだ経路ごとの履歴 | [flatReductions](#経路ごとに履歴を残す) |
 | 0 歩から K 歩までに訪れる全状態 | `(0..<k).lazy._flatReductions(start, step)` |
 | K 歩以内にゴールに着いた状態 | `(0..<k).lazy._flatReductions(start, step).lazy.filter(isGoal)` |
 | 枝ごとに行き止まりまで進む | `(0...).lazy._flatReductions(start, step)` |
@@ -61,16 +61,16 @@ visit(1, 0)
 
 ## 経路ごとに履歴を残す
 
-先ほどの木で、4 と 5 に着くまでに通った頂点も欲しいとする。[flatSelections](../Sources/AlgorithmsExtra/Selections/FlatSelections.swift) の選択結果に各段の状態を残すと、そこまでの経路を次の選択に使える。
+[flatReductions](../Sources/AlgorithmsExtra/Reductions/FlatReductions.swift) は初期状態から最後まで進めた経路を一つずつ返す。同じ木で、出発点 1 から 2 歩進めた経路を列挙する。
 
 ```swift
-let paths = steps.lazy.flatSelections { (path: [Int], depth) in
-  children(path.last ?? 1, depth)
-}
-print(paths.map { [1] + $0 })  // [[1, 2, 4], [1, 2, 5]]
+let paths = steps.lazy.flatReductions(1, children)
+print(Array(paths))  // [[1, 2, 4], [1, 2, 5]]
 ```
 
-出発点 1 は選択に含まれないので、最後に先頭へ足した。2 歩進めなかった 3 は現れない。各経路の末尾を取ると、`flatReduce` と同じ順で 4 と 5 が得られる。
+頂点 3 では 2 歩目に進めないため、経路 `[1, 3]` は結果に含まれない。頂点 3 自体も訪問順に受け取るには `steps.lazy._flatReductions(1, children)` を使う。次の候補を決めるときに経路全体を参照したい場合は [flatSelections](../Sources/AlgorithmsExtra/Selections/FlatSelections.swift) を使う。
+
+各経路の末尾を取ると、`flatReduce` と同じ順で 4 と 5 が得られる。
 
 **訪問順と終点を両方記録しても、経路を復元できない場合がある。** 例えば、根 0 の子は順に 1 と 2 で、片方だけがさらに 2 へ進めるとする。
 

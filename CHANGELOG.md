@@ -8,6 +8,8 @@
 
 ### Changed
 
+- 深さ優先の行きがけ順で状態を列挙する `flatReductions` を `_flatReductions` に改名。従来の呼び出しは遅延版も含めて名前を変更する。
+
 - AlgorithmsExtra の `flatReduce`、`_flatReductions`、`flatTransduce`、`flatSelections`、`flatCollect` は結果を配列で返す。従来の遅延列挙を使う場合は [呼び出し前に .lazy を付ける](Documentation/AlgorithmsExtra.md#flat-系の即時評価と遅延評価)。
 
 - `transduce`、`maybeTransduce`、`resultTransduce` のクロージャから `inout` を削除。状態を値で受け取り、次の状態と出力を組にして返すよう変更。
@@ -20,6 +22,8 @@
 - AlgorithmsExtra の分岐列挙 `selections` を `flatSelections` に改名。旧名は各入力から値を一つ作る操作に変わるため、既存の呼び出しは[移行例](Documentation/AlgorithmsExtra.md#selections-と-flatselections)を参照。
 
 ### Added
+
+- `flatReductions` と `lazy.flatReductions` で、完走した各経路の初期値を含む状態履歴を取得できる。
 
 - AlgorithmsExtra に `selections`、`maybeSelections`、`resultSelections` と `maybeTransduce`、`flatTransduce`、`resultTransduce` を暫定追加。
 
