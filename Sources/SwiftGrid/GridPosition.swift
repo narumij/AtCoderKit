@@ -37,13 +37,46 @@ public struct GridPosition<Scalar: SIMDScalar>: SIMD {
   }
 }
 
+// MARK: - SIMD2
+
 extension GridPosition {
   init(_ vector: SIMD2<Scalar>) { storage = vector }
   var vector: SIMD2<Scalar> { storage }
 }
 
+// MARK: - IOReader
+
 extension GridPosition: IOConversion, IOReader.Component, IOReader.Numeric
 where Scalar: IOReader.Component {}
+
+// MARK: - Direction
+
+extension GridPosition where Scalar: SignedNumeric {
+  /// 行を一つ減らす。
+  public static var up: Self { [-1, 0] }
+  /// 行を一つ増やす。
+  public static var down: Self { [1, 0] }
+  /// 列を一つ減らす。
+  public static var left: Self { [0, -1] }
+  /// 列を一つ増やす。
+  public static var right: Self { [0, 1] }
+
+  /// 左上に一マス進む。
+  public static var upLeft: Self { [-1, -1] }
+  /// 右上に一マス進む。
+  public static var upRight: Self { [-1, 1] }
+  /// 左下に一マス進む。
+  public static var downLeft: Self { [1, -1] }
+  /// 右下に一マス進む。
+  public static var downRight: Self { [1, 1] }
+
+  /// 行と列に指定した移動量を加えた座標を返す。盤面の範囲は調べない。
+  public func moved(_ offset: Self) -> Self {
+    Self(row: row + offset.row, column: column + offset.column)
+  }
+}
+
+// MARK: - Neighbors
 
 extension GridPosition where Scalar: SignedInteger {
   /// 盤面の範囲を問わず、上・左・右・下の順に四近傍を返す。
@@ -74,30 +107,9 @@ extension GridPosition where Scalar: SignedInteger {
   }
 }
 
+// MARK: - Distance
+
 extension GridPosition where Scalar: SignedNumeric {
-  /// 行を一つ減らす。
-  public static var up: Self { [-1, 0] }
-  /// 行を一つ増やす。
-  public static var down: Self { [1, 0] }
-  /// 列を一つ減らす。
-  public static var left: Self { [0, -1] }
-  /// 列を一つ増やす。
-  public static var right: Self { [0, 1] }
-
-  /// 左上に一マス進む。
-  public static var upLeft: Self { [-1, -1] }
-  /// 右上に一マス進む。
-  public static var upRight: Self { [-1, 1] }
-  /// 左下に一マス進む。
-  public static var downLeft: Self { [1, -1] }
-  /// 右下に一マス進む。
-  public static var downRight: Self { [1, 1] }
-
-  /// 行と列に指定した移動量を加えた座標を返す。盤面の範囲は調べない。
-  public func moved(_ offset: Self) -> Self {
-    Self(row: row + offset.row, column: column + offset.column)
-  }
-
   /// ユークリッド距離の二乗を返す。整数の場合は結果が Scalar に収まること。
   public func squaredDistance(to other: Self) -> Scalar {
     let dr = row - other.row
@@ -115,30 +127,5 @@ extension GridPosition where Scalar: SignedNumeric & Comparable {
   /// 八近傍で障害物がないときの最短距離を返す。整数の場合は結果が Scalar に収まること。
   public func chebyshevDistance(to other: Self) -> Scalar {
     max(abs(row - other.row), abs(column - other.column))
-  }
-}
-
-extension GridPosition where Scalar: SignedInteger {
-  /// ユークリッド距離を返す。差が小さい大座標でも精度を保つため、同符号なら整数で差を取る。
-  public func distance(to other: Self) -> Double {
-    func delta(_ a: Scalar, _ b: Scalar) -> Double {
-      (a < 0) == (b < 0) ? Double(a - b) : Double(a) - Double(b)
-    }
-    let dr = delta(row, other.row)
-    let dc = delta(column, other.column)
-    return (dr * dr + dc * dc).squareRoot()
-  }
-}
-
-extension GridPosition where Scalar: BinaryFloatingPoint {
-  /// ユークリッド距離を返す。
-  public func distance(to other: Self) -> Scalar {
-    let dr = abs(row - other.row)
-    let dc = abs(column - other.column)
-    // 大きな差を直接二乗すると、距離が表現範囲内でも無限大になり得る。
-    let scale = max(dr, dc)
-    guard scale != 0, scale.isFinite else { return scale }
-    let ratio = min(dr, dc) / scale
-    return scale * (1 + ratio * ratio).squareRoot()
   }
 }

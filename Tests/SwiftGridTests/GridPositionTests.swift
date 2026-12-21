@@ -62,11 +62,5 @@ extension GridPositionTests {
     XCTAssertEqual(p.manhattanDistance(to: q), 7)
     XCTAssertEqual(p.chebyshevDistance(to: q), 4)
     XCTAssertEqual(p.squaredDistance(to: q), 25)
-    XCTAssertEqual(p.distance(to: q), 5)
-    XCTAssertEqual(p.distance(to: p), 0)
-    XCTAssertEqual(GridPosition<Int>(row: .max, column: 0).distance(to: [.max - 1, 0]), 1)
-    XCTAssertEqual(GridPosition<Int8>.up.distance(to: [127, 0]), 128)
-    XCTAssertEqual(GridPosition<Double>.left.distance(to: [0.5, -1]), 0.5)
-    XCTAssertEqual(GridPosition<Double>().distance(to: [3e200, 4e200]), 5e200, accuracy: 1e186)
   }
 }
