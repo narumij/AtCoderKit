@@ -35,6 +35,19 @@ final class PreorderTests: XCTestCase {
     XCTAssertEqual(Array(rows), [nil, nil, 1])
   }
 
+  func test_interleavedIteratorsKeepSeparateBranches() {
+    let nodes = [1, 2].lazy.preorder(0) { n, x in [n + x, n - x] }
+    var a = nodes.makeIterator()
+    var b = nodes.makeIterator()
+    XCTAssertEqual(a.next(), 0)
+    XCTAssertEqual(a.next(), 1)
+    XCTAssertEqual(b.next(), 0)
+    XCTAssertEqual(a.next(), 3)
+    XCTAssertEqual(b.next(), 1)
+    XCTAssertEqual(a.next(), -1)
+    XCTAssertEqual(b.next(), 3)
+  }
+
   func test_stopBeforeExpandingMatchOrReadingSiblings() {
     var expanded = [String]()
     var pulled = 0

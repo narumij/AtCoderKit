@@ -28,30 +28,26 @@ extension LazyCollectionProtocol {
     _ initial: State,
     _ step: @escaping (State, Element) -> Next
   ) -> some Sequence<State> where Next.Element == State {
-    typealias Node = (next: Index, value: State)
-    let start = (
-      started: false,
-      pending: Node(next: startIndex, value: initial),
-      stack: [(next: Index, choices: Next.Iterator)]()
-    )
-    return sequence(state: start) { search -> State? in
-      if !search.started {
-        search.started = true
+    typealias Node = (value: State, index: Index)
+    typealias Frame = (index: Index, children: Next.Iterator)
+    return sequence(state: (previous: Node?.none, stack: [Frame]())) { traversal -> State? in
+      guard let parent = traversal.previous else {
+        traversal.previous = (initial, startIndex)
         return .some(initial)
       }
 
-      let i = search.pending.next
-      if i != endIndex {
-        let choices = step(search.pending.value, self[i])
-        search.stack.append((index(after: i), choices.makeIterator()))
+      // Expand only when the caller asks for another visit.
+      if parent.index != endIndex {
+        let children = step(parent.value, self[parent.index])
+        traversal.stack.append((index(after: parent.index), children.makeIterator()))
       }
-      while let top = search.stack.indices.last {
-        guard let value = search.stack[top].choices.next() else {
-          search.stack.removeLast()
-          continue
+
+      while let top = traversal.stack.indices.last {
+        if let child = traversal.stack[top].children.next() {
+          traversal.previous = (child, traversal.stack[top].index)
+          return .some(child)
         }
-        search.pending = (search.stack[top].next, value)
-        return .some(value)
+        traversal.stack.removeLast()
       }
       return nil
     }
