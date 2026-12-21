@@ -21,12 +21,11 @@ final class ExtraAdvanceTests: XCTestCase {
     for depth in 0...2 {
       for layers in tables.repeatedPermutations(ofCount: depth) {
         func step(_ v: Int, _ edges: Layer) -> [Int] { edges[v] }
-        let histories = Array(layers.lazy.flatSelections { (path: [Move], edges) -> [Move] in
-          let choices = edges[path.last?.node ?? 0]
-          return choices.indices.map { ($0, choices[$0]) }
-        })
+        let histories = layers.flatTransduce(0) { v, edges -> [(Int, Move)] in
+          edges[v].enumerated().map { i, w in (w, (edge: i, node: w)) }
+        }
         let leaves = Array(layers.lazy.flatReduce(0, step))
-        XCTAssertEqual(leaves, histories.map { $0.last?.node ?? 0 })
+        XCTAssertEqual(leaves, histories.map(\.accumulator))
         let frontiers = Array(layers.frontierReductions(0, unit: 1, step))
         for i in 0...depth {
           let states = layers.prefix(i).lazy.flatReduce(0, step)
@@ -39,7 +38,7 @@ final class ExtraAdvanceTests: XCTestCase {
           XCTAssertEqual(blocks?.prefixReduction(i + 1), Array(leaves.prefix(i + 1)))
         }
 
-        let accepted = histories.filter { ($0.last?.node ?? 0) == 1 }
+        let accepted = histories.filter { $0.accumulator == 1 }.map(\.outputs)
         for (i, path) in accepted.enumerated() {
           let keys = try XCTUnwrap(layers.flatReduceChoices(0, step, at: i) { $0 == 1 })
           XCTAssertEqual(keys, path.map { $0.edge })
