@@ -4,13 +4,13 @@ import XCTest
 final class FlatReduceTests: XCTestCase {
   func testSingleChoiceMatchesReduce() {
     let xs = [1, 2, 3]
-    XCTAssertEqual(Array(xs.flatReduce(0) { [$0 + $1] }), [xs.reduce(0, +)])
+    XCTAssertEqual(Array(xs.lazy.flatReduce(0) { [$0 + $1] }), [xs.reduce(0, +)])
   }
 
   func test_emptyInputAndOptionalStates() {
-    let empty = [Int]().flatReduce(Int?.none) { _, _ in [Int?]() }
+    let empty = [Int]().lazy.flatReduce(Int?.none) { _, _ in [Int?]() }
     XCTAssertEqual(Array(empty), [nil])
-    let rows = [1].flatReduce(Int?.none) { _, x in [nil, x] }
+    let rows = [1].lazy.flatReduce(Int?.none) { _, x in [nil, x] }
     XCTAssertEqual(Array(rows), [nil, 1])
   }
 
@@ -20,14 +20,14 @@ final class FlatReduceTests: XCTestCase {
       state == 1 ? [] : [state * 10, state * 10 + x]
     }
     let expected = input.reduce([0]) { states, x in states.flatMap { step($0, x) } }
-    let rows = input.flatReduce(0) { state, x in AnyIterator(step(state, x).makeIterator()) }
+    let rows = input.lazy.flatReduce(0) { state, x in AnyIterator(step(state, x).makeIterator()) }
     XCTAssertEqual(Array(rows), expected)
     XCTAssertEqual(Array(rows), [0, 3, 20, 23])
   }
 
   func test_firstResultDoesNotVisitOtherBranches() {
     var calls = 0
-    let rows = (0..<10).flatReduce(0) { value, _ in
+    let rows = (0..<10).lazy.flatReduce(0) { value, _ in
       calls += 1
       return [value * 2, value * 2 + 1]
     }
@@ -38,15 +38,15 @@ final class FlatReduceTests: XCTestCase {
 
   func test_documentedOrderAndDuplicates() {
     let rows = [[1, 2], [3, 4], [5, 6]]
-    let numbers = rows.flatReduce(0) { value, digits in
+    let numbers = rows.lazy.flatReduce(0) { value, digits in
       digits.lazy.map { value * 10 + $0 }
     }
     XCTAssertEqual(Array(numbers.prefix(3)), [135, 136, 145])
-    XCTAssertEqual(Array([1, 1].flatReduce(0) { s, x in [s, s + x] }), [0, 1, 1, 2])
+    XCTAssertEqual(Array([1, 1].lazy.flatReduce(0) { s, x in [s, s + x] }), [0, 1, 1, 2])
   }
 
   func test_deepSingleBranch() {
-    let rows = (0..<10_000).flatReduce(0) { count, _ in CollectionOfOne(count + 1) }
+    let rows = (0..<10_000).lazy.flatReduce(0) { count, _ in CollectionOfOne(count + 1) }
     XCTAssertEqual(Array(rows), [10_000])
   }
 }

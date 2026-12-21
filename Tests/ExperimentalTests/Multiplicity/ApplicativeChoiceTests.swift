@@ -37,7 +37,7 @@ final class ApplicativeChoiceTests: XCTestCase {
       let axes = Array(repeating: steps, count: n)
       let prefixes = Array(axes.productReductions(1) { x, f in f(x) })
       for depth in 0...n {
-        let states = (0..<depth).flatReduce(1) { x, _ in [x + 1, x * 2] }
+        let states = (0..<depth).lazy.flatReduce(1) { x, _ in [x + 1, x * 2] }
         XCTAssertEqual(prefixes[depth], Array(states))
       }
       for cut in 0...n {
@@ -51,7 +51,7 @@ final class ApplicativeChoiceTests: XCTestCase {
   }
 
   func testVariableBranchCount() {
-    let states = (0..<2).flatReduce(2) { x, _ in x.isMultiple(of: 2) ? [x + 1, x * 2] : [x + 1] }
+    let states = (0..<2).lazy.flatReduce(2) { x, _ in x.isMultiple(of: 2) ? [x + 1, x * 2] : [x + 1] }
     XCTAssertEqual(Array(states), [4, 5, 8])
     let padded = [[0, 1], [0, 1]].productReduce(2) { x, i in
       i == 0 || !x.isMultiple(of: 2) ? x + 1 : x * 2

@@ -34,7 +34,7 @@ final class ProductReduceTests: XCTestCase {
   func test_earlyExitWithFlatReduce() {
     let axes = [[1, 2], [3, 4]]
     var calls = 0
-    let sums = axes.flatReduce(0) { sum, axis in
+    let sums = axes.lazy.flatReduce(0) { sum, axis in
       axis.lazy.map { value in
         calls += 1
         return sum + value

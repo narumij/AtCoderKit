@@ -97,7 +97,7 @@ final class StateOutputSurveyTests: XCTestCase {
       }
     }
     for s in Array("01?").repeatedPermutations(ofCount: 5) {
-      let rows = s.flatCollect { c in c == "?" ? [-1, 1] : [c == "0" ? -1 : 1] }
+      let rows = s.lazy.flatCollect { c in c == "?" ? [-1, 1] : [c == "0" ? -1 : 1] }
       let widths = rows.map { row in
         row.indices.flatMap { i in
           (i..<row.count).map { j in abs(row[i...j].reduce(0, +)) }

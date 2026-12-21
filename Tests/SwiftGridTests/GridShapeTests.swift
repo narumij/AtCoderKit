@@ -58,7 +58,7 @@ final class GridShapeTests: XCTestCase {
       let choices = pieces.map { piece in
         turns.flatMap { piece.oriented($0).layer("#").placements(height: 4, width: 4) }
       }
-      let complete = choices.flatReduce(Shape()) { occupied, placements in
+      let complete = choices.lazy.flatReduce(Shape()) { occupied, placements in
         placements.lazy.filter { occupied.isDisjoint(with: $0) }.map { occupied.union($0) }
       }
       return complete.contains { $0.count == 16 }

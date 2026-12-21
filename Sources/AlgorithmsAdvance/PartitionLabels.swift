@@ -5,7 +5,7 @@ import AlgorithmsExtra
 @inlinable
 public func partitionLabels(ofCount n: Int) -> some Sequence<[Int]> {
   // 次の候補を決めるには、既に使った組の数だけで足りる。
-  (0..<n).flatTransduce(0) { groups, _ in
+  (0..<n).lazy.flatTransduce(0) { groups, _ in
     (0...groups).lazy.map { label in
       (label == groups ? groups + 1 : groups, label)
     }

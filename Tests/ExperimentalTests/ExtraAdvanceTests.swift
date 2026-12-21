@@ -21,15 +21,15 @@ final class ExtraAdvanceTests: XCTestCase {
     for depth in 0...2 {
       for layers in tables.repeatedPermutations(ofCount: depth) {
         func step(_ v: Int, _ edges: Layer) -> [Int] { edges[v] }
-        let histories = Array(layers.flatSelections { (path: [Move], edges) -> [Move] in
+        let histories = Array(layers.lazy.flatSelections { (path: [Move], edges) -> [Move] in
           let choices = edges[path.last?.node ?? 0]
           return choices.indices.map { ($0, choices[$0]) }
         })
-        let leaves = Array(layers.flatReduce(0, step))
+        let leaves = Array(layers.lazy.flatReduce(0, step))
         XCTAssertEqual(leaves, histories.map { $0.last?.node ?? 0 })
         let frontiers = Array(layers.frontierReductions(0, unit: 1, step))
         for i in 0...depth {
-          let states = layers.prefix(i).flatReduce(0, step)
+          let states = layers.prefix(i).lazy.flatReduce(0, step)
           XCTAssertEqual(frontiers[i], Dictionary(grouping: states, by: { $0 }).mapValues { $0.count })
         }
         let blocks = try layers.flatReduceBlocks(0, step, evaluating: { [$0] },

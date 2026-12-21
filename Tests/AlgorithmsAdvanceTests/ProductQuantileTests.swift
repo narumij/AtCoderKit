@@ -32,7 +32,7 @@ final class ProductQuantileTests: XCTestCase {
       for widths in [1, 2, 3].repeatedPermutations(ofCount: n) {
         var rows: [[Int]] = []
         for length in 1...n {
-          rows.append(contentsOf: widths.prefix(length).flatCollect { 0..<$0 })
+          rows.append(contentsOf: widths.prefix(length).lazy.flatCollect { 0..<$0 })
         }
         rows.sort { $0.lexicographicallyPrecedes($1) }
         for q in 1...9 {

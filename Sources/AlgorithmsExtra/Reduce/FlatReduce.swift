@@ -1,4 +1,32 @@
 extension Collection {
+  /// Returns the final states of all branches in candidate order, including duplicates.
+  ///
+  /// Each input advances the entire frontier before the next input is read.
+  /// An empty input returns only the initial state. A branch with no choices ends.
+  /// Use `lazy.flatReduce` for depth-first evaluation or to stop early.
+  ///
+  ///     let sums = [1, 2].flatReduce(0) { s, x in [s, s + x] }
+  ///     // [0, 2, 1, 3]
+  ///
+  /// - Parameters:
+  ///   - initial: The state before the first input.
+  ///   - step: Returns the finite sequence of successor states for a branch.
+  /// - Complexity: Time proportional to the visited nodes plus the cost of
+  ///   generating and iterating choices. Stores two adjacent frontiers at most.
+  @inlinable
+  public func flatReduce<State, Next: Sequence>(
+    _ initial: State, _ step: (State, Element) -> Next
+  ) -> [State] where Next.Element == State {
+    var states = [initial]
+    for element in self {
+      states = states.flatMap { step($0, element) }
+      if states.isEmpty { break }
+    }
+    return states
+  }
+}
+
+extension LazyCollectionProtocol {
 
   /// Lazily returns the final states of a reduction that can branch at each step.
   ///
@@ -9,7 +37,7 @@ extension Collection {
   /// For example, choose one digit from each row to form a number:
   ///
   ///     let rows = [[1, 2], [3, 4], [5, 6]]
-  ///     let numbers = rows.flatReduce(0) { value, digits in
+  ///     let numbers = rows.lazy.flatReduce(0) { value, digits in
   ///       digits.lazy.map { value * 10 + $0 }
   ///     }
   ///     print(Array(numbers.prefix(3)))  // [135, 136, 145]

@@ -17,7 +17,7 @@ final class SelectionsFamilyTests: XCTestCase {
           guard let x = depth(prefix, parent) else { return .failure(.invalidReference(prefix.count)) }
           return .success(x)
         }
-        let rows = input.flatSelections { (prefix: [Int], parent) in
+        let rows = input.lazy.flatSelections { (prefix: [Int], parent) in
           depth(prefix, parent).map { [$0] } ?? []
         }
         XCTAssertEqual(Array(rows), maybe.map { [$0] } ?? [])
@@ -36,10 +36,10 @@ final class SelectionsFamilyTests: XCTestCase {
   // 同じ漸化式で親の候補が複数ある場合。異なる親が同じ深さを返すこともある。
   func testParentChoices() {
     let parents = [[-1], [0], [0, 1], [1, 2]]
-    let rows = parents.flatSelections { (prefix: [Int], options) in
+    let rows = parents.lazy.flatSelections { (prefix: [Int], options) in
       options.map { parent in parent == -1 ? 0 : prefix[parent] + 1 }
     }
-    let direct = parents.flatCollect().map { choices in
+    let direct = parents.lazy.flatCollect().map { choices in
       choices.selections { (prefix: [Int], parent) in
         parent == -1 ? 0 : prefix[parent] + 1
       }

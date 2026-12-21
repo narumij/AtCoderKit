@@ -55,7 +55,7 @@ final class IndexCompositionTests: XCTestCase {
       for k in 0...3 {
         let result = sources(step, times: k).map { gaps[$0] }.reductions(x[0], +)
         // 各ジャンプの左右を全列挙して平均と比較する。
-        let outcomes = Array(repeating: jumps, count: k).joined().flatReduce(x) { a, i in
+        let outcomes = Array(repeating: jumps, count: k).joined().lazy.flatReduce(x) { a, i in
           [i - 1, i + 1].map { neighbor in
             var b = a
             b[i] = 2 * a[neighbor] - a[i]

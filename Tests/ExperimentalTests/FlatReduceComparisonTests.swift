@@ -9,7 +9,7 @@ final class FlatReduceComparisonTests: XCTestCase {
     }
     for k in 0...4 {
       let expected = selectionsUsingStack(ofCount: k, choices: choices)
-      XCTAssertEqual(Array((0..<k).flatSelections { prefix, _ in choices(prefix) }), Array(expected))
+      XCTAssertEqual(Array((0..<k).lazy.flatSelections { prefix, _ in choices(prefix) }), Array(expected))
     }
   }
 
@@ -24,7 +24,7 @@ final class FlatReduceComparisonTests: XCTestCase {
         return bits.next()
       }
     }
-    let rows = (0..<10).flatSelections { prefix, _ in choices(prefix) }
+    let rows = (0..<10).lazy.flatSelections { prefix, _ in choices(prefix) }
     XCTAssertEqual(calls, 0)
     let first = Array(rows.prefix(1))
     XCTAssertEqual(first, [Array(repeating: 0, count: 10)])
@@ -41,7 +41,7 @@ final class FlatReduceComparisonTests: XCTestCase {
   // ABC015 C — 各行から一つずつ選ぶ。途中状態は選択済みの列を持たず XOR だけでよい。
   func test_productReduce() {
     let rows = [[1, 2], [3, 4], [2, 7]]
-    let values = rows.flatReduce(0) { xor, row in row.lazy.map { xor ^ $0 } }
+    let values = rows.lazy.flatReduce(0) { xor, row in row.lazy.map { xor ^ $0 } }
     XCTAssertEqual(Array(values), AnyIterator(rows.makeIterator()).productReduce(0, ^))
     XCTAssertTrue(values.contains(0))
   }

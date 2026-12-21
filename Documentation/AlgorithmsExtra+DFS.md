@@ -1,18 +1,20 @@
 # flatReduce と flatReductions で深さ優先探索を書く
 
+以下はすべて [遅延版](AlgorithmsExtra.md#flat-系の即時評価と遅延評価) を使う。
+
 深さ優先探索（DFS）で「次にどこへ進めるか」をクロージャに書く。次の候補を順に返すと、最初の候補の先を探索し終えてから、二つ目の候補へ進む。行き止まりでは空の列を返す。
 
 **どの状態を、どの単位で受け取りたいか**でメソッドを選ぶ。
 
 | 受け取りたいもの | 書き方 |
 |---|---|
-| ちょうど K 歩進んだ状態 | `(0..<k).flatReduce(start, step)` |
+| ちょうど K 歩進んだ状態 | `(0..<k).lazy.flatReduce(start, step)` |
 | ちょうど K 歩進んだ経路ごとの履歴 | [flatSelections](#経路ごとに履歴を残す) |
-| 0 歩から K 歩までに訪れる全状態 | `(0..<k).flatReductions(start, step)` |
-| K 歩以内にゴールに着いた状態 | `(0..<k).flatReductions(start, step).lazy.filter(isGoal)` |
-| 枝ごとに行き止まりまで進む | `(0...).flatReductions(start, step)` |
+| 0 歩から K 歩までに訪れる全状態 | `(0..<k).lazy.flatReductions(start, step)` |
+| K 歩以内にゴールに着いた状態 | `(0..<k).lazy.flatReductions(start, step).lazy.filter(isGoal)` |
+| 枝ごとに行き止まりまで進む | `(0...).lazy.flatReductions(start, step)` |
 
-**枝ごとに深さが変わる探索には、`(0...).flatReductions` を使える。** 頂点番号・訪問済みのビット集合・得点など、少数の整数で状態を持つ 3 例では、所要時間は再帰版の 1.17〜1.30 倍だった。再帰の深さを気にせず、途中の状態を `min()` や `first(where:)` に渡せる。
+**枝ごとに深さが変わる探索には、`(0...).lazy.flatReductions` を使える。** 頂点番号・訪問済みのビット集合・得点など、少数の整数で状態を持つ 3 例では、所要時間は再帰版の 1.17〜1.30 倍だった。再帰の深さを気にせず、途中の状態を `min()` や `first(where:)` に渡せる。
 
 枝ごとに配列を持つ集合分割では、配列を直接更新して戻す再帰版のほうが速かった。[性能メモ](Performance.md) に入力と測定条件を示す。
 
@@ -36,8 +38,8 @@ func children(_ n: Int, _ depth: Int) -> [Int] {
 }
 
 let steps = 0..<2
-print(Array(steps.flatReduce(1, children)))      // [4, 5]
-print(Array(steps.flatReductions(1, children)))  // [1, 2, 4, 5, 3]
+print(Array(steps.lazy.flatReduce(1, children)))      // [4, 5]
+print(Array(steps.lazy.flatReductions(1, children)))  // [1, 2, 4, 5, 3]
 ```
 
 **3 も葉なのに、最初の結果には入らない。** [flatReduce](../Sources/AlgorithmsExtra/Reduce/FlatReduce.swift) は入力を最後まで使った状態を返す。3 からは次に進めず、あと 1 歩を消費できない。
@@ -62,7 +64,7 @@ visit(1, 0)
 先ほどの木で、4 と 5 に着くまでに通った頂点も欲しいとする。[flatSelections](../Sources/AlgorithmsExtra/Selections/FlatSelections.swift) の選択結果に各段の状態を残すと、そこまでの経路を次の選択に使える。
 
 ```swift
-let paths = steps.flatSelections { (path: [Int], depth) in
+let paths = steps.lazy.flatSelections { (path: [Int], depth) in
   children(path.last ?? 1, depth)
 }
 print(paths.map { [1] + $0 })  // [[1, 2, 4], [1, 2, 5]]
@@ -100,7 +102,7 @@ func step(_ path: Path, _ depth: Int) -> [Path] {
   }
 }
 
-let paths = (0..<(edges.count - 1)).flatReductions(start, step)
+let paths = (0..<(edges.count - 1)).lazy.flatReductions(start, step)
 let costs = paths.lazy.filter { $0.vertex == goal }.map(\.xor)
 print(costs.min()!)  // 1
 ```
@@ -115,7 +117,7 @@ print(costs.min()!)  // 1
 
 ```swift
 let numbers = (1...9).flatMap { first in
-  (0..<9).flatReductions(first) { n, _ in
+  (0..<9).lazy.flatReductions(first) { n, _ in
     (0..<(n % 10)).map { n * 10 + $0 }
   }
 }.sorted()
@@ -129,7 +131,7 @@ print(numbers.count)  // 1022
 ABC321 C では末尾の数字が必ず小さくなるので、先ほどの `(0..<9)` を `(0...)` に替えても同じ結果になる。最初の木でも、次のように書けば各枝の終わりを `children` だけで決められる。
 
 ```swift
-print(Array((0...).flatReductions(1, children)))  // [1, 2, 4, 5, 3]
+print(Array((0...).lazy.flatReductions(1, children)))  // [1, 2, 4, 5, 3]
 ```
 
 `(0...)` では根の深さを 0 として、子へ進むたびに 1 を足す。`(1...)` なら根から 1 で数える。内部では `Int.max` に達した状態まで返し、その子は調べない。最初の枝が延々と続けば次の枝に進めない。循環のあるグラフでは、再訪を防ぐか、歩数の上限を決めておく。
@@ -152,7 +154,7 @@ enum Event {
   case leave(Int)
 }
 
-let events = (0...).flatReductions(Event.enter(1)) { event, depth -> [Event] in
+let events = (0...).lazy.flatReductions(Event.enter(1)) { event, depth -> [Event] in
   guard case .enter(let v) = event else { return [] }
   return children(v, depth).map(Event.enter) + [.leave(v)]
 }
@@ -184,7 +186,7 @@ for event in events {
 
 ## 探索の書き方と実行時間
 
-[性能メモ](Performance.md) では、同じ子生成関数を使って `(0...).flatReductions` と再帰版の実行時間を比較した。
+[性能メモ](Performance.md) では、同じ子生成関数を使って `(0...).lazy.flatReductions` と再帰版の実行時間を比較した。
 
 ### 集合分割の `flatReduce` と再帰版
 

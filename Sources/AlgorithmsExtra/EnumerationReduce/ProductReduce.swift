@@ -37,7 +37,7 @@ extension Collection where Element: Collection {
     _ combine: @escaping (Result, Element.Element) -> Result
   ) -> some Sequence<Result> {
     let empty = contains(where: \.isEmpty)
-    return flatReduce(initial) { value, axis in
+    return lazy.flatReduce(initial) { value, axis in
       (empty ? axis.prefix(0) : axis[...]).lazy.map { combine(value, $0) }
     }
   }

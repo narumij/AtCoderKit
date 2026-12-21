@@ -9,9 +9,9 @@ final class TransduceVariantsTests: XCTestCase {
   func testIndependentChoicesAndStateOnly() {
     for n in 0...4 {
       for axes in [[], [1], [2, 1], [1, 1]].repeatedPermutations(ofCount: n) {
-        let paths = Array(axes.flatTransduce(0) { sum, axis in axis.map { (sum + $0, $0) } })
-        XCTAssertEqual(paths.map { $0.outputs }, Array(axes.flatCollect()))
-        let sums = axes.flatReduce(0) { sum, axis in axis.map { sum + $0 } }
+        let paths = Array(axes.lazy.flatTransduce(0) { sum, axis in axis.map { (sum + $0, $0) } })
+        XCTAssertEqual(paths.map { $0.outputs }, Array(axes.lazy.flatCollect()))
+        let sums = axes.lazy.flatReduce(0) { sum, axis in axis.map { sum + $0 } }
         XCTAssertEqual(paths.map { $0.state }, Array(sums))
       }
     }
@@ -29,7 +29,7 @@ final class TransduceVariantsTests: XCTestCase {
           let next = balance + pair.element
           return next < 0 ? .failure(.invalid(pair.offset)) : .success((next, next == 0))
         }
-        let paths = Array(input.flatTransduce(0) { x, delta -> [(Int, Bool)] in
+        let paths = Array(input.lazy.flatTransduce(0) { x, delta -> [(Int, Bool)] in
           x + delta < 0 ? [] : [(x + delta, x + delta == 0)]
         })
         let sums = input.reductions(0, +)
@@ -68,7 +68,7 @@ final class TransduceVariantsTests: XCTestCase {
     let rows = [[], [0], [1, 1], [1, 0]]
     let matrices = Array(rows.repeatedPermutations(ofCount: 2))
     for layers in matrices.repeatedPermutations(ofCount: 2) {
-      let paths = layers.flatTransduce(0) { node, edges in
+      let paths = layers.lazy.flatTransduce(0) { node, edges in
         edges[node].enumerated().map { ($0.element, $0.offset) }
       }
       let keys = paths.filter { $0.state == 1 }.map { $0.outputs }
@@ -95,7 +95,7 @@ extension TransduceVariantsTests {
       for gains in [-1, 0, 1].repeatedPermutations(ofCount: 4) {
         func score(_ v: Int, _ i: Int, _ w: Int) -> Int { gains[i] }
         typealias Output = (edge: Int, gain: Int)
-        let walks = (0..<paths.distance).flatTransduce(0) { v, _ -> [(Int, Output)] in
+        let walks = (0..<paths.distance).lazy.flatTransduce(0) { v, _ -> [(Int, Output)] in
           graph[v].enumerated().map { i, w in (w, (i, score(v, i, w))) }
         }
         let routes = walks.filter { $0.state == goal }.map { $0.outputs }
@@ -125,11 +125,11 @@ extension TransduceVariantsTests {
       return next < 0 ? [] : [(next, change), (balance, 0)]
     }
     for xs in [-1, 0, 1].repeatedPermutations(ofCount: 4) {
-      let all = Array(xs.flatTransduce(0, step))
+      let all = Array(xs.lazy.flatTransduce(0, step))
       for cut in 0...xs.count {
-        let left = xs.prefix(cut).flatTransduce(0, step)
+        let left = xs.prefix(cut).lazy.flatTransduce(0, step)
         let joined = left.flatMap { a in
-          xs.dropFirst(cut).flatTransduce(a.state, step).map { b in
+          xs.dropFirst(cut).lazy.flatTransduce(a.state, step).map { b in
             (state: b.state, outputs: a.outputs + b.outputs)
           }
         }

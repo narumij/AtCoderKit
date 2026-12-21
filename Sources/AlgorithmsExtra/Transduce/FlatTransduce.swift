@@ -1,4 +1,28 @@
 extension Collection {
+  /// Returns the final state and ordered outputs of every complete path.
+  ///
+  /// Each step advances all paths of the same depth. An empty input yields
+  /// one path with the initial state and no outputs. Empty choices prune a path.
+  /// Use `lazy.flatTransduce` for depth-first evaluation or partial consumption.
+  ///
+  /// - Parameters:
+  ///   - initial: The state before the first input.
+  ///   - step: Produces a finite sequence of next-state and output pairs.
+  /// - Complexity: Each extension copies the output prefix in linear time,
+  ///   in addition to candidate generation. Stores up to two levels of paths.
+  @inlinable
+  public func flatTransduce<State, Output, Choices: Sequence>(
+    _ initial: State, _ step: (State, Element) -> Choices
+  ) -> [(state: State, outputs: [Output])] where Choices.Element == (State, Output) {
+    flatReduce((state: initial, outputs: [Output]())) { path, element in
+      step(path.state, element).map { next, output in
+        (state: next, outputs: path.outputs + [output])
+      }
+    }
+  }
+}
+
+extension LazyCollectionProtocol {
   /// Lazily enumerates complete paths, retaining a final state and one output
   /// per input element on each path.
   ///
@@ -7,7 +31,7 @@ extension Collection {
   /// candidate order, including duplicates. Empty input yields a single pair
   /// containing the initial state and an empty output array.
   ///
-  ///     let paths = [1, 2].flatTransduce(0) { sum, x in
+  ///     let paths = [1, 2].lazy.flatTransduce(0) { sum, x in
   ///       [(sum, false), (sum + x, true)]
   ///     }
   ///     // States: 0, 2, 1, 3. Outputs record which elements were taken.
@@ -49,7 +73,7 @@ extension Collection {
       return nil
     }
     #else
-    flatReduce((state: initial, outputs: [Output]())) { path, element in
+    self.flatReduce((state: initial, outputs: [Output]())) { path, element in
       step(path.state, element).lazy.map { next, output in
         (state: next, outputs: path.outputs + [output])
       }

@@ -16,7 +16,7 @@ final class MapAccumTests: XCTestCase {
   func testMixedRadix() {
     for n in 0...4 {
       for widths in [1, 2, 3].repeatedPermutations(ofCount: n) {
-        let rows = widths.flatCollect { 0..<$0 }
+        let rows = widths.lazy.flatCollect { 0..<$0 }
         for (rank, row) in rows.enumerated() {
           XCTAssertEqual(digits(widths, rank), row)
           XCTAssertEqual(unrankProduct(widths, at: rank), row)
@@ -33,7 +33,7 @@ final class MapAccumTests: XCTestCase {
   func testShortestPaths() throws {
     let graph = [[0, 1, 1, 2], [1, 3], [3], []]
     let paths = try XCTUnwrap(ShortestPaths(from: 0, to: 3) { graph[$0] })
-    let routes = (0..<paths.distance).flatSelections { (prefix: [(Int, Int)], _) in
+    let routes = (0..<paths.distance).lazy.flatSelections { (prefix: [(Int, Int)], _) in
       graph[prefix.last?.1 ?? 0].enumerated().map { ($0.offset, $0.element) }
     }.filter { $0.last?.1 == 3 }
     XCTAssertEqual(routes.count, 3)

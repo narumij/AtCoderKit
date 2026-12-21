@@ -13,7 +13,7 @@ final class LayerReductionsTests: XCTestCase {
         let layers = Array(input.flatReduceLayers(0, step))
         XCTAssertEqual(layers.count, n + 1)
         for (i, layer) in layers.enumerated() {
-          XCTAssertEqual(layer, Array(input.prefix(i).flatReduce(0, step)))
+          XCTAssertEqual(layer, Array(input.prefix(i).lazy.flatReduce(0, step)))
         }
         let histograms = layers.map { Dictionary(grouping: $0, by: { $0 }).mapValues(\.count) }
         let counted = Array(input.countedLayers(0, unit: 1, step))

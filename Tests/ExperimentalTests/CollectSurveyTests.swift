@@ -40,7 +40,7 @@ final class CollectSurveyTests: XCTestCase {
   // ABC367 C。候補が独立なら、状態に列を持たせずに済む。
   func testEnumerateSequences() {
     for limits in (1...3).repeatedPermutations(ofCount: 3) {
-      let rows = limits.flatCollect { 1...$0 }.filter { $0.reduce(0, +) % 3 == 0 }
+      let rows = limits.lazy.flatCollect { 1...$0 }.filter { $0.reduce(0, +) % 3 == 0 }
       var expected = [[Int]]()
       for a in 1...limits[0] {
         for b in 1...limits[1] {
@@ -55,10 +55,10 @@ final class CollectSurveyTests: XCTestCase {
   func testExactProduct() {
     for bags in [[1, 2, 2], [2, 3], [3, 4]].repeatedPermutations(ofCount: 3) {
       for target in 1...24 {
-        let rows = bags.flatCollect().filter { row in
+        let rows = bags.lazy.flatCollect().filter { row in
           row.maybeReduce(target) { rest, x in rest % x == 0 ? rest / x : nil } == 1
         }
-        let leaves = bags.flatReduce(target) { rest, bag in
+        let leaves = bags.lazy.flatReduce(target) { rest, bag in
           bag.compactMap { x in rest % x == 0 ? rest / x : nil }
         }
         let expected = bags.cartesianProduct().filter { $0.reduce(1, *) == target }.count

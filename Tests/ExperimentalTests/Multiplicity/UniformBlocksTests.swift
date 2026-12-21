@@ -58,7 +58,7 @@ final class UniformBlocksTests: XCTestCase {
       let blocks = try XCTUnwrap(uniformBlocks(layers))
       XCTAssertEqual(blocks.map { $0.width }, Array(repeating: 2, count: pairs))
       for start in line.indices {
-        let expected = layers.flatSelections { (path: [Int], edges) in edges[path.last ?? start] }
+        let expected = layers.lazy.flatSelections { (path: [Int], edges) in edges[path.last ?? start] }
         for (rank, path) in expected.enumerated() {
           let digits = try XCTUnwrap(unrankProduct(blocks.map { $0.width }, at: rank))
           var restored = [Int]()
@@ -90,7 +90,7 @@ extension UniformBlocksTests {
       guard !validCuts(layers).isEmpty else { continue }
       for start in 0..<2 {
         typealias Move = (edge: Int, node: Int)
-        let paths = layers.flatSelections { (path: [Move], layer) -> [Move] in
+        let paths = layers.lazy.flatSelections { (path: [Move], layer) -> [Move] in
           let edges = layer[path.last?.node ?? start]
           return edges.indices.map { ($0, edges[$0]) }
         }

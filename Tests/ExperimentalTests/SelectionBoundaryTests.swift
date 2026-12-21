@@ -26,7 +26,7 @@ final class SelectionBoundaryTests: XCTestCase {
       for (a, b) in conflicts { forbidden[a] |= 1 << b }
       let input = Array(forbidden.enumerated()).map { ($0.offset, $0.element) }
       let expected = rows.filter { labels in conflicts.allSatisfy { labels[$0.0] != labels[$0.1] } }
-      let actual = input.flatTransduce([Int]()) { masks, person in
+      let actual = input.lazy.flatTransduce([Int]()) { masks, person in
         self.moves(masks, person).map { ($0.state, $0.label) }
       }
       XCTAssertEqual(actual.map { $0.outputs }, expected)

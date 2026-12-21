@@ -35,7 +35,7 @@ final class PartitionLabelsTests: XCTestCase {
     XCTAssertEqual(teams.count, 4)
 
     // 同じ条件で、組数と相性を選択中に調べる場合。
-    let pruned = (0..<4).flatSelections { (labels: [Int], _) in
+    let pruned = (0..<4).lazy.flatSelections { (labels: [Int], _) in
       let used = (labels.max() ?? -1) + 1
       let remaining = 4 - labels.count
       if used + remaining == 2 { return [used] }
@@ -67,7 +67,7 @@ final class PartitionLabelsTests: XCTestCase {
           if valid { expected[row.max()! + 1] += 1 }
         }
         for t in 1...n {
-          let teams = (0..<n).flatReduce([Int]()) { groups, i in
+          let teams = (0..<n).lazy.flatReduce([Int]()) { groups, i in
             (0...groups.count).compactMap { j -> [Int]? in
               let used = max(groups.count, j + 1)
               guard used <= t, used + n - i - 1 >= t else { return nil }
@@ -100,7 +100,7 @@ final class PartitionLabelsTests: XCTestCase {
           return sums.reduce(0, ^)
         }
         typealias State = (sums: [Int], xor: Int)
-        let states = stones.flatReduce(State([], 0)) { state, value in
+        let states = stones.lazy.flatReduce(State([], 0)) { state, value in
           (0...state.sums.count).map { j -> State in
             var sums = state.sums
             if j == sums.count { sums.append(0) }

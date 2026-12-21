@@ -8,7 +8,7 @@
 | 行と列と向きを選ぶ | `product(0..<h, 0..<w, directions)` | `(Int, Int, Character)` |
 | N 個の範囲から整数を1個ずつ選ぶ | `ranges.cartesianProduct()` | 長さ N の `[Int]` |
 
-候補列を各要素から作る場合は、`xs.flatCollect { [$0, -$0] }` と書ける。これは `xs.map { [$0, -$0] }.cartesianProduct()` と同じ順で列挙する。候補列は先に作り、組み合わせは必要な分だけ取り出す。
+候補列を各要素から作る場合は、`xs.lazy.flatCollect { [$0, -$0] }` と書ける。これは `xs.map { [$0, -$0] }.cartesianProduct()` と同じ順で列挙する。候補列は先に作り、組み合わせは必要な分だけ取り出す。
 
 各メソッド名から実装を開ける。Collect は引数なしで変換済みの値を集め、クロージャを渡すと各要素を変換して集める。
 
@@ -38,13 +38,31 @@
 
 `maybeCollect`、`maybeReduce`、`maybeReductions`、`maybeTransduce`、`maybeSelections` は、クロージャが nil を返すと全体の結果を nil にする。エラーを投げるとそのまま呼び出し元に伝える。どちらも次の入力を読まない。
 
+### flat 系の即時評価と遅延評価
+
+通常の呼び出しは結果をすべて配列に入れて返す。先頭だけを調べるときや全件を保存できないときは、**呼び出しの前に `.lazy` を付ける**。戻り値に `.lazy` を付ける時点では配列が完成している。
+
+| 操作 | 即時評価 | 遅延評価 |
+|---|---|---|
+| 各経路の最終状態 | `xs.flatReduce(s, step)` | `xs.lazy.flatReduce(s, step)` |
+| 根から訪れた全状態 | `xs.flatReductions(s, step)` | `xs.lazy.flatReductions(s, step)` |
+| 最終状態と出力列 | `xs.flatTransduce(s, step)` | `xs.lazy.flatTransduce(s, step)` |
+| 履歴に応じた選択 | `xs.flatSelections(next)` | `xs.lazy.flatSelections(next)` |
+| 独立した選択の直積 | `xs.flatCollect(f)` | `xs.lazy.flatCollect(f)` |
+
+入力と探索が有限で、候補が引数だけで決まるとき、両版は重複を含めて同じ順に結果を返す。[比較テスト](../Tests/ExperimentalTests/EagerTransduceTests.swift)では、枝が途中で消える場合と空入力も調べている。
+
+- `flatReduce`、`flatTransduce`、`flatSelections` の即時版は同じ深さの枝をまとめて進める。遅延版は一つの枝を深くたどる。クロージャが呼ばれる順番は異なる。
+- `flatReductions` は両版とも深さ優先の行きがけ順で、途中で途切れた枝の状態も残す。終わりが決まっていない探索で先頭だけを使うなら `(0...).lazy.flatReductions` を使う。
+- `flatCollect` は両版とも各入力を先に一度ずつ変換する。遅延版は組み合わせを要求された分だけ作る。
+
 ### selections と flatSelections
 
-**旧版の `selections` で候補を列挙していた箇所は `flatSelections` に変更する。** 配列を返すクロージャは、旧名のままでもコンパイルが通って別の結果になる場合がある。
+**旧版の `selections` で候補を列挙していた箇所は従来の遅延評価を保つために `lazy.flatSelections` に変更する。** 配列を返すクロージャは、旧名のままでもコンパイルが通って別の結果になる場合がある。
 
 ```swift
 let values = (0..<2).selections { _, _ in [1, 2] }
-let rows = (0..<2).flatSelections { _, _ in [1, 2] }
+let rows = (0..<2).lazy.flatSelections { _, _ in [1, 2] }
 // values      == [[1, 2], [1, 2]]
 // Array(rows) == [[1, 1], [1, 2], [2, 1], [2, 2]]
 ```
@@ -60,7 +78,7 @@ let depths = [-1, 0, 0, 1, 3, 2].selections { (prefix: [Int], parent) in
 
 [ABC274 C](https://atcoder.jp/contests/abc274/tasks/abc274_c) では子の番号から分裂の番号を求め、親の深さを参照する。[ABC309 E](https://atcoder.jp/contests/abc309/tasks/abc309_e) では親の保険があと何世代続くかを参照する。どちらも親が先に現れるので、隣接リストや探索用のキューを作らずに済む。[検算例](../Tests/ExperimentalTests/SelectionAndFrontierTests.swift)
 
-`flatSelections` と `flatTransduce` は、探索中に出力を一つずつ追加し、枝を戻るときに取り除く。長さ n の一本道なら、候補の生成と取得が定数時間で、途中の配列を保持しない場合、時間は O(n)。`flatSelections` の候補列が過去の配列を保持すると、配列のコピーに合計 O(n²) 時間かかる場合がある。
+`lazy.flatSelections` と `lazy.flatTransduce` は、探索中に出力を一つずつ追加し、枝を戻るときに取り除く。長さ n の一本道なら、候補の生成と取得が定数時間で、途中の配列を保持しない場合、時間は O(n)。`lazy.flatSelections` の候補列が過去の配列を保持すると、配列のコピーに合計 O(n²) 時間かかる場合がある。
 
 親番号が不正なら計算を打ち切る場合は `maybeSelections`、失敗した位置も返す場合は `resultSelections` が使える。
 
@@ -85,7 +103,7 @@ let g = (0...6).selections { (g: [Int], i) in
 
 各入力から候補が出るとき、`flatMap` は候補を順に連結し、`flatCollect` は各位置から一つずつ選んで列を作る。各位置の候補数を並べると、出力件数はそれぞれ**和と積**になる。重複した候補も別々に数える。
 
-| 入力 | `flatMap { $0 }` | `Array(入力.flatCollect())` |
+| 入力 | `flatMap { $0 }` | `Array(入力.lazy.flatCollect())` |
 |---|---|---|
 | `[[1, 2], [3]]` | `[1, 2, 3]` | `[[1, 3], [2, 3]]` |
 | `[[1], [], [3]]` | `[1, 3]` | `[]` |

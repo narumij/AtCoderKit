@@ -42,7 +42,7 @@ extension Collection {
       return nil
     }
     #else
-    return (0..<k).flatReduce((next: startIndex, value: initial)) { state, depth in
+    return (0..<k).lazy.flatReduce((next: startIndex, value: initial)) { state, depth in
       indices[state.next...].dropLast(k - depth - 1).lazy.map { i in
         (next: index(after: i), value: combine(state.value, self[i]))
       }

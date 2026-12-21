@@ -28,7 +28,7 @@ import AlgorithmsAdvance
 let weights = [3, 7, 2, 5]
 func step(_ sum: Int, _ weight: Int) -> [Int] { [sum, sum + weight] }
 
-let sums = weights.flatReduce(0, step)
+let sums = weights.lazy.flatReduce(0, step)
 let count = Array(weights.frontierReductions(0, unit: 1, step)).last?[10]
 let second = try weights.flatReduceChoices(0, step, at: 1) { $0 == 10 }
 ```
@@ -73,7 +73,7 @@ if let paths = try weights.rankedChoices(0, step, accepting: { $0 == 10 }) {
 [集合分割](../Sources/AlgorithmsAdvance/PartitionLabels.swift)で、すでに 0、1、0 と組番号を付けたとする。次の要素を入れる先は既存の 0、1 と、新しく作る 2 の三つ。履歴が 0、0、1 の場合も候補は同じになる。
 
 ```swift
-let paths = (0..<4).flatTransduce(0) { groups, _ in
+let paths = (0..<4).lazy.flatTransduce(0) { groups, _ in
   (0...groups).lazy.map { label in
     (label == groups ? groups + 1 : groups, label)
   }

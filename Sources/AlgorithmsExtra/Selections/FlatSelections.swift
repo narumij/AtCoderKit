@@ -1,4 +1,25 @@
 extension Collection {
+  /// Returns every complete selection, choosing one value for each input.
+  ///
+  /// Each step sees the chosen prefix and the current input. Returning no
+  /// candidates prunes that prefix. Empty input produces one empty selection.
+  /// Results preserve candidate order and duplicates. Use `lazy.flatSelections`
+  /// to visit one path at a time instead of evaluating a whole level.
+  ///
+  /// - Parameter choices: Produces the finite candidates for a prefix.
+  /// - Complexity: Each extension copies its prefix in linear time, in addition
+  ///   to candidate generation. Stores up to two levels of prefixes.
+  @inlinable
+  public func flatSelections<Choices: Sequence>(
+    _ choices: ([Choices.Element], Element) -> Choices
+  ) -> [[Choices.Element]] {
+    flatReduce([Choices.Element]()) { prefix, element in
+      choices(prefix, element).map { prefix + [$0] }
+    }
+  }
+}
+
+extension LazyCollectionProtocol {
   /// Lazily generates selections by choosing one value for each input element.
   ///
   /// The closure receives the values chosen so far and the current input
@@ -8,7 +29,7 @@ extension Collection {
   /// For example, choose a positive integer up to each limit, keeping the
   /// running sum at most three:
   ///
-  ///     let rows = [2, 3].flatSelections { prefix, limit in
+  ///     let rows = [2, 3].lazy.flatSelections { prefix, limit in
   ///       (1...limit).filter { prefix.reduce(0, +) + $0 <= 3 }
   ///     }
   ///     // [[1, 1], [1, 2], [2, 1]]
@@ -51,7 +72,7 @@ extension Collection {
       return nil
     }
     #else
-    flatReduce([Choices.Element]()) { prefix, element in
+    self.flatReduce([Choices.Element]()) { prefix, element in
       choices(prefix, element).lazy.map { prefix + [$0] }
     }
     #endif

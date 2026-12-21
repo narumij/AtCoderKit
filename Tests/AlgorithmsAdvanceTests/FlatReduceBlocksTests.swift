@@ -8,7 +8,7 @@ final class FlatReduceBlocksTests: XCTestCase {
     func step(_ x: Int, _ y: Int) -> [Int] {
       x == 3 ? [] : [x, (x + y) % 4, x]
     }
-    let expected = Array(input.flatReduce(0, step))
+    let expected = Array(input.lazy.flatReduce(0, step))
     let tree = try XCTUnwrap(input.flatReduceBlocks(0, step, evaluating: { [$0] },
                                                    identity: [], combine: +))
     for i in 0...expected.count {

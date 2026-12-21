@@ -20,7 +20,7 @@ final class FrontierReductionsTests: XCTestCase {
     XCTAssertEqual(layers, Array(reference))
     XCTAssertEqual(layers.count, input.count + 1)
     for (i, layer) in layers.enumerated() {
-      let expected = input.prefix(i).flatReduce(0, step).reduce(into: [Int: Int]()) {
+      let expected = input.prefix(i).lazy.flatReduce(0, step).reduce(into: [Int: Int]()) {
         $0[$1, default: 0] += 1
       }
       XCTAssertEqual(layer, expected)

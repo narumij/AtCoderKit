@@ -8,7 +8,7 @@ final class ExtraSurveyTests: XCTestCase {
   func testSelectMul() {
     for n in 2...6 {
       for a in [0, 1, 7].repeatedCombinations(ofCount: n) where a.filter({ $0 > 0 }).count >= 2 {
-        let products = a.sorted(by: >).flatReduce((0, 0)) { pair, d in
+        let products = a.sorted(by: >).lazy.flatReduce((0, 0)) { pair, d in
           let (x, y) = pair
           return [(10 * x + d, y), (x, 10 * y + d)]
         }

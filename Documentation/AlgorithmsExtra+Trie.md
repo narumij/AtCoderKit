@@ -213,7 +213,7 @@ for (parent, value) in input {
   node.append(v)
 }
 
-let order = (0...).flatReductions(0) { v, _ in
+let order = (0...).lazy.flatReductions(0) { v, _ in
   arrays.children[v].sorted { $0.key < $1.key }.map(\.value)
 }
 print(order.flatMap { ids[$0] ?? [] })  // [2, 4, 3, 1]

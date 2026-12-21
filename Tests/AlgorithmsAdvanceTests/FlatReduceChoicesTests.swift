@@ -6,7 +6,7 @@ final class FlatReduceChoicesTests: XCTestCase {
   func testSubsetSumWithDuplicateWeights() throws {
     let weights = [0, 2, 1, 2, 0]
     func step(_ sum: Int, _ weight: Int) -> [Int] { [sum, sum + weight] }
-    let sums = Array(weights.flatReduce(0, step))
+    let sums = Array(weights.lazy.flatReduce(0, step))
     for target in 0...6 {
       let matches = sums.indices.filter { sums[$0] == target }
       let paths = try weights.rankedChoices(0, step) { $0 == target }

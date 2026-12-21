@@ -1,4 +1,53 @@
 extension Collection {
+  /// Returns every visited state in depth-first preorder, starting with `initial`.
+  ///
+  /// Includes the last state of pruned branches. Empty input returns the root.
+  /// Use `lazy.flatReductions` to stop before the traversal finishes.
+  ///
+  /// - Parameters:
+  ///   - initial: The root of the search.
+  ///   - step: Produces the children of a state for the next input.
+  /// - Complexity: Linear time and result storage in the number of visited nodes,
+  ///   excluding child generation. The traversal stack grows with depth.
+  @inlinable
+  public func flatReductions<State, Next: Sequence>(
+    _ initial: State, _ step: (State, Element) -> Next
+  ) -> [State] where Next.Element == State {
+    withoutActuallyEscaping(step) { step in
+      Array(lazy.flatReductions(initial, step))
+    }
+  }
+
+  /// Returns all states in preorder using the first element as the root.
+  /// Empty input returns an empty array.
+  ///
+  /// - Complexity: Linear time and result storage in the number of visited nodes,
+  ///   excluding child generation.
+  @inlinable
+  public func flatReductions<Next: Sequence>(
+    _ step: (Element, Element) -> Next
+  ) -> [Element] where Next.Element == Element {
+    guard let initial = first else { return [] }
+    return dropFirst().flatReductions(initial, step)
+  }
+}
+
+extension PartialRangeFrom where Bound == Int {
+  /// Returns all states of a finite tree in preorder, including the root.
+  /// The first depth label is the lower bound. Return no children to end a
+  /// branch. Use `lazy.flatReductions` when the tree may be infinite.
+  ///
+  /// - Complexity: Linear time and result storage in the number of visited nodes,
+  ///   excluding child generation.
+  @inlinable
+  public func flatReductions<State, Next: Sequence>(
+    _ initial: State, _ step: (State, Int) -> Next
+  ) -> [State] where Next.Element == State {
+    (lowerBound..<Int.max).flatReductions(initial, step)
+  }
+}
+
+extension LazyCollectionProtocol {
   /// Lazily visits every state of a branching reduction in depth-first order.
   ///
   /// The sequence starts with `initial`. Each time you request another result,
@@ -6,7 +55,7 @@ extension Collection {
   /// returned by `step`. If a branch has no children, iteration resumes at
   /// the nearest ancestor with an unexplored choice.
   ///
-  ///     let sums = [1, 2].flatReductions(0) { sum, x in [sum, sum + x] }
+  ///     let sums = [1, 2].lazy.flatReductions(0) { sum, x in [sum, sum + x] }
   ///     print(Array(sums))  // [0, 0, 0, 2, 1, 1, 3]
   ///
   /// Equal values reached along different paths appear separately. When
@@ -63,7 +112,7 @@ extension Collection {
   /// The first element is yielded unchanged. Each remaining element supplies
   /// one level of choices, visited in depth-first order.
   ///
-  ///     let values = [1, 2, 3].flatReductions { x, y in [x + y, x - y] }
+  ///     let values = [1, 2, 3].lazy.flatReductions { x, y in [x + y, x - y] }
   ///     print(Array(values))  // [1, 3, 6, 0, -1, 2, -4]
   ///
   /// - Parameter step: Returns the next states for a state and an element.
@@ -77,19 +126,19 @@ extension Collection {
     _ step: @escaping (Element, Element) -> Next
   ) -> some Sequence<Element> where Next.Element == Element {
     prefix(1).lazy.flatMap { initial in
-      dropFirst().flatReductions(initial, step)
+      dropFirst().lazy.flatReductions(initial, step)
     }
   }
 }
 
-extension PartialRangeFrom where Bound == Int {
+extension LazySequenceProtocol where Elements == PartialRangeFrom<Int> {
   /// Lazily visits a tree in depth-first order without specifying a depth limit.
   ///
   /// The root is yielded first. To expand a node, `step` receives its state
   /// and the range's lower bound plus its depth. Return an empty sequence
   /// to end that branch. Siblings are visited in the order returned by `step`.
   ///
-  ///     let nodes = (0...).flatReductions(1) { n, _ in
+  ///     let nodes = (0...).lazy.flatReductions(1) { n, _ in
   ///       n < 3 ? [2 * n, 2 * n + 1] : []
   ///     }
   ///     print(Array(nodes))  // [1, 2, 4, 5, 3]
@@ -109,6 +158,6 @@ extension PartialRangeFrom where Bound == Int {
     _ initial: State,
     _ step: @escaping (State, Int) -> Next
   ) -> some Sequence<State> where Next.Element == State {
-    (lowerBound..<Int.max).flatReductions(initial, step)
+    (elements.lowerBound..<Int.max).lazy.flatReductions(initial, step)
   }
 }

@@ -16,7 +16,7 @@ final class CollectLawsTests: XCTestCase {
       for xs in ["1", "2", "x"].repeatedPermutations(ofCount: n) {
         let axes = xs.map { choices(parse($0)) }
         XCTAssertEqual(xs.compactMap(parse), axes.flatMap { $0 })
-        XCTAssertEqual(choices(xs.maybeCollect(parse)), Array(axes.flatCollect()))
+        XCTAssertEqual(choices(xs.maybeCollect(parse)), Array(axes.lazy.flatCollect()))
         let checked = xs.enumerated().resultCollect { i, x -> Checked in
           guard let value = parse(x) else { return .failure(.invalid(i)) }
           return .success(value)
@@ -34,9 +34,9 @@ final class CollectLawsTests: XCTestCase {
         let expected = axes.reduce([[]] as [[Int]]) { prefixes, axis in
           prefixes.flatMap { prefix in axis.map { prefix + [$0] } }
         }
-        XCTAssertEqual(Array(axes.flatCollect()), expected)
-        XCTAssertEqual(Array(axes.flatSelections { _, axis in axis }), expected)
-        XCTAssertEqual(Array(axes.flatReduce([Int]()) { prefix, axis in
+        XCTAssertEqual(Array(axes.lazy.flatCollect()), expected)
+        XCTAssertEqual(Array(axes.lazy.flatSelections { _, axis in axis }), expected)
+        XCTAssertEqual(Array(axes.lazy.flatReduce([Int]()) { prefix, axis in
           axis.map { prefix + [$0] }
         }), expected)
       }
@@ -51,8 +51,8 @@ final class CollectLawsTests: XCTestCase {
       for xs in [-1, 0, 1].repeatedPermutations(ofCount: n) {
         let end = xs.maybeReduce(0, step)
         let path = xs.maybeReductions(0, step)
-        let ends = xs.flatReduce(0) { self.choices(step($0, $1)) }
-        let visits = Array(xs.flatReductions(0) { self.choices(step($0, $1)) })
+        let ends = xs.lazy.flatReduce(0) { self.choices(step($0, $1)) }
+        let visits = Array(xs.lazy.flatReductions(0) { self.choices(step($0, $1)) })
         XCTAssertEqual(choices(end), Array(ends))
         XCTAssertEqual(path, visits.count == n + 1 ? visits : nil)
         let checkedStep: (Int, Int) -> Checked = { balance, delta in
@@ -74,7 +74,7 @@ final class CollectLawsTests: XCTestCase {
     XCTAssertNil(mapped.next())
 
     let axes = AnyIterator([[1], [], [3]].makeIterator())
-    let product = axes.flatCollect()
+    let product = axes.lazy.flatCollect()
     XCTAssertNil(axes.next())
     XCTAssertTrue(Array(product).isEmpty)
   }

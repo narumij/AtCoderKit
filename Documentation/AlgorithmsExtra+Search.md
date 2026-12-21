@@ -30,7 +30,7 @@ func step(_ sum: Int, _ weight: Int) -> [Int] {
   [sum, sum + weight]
 }
 
-let exists = weights.flatReduce(0, step).contains(10)  // true
+let exists = weights.lazy.flatReduce(0, step).contains(10)  // true
 ```
 
 一つの品物に対して「選ばない」「選ぶ」の順に次の合計を返す。`flatReduce` は入力を最後まで使ったときの合計を一つずつ返す。`contains` は最初の 10 で止まる。

@@ -33,7 +33,7 @@ final class MergedFrontierTests: XCTestCase {
         [(s, v), (1-s, v+x)]
       }
       for (i, layer) in layers.enumerated() {
-        let all = weights.prefix(i).flatReduce((0, 0)) { p, x in
+        let all = weights.prefix(i).lazy.flatReduce((0, 0)) { p, x in
           [(p.0, p.1), (1-p.0, p.1+x)]
         }
         XCTAssertEqual(layer, Dictionary(all, uniquingKeysWith: merge))

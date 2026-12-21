@@ -32,7 +32,7 @@ final class ExtraAlgebraTests: XCTestCase {
   func testDepthProjection() {
     for n in 0...4 {
       for axes in [[], [1], [2, 1], [1, 1]].repeatedPermutations(ofCount: n) {
-        let nodes = Array(axes.flatReductions([Int]()) { path, axis in axis.map { path + [$0] } })
+        let nodes = Array(axes.lazy.flatReductions([Int]()) { path, axis in axis.map { path + [$0] } })
         let layers = Array(axes.productReductions([Int]()) { $0 + [$1] })
         XCTAssertEqual(layers.count, n + 1)
         for depth in 0...n {
@@ -97,10 +97,10 @@ final class ExtraAlgebraTests: XCTestCase {
     }
     for n in 0...5 {
       for xs in [-1, 0, 1].repeatedPermutations(ofCount: n) {
-        let expected = Array(xs.flatReduce(0, next))
+        let expected = Array(xs.lazy.flatReduce(0, next))
         for i in 0...n {
-          let left = xs.prefix(i).flatReduce(0, next)
-          let joined = left.flatMap { xs.dropFirst(i).flatReduce($0, next) }
+          let left = xs.prefix(i).lazy.flatReduce(0, next)
+          let joined = left.flatMap { xs.dropFirst(i).lazy.flatReduce($0, next) }
           XCTAssertEqual(joined, expected)
         }
       }

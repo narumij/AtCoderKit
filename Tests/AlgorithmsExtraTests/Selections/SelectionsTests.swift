@@ -4,7 +4,7 @@ import XCTest
 final class SelectionsTests: XCTestCase {
   func testArrayOutputIsOneValue() {
     let values = (0..<2).selections { _, _ in [1, 2] }
-    let rows = (0..<2).flatSelections { _, _ in [1, 2] }
+    let rows = (0..<2).lazy.flatSelections { _, _ in [1, 2] }
     XCTAssertEqual(values, [[1, 2], [1, 2]])
     XCTAssertEqual(Array(rows), [[1, 1], [1, 2], [2, 1], [2, 2]])
   }

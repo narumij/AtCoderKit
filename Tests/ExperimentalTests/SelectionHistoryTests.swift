@@ -6,7 +6,7 @@ final class SelectionHistoryTests: XCTestCase {
   private func paths(
     _ depth: Int, _ step: @escaping (Int, Int) -> [Int]
   ) -> [[Int]] {
-    (0..<depth).flatSelections { (prefix: [Int], level) in
+    (0..<depth).lazy.flatSelections { (prefix: [Int], level) in
       step(prefix.last ?? 0, level)
     }.map { [0] + $0 }
   }
@@ -21,10 +21,10 @@ final class SelectionHistoryTests: XCTestCase {
       level == 0 ? [1, 2] : node == 2 ? [2] : []
     }
     let levels = 0..<2
-    XCTAssertEqual(Array(levels.flatReductions(0, a)), [0, 1, 2, 2])
-    XCTAssertEqual(Array(levels.flatReductions(0, b)), [0, 1, 2, 2])
-    XCTAssertEqual(Array(levels.flatReduce(0, a)), [2])
-    XCTAssertEqual(Array(levels.flatReduce(0, b)), [2])
+    XCTAssertEqual(Array(levels.lazy.flatReductions(0, a)), [0, 1, 2, 2])
+    XCTAssertEqual(Array(levels.lazy.flatReductions(0, b)), [0, 1, 2, 2])
+    XCTAssertEqual(Array(levels.lazy.flatReduce(0, a)), [2])
+    XCTAssertEqual(Array(levels.lazy.flatReduce(0, b)), [2])
     XCTAssertEqual(paths(2, a), [[0, 1, 2]])
     XCTAssertEqual(paths(2, b), [[0, 2, 2]])
   }
@@ -42,7 +42,7 @@ final class SelectionHistoryTests: XCTestCase {
         visit([0])
         let histories = paths(n, step)
         XCTAssertEqual(histories, expected)
-        XCTAssertEqual(histories.map { $0.last! }, Array((0..<n).flatReduce(0, step)))
+        XCTAssertEqual(histories.map { $0.last! }, Array((0..<n).lazy.flatReduce(0, step)))
       }
     }
   }
@@ -51,7 +51,7 @@ final class SelectionHistoryTests: XCTestCase {
   func testRestoreBallIndices() {
     let bags = [[2, 2, 3], [3, 2], [1, 4]]
     typealias Choice = (index: Int, rest: Int)
-    let answers = bags.flatSelections { (path: [Choice], bag) -> [Choice] in
+    let answers = bags.lazy.flatSelections { (path: [Choice], bag) -> [Choice] in
       let rest = path.last?.rest ?? 6
       return bag.indices.compactMap { i in
         rest % bag[i] == 0 ? (i, rest / bag[i]) : nil

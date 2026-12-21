@@ -52,7 +52,7 @@ final class SelectionAndFrontierTests: XCTestCase {
       for s in Array("()?").repeatedPermutations(ofCount: n) {
         let layers = s.frontierReductions(0, unit: 1, step)
         let ways = Array(layers).last![0, default: 0]
-        let all = s.flatReduce(0, step).filter { $0 == 0 }
+        let all = s.lazy.flatReduce(0, step).filter { $0 == 0 }
         XCTAssertEqual(ways, all.count)
       }
     }

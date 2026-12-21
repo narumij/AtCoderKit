@@ -13,7 +13,7 @@ final class SelectionCompressionTests: XCTestCase {
       let steps = 0..<n
       let rows = Array(partitionLabels(ofCount: n))
       // 以前の実装は出力履歴から毎段、次の組番号を計算していた。
-      let histories = steps.flatSelections { (prefix: [Int], _) in
+      let histories = steps.lazy.flatSelections { (prefix: [Int], _) in
         0...((prefix.max() ?? -1) + 1)
       }
       XCTAssertEqual(Array(histories), rows)
@@ -62,17 +62,17 @@ final class SelectionCompressionTests: XCTestCase {
 
   func testVisibleHistoryCannotDistinguishIdenticalChoices() {
     // 出力は同じ 7 でも、次の状態は違う。
-    let paths = (0..<2).flatTransduce(0) { state, i in
+    let paths = (0..<2).lazy.flatTransduce(0) { state, i in
       i == 0 ? [(1, 7), (2, 7)] : [(state, state)]
     }
     XCTAssertEqual(paths.map { $0.outputs }, [[7, 1], [7, 2]])
     // 1 手目の重複を維持すると、同じ履歴には同じ候補しか返せない。
-    let replay = (0..<2).flatSelections { (prefix: [Int], _) in
+    let replay = (0..<2).lazy.flatSelections { (prefix: [Int], _) in
       prefix.isEmpty ? [7, 7] : [1, 2]
     }
     XCTAssertEqual(Array(replay), [[7, 1], [7, 2], [7, 1], [7, 2]])
     // 最終結果だけ合わせるなら、分岐を先送りできる。
-    let delayed = (0..<2).flatSelections { (prefix: [Int], _) in
+    let delayed = (0..<2).lazy.flatSelections { (prefix: [Int], _) in
       prefix.isEmpty ? [7] : [1, 2]
     }
     XCTAssertEqual(Array(delayed), paths.map { $0.outputs })

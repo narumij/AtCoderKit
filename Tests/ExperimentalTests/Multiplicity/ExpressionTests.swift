@@ -65,7 +65,7 @@ final class ExpressionTests: XCTestCase {
       for digits in [1, 9].repeatedPermutations(ofCount: n) {
         let start = Expressions(count: 1, settled: 0, last: digits[0])
         let rest = digits.dropFirst()
-        let enumerated = rest.flatReduce(start) { $0.appending($1) }.reduce(.zero, +)
+        let enumerated = rest.lazy.flatReduce(start) { $0.appending($1) }.reduce(.zero, +)
         let combined = rest.reduce(start) { $0.appending($1).reduce(.zero, +) }
         XCTAssertEqual(combined, enumerated)
         XCTAssertEqual(combined.count, 1 << (n - 1))
@@ -186,7 +186,7 @@ extension ExpressionTests {
           total += (replacement - digits[i]) * weights[i]
           digits[i] = replacement
           let start = Expressions(count: 1, settled: 0, last: digits[0])
-          let all = digits.dropFirst().flatReduce(start) { $0.appending($1) }
+          let all = digits.dropFirst().lazy.flatReduce(start) { $0.appending($1) }
           XCTAssertEqual(total, all.reduce(0) { $0 + $1.total })
         }
       }

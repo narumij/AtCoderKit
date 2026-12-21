@@ -46,7 +46,7 @@ final class TrieTests: XCTestCase {
       ids[v, default: []].append(node.count)
       node.append(v)
     }
-    let order = (0...).flatReductions(0) { v, _ in
+    let order = (0...).lazy.flatReductions(0) { v, _ in
       trie.children[v].sorted { $0.key < $1.key }.map(\.value)
     }
     XCTAssertEqual(order.flatMap { ids[$0] ?? [] }, [2, 4, 5, 3, 6, 1])
