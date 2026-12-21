@@ -80,7 +80,7 @@ final class LexicographicRecoveryTests: XCTestCase {
   // ABC417 E。隣接列は昇順。兄弟を列挙する時点でなく、実際に進む瞬間に親を確定する。
   private func firstPath(_ graph: [[Int]], from start: Int, to goal: Int) -> [Int]? {
     var parent = [Int?](repeating: nil, count: graph.count)
-    let visits = (0...).lazy.flatExpand(preorder: start) { v, _ in
+    let visits = (0...).lazy.flatten(tree: start) { v, _ in
       graph[v].lazy.filter { w in
         guard w != start, parent[w] == nil else { return false }
         parent[w] = v

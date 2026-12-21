@@ -22,7 +22,7 @@ print(Array(layers))  // [[0], [1, 2], [13, 14, 23, 24]]
 
 ## 深さ優先探索の訪問順
 
-AlgorithmsExtra の [`flatExpand(preorder:_:)`](../Sources/AlgorithmsExtra/Expand/FlatExpand.swift) は根から行きがけ順に全状態を返す。途中で途切れた枝も含む。深さを制限するには `(0..<k).lazy.flatExpand(preorder: initial, step)`、行き止まりまで進むには `(0...).lazy.flatExpand(preorder: initial, step)` を使う。[完走した経路との比較](AlgorithmsExtra+DFS.md)も参照。
+AlgorithmsExtra の [`flatten(tree:_:)`](../Sources/AlgorithmsExtra/Flatten/Flatten.swift) は根から行きがけ順に全状態を返す。途中で途切れた枝も含む。深さを制限するには `(0..<k).lazy.flatten(tree: initial, step)`、行き止まりまで進むには `(0...).lazy.flatten(tree: initial, step)` を使う。[完走した経路との比較](AlgorithmsExtra+DFS.md)も参照。
 
 ## 同じ深さの枝が同じ件数を持つとき
 

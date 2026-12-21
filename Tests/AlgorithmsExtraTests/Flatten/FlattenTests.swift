@@ -2,24 +2,24 @@ import Algorithms
 import AlgorithmsExtra
 import XCTest
 
-final class FlatExpandTests: XCTestCase {
+final class FlattenTests: XCTestCase {
 
   func test_eagerMatchesLazyAndAcceptsNonEscapingStep() {
     func expand(_ visits: inout [Int]) -> [Int] {
-      [1, 2].flatExpand(preorder: 0) { node, x in
+      [1, 2].flatten(tree: 0) { node, x in
         visits.append(node)
         return [node + x, node - x]
       }
     }
     var visits = [Int]()
-    let expected = [1, 2].lazy.flatExpand(preorder: 0) { n, x in [n + x, n - x] }
+    let expected = [1, 2].lazy.flatten(tree: 0) { n, x in [n + x, n - x] }
     XCTAssertEqual(expand(&visits), Array(expected))
     XCTAssertEqual(visits, [0, 1, -1])
-    XCTAssertEqual([Int]().flatExpand(preorder: 5) { _, _ in [0] }, [5])
+    XCTAssertEqual([Int]().flatten(tree: 5) { _, _ in [0] }, [5])
   }
 
   func test_eagerPartialRangeStopsAtLeaves() {
-    let nodes = (7...).flatExpand(preorder: 0) { n, depth in n == 0 ? [depth, -depth] : [] }
+    let nodes = (7...).flatten(tree: 0) { n, depth in n == 0 ? [depth, -depth] : [] }
     XCTAssertEqual(nodes, [0, 7, -7])
   }
 
@@ -30,10 +30,10 @@ final class FlatExpandTests: XCTestCase {
         func children(_ node: Int, _ level: Int) -> [Int] {
           mask & (1 << (node % 4)) == 0 ? [node + 1, node + level] : []
         }
-        let expected = levels.stackFlatExpand(preorder: 0, children)
-        XCTAssertEqual(Array(levels.lazy.stackFlatExpand(preorder: 0, children)), expected)
-        XCTAssertEqual(levels.flatExpand(preorder: 0, children), expected)
-        XCTAssertEqual(Array(levels.lazy.flatExpand(preorder: 0, children)), expected)
+        let expected = levels.stackFlatten(tree: 0, children)
+        XCTAssertEqual(Array(levels.lazy.stackFlatten(tree: 0, children)), expected)
+        XCTAssertEqual(levels.flatten(tree: 0, children), expected)
+        XCTAssertEqual(Array(levels.lazy.flatten(tree: 0, children)), expected)
       }
     }
   }
@@ -41,7 +41,7 @@ final class FlatExpandTests: XCTestCase {
   func test_eagerReadsEachSiblingOnlyAfterThePreviousSubtree() {
     var pulled = [Int]()
     let levels = [99, 1, 2].dropFirst()
-    let nodes = levels.flatExpand(preorder: 0) { node, level in
+    let nodes = levels.flatten(tree: 0) { node, level in
       let children = node == 0 ? [1, 2] : [node * 10 + level]
       return AnyIterator(children.lazy.map { child in
         pulled.append(child)
@@ -53,25 +53,25 @@ final class FlatExpandTests: XCTestCase {
   }
 
   func test_eagerOptionalNodes() {
-    let optional = [1].flatExpand(preorder: Int?.none) { _, x in [nil, x] }
+    let optional = [1].flatten(tree: Int?.none) { _, x in [nil, x] }
     XCTAssertEqual(optional, [nil, nil, 1])
   }
 
-  #if !FLAT_EXPAND_COMPOSITION
+  #if !FLATTEN_TREE_COMPOSITION
   func test_eagerStackDeepSingleBranch() {
-    let nodes = (0..<100_000).flatExpand(preorder: 0) { n, _ in CollectionOfOne(n + 1) }
+    let nodes = (0..<100_000).flatten(tree: 0) { n, _ in CollectionOfOne(n + 1) }
     XCTAssertEqual(nodes, Array(0...100_000))
   }
   #endif
 
   func test_singleChoiceMatchesReductions() {
     let input = [99, 1, 2, 3].dropFirst()
-    let sums = input.lazy.flatExpand(preorder: 10) { sum, x in CollectionOfOne(sum + x) }
+    let sums = input.lazy.flatten(tree: 10) { sum, x in CollectionOfOne(sum + x) }
     XCTAssertEqual(Array(sums), input.reductions(10, +))
   }
 
   func test_depthFirstOrderAndDuplicates() {
-    let sums = [1, 2].lazy.flatExpand(preorder: 0) { sum, x in [sum, sum + x] }
+    let sums = [1, 2].lazy.flatten(tree: 0) { sum, x in [sum, sum + x] }
     XCTAssertEqual(Array(sums), [0, 0, 0, 2, 1, 1, 3])
     XCTAssertEqual(Array(sums), [0, 0, 0, 2, 1, 1, 3])
   }
@@ -82,20 +82,20 @@ final class FlatExpandTests: XCTestCase {
       return AnyIterator(choices.makeIterator())
     }
     let input = ["a", "b", "c"]
-    let all = Array(input.lazy.flatExpand(preorder: "", step))
+    let all = Array(input.lazy.flatten(tree: "", step))
     XCTAssertEqual(all, ["", "a", "-", "-b", "-bc", "-b-", "--", "--c", "---"])
     XCTAssertEqual(all.filter { $0.count == input.count }, Array(input.lazy.flatReduce("", step)))
   }
 
   func test_emptyInputAndOptionalStates() {
-    let empty = [Int]().lazy.flatExpand(preorder: Int?.none) { _, _ in [Int?]() }
+    let empty = [Int]().lazy.flatten(tree: Int?.none) { _, _ in [Int?]() }
     XCTAssertEqual(Array(empty), [nil])
-    let rows = [1].lazy.flatExpand(preorder: Int?.none) { _, x in [nil, x] }
+    let rows = [1].lazy.flatten(tree: Int?.none) { _, x in [nil, x] }
     XCTAssertEqual(Array(rows), [nil, nil, 1])
   }
 
   func test_interleavedIteratorsKeepSeparateBranches() {
-    let nodes = [1, 2].lazy.flatExpand(preorder: 0) { n, x in [n + x, n - x] }
+    let nodes = [1, 2].lazy.flatten(tree: 0) { n, x in [n + x, n - x] }
     var a = nodes.makeIterator()
     var b = nodes.makeIterator()
     XCTAssertEqual(a.next(), 0)
@@ -110,7 +110,7 @@ final class FlatExpandTests: XCTestCase {
   func test_stopBeforeExpandingMatchOrReadingSiblings() {
     var expanded = [String]()
     var pulled = 0
-    let paths = (0..<10).lazy.flatExpand(preorder: "") { prefix, _ in
+    let paths = (0..<10).lazy.flatten(tree: "") { prefix, _ in
       expanded.append(prefix)
       return ["a", "b"].lazy.map { letter in
         pulled += 1
@@ -139,23 +139,23 @@ final class FlatExpandTests: XCTestCase {
       }
     }
     let steps = 1..<edges.count
-    let all = steps.lazy.flatExpand(preorder: start, step)
+    let all = steps.lazy.flatten(tree: start, step)
     let costs = all.lazy.filter { $0.vertex == goal }.map(\.xor)
     XCTAssertEqual(Array(costs), [1, 6])
     XCTAssertEqual(costs.min(), 1)
     XCTAssertEqual(steps.lazy.flatReduce(start, step).map(\.xor), [6])
   }
 
-  #if !FLAT_EXPAND_COMPOSITION
+  #if !FLATTEN_TREE_COMPOSITION
   func test_lazyStackDeepSingleBranch() {
-    let rows = (0..<100_000).lazy.flatExpand(preorder: 0) { n, _ in CollectionOfOne(n + 1) }
+    let rows = (0..<100_000).lazy.flatten(tree: 0) { n, _ in CollectionOfOne(n + 1) }
     XCTAssertEqual(rows.reduce(0) { count, _ in count + 1 }, 100_001)
   }
   #endif
 
   func test_partialRangeVisitsBranchesOfDifferentDepths() {
     var depths: [Int] = []
-    let nodes = (0...).lazy.flatExpand(preorder: 1) { n, depth -> [Int] in
+    let nodes = (0...).lazy.flatten(tree: 1) { n, depth -> [Int] in
       depths.append(depth)
       return n < 3 ? [2 * n, 2 * n + 1] : []
     }
@@ -165,7 +165,7 @@ final class FlatExpandTests: XCTestCase {
 
   func test_partialRangeStartsAtLowerBoundAndStopsOnDemand() {
     var depths: [Int] = []
-    let nodes = (7...).lazy.flatExpand(preorder: 0) { n, depth in
+    let nodes = (7...).lazy.flatten(tree: 0) { n, depth in
       depths.append(depth)
       return [n + 1]
     }
@@ -183,7 +183,7 @@ final class FlatExpandTests: XCTestCase {
   func test_leaveRestoresPathBeforeEnteringSibling() {
     let children = [[1, 3], [2], [], []]
     let labels = ["a", "b", "a", "b"]
-    let events = (0...).lazy.flatExpand(preorder: Event.enter(0)) { event, _ -> [Event] in
+    let events = (0...).lazy.flatten(tree: Event.enter(0)) { event, _ -> [Event] in
       guard case .enter(let v) = event else { return [] }
       return children[v].map(Event.enter) + [.leave(v)]
     }
@@ -213,7 +213,7 @@ final class FlatExpandTests: XCTestCase {
   func test_sharedPrerequisiteLeavesOnce() {
     let prerequisites = [[1, 2], [2], []]
     var seen: Set<Int> = []
-    let events = (0...).lazy.flatExpand(preorder: Event.enter(0)) { event, _ -> [Event] in
+    let events = (0...).lazy.flatten(tree: Event.enter(0)) { event, _ -> [Event] in
       guard case .enter(let v) = event, seen.insert(v).inserted else { return [] }
       return prerequisites[v].map(Event.enter) + [.leave(v)]
     }
@@ -224,7 +224,7 @@ final class FlatExpandTests: XCTestCase {
 
   func test_stoppingAtChildDoesNotEmitPendingLeaves() {
     var expanded: [Event] = []
-    let events = (0...).lazy.flatExpand(preorder: Event.enter(0)) { event, _ -> [Event] in
+    let events = (0...).lazy.flatten(tree: Event.enter(0)) { event, _ -> [Event] in
       expanded.append(event)
       guard case .enter(let v) = event else { return [] }
       return [.enter(v + 1), .leave(v)]
@@ -236,8 +236,8 @@ final class FlatExpandTests: XCTestCase {
 
 // Explicit stack for measurements and deep traversal tests only.
 private extension Collection {
-  func stackFlatExpand<Node, Children: Sequence>(
-    preorder initial: Node,
+  func stackFlatten<Node, Children: Sequence>(
+    tree initial: Node,
     _ step: (Node, Element) -> Children
   ) -> [Node] where Children.Element == Node {
     var nodes = [initial]
@@ -262,8 +262,8 @@ private extension Collection {
 
 // Explicit stack for measurements and deep traversal tests only.
 private extension LazyCollectionProtocol {
-  func stackFlatExpand<Node, Children: Sequence>(
-    preorder initial: Node,
+  func stackFlatten<Node, Children: Sequence>(
+    tree initial: Node,
     _ step: @escaping (Node, Element) -> Children
   ) -> some Sequence<Node> where Children.Element == Node {
     typealias Visit = (value: Node, index: Index)

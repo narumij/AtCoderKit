@@ -1,6 +1,6 @@
 # Trie と Algorithms — 接頭辞をたどる、枝をたどる
 
-`import AtCoderAdditionals` で `Trie`、`BinaryTrie`、`TriePaths` を使える。行きがけ順の列挙に `flatExpand(preorder:_:)` を使う例では、別途 `AlgorithmsExtra` を読み込む。
+`import AtCoderAdditionals` で `Trie`、`BinaryTrie`、`TriePaths` を使える。行きがけ順の列挙に `flatten(tree:_:)` を使う例では、別途 `AlgorithmsExtra` を読み込む。
 
 `abc` と `abd` を Trie に入れると、先頭の `a` と `ab` は同じ経路を通る。各ノードに番号を振ると、接頭辞の比較や集計にその番号を使える。
 
@@ -13,9 +13,9 @@
 |---|---|---|
 | 一つの語の終点 | Swift 標準の `reduce` | `abd` → 4 |
 | 一つの語が通る全ノード | Swift Algorithms の [reductions](SwiftAlgorithms+reductions.md) | `abd` → 0, 1, 2, 4 |
-| 根から分岐する全ノード | AlgorithmsExtra の [flatExpand(preorder:_:)](AlgorithmsExtra+DFS.md) | 子を文字順にたどると 0, 1, 2, 3, 4 |
+| 根から分岐する全ノード | AlgorithmsExtra の [flatten(tree:_:)](AlgorithmsExtra+DFS.md) | 子を文字順にたどると 0, 1, 2, 3, 4 |
 
-`reductions` では入力の次の文字が進む枝を決める。`flatExpand(preorder:_:)` では今いるノードから進める枝をすべて返す。どちらも根を最初に受け取れる。
+`reductions` では入力の次の文字が進む枝を決める。`flatten(tree:_:)` では今いるノードから進める枝をすべて返す。どちらも根を最初に受け取れる。
 
 ## 何を Trie に持たせるか
 
@@ -242,13 +242,13 @@ for (parent, value) in input {
   node.append(v)
 }
 
-let order = (0...).lazy.flatExpand(preorder: 0) { v, _ in
+let order = (0...).lazy.flatten(tree: 0) { v, _ in
   arrays._children[v].sorted { $0.key < $1.key }.map(\.value)
 }
 print(order.flatMap { ids[$0] ?? [] })  // [2, 4, 3, 1]
 ```
 
-2 番と 4 番はどちらも `[1]` なので、同じノードに番号が二つ残る。`flatExpand(preorder:_:)` は親を子より先に返すため、`[1]` の両方を出してから `[1, 3]` を出せる。最後に根の次の枝へ移り、`[2]` を出す。子を並べるときにだけキーの大小を比較する。
+2 番と 4 番はどちらも `[1]` なので、同じノードに番号が二つ残る。`flatten(tree:_:)` は親を子より先に返すため、`[1]` の両方を出してから `[1, 3]` を出せる。最後に根の次の枝へ移り、`[2]` を出す。子を並べるときにだけキーの大小を比較する。
 
 ## 計算量と使い分け
 

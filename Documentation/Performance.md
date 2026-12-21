@@ -2,15 +2,15 @@
 
 ## DFS とメモ化 DFS
 
-以下の `flatExpand` の測定値は[実測用の明示スタック版](../Tests/AlgorithmsExtraTests/Expand/FlatExpandTests.swift)のもの。現在の製品版と再帰合成版はこの比較に含まない。
+以下の `flatten` の測定値は[実測用の明示スタック版](../Tests/AlgorithmsExtraTests/Flatten/FlattenTests.swift)のもの。現在の製品版と再帰合成版はこの比較に含まない。
 
-**`(0...).lazy.flatExpand(preorder:_:)` の所要時間は、今回の 3 例で再帰版の 1.17〜1.30 倍だった。**
+**`(0...).lazy.flatten(tree:_:)` の所要時間は、今回の 3 例で再帰版の 1.17〜1.30 倍だった。**
 
-### `flatExpand(preorder:_:)` と再帰版
+### `flatten(tree:_:)` と再帰版
 
-[可変深さ DFS の例](AlgorithmsExtra+DFS.md) と同様に、再帰版と同じ子生成関数を使った。再帰比は `(0...).lazy.flatExpand(preorder:_:)` の所要時間を再帰版の所要時間で割った値。
+[可変深さ DFS の例](AlgorithmsExtra+DFS.md) と同様に、再帰版と同じ子生成関数を使った。再帰比は `(0...).lazy.flatten(tree:_:)` の所要時間を再帰版の所要時間で割った値。
 
-| 合成入力 | 再帰版 | `(0..<k).lazy.flatExpand(preorder:_:)` | `(0...).lazy.flatExpand(preorder:_:)` | `(0...)` の再帰比 |
+| 合成入力 | 再帰版 | `(0..<k).lazy.flatten(tree:_:)` | `(0...).lazy.flatten(tree:_:)` | `(0...)` の再帰比 |
 |---|---:|---:|---:|---:|
 | ABC317 C 型・完全グラフ 8 頂点 | 7.44 ms | 8.31 ms | 9.34 ms | 1.26 倍 |
 | ABC396 D 型・完全グラフ 10 頂点 | 14.30 ms | 16.22 ms | 16.74 ms | 1.17 倍 |
@@ -18,17 +18,17 @@
 
 今回の 3 例では、どちらの書き方が速いかは入力によって変わった。K 歩までの状態を調べるなら `0..<k`、枝ごとに次の候補がなくなるまで進むなら `0...` を使う。
 
-10 万頂点の木で `(0...).lazy.flatExpand(preorder:_:)` に入退場イベントを渡すと、一本道で 17.09 ms、星形で 12.32 ms かかった。同じビルドで測った明示スタック版は順に 18.57 ms、13.85 ms。両方とも子のイベント配列を作り、明示スタック版は `AnyIterator` を使った。
+10 万頂点の木で `(0...).lazy.flatten(tree:_:)` に入退場イベントを渡すと、一本道で 17.09 ms、星形で 12.32 ms かかった。同じビルドで測った明示スタック版は順に 18.57 ms、13.85 ms。両方とも子のイベント配列を作り、明示スタック版は `AnyIterator` を使った。
 
 ### 集合分割の `flatReduce`
 
-この文書の `flatReduce` と `flatExpand(preorder:_:)` の計測値は、現在の `.lazy` 版に対応する。
+この文書の `flatReduce` と `flatten(tree:_:)` の計測値は、現在の `.lazy` 版に対応する。
 
 ABC390 D 型の 10 要素では、組ごとの和を配列で子に渡す `flatReduce` が 13.53 ms、一つの配列を更新して戻す再帰版が 2.55 ms だった。候補の作り方も異なるため、約 5.3 倍の差を配列のコピーだけでは説明できない。枝ごとに大きな状態を渡す場合は、直接更新する実装とも比較したい。
 
 ### メモ化 DFS
 
-[ABC041 D 型の着順の数え上げ](../Tests/AlgorithmsExtraTests/DepthFirstSearch/MemoizedDFSTests.swift) で、16 人の先着条件を変えた。`memoizedDFS` は内部で `(0...).lazy.flatExpand(preorder:_:)` を使う。`memoizedDFS` と再帰メモ化版はどちらも整数をキーとする辞書に結果を保存する。配列 DP は全 65,536 状態分を確保し、到達数が 0 の状態では遷移を省く。
+[ABC041 D 型の着順の数え上げ](../Tests/AlgorithmsExtraTests/DepthFirstSearch/MemoizedDFSTests.swift) で、16 人の先着条件を変えた。`memoizedDFS` は内部で `(0...).lazy.flatten(tree:_:)` を使う。`memoizedDFS` と再帰メモ化版はどちらも整数をキーとする辞書に結果を保存する。配列 DP は全 65,536 状態分を確保し、到達数が 0 の状態では遷移を省く。
 
 | 先着条件 | 到達状態数 | 配列 DP | 再帰＋辞書 | `memoizedDFS` |
 |---|---:|---:|---:|---:|
@@ -44,7 +44,7 @@ ABC390 D 型の 10 要素では、組ごとの和を配列で子に渡す `flatR
 
 Swift 6.4.4、arm64 macOS、`-O`。入出力を除き、各方式を 1 回実行後、開始順をずらして 5 回測った中央値。AtCoder のジャッジ環境での計測ではない。
 
-`flatReduce` と `flatExpand(preorder:_:)` は別モジュールから呼び出し、`memoizedDFS` は解答側に置いた。
+`flatReduce` と `flatten(tree:_:)` は別モジュールから呼び出し、`memoizedDFS` は解答側に置いた。
 
 ## 文字列の prefix と suffix
 

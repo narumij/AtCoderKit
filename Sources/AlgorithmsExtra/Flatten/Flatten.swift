@@ -4,15 +4,15 @@ extension Collection {
   /// Returns all visited nodes in depth-first preorder, starting with the root.
   ///
   /// Each input element supplies one level. Branches without children end early.
-  /// Use `lazy.flatExpand(preorder:_:)` to stop before visiting the entire tree.
+  /// Use `lazy.flatten(tree:_:)` to stop before visiting the entire tree.
   ///
   /// - Complexity: O(v) time and space for v visits, excluding child generation and iteration.
   @inlinable
-  public func flatExpand<Node, Children: Sequence>(
-    preorder initial: Node,
+  public func flatten<Node, Children: Sequence>(
+    tree initial: Node,
     _ step: (Node, Element) -> Children
   ) -> [Node] where Children.Element == Node {
-    #if FLAT_EXPAND_COMPOSITION
+    #if FLATTEN_TREE_COMPOSITION
     func visit(_ node: Node, _ i: Index) -> [Node] {
       let here = CollectionOfOne(node)
       guard i != endIndex else { return Array(here) }
@@ -49,11 +49,11 @@ extension PartialRangeFrom where Bound == Int {
   ///
   /// - Complexity: O(v) time and space for v visits, excluding child generation and iteration.
   @inlinable
-  public func flatExpand<Node, Children: Sequence>(
-    preorder initial: Node,
+  public func flatten<Node, Children: Sequence>(
+    tree initial: Node,
     _ step: (Node, Int) -> Children
   ) -> [Node] where Children.Element == Node {
-    (lowerBound..<Int.max).flatExpand(preorder: initial, step)
+    (lowerBound..<Int.max).flatten(tree: initial, step)
   }
 }
 
@@ -65,7 +65,7 @@ extension LazyCollectionProtocol {
   /// returned by `step`. If a branch has no children, iteration resumes at
   /// the nearest ancestor with an unexplored choice.
   ///
-  ///     let sums = [1, 2].lazy.flatExpand(preorder: 0) { sum, x in [sum, sum + x] }
+  ///     let sums = [1, 2].lazy.flatten(tree: 0) { sum, x in [sum, sum + x] }
   ///     print(Array(sums))  // [0, 0, 0, 2, 1, 1, 3]
   ///
   /// Equal values reached along different paths appear separately. When
@@ -80,11 +80,11 @@ extension LazyCollectionProtocol {
   ///   An empty collection yields only `initial`.
   /// - Complexity: O(1) to create. Stores one child iterator per active level.
   @inlinable
-  public func flatExpand<Node, Children: Sequence>(
-    preorder initial: Node,
+  public func flatten<Node, Children: Sequence>(
+    tree initial: Node,
     _ step: @escaping (Node, Element) -> Children
   ) -> some Sequence<Node> where Children.Element == Node {
-    #if FLAT_EXPAND_COMPOSITION
+    #if FLATTEN_TREE_COMPOSITION
     func visit(_ node: Node, _ i: Index) -> AnySequence<Node> {
       let here = CollectionOfOne(node)
       guard i != endIndex else { return AnySequence(here) }
@@ -127,7 +127,7 @@ extension LazySequenceProtocol where Elements == PartialRangeFrom<Int> {
   /// and the range's lower bound plus its depth. Return an empty sequence
   /// to end that branch. Siblings are visited in the order returned by `step`.
   ///
-  ///     let nodes = (0...).lazy.flatExpand(preorder: 1) { n, _ in
+  ///     let nodes = (0...).lazy.flatten(tree: 1) { n, _ in
   ///       n < 3 ? [2 * n, 2 * n + 1] : []
   ///     }
   ///     print(Array(nodes))  // [1, 2, 4, 5, 3]
@@ -142,10 +142,10 @@ extension LazySequenceProtocol where Elements == PartialRangeFrom<Int> {
   /// - Returns: A lazy sequence of states in preorder, preserving duplicates.
   /// - Complexity: O(1) to create. Stores one child iterator per active level.
   @inlinable
-  public func flatExpand<Node, Children: Sequence>(
-    preorder initial: Node,
+  public func flatten<Node, Children: Sequence>(
+    tree initial: Node,
     _ step: @escaping (Node, Int) -> Children
   ) -> some Sequence<Node> where Children.Element == Node {
-    (elements.lowerBound..<Int.max).lazy.flatExpand(preorder: initial, step)
+    (elements.lowerBound..<Int.max).lazy.flatten(tree: initial, step)
   }
 }
