@@ -2,6 +2,48 @@ import AtCoderAdditionals
 import XCTest
 
 final class BinaryTrieTests: XCTestCase {
+  func testRegisteredPrefixSearches() {
+    var trie = BinaryTrie()
+    trie.insert([0])
+    trie.insert([0, 1, 0])
+    trie.insert([0, 1, 1])
+    trie.insert([1])
+    _ = trie.insertPath([0, 0])
+    XCTAssertNil(trie.longestPrefix(of: []))
+    XCTAssertEqual(trie.longestPrefix(of: [0, 0]), [0])
+    XCTAssertEqual(trie.longestPrefix(of: [0, 1, 0]), [0, 1, 0])
+    var query = [0, 1, 1, 0, 1].makeIterator()
+    XCTAssertEqual(trie.longestPrefix(of: AnyIterator { query.next() }), [0, 1, 1])
+    XCTAssertEqual(query.next(), 1)
+    var prefix = [0].makeIterator()
+    let matches = trie.matches(withPrefix: AnyIterator { prefix.next() })
+    XCTAssertEqual(matches, [[0], [0, 1, 0], [0, 1, 1]])
+    XCTAssertTrue(trie.matches(withPrefix: [1, 1]).isEmpty)
+    trie.remove([0, 1, 0])
+    XCTAssertEqual(trie.longestPrefix(of: [0, 1, 0]), [0])
+    XCTAssertEqual(trie.matches(withPrefix: [0, 1]), [[0, 1, 1]])
+    trie.remove([0])
+    XCTAssertNil(trie.longestPrefix(of: [0, 0]))
+    trie.insert([])
+    XCTAssertEqual(trie.longestPrefix(of: [0, 0]), [])
+    XCTAssertEqual(Set(trie.matches(withPrefix: [])), Set([[], [0, 1, 1], [1]]))
+  }
+
+  func testRemoveAllResetsWordsAndPaths() {
+    var trie = BinaryTrie()
+    trie.insert([])
+    trie.insert([0])
+    _ = trie.insertPath([1, 0])
+    trie.removeAll()
+    XCTAssertTrue(trie.isEmpty)
+    XCTAssertFalse(trie.contains([]))
+    XCTAssertEqual(trie._children.count, 1)
+    XCTAssertNil(trie.node([0]))
+    XCTAssertNil(trie.node([1, 0]))
+    XCTAssertEqual(trie.insert([1]), 1)
+    XCTAssertTrue(trie.contains([1]))
+  }
+
   func testRemoveKeepsPathsAndLongerWords() {
     var trie = BinaryTrie()
     let end = trie.insert([0, 1])

@@ -50,11 +50,61 @@ extension BinaryTrie {
     node(bits).map(_terminals.contains) ?? false
   }
 
-  /// 完全一致した語の登録を解除できたら true を返す。経路とノード番号は残す。
+  /// 入力の接頭辞となる最長の登録語を返す。一致がなければ nil、空列だけが一致すれば [] を返す。
+  public func longestPrefix(of input: some Sequence<Int>) -> [Int]? {
+    var v = 0
+    var word = [Int]()
+    var length: Int? = _terminals.contains(0) ? 0 : nil
+    for key in input {
+      guard let child = self[v, key] else { break }
+      v = child
+      word.append(key)
+      if _terminals.contains(v) { length = word.count }
+    }
+    guard let length else { return nil }
+    word.removeLast(word.count - length)
+    return word
+  }
+
+  /// prefix で始まる登録語を、完全一致も含めてすべて返す。0 を 1 より先にたどる辞書順で返す。
+  /// 空の接頭辞なら全登録語を返す。削除後も残る経路は探索するが、未登録の語は返さない。
+  public func matches(withPrefix prefix: some Sequence<Int>) -> [[Int]] {
+    var v = 0
+    var word = [Int]()
+    for key in prefix {
+      guard let child = self[v, key] else { return [] }
+      v = child
+      word.append(key)
+    }
+
+    var result = [[Int]]()
+    var stack = [(child: Int, depth: Int, key: Int)]()
+    while true {
+      if _terminals.contains(v) { result.append(word) }
+      let (zero, one) = _children[v]
+      if one >= 0 { stack.append((one, word.count, 1)) }
+      if zero >= 0 { stack.append((zero, word.count, 0)) }
+      guard let next = stack.popLast() else { return result }
+      word.removeLast(word.count - next.depth)
+      word.append(next.key)
+      v = next.child
+    }
+  }
+
+  /// 完全一致する語の登録を解除した場合に `true` を返す。
+  ///
+  /// 終端の印だけを取り除く（Lazy delete）。経路が残るため、削除後も同じノード番号を使える。
+  /// 不要になったノードのメモリは解放されない。
   @discardableResult
   public mutating func remove(_ bits: some Sequence<Int>) -> Bool {
     guard let end = node(bits) else { return false }
     return _terminals.remove(end) != nil
+  }
+
+  /// すべての登録語と経路を削除し、根だけの初期状態に戻す。
+  /// 根以外のノード番号は無効になる。
+  public mutating func removeAll() {
+    self = Self()
   }
 
   /// 足りない辺を作り、終点だけを返す。空の列なら根（0）を返す。

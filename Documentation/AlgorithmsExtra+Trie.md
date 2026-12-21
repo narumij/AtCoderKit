@@ -76,6 +76,20 @@ trie.isEmpty          // true
 
 [Trie のテスト](../Tests/AtCoderAdditionalsTests/Trie/TrieTests.swift)と [BinaryTrie のテスト](../Tests/AtCoderAdditionalsTests/Trie/BinaryTrieTests.swift)で、空の列や途中で辺が欠ける場合の挙動を確かめている。
 
+### 接頭辞で検索する
+
+`longestPrefix(of:)` は入力の先頭に一致する最長の登録語を返す。`matches(withPrefix:)` は指定した接頭辞で始まる登録語をすべて返す。どちらも完全一致を含む。
+
+```swift
+var trie = Trie<Character>()
+for word in ["a", "abc", "abd"] { trie.insert(word) }
+
+trie.longestPrefix(of: "abx").map { String($0) }  // "a"（"ab" は未登録）
+trie.matches(withPrefix: "ab").map { String($0) }.sorted()  // ["abc", "abd"]
+```
+
+一致しないときは、前者は `nil`、後者は空配列を返す。`matches(withPrefix:)` の列挙順は `Trie` では未指定、`BinaryTrie` では辞書順になる。
+
 ### 問題を解くときに覚えること
 
 Trie に任せるのは、接頭辞をノード番号に変えるところまで。たとえば「この接頭辞を持つ語は何個か」は、番号を使って件数を足す問題になる。
