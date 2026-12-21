@@ -12,6 +12,7 @@ extension Sequence {
   public func resultReductions<State, Failure: Error>(
     _ initial: State, _ step: (State, Element) -> Result<State, Failure>
   ) -> Result<[State], Failure> {
+    #if true
     var states = [initial]
     for x in self {
       switch step(states[states.count - 1], x) {
@@ -20,5 +21,10 @@ extension Sequence {
       }
     }
     return .success(states)
+    #else
+    resultReduce([initial]) { states, element in
+      step(states[states.count - 1], element).map { states + [$0] }
+    }
+    #endif
   }
 }

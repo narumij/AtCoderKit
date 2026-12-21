@@ -12,11 +12,17 @@ extension Sequence {
   public func maybeReductions<State>(
     _ initial: State, _ step: (State, Element) throws -> State?
   ) rethrows -> [State]? {
+    #if true
     var states = [initial]
     for x in self {
       guard let next = try step(states[states.count - 1], x) else { return nil }
       states.append(next)
     }
     return states
+    #else
+    try maybeReduce([initial]) { states, element in
+      try step(states[states.count - 1], element).map { states + [$0] }
+    }
+    #endif
   }
 }

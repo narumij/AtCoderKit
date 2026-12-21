@@ -7,6 +7,7 @@ extension Sequence {
   public func resultCollect<Value, Failure: Error>(
     _ transform: (Element) -> Result<Value, Failure>
   ) -> Result<[Value], Failure> {
+    #if true
     var values = [Value]()
     for element in self {
       switch transform(element) {
@@ -15,6 +16,9 @@ extension Sequence {
       }
     }
     return .success(values)
+    #else
+    resultSelections { _, element in transform(element) }
+    #endif
   }
 
   /// Collects success values in order, returning the first failure unchanged.

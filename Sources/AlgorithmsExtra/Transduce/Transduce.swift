@@ -26,12 +26,19 @@ extension Sequence {
   public func transduce<State, Output>(
     _ initial: State, _ step: (State, Element) throws -> (State, Output)
   ) rethrows -> (state: State, outputs: [Output]) {
-    var state = initial
-    let outputs = try map { element in
+    #if true
+    var outputs = [Output]()
+    let state = try reduce(initial) { state, element in
       let (next, output) = try step(state, element)
-      state = next
-      return output
+      outputs.append(output)
+      return next
     }
     return (state, outputs)
+    #else
+    try reduce((state: initial, outputs: [Output]())) { path, element in
+      let (next, output) = try step(path.state, element)
+      return (state: next, outputs: path.outputs + [output])
+    }
+    #endif
   }
 }

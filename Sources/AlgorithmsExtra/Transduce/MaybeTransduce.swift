@@ -14,12 +14,21 @@ extension Sequence {
   public func maybeTransduce<State, Output>(
     _ initial: State, _ step: (State, Element) throws -> (State, Output)?
   ) rethrows -> (state: State, outputs: [Output])? {
-    var state = initial
-    let outputs = try maybeCollect { element -> Output? in
-      guard let (next, output) = try step(state, element) else { return nil }
-      state = next
-      return .some(output)
+    #if true
+    var outputs = [Output]()
+    let state = try maybeReduce(initial) { state, element in
+      try step(state, element).map { next, output in
+        outputs.append(output)
+        return next
+      }
     }
-    return outputs.map { (state, $0) }
+    return state.map { ($0, outputs) }
+    #else
+    try maybeReduce((state: initial, outputs: [Output]())) { path, element in
+      try step(path.state, element).map { next, output in
+        (state: next, outputs: path.outputs + [output])
+      }
+    }
+    #endif
   }
 }

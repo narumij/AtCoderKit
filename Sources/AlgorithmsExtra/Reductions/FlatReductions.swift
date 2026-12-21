@@ -13,9 +13,33 @@ extension Collection {
   public func flatReductions<State, Next: Sequence>(
     _ initial: State, _ step: (State, Element) -> Next
   ) -> [State] where Next.Element == State {
-    withoutActuallyEscaping(step) { step in
-      Array(lazy.flatReductions(initial, step))
+    #if true
+    var states = [initial]
+    guard startIndex != endIndex else { return states }
+
+    typealias Frame = (next: Index, choices: Next.Iterator)
+    var stack: [Frame] = [(index(after: startIndex), step(initial, self[startIndex]).makeIterator())]
+    while let top = stack.indices.last {
+      guard let state = stack[top].choices.next() else {
+        stack.removeLast()
+        continue
+      }
+      states.append(state)
+      let i = stack[top].next
+      if i != endIndex {
+        stack.append((index(after: i), step(state, self[i]).makeIterator()))
+      }
     }
+    return states
+    #else
+    // Preorder includes the current state even when the branch ends early.
+    func visit(_ state: State, _ i: Index) -> [State] {
+      guard i != endIndex else { return [state] }
+      let next = index(after: i)
+      return [state] + step(state, self[i]).flatMap { visit($0, next) }
+    }
+    return visit(initial, startIndex)
+    #endif
   }
 
   /// Returns all states in preorder using the first element as the root.

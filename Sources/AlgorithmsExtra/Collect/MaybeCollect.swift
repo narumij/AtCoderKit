@@ -8,12 +8,16 @@ extension Sequence {
   /// - Complexity: O(n) time for a constant-time transform.
   @inlinable
   public func maybeCollect<Value>(_ transform: (Element) throws -> Value?) rethrows -> [Value]? {
+    #if true
     var values = [Value]()
     for element in self {
       guard let value = try transform(element) else { return nil }
       values.append(value)
     }
     return values
+    #else
+    try maybeSelections { _, element in try transform(element) }
+    #endif
   }
 
   /// An alias for `maybeCollect(_:)` that returns nil at the first failed conversion.

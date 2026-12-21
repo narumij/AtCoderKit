@@ -15,6 +15,12 @@ final class FlatReductionsTests: XCTestCase {
     XCTAssertEqual(Array(sums), [0, 0, 0, 2, 1, 1, 3])
   }
 
+  func testEagerDeepPath() {
+    let depth = 100_000
+    let states = (0..<depth).flatReductions(0) { state, _ in CollectionOfOne(state + 1) }
+    XCTAssertTrue(states.elementsEqual(0...depth))
+  }
+
   func test_fullDepthMatchesFlatReduce() {
     func step(_ prefix: String, _ x: String) -> AnyIterator<String> {
       let choices = prefix == "a" ? [] : [prefix + x, prefix + "-"]
@@ -22,6 +28,7 @@ final class FlatReductionsTests: XCTestCase {
     }
     let input = ["a", "b", "c"]
     let all = Array(input.lazy.flatReductions("", step))
+    XCTAssertEqual(input.flatReductions("", step), all)
     XCTAssertEqual(all, ["", "a", "-", "-b", "-bc", "-b-", "--", "--c", "---"])
     XCTAssertEqual(all.filter { $0.count == input.count }, Array(input.lazy.flatReduce("", step)))
   }

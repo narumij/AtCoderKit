@@ -21,11 +21,18 @@ extension Sequence {
   ///   quadratic copying.
   @inlinable
   public func selections<Value>(_ next: ([Value], Element) throws -> Value) rethrows -> [Value] {
+    #if true
     var prefix = [Value]()
     for x in self {
       let value = try next(prefix, x)
       prefix.append(value)
     }
     return prefix
+    #else
+    try reduce([Value]()) { prefix, element in
+      let value = try next(prefix, element)
+      return prefix + [value]
+    }
+    #endif
   }
 }

@@ -13,12 +13,21 @@ extension Sequence {
   public func resultTransduce<State, Output, Failure: Error>(
     _ initial: State, _ step: (State, Element) -> Result<(State, Output), Failure>
   ) -> Result<(state: State, outputs: [Output]), Failure> {
-    var state = initial
-    return resultCollect { element in
+    #if true
+    var outputs = [Output]()
+    let state = resultReduce(initial) { state, element in
       step(state, element).map { next, output in
-        state = next
-        return output
+        outputs.append(output)
+        return next
       }
-    }.map { (state, $0) }
+    }
+    return state.map { ($0, outputs) }
+    #else
+    resultReduce((state: initial, outputs: [Output]())) { path, element in
+      step(path.state, element).map { next, output in
+        (state: next, outputs: path.outputs + [output])
+      }
+    }
+    #endif
   }
 }
