@@ -13,6 +13,18 @@ final class DirectUnrankTests: XCTestCase {
     XCTAssertNil(unrankProduct([-1], at: 0))
   }
 
+  func testPermutationWithoutMaterializingTheUniverse() throws {
+    XCTAssertEqual(unrankPermutation(of: Int.max, taking: 0, at: 0), [])
+    XCTAssertNil(unrankPermutation(of: Int.max, taking: 0, at: 1))
+    let cases = [(0, [0, 1]), (1, [0, 2]), (Int.max - 2, [0, Int.max - 1]),
+                 (Int.max - 1, [1, 0]), (Int.max, [1, 2])]
+    for (rank, expected) in cases {
+      let row = try XCTUnwrap(unrankPermutation(of: Int.max, taking: 2, at: rank))
+      XCTAssertEqual(row, expected)
+      XCTAssertEqual(rankPermutation(of: Int.max, positions: row), rank)
+    }
+  }
+
   func testSmallSelections() throws {
     for n in 0...6 {
       for k in 0...n {

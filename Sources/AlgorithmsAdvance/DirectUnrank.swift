@@ -3,6 +3,10 @@ import AlgorithmsExtra
 
 /// 末尾の軸から余りを取り、直積の総数や各軸の候補配列を作らずに位置を求める。
 public func unrankProduct(_ widths: [Int], at index: Int) -> [Int]? {
+  mixedRadixDigits(of: index, widths: widths)
+}
+
+private func mixedRadixDigits(of index: Int, widths: some BidirectionalCollection<Int>) -> [Int]? {
   guard index >= 0 else { return nil }
   let digits = widths.reversed().maybeTransduce(index) { quotient, width -> (Int, Int)? in
     guard width > 0 else { return nil }
@@ -16,7 +20,7 @@ public func unrankProduct(_ widths: [Int], at index: Int) -> [Int]? {
 /// 順列の各段の選択肢は n, n-1, ... 個。同じ段ではどの枝も同じ件数を持つ。
 public func unrankPermutation(of n: Int, taking k: Int, at index: Int) -> [Int]? {
   guard n >= 0, (0...n).contains(k),
-    let positions = unrankProduct((0..<k).map { n - $0 }, at: index)
+    let positions = mixedRadixDigits(of: index, widths: (0..<k).lazy.map { n - $0 })
   else { return nil }
   // 使用済みの位置だけを昇順に持つ。領域は O(k)、位置の復元は合計 O(k²)。
   var used = [Int]()
