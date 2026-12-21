@@ -18,14 +18,22 @@ final class SelectionBoundaryTests: XCTestCase {
 
   func testAllConflictGraphsOnFivePeople() {
     let n = 5
-    let pairs = (0..<n).flatMap { i in (0..<i).map { j in (j, i) } }
     let rows = Array(partitionLabels(ofCount: n))
-    let graphs = pairs.subsetReduce([(Int, Int)]()) { $0 + [$1] }
-    for conflicts in graphs {
-      var forbidden = [Int](repeating: 0, count: n)
-      for (a, b) in conflicts { forbidden[a] |= 1 << b }
-      let input = Array(forbidden.enumerated()).map { ($0.offset, $0.element) }
-      let expected = rows.filter { labels in conflicts.allSatisfy { labels[$0.0] != labels[$0.1] } }
+    // i 行では i より後ろの人だけを選ぶ。各組を一度だけ決める。
+    let graphs = (0..<n).lazy.flatCollect { i in
+      ((i + 1)..<n).subsetReduce(0) { $0 | (1 << $1) }
+    }
+    var checked = 0
+    for forbidden in graphs {
+      checked += 1
+      let input = forbidden.enumerated().map { ($0.offset, $0.element) }
+      let expected = rows.filter { labels in
+        labels.indices.allSatisfy { i in
+          ((i + 1)..<n).allSatisfy { j in
+            labels[i] != labels[j] || forbidden[i] & (1 << j) == 0
+          }
+        }
+      }
       let actual = input.lazy.flatTransduce([Int]()) { masks, person in
         self.moves(masks, person).map { ($0.state, $0.label) }
       }
@@ -36,6 +44,7 @@ final class SelectionBoundaryTests: XCTestCase {
       let totals = Dictionary(uniqueKeysWithValues: counts.map { ($0.key.count, $0.value) })
       XCTAssertEqual(totals, Dictionary(grouping: expected) { $0.max()! + 1 }.mapValues { $0.count })
     }
+    XCTAssertEqual(checked, 1 << (n * (n - 1) / 2))
   }
 
   func testGroupCountAloneIsInsufficient() {
