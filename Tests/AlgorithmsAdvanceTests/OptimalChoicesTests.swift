@@ -3,6 +3,20 @@ import AlgorithmsExtra
 import XCTest
 
 final class OptimalChoicesTests: XCTestCase {
+  func testDistinctAcceptedStatesCanShareAnOptimalScore() throws {
+    let best = try XCTUnwrap([0].rankedOptimalChoices(0, { _, _ in
+      [(0, 9), (1, 5), (2, 3), (3, 5), (1, 5)]
+    }, by: >, accepting: { $0 != 0 }))
+    XCTAssertEqual(best.score, 5)
+    for (rank, key) in [1, 3, 4].enumerated() {
+      XCTAssertEqual(best.paths.unrank(rank), [key])
+      XCTAssertEqual(best.paths.firstRank(of: [key]), rank)
+    }
+    XCTAssertNil(best.paths.firstRank(of: [0]))
+    XCTAssertNil(best.paths.firstRank(of: [2]))
+    XCTAssertNil(best.paths.unrank(3))
+  }
+
   func testReusePreservesOriginalIndicesOfTies() throws {
     var visits = 0
     let best = try XCTUnwrap((0..<100).rankedOptimalChoices(0, { state, _ in

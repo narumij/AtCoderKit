@@ -39,7 +39,9 @@ extension Collection where Index: Hashable {
     let limit = UInt(Int.max) + 1
     typealias Position = SuffixPosition<Index, State>
     let start = Position(index: startIndex, state: initial)
-    var edges: [[CappedPaths<Int, Int>.Branch]] = []
+    // 受理した終端からの追加得点はすべてゼロで、続きは空列の 1 通り。
+    let terminal = 0
+    var edges: [[CappedPaths<Int, Int>.Branch]] = [[]]
     let root: Optimum<Score>? = try memoizedDFS(start, expand: { position -> ([Score], [Position]) in
       guard position.index != endIndex else { return ([], []) }
       let next = index(after: position.index)
@@ -53,8 +55,7 @@ extension Collection where Index: Hashable {
     }) { position, scores, children in
       if position.index == endIndex {
         guard accepts(position.state) else { return nil }
-        edges.append([])
-        return Optimum(id: edges.count - 1, score: .zero, count: 1)
+        return Optimum(id: terminal, score: .zero, count: 1)
       }
       var best: Score?
       var count: UInt = 0
@@ -79,7 +80,7 @@ extension Collection where Index: Hashable {
     }
     guard let root else { return nil }
     let paths = CappedPaths<Int, Int>(
-      root: root.id, endings: { edges[$0].isEmpty ? 1 : 0 },
+      root: root.id, endings: { $0 == terminal ? 1 : 0 },
       branches: { id, _ in edges[id] })
     return (root.score, paths)
   }
