@@ -2,6 +2,19 @@ import AlgorithmsAdvance
 import XCTest
 
 final class RankedPathBoundaryTests: XCTestCase {
+  func testStopsCountingAtFirstRejectedLeaf() {
+    var visited: [Int] = []
+    let paths = RankedPathReductions(
+      root: -1, identity: 0, combine: +,
+      count: { visited.append($0); return $0 == -1 ? 1000 : 1 },
+      aggregate: { $0 == -1 ? 1000 : 1 }, children: { _ in Array(0..<1000) })
+    XCTAssertEqual(paths.maxRight(from: 0) { $0 == 0 }, 0)
+    XCTAssertEqual(visited, [-1, 0])
+    visited.removeAll()
+    XCTAssertEqual(paths.minLeft(before: 1000) { $0 == 0 }, 1000)
+    XCTAssertEqual(visited, [-1, 999])
+  }
+
   func testAllBoundaries() {
     for mask in 0..<32 {
       let values = (0..<32).map { ($0 & mask).nonzeroBitCount }

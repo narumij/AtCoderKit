@@ -3,7 +3,7 @@ extension RankedPathReductions {
   public func maxRight(from start: Int, while accepts: (Value) -> Bool) -> Int? {
     let size = count(root)
     guard (0...size).contains(start), accepts(identity) else { return nil }
-    return scan(start..<size, size: size, stacking: { children($0).reversed() },
+    return scan(start..<size, size: size, ordered: children,
                 append: combine, while: accepts).end
   }
 
@@ -12,7 +12,7 @@ extension RankedPathReductions {
     let size = count(root)
     guard (0...size).contains(end), accepts(identity) else { return nil }
     // 逆順の順位で右へ進む。元の列の左に追加するので結合の引数も反転する。
-    let reversed = scan((size - end)..<size, size: size, stacking: children,
+    let reversed = scan((size - end)..<size, size: size, ordered: { children($0).reversed() },
                         append: { combine($1, $0) }, while: accepts)
     return size - reversed.end
   }
