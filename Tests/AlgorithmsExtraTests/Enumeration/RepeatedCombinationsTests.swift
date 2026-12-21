@@ -2,6 +2,17 @@ import AtCoderKit
 import XCTest
 
 final class RepeatedCombinationsTests: XCTestCase {
+  func testMatchesFlatSelections() {
+    for input in [[Int](), [9, 7, 7]] {
+      for k in 0...4 {
+        let expected = (0..<k).lazy.flatSelections { (prefix: [Int], _) in
+          input.indices[(prefix.last ?? input.startIndex)...]
+        }.lazy.map { positions in positions.map { input[$0] } }
+        XCTAssertEqual(Array(input.repeatedCombinations(ofCount: k)), Array(expected))
+      }
+    }
+  }
+
   func testInputOrderAndDistinctPositions() {
     let rows = [9, 7, 7].repeatedCombinations(ofCount: 2)
     let expected = [[9, 9], [9, 7], [9, 7], [7, 7], [7, 7], [7, 7]]

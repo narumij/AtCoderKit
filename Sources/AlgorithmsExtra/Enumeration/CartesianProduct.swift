@@ -34,7 +34,6 @@ extension Collection where Element: Collection {
   ///   collections and O(m) indices.
   @inlinable
   public func cartesianProduct() -> some Sequence<[Element.Element]> {
-    #if true
     let axes = Array(self)
     let starts = axes.map(\.startIndex)
     let empty = axes.contains(where: \.isEmpty)
@@ -50,9 +49,5 @@ extension Collection where Element: Collection {
       state.done = true
       return values
     }
-    #else
-    let empty = contains(where: \.isEmpty)
-    return lazy.flatSelections { _, axis in empty ? axis.prefix(0) : axis[...] }
-    #endif
   }
 }

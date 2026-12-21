@@ -2,6 +2,14 @@ import AtCoderKit
 import XCTest
 
 final class EnumerationTests: XCTestCase {
+  func testMatchesFlatSelections() {
+    for axes in [[], [[]], [[1], []], [[1, 2], [3, 3, 4]]] as [[[Int]]] {
+      let empty = axes.contains(where: \.isEmpty)
+      let expected = axes.lazy.flatSelections { _, axis in empty ? axis.prefix(0) : axis[...] }
+      XCTAssertEqual(Array(axes.cartesianProduct()), Array(expected))
+    }
+  }
+
   func testCartesianProduct() {
     let axes = [1...2, 1...1, 1...2]
     let rows = axes.cartesianProduct()

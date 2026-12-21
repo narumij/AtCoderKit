@@ -3,6 +3,20 @@ import Algorithms
 import XCTest
 
 final class CombinationReduceTests: XCTestCase {
+  func testMatchesFlatReduce() {
+    for input in [[Int](), [9, 7, 7]] {
+      for k in 0...4 {
+        func appendDigit(_ value: Int, _ digit: Int) -> Int { value * 10 + digit }
+        let expected = (0..<k).lazy.flatReduce((next: input.startIndex, value: 0)) { state, depth in
+          input.indices[state.next...].dropLast(k - depth - 1).lazy.map { i in
+            (next: input.index(after: i), value: appendDigit(state.value, input[i]))
+          }
+        }.lazy.map(\.value)
+        XCTAssertEqual(Array(input.combinationReduce(ofCount: k, 0, appendDigit)), Array(expected))
+      }
+    }
+  }
+
   func test_matchesCombinationsIncludingEmptyAndOversizedSelections() {
     let input = ["x", "b", "a", "b", "c"].dropFirst()
     for k in 0...5 {

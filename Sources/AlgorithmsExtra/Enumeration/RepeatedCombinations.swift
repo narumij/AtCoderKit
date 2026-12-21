@@ -31,7 +31,6 @@ extension Collection {
   @inlinable
   public func repeatedCombinations(ofCount k: Int) -> some Sequence<[Element]> {
     precondition(k >= 0)
-    #if true
     let starts = Array(repeating: startIndex, count: k)
     return sequence(state: (indices: starts, done: k > 0 && isEmpty)) { state in
       guard !state.done else { return nil }
@@ -47,10 +46,5 @@ extension Collection {
       state.done = true
       return values
     }
-    #else
-    return (0..<k).lazy.flatSelections { (prefix: [Index], _) in
-      indices[(prefix.last ?? startIndex)...]
-    }.lazy.map { positions in positions.map { self[$0] } }
-    #endif
   }
 }
