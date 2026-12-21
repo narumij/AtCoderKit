@@ -31,16 +31,34 @@ final class ProductReduceTests: XCTestCase {
     XCTAssertThrowsError(try axes.productReduce(0) { _, _ in throw Failure.stop })
   }
 
+  func test_lazyProductMatchesEagerOrder() {
+    let inputs: [[[Int]]] = [[], [[1], [], [2]], [[1, 2], [3, 3, 4]]]
+    for axes in inputs {
+      let digits = { (prefix: Int, digit: Int) in prefix * 10 + digit }
+      XCTAssertEqual(Array(axes.lazyProductReduce(0, digits)), axes.productReduce(0, digits))
+    }
+  }
+
   func test_earlyExitWithFlatReduce() {
     let axes = [[1, 2], [3, 4]]
     var calls = 0
-    let sums = axes.lazy.flatReduce(0) { sum, axis in
-      axis.lazy.map { value in
-        calls += 1
-        return sum + value
-      }
+    let sums = axes.lazyProductReduce(0) { sum, value in
+      calls += 1
+      return sum + value
     }
     XCTAssertEqual(Array(sums.prefix(1)), [4])
     XCTAssertEqual(calls, 2)
+  }
+}
+
+private extension Collection where Element: Collection {
+  func lazyProductReduce<Result>(
+    _ initial: Result,
+    _ combine: @escaping (Result, Element.Element) -> Result
+  ) -> some Sequence<Result> {
+    let empty = contains(where: \.isEmpty)
+    return lazy.flatReduce(initial) { value, axis in
+      (empty ? axis.prefix(0) : axis[...]).lazy.map { combine(value, $0) }
+    }
   }
 }
