@@ -4,12 +4,12 @@ extension LazySequenceProtocol {
   /// An empty input produces no values. Use Swift's unlabeled `reduce(_:_:)`
   /// when you need only the final value.
   ///
-  ///     let sums = (1...).lazy.reduce(initial: 0, +)
+  ///     let sums = (1...).lazy._reduce(initial: 0, +)
   ///     // Array(sums.prefix(3)) == [1, 3, 6]
   ///
   /// - Complexity: O(1) to create. Each output requires one call to combine.
   @inlinable
-  public func reduce<Result>(
+  package func _reduce<Result>(
     initial: Result, _ combine: @escaping (consuming Result, Element) -> Result
   ) -> some Sequence<Result> {
     AnySequence<Result> {

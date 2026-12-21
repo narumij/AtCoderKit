@@ -50,12 +50,12 @@ extension LazySequenceProtocol {
     _ next: @escaping ([Selection], Element) -> Selection
   ) -> some Sequence<Selection> {
     #if REDUCE_COMPOSITION
-    reduce(initial: [Selection]()) { prefix, element in
+    _reduce(initial: [Selection]()) { prefix, element in
       let value = next(prefix, element)
       return prefix + [value]
     }.lazy.map { $0.last! }
     #else
-    reduce(initial: [Selection]()) { (prefix: consuming [Selection], element: Element) in
+    _reduce(initial: [Selection]()) { (prefix: consuming [Selection], element: Element) in
       let value = next(prefix, element)
       var result = consume prefix
       result.append(value)

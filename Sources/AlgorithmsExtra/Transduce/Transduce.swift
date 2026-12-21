@@ -64,7 +64,7 @@ extension LazySequenceProtocol {
     _ step: @escaping (consuming Accumulator, Element) -> (Accumulator, Output)
   ) -> some Sequence<Output> {
     typealias Path = (accumulator: Accumulator, output: Output?)
-    return reduce(initial: Path(initial, nil)) { (path: consuming Path, element: Element) in
+    return _reduce(initial: Path(initial, nil)) { (path: consuming Path, element: Element) in
       let (next, output) = step(path.accumulator, element)
       return Path(next, .some(output))
     }.lazy.map { $0.output! }

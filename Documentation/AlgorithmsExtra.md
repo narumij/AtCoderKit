@@ -79,9 +79,6 @@ let sums = (1...).lazy.selections { (prefix: [Int], x) in
 print(Array(sums.prefix(4)))  // [1, 3, 6, 10]
 ```
 
-`xs.lazy.reduce(initial: 0, +)` は入力を一つ読むたびに加算後の値を返す。初期値は列に含めない。
-たとえば入力が `[1, 2, 3]` なら `[1, 3, 6]` となる。ラベルを省いた `xs.lazy.reduce(0, +)` は標準の即時評価で、最後の値 `6` を返す。
-
 **旧版の `selections` で候補を列挙していた箇所は従来の遅延評価を保つために `lazy.flatSelections` に変更する。** 配列を返すクロージャは、旧名のままでもコンパイルが通って別の結果になる場合がある。
 
 ```swift
@@ -265,7 +262,7 @@ let (carry, digits) = [17, 9, 9].transduce(0) { carry, sum in
 最後の繰り上がりを最上位に置くと 1007 になる。[transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) は各入力につき一つの値を出力し、最後の累積値も返す。戻り値の `.accumulator` で累積値を、`.outputs` で出力列を取り出せる。累積値と出力は異なる型でもよい。
 
 `xs.lazy.transduce(initial, step)` は出力だけを順に返す。最終状態が必要なら即時版を使う。
-即時版は `reduce(initial, combine)`、遅延版は `reduce(initial: initial, combine)` で状態を更新する。
+即時版は `reduce(initial, combine)`、遅延版はパッケージ内の `_reduce(initial: initial, combine)` で状態を更新する。
 遅延版では各ステップで確定した出力をその場で返せるため、過去の出力列を保存しない。
 
 4つの操作では、クロージャが現在の累積値と入力を受け取り、次の累積値と出力を組にして返す。
