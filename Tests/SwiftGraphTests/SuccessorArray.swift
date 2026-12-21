@@ -53,3 +53,28 @@ extension SuccessorArrayTests {
     XCTAssertEqual(graph.scc().count, 1)
   }
 }
+
+extension SuccessorArrayTests {
+  func testOrbitStartsAtCycleEntry() {
+    let a = [4, 2, 3, 1, 3, 5]
+    let orbit = a.orbit(from: 0)
+    XCTAssertEqual(orbit.prefix, [0, 4])
+    XCTAssertEqual(orbit.cycle, [3, 1, 2])
+    XCTAssertEqual(a.orbit(from: 2).cycle, [2, 3, 1])
+    XCTAssertTrue(a.orbit(from: 5).prefix.isEmpty)
+    XCTAssertEqual(a.orbit(from: 5).cycle, [5])
+  }
+
+  func testSimultaneousSteps() {
+    XCTAssertEqual([Int]().successors(steps: 0), [])
+    XCTAssertEqual([1, 0].successors(steps: Int.max), [1, 0])
+    for x in 0..<256 {
+      let a = (0..<4).map { (x >> (2 * $0)) & 3 }
+      var expected = Array(a.indices)
+      for k in 0...16 {
+        XCTAssertEqual(a.successors(steps: k), expected)
+        expected = expected.map { a[$0] }
+      }
+    }
+  }
+}

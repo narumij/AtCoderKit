@@ -81,3 +81,34 @@ extension Array where Element == Int {
     return counts
   }
 }
+
+// MARK: - 関数グラフの周期と一括移動
+
+extension Array where Element == Int {
+  /// start から訪問順に、閉路に入る前の頂点と閉路一周分を返す。時間 O(N)。
+  public func orbit(from start: Int) -> (prefix: [Int], cycle: [Int]) {
+    var first = [Int](repeating: -1, count: count)
+    var path = [Int]()
+    var v = start
+    while first[v] == -1 {
+      first[v] = path.count
+      path.append(v)
+      v = self[v]
+    }
+    return (Array(path[..<first[v]]), Array(path[first[v]...]))
+  }
+
+  /// 全頂点からそれぞれ k 歩進んだ行き先を頂点順に返す。時間 O(N log(k + 2))、補助空間 O(N)。
+  public func successors(steps k: Int) -> [Int] {
+    precondition(k >= 0)
+    var result = Array(indices)
+    var jump = self
+    var remaining = k
+    while remaining > 0 {
+      if remaining & 1 == 1 { result = result.map { jump[$0] } }
+      remaining >>= 1
+      if remaining > 0 { jump = jump.map { jump[$0] } }
+    }
+    return result
+  }
+}
