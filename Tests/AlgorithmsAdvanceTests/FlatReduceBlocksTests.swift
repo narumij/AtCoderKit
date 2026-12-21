@@ -3,6 +3,21 @@ import AlgorithmsExtra
 import XCTest
 
 final class FlatReduceBlocksTests: XCTestCase {
+  func testRepeatedConcatenationsKeepOrderAndMultiplicity() throws {
+    var joins = 0
+    let tree = try XCTUnwrap([0, 1].flatReduceBlocks(0, { v, depth in
+      if depth == 0 { return [1, 2, 3] }
+      return v == 3 ? [5, 4] : [4, 5]
+    }, evaluating: { String($0) }, identity: "", combine: {
+      joins += 1
+      return $0 + $1
+    }))
+    // 45 と 54 を一度ずつ作り、三つの列を二回でつなぐ。
+    XCTAssertEqual(joins, 4)
+    XCTAssertEqual(tree.rangeReduction(0..<6), "454554")
+    XCTAssertEqual(tree.rangeReduction(1..<5), "5455")
+  }
+
   func testOrderMultiplicityAndPruning() throws {
     let input = [99, 1, 2, 0, 3].dropFirst()
     func step(_ x: Int, _ y: Int) -> [Int] {

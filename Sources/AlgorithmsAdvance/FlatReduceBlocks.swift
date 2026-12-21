@@ -11,6 +11,8 @@ extension Collection where Index: Hashable {
     combine: @escaping (Value, Value) -> Value
   ) throws -> RankedPathReductions<Int, Value>? where Next.Element == State {
     var blocks = ReductionBlocks(identity: identity, combine: combine)
+    // 左右の列が同じ連結は一度だけ計算する。評価値の一致だけでは区間の中身は決まらない。
+    var joined: [SIMD2<Int>: Int] = [:]
     let root: Int? = try foldSuffixes(initial, step, finish: { blocks.leaf(evaluate($0)) }) { children in
       let ids = children.compactMap { $0 }
       guard !ids.isEmpty else { return nil }
@@ -20,7 +22,11 @@ extension Collection where Index: Hashable {
         let middle = range.lowerBound + range.count / 2
         let left = join(range.lowerBound..<middle)
         let right = join(middle..<range.upperBound)
-        return blocks.concatenate(left, right)
+        let pair = SIMD2(left, right)
+        if let id = joined[pair] { return id }
+        let id = blocks.concatenate(left, right)
+        joined[pair] = id
+        return id
       }
       return join(ids.indices)
     }
