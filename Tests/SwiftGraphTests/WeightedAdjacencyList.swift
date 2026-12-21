@@ -20,3 +20,22 @@ extension WeightedAdjacencyListTests {
     XCTAssertEqual(times, [0, 3, 7])
   }
 }
+
+extension WeightedAdjacencyListTests {
+  // ABC320 D で原点から位置が決まる人だけを求める。
+  func testRelativePositions() {
+    typealias Point = SIMD2<Int>
+    let g = [[(1, Point(2, -3))], [(0, Point(-2, 3)), (2, Point(1, 2))], [], []]
+    XCTAssertEqual(g.propagatedValues(from: 0, initial: Point.zero, &+),
+                   [.zero, Point(2, -3), Point(3, -1), nil])
+  }
+
+  func testComponentConstraints() {
+    let g = [[(1, 4)], [(0, -4)], [(3, -3)], [(2, 3)], []]
+    XCTAssertEqual(g.propagatedValues(initial: 0, +), [0, 4, 0, -3, 0])
+    let xor = [[(1, 6), (2, 5)], [(2, 3)], []]
+    XCTAssertEqual(xor.propagatedValues(initial: 0, ^), [0, 6, 5])
+    XCTAssertNil(xor.propagatedValues(initial: 0, +))
+    XCTAssertNil([[(0, 1)]].propagatedValues(initial: 0, +))
+  }
+}

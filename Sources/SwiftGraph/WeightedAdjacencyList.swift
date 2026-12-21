@@ -62,3 +62,33 @@ extension Array {
     return distance
   }
 }
+
+// MARK: - 辺の制約から頂点の値を求める
+
+extension Array {
+  /// 始点に initial を置き、辺に沿って値を決める。未到達の頂点は nil、値が矛盾したら全体が nil。
+  /// 始点を省く場合は逆向きの制約も登録する。各連結成分の最小番号の頂点を initial とする。
+  /// step と比較が定数時間なら時間 O(V + E)。
+  public func propagatedValues<Edge, Value: Equatable>(
+    from start: Int? = nil, initial: Value, _ step: (Value, Edge) -> Value
+  ) -> [Value?]? where Element == [(Int, Edge)] {
+    var values = [Value?](repeating: nil, count: count)
+    let roots = start.map { $0..<($0 + 1) } ?? indices
+    for root in roots where values[root] == nil {
+      values[root] = initial
+      var stack = [root]
+      while let v = stack.popLast() {
+        for (u, edge) in self[v] {
+          let next = step(values[v]!, edge)
+          if let known = values[u] {
+            if known != next { return nil }
+          } else {
+            values[u] = next
+            stack.append(u)
+          }
+        }
+      }
+    }
+    return values
+  }
+}
