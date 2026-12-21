@@ -35,12 +35,11 @@ public func rankPermutation(of n: Int, positions: [Int]) -> Int? {
 /// 不正な位置・順序・順位の桁あふれなら nil。時間 O(k²)、追加領域 O(1)。
 public func rankCombination(of n: Int, positions: [Int]) -> Int? {
   guard positions.count <= n else { return nil }
-  var start = 0
-  return positions.enumerated().maybeReduce(0) { rank, pair in
-    let (i, x) = pair
+  return positions.indices.maybeReduce(0) { rank, i in
+    let x = positions[i]
+    let start = i == 0 ? 0 : positions[i - 1] + 1
     let k = positions.count - i
     guard start <= x, x <= n - k else { return nil }
-    defer { start = x + 1 }
     if x == start { return rank }
     // 最初の枝を飛ばせるなら、残る側の先頭の枝もそれ以下。
     guard let all = combinationBlock(n - start, taking: k),
