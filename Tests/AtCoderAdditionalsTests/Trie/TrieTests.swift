@@ -6,11 +6,11 @@ import XCTest
 final class TrieTests: XCTestCase {
   func test_sharedPrefixesAndMissingEdge() {
     var trie = Trie<UInt8>()
-    let abc = "abc".utf8.reductions(0) { trie.advance(from: $0, by: $1) }
-    let abd = "abd".utf8.reductions(0) { trie.advance(from: $0, by: $1) }
+    let abc = "abc".utf8.reductions(0) { trie._advance(from: $0, by: $1) }
+    let abd = "abd".utf8.reductions(0) { trie._advance(from: $0, by: $1) }
     XCTAssertEqual(abc, [0, 1, 2, 3])
     XCTAssertEqual(abd, [0, 1, 2, 4])
-    XCTAssertEqual("abc".utf8.reduce(0) { trie.advance(from: $0, by: $1) }, abc.last)
+    XCTAssertEqual("abc".utf8.reduce(0) { trie._advance(from: $0, by: $1) }, abc.last)
     XCTAssertNil(trie.children[0][UInt8(ascii: "x")])
     XCTAssertEqual(trie.children.count, 5)
   }
@@ -113,7 +113,7 @@ final class TrieTests: XCTestCase {
         var trie = Trie<Character>()
         var endings: [Int: Int] = [:]
         for word in words {
-          endings[trie.ensureNode(word), default: 0] += 1
+          endings[trie._ensureNode(word), default: 0] += 1
         }
         let counts = trie.subtreeTotals(endings, identity: 0, combine: +)
         for prefix in vocabulary {
@@ -162,11 +162,11 @@ final class TrieTests: XCTestCase {
 
   func testSnapshotWithUnusedBranches() {
     var trie = Trie<Character>()
-    _ = trie.ensureNode("ab")
-    var ends = [trie.ensureNode("b"): 2]
+    _ = trie._ensureNode("ab")
+    var ends = [trie._ensureNode("b"): 2]
     let saved = trie.sortedPaths(endings: ends)
-    ends[trie.ensureNode("a")] = 1
-    ends[trie.ensureNode("c")] = 1
+    ends[trie._ensureNode("a")] = 1
+    ends[trie._ensureNode("c")] = 1
     XCTAssertEqual(saved.prefixRange("a"), 0..<0)
     XCTAssertEqual(saved.prefixRange(""), 0..<2)
     XCTAssertEqual(saved.rank("b"), 0..<2)
@@ -201,9 +201,9 @@ final class TrieTests: XCTestCase {
 
   func testEndpoints() {
     var trie = Trie<Int>()
-    XCTAssertEqual(trie.ensureNode([]), 0)
+    XCTAssertEqual(trie._ensureNode([]), 0)
     XCTAssertEqual(trie.node([]), 0)
-    let end = trie.ensureNode([0, 1])
+    let end = trie._ensureNode([0, 1])
     XCTAssertEqual(trie.node([0]), trie.path([0, 1])?[1])
     XCTAssertEqual(trie.node([0, 1]), end)
     XCTAssertEqual(trie.insertPath([0, 1]).last, end)

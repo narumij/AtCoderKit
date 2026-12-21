@@ -10,7 +10,7 @@ public struct Trie<Key: Hashable> {
     children[parent][key]
   }
 
-  public mutating func advance(from parent: Int, by key: Key) -> Int {
+  public mutating func _advance(from parent: Int, by key: Key) -> Int {
     if let child = children[parent][key] {
       return child
     }
@@ -23,8 +23,8 @@ public struct Trie<Key: Hashable> {
 
 extension Trie {
   /// 足りない辺を作り、終点だけを返す。空の列なら根（0）を返す。
-  public mutating func ensureNode(_ keys: some Sequence<Key>) -> Int {
-    keys.reduce(0) { advance(from: $0, by: $1) }
+  public mutating func _ensureNode(_ keys: some Sequence<Key>) -> Int {
+    keys.reduce(0) { _advance(from: $0, by: $1) }
   }
 
   /// 最初の欠けた辺で nil を返す。終点の存在は語の登録を意味しない。
@@ -34,7 +34,7 @@ extension Trie {
 
   /// 足りない辺を作り、根から終点までのノード番号を順に返す。
   public mutating func insertPath(_ keys: some Sequence<Key>) -> [Int] {
-    keys.reductions(0) { advance(from: $0, by: $1) }
+    keys.reductions(0) { _advance(from: $0, by: $1) }
   }
 
   /// 根から辺をたどり、途中で辺が欠けたら nil を返す。語の終端かどうかは判定しない。

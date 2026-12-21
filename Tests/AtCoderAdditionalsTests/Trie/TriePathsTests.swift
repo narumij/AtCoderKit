@@ -6,7 +6,7 @@ final class TriePathsTests: XCTestCase {
     var trie = Trie<Character>()
     var ends: [Int: Int] = [:]
     for word in words {
-      ends[trie.ensureNode(word), default: 0] += 1
+      ends[trie._ensureNode(word), default: 0] += 1
     }
     return trie.sortedPaths(endings: ends)
   }
@@ -67,8 +67,8 @@ final class TriePathsTests: XCTestCase {
     var trie = Trie<Int>()
     var binary = BinaryTrie()
     for word in [[0, 1], [1, 0], [1, 1]] {
-      _ = trie.ensureNode(word)
-      _ = binary.ensureNode(word)
+      _ = trie._ensureNode(word)
+      _ = binary._ensureNode(word)
     }
     let a = trie.sortedPaths(endings: [0: 1, trie.node([1, 1])!: 2])
     let b = binary.sortedPaths(endings: [0: 1, binary.node([1, 1])!: 2])

@@ -13,7 +13,7 @@ final class EffectReductionsTests: XCTestCase {
     var node = [0]
     var ids: [Int: [Int]] = [:]
     for (parent, key) in input {
-      let v = trie.advance(from: node[parent], by: key)
+      let v = trie._advance(from: node[parent], by: key)
       ids[v, default: []].append(node.count)
       node.append(v)
     }

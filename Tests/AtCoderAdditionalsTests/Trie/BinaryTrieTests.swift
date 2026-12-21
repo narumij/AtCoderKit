@@ -14,8 +14,8 @@ final class BinaryTrieTests: XCTestCase {
       for shift in (0..<8).reversed() {
         let bit = (value >> shift) & 1
         XCTAssertEqual(binary[v, bit], trie.children[v][bit])
-        let next = binary.advance(from: v, by: bit)
-        XCTAssertEqual(next, trie.advance(from: v, by: bit))
+        let next = binary._advance(from: v, by: bit)
+        XCTAssertEqual(next, trie._advance(from: v, by: bit))
         v = next
       }
     }
@@ -84,7 +84,7 @@ final class BinaryTrieTests: XCTestCase {
     var tree = BinaryTrie()
     var ends = [0: ""]
     for bits in [[1], [0, 1], [0], [1, 1]] {
-      ends[tree.ensureNode(bits)] = bits.map(String.init).joined() + " "
+      ends[tree._ensureNode(bits)] = bits.map(String.init).joined() + " "
     }
     XCTAssertEqual(tree.subtreeTotals(ends, identity: "", combine: +)[0], "0 01 1 11 ")
   }
@@ -117,9 +117,9 @@ final class BinaryTrieTests: XCTestCase {
 
   func testEndpoints() {
     var trie = BinaryTrie()
-    XCTAssertEqual(trie.ensureNode([]), 0)
+    XCTAssertEqual(trie._ensureNode([]), 0)
     XCTAssertEqual(trie.node([]), 0)
-    let end = trie.ensureNode([0, 1])
+    let end = trie._ensureNode([0, 1])
     XCTAssertEqual(trie.node([0]), trie.path([0, 1])?[1])
     XCTAssertEqual(trie.node([0, 1]), end)
     XCTAssertEqual(trie.insertPath([0, 1]).last, end)

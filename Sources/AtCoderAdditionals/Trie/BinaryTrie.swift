@@ -13,7 +13,7 @@ public struct BinaryTrie {
     return child == -1 ? nil : child
   }
 
-  public mutating func advance(from parent: Int, by bit: Int) -> Int {
+  public mutating func _advance(from parent: Int, by bit: Int) -> Int {
     if let child = self[parent, bit] { return child }
     let child = children.count
     if bit == 0 {
@@ -28,8 +28,8 @@ public struct BinaryTrie {
 
 extension BinaryTrie {
   /// 足りない辺を作り、終点だけを返す。空の列なら根（0）を返す。
-  public mutating func ensureNode(_ bits: some Sequence<Int>) -> Int {
-    bits.reduce(0) { advance(from: $0, by: $1) }
+  public mutating func _ensureNode(_ bits: some Sequence<Int>) -> Int {
+    bits.reduce(0) { _advance(from: $0, by: $1) }
   }
 
   /// 最初の欠けた辺で nil を返す。終点の存在は語の登録を意味しない。
@@ -39,7 +39,7 @@ extension BinaryTrie {
 
   /// 足りない辺を作り、根から終点までのノード番号を順に返す。
   public mutating func insertPath(_ bits: some Sequence<Int>) -> [Int] {
-    bits.reductions(0) { advance(from: $0, by: $1) }
+    bits.reductions(0) { _advance(from: $0, by: $1) }
   }
 
   /// 根から辺をたどり、途中で辺が欠けたら nil を返す。語の終端かどうかは判定しない。

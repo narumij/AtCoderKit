@@ -41,12 +41,12 @@ import AlgorithmsExtra
 import AlgorithmsAdvance
 ```
 
-根の番号は 0。辺がなければ子を作るので、`advance` は登録用に使う。検索だけなら `children[parent][key]` を読み、辺がなければそこで止める。
+根の番号は 0。辺がなければ子を作るので、`_advance` は登録用に使う。検索だけなら `children[parent][key]` を読み、辺がなければそこで止める。
 
 ```swift
 var words = Trie<UInt8>()
-let end = "abc".utf8.reduce(0) { words.advance(from: $0, by: $1) }
-let path = "abd".utf8.reductions(0) { words.advance(from: $0, by: $1) }
+let end = "abc".utf8.reduce(0) { words._advance(from: $0, by: $1) }
+let path = "abd".utf8.reductions(0) { words._advance(from: $0, by: $1) }
 
 print(end)   // 3
 print(path)  // [0, 1, 2, 4]
@@ -58,10 +58,10 @@ print(path)  // [0, 1, 2, 4]
 
 | 辺がないとき | 終点だけ返す | 根からの経路を返す |
 | --- | --- | --- |
-| 子を作って進む | `reduce` → `ensureNode` | `reductions` → `insertPath` |
+| 子を作って進む | `reduce` → `_ensureNode` | `reductions` → `insertPath` |
 | そこで止まり nil を返す | `maybeReduce` → `node` | `maybeReductions` → `path` |
 
-どちらの列でも、一歩進む処理は同じで、登録には `advance`、検索には添字を使う。
+どちらの列でも、一歩進む処理は同じで、登録には `_advance`、検索には添字を使う。
 `abc` だけを登録しても `ab` の終点は存在する。語として登録されたかを知るには、そのノードで終わった語の数を別に記録する。
 [Trie のテスト](../Tests/AtCoderAdditionalsTests/Trie/TrieTests.swift)と [BinaryTrie のテスト](../Tests/AtCoderAdditionalsTests/Trie/BinaryTrieTests.swift)で、空の列や途中で辺が欠ける場合の挙動を確かめている。
 
@@ -69,11 +69,11 @@ print(path)  // [0, 1, 2, 4]
 
 Trie に任せるのは、接頭辞をノード番号に変えるところまで。たとえば「この接頭辞を持つ語は何個か」は、番号を使って件数を足す問題になる。
 
-空の列なら終点は根の 0、経路は `[0]` になる。経路を保存する必要がなければ `ensureNode` と `node` を使う。
+空の列なら終点は根の 0、経路は `[0]` になる。経路を保存する必要がなければ `_ensureNode` と `node` を使う。
 
 ```swift
 var tree = Trie<Character>()
-let end = tree.ensureNode("abc")
+let end = tree._ensureNode("abc")
 let route = tree.insertPath("abd")
 print(tree.node("ab") == route[2])  // true
 print(tree.node("abc") == end)      // true
@@ -111,7 +111,7 @@ ABC377 G では同じ `nodes` を `nodes.enumerated().dropFirst()` でたどる�
 var trie = Trie<UInt8>()
 var endings: [Int: Int] = [:]
 for word in ["abc", "abd", "ab"] {
-  endings[trie.ensureNode(word.utf8), default: 0] += 1
+  endings[trie._ensureNode(word.utf8), default: 0] += 1
 }
 
 let counts = trie.subtreeTotals(endings, identity: 0, combine: +)
@@ -150,7 +150,7 @@ var tree = Trie<Character>()
 var frequencies: [Int: Int] = [:]
 var lengths: [Int: Int] = [:]
 for word in ["abcd", "ab", "ab", "b"] {
-  let v = tree.ensureNode(word)
+  let v = tree._ensureNode(word)
   frequencies[v, default: 0] += 1
   lengths[v] = word.count
 }
@@ -178,7 +178,7 @@ ABC377 G で使えるのは各時点の既出語だけ。全語をまとめて�
 var tree = Trie<Character>()
 var ends: [Int: Int] = [:]
 for word in ["ab", "a", "", "ab", "apple", "b"] {
-  ends[tree.ensureNode(word), default: 0] += 1
+  ends[tree._ensureNode(word), default: 0] += 1
 }
 let sorted = tree.sortedPaths(endings: ends)
 // 0: "", 1: "a", 2: "ab", 3: "ab", 4: "apple", 5: "b"
@@ -210,7 +210,7 @@ var node = [0]
 var ids: [Int: [Int]] = [:]
 
 for (parent, value) in input {
-  let v = arrays.advance(from: node[parent], by: value)
+  let v = arrays._advance(from: node[parent], by: value)
   ids[v, default: []].append(node.count)
   node.append(v)
 }
@@ -230,7 +230,7 @@ print(order.flatMap { ids[$0] ?? [] })  // [2, 4, 3, 1]
 ```swift
 var current = 0
 for byte in "abe".utf8 {
-  current = trie.advance(from: current, by: byte)
+  current = trie._advance(from: current, by: byte)
   answer += count[current, default: 0]
   count[current, default: 0] += 1
 }

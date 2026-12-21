@@ -7,7 +7,7 @@ final class SortedRankedPathsTests: XCTestCase {
     var trie = Trie<Character>()
     var ends: [Int: Int] = [:]
     for word in words {
-      ends[trie.ensureNode(word), default: 0] += 1
+      ends[trie._ensureNode(word), default: 0] += 1
     }
     let counts = trie.subtreeTotals(ends, identity: 0, combine: +)
     return SortedRankedPaths(root: 0, endings: { ends[$0] ?? 0 }) { v in
