@@ -160,16 +160,17 @@ final class SplitSearchTests: XCTestCase {
   }
 
   func testAGC026CRuns() {
-    for text in (0...1).repeatedPermutations(ofCount: 6) {
+    let length = 6
+    let colorings = (0...1).repeatedPermutations(ofCount: length).map { colors in
+      (colors, colors.reduce(0) { 2 * $0 + $1 })
+    }
+    XCTAssertEqual(colorings.map(\.1), Array(0..<(1 << length)))
+    for text in (0...1).repeatedPermutations(ofCount: length) {
       var groups: [Streams: [Int]] = [:]
-      for mask in 0..<64 {
+      for (colors, mask) in colorings {
         var key = Streams()
-        for i in text.indices {
-          if mask & (32 >> i) == 0 {
-            key.blue.append(text[i])
-          } else {
-            key.red.append(text[i])
-          }
+        for (value, color) in zip(text, colors) {
+          if color == 0 { key.blue.append(value) } else { key.red.append(value) }
         }
         groups[key, default: []].append(mask)
       }
