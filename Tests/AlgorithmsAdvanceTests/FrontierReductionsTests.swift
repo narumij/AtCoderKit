@@ -44,7 +44,7 @@ final class FrontierReductionsTests: XCTestCase {
     XCTAssertEqual(Array(layers.prefix(2)), [[0: 1], [0: 1, 1: 1]])
     XCTAssertEqual(calls, 1)
     calls = 0
-    let last = Array(layers).last!
+    let last = layers.reduce([:]) { _, layer in layer }
     XCTAssertEqual(last.count, 61)
     XCTAssertEqual(last.values.reduce(0, +), 1 << 60)
     XCTAssertEqual(calls, 1830)

@@ -25,7 +25,7 @@ final class SelectionAndFrontierTests: XCTestCase {
       return max(own[i], inherited)
     }
     XCTAssertEqual(remaining, [2, 1, 0, 3, -1, -1, -1])
-    XCTAssertEqual(remaining.filter { $0 >= 0 }.count, 4)
+    XCTAssertEqual(remaining.count { $0 >= 0 }, 4)
   }
 
   // ARC060 A / ABC044 C。平均との差が 0 のカードも、採否は別々に数える。
@@ -35,7 +35,7 @@ final class SelectionAndFrontierTests: XCTestCase {
         let layers = cards.frontierReductions(0, unit: 1) { sum, x in [sum, sum + x] }
         let counts = layers.reduce([:]) { _, layer in layer }
         let ways = counts[0, default: 0] - 1
-        XCTAssertEqual(ways, cards.subsetReduce(0, +).filter { $0 == 0 }.count - 1)
+        XCTAssertEqual(ways, cards.subsetReduce(0, +).count { $0 == 0 } - 1)
       }
     }
   }
@@ -52,8 +52,8 @@ final class SelectionAndFrontierTests: XCTestCase {
       for s in Array("()?").repeatedPermutations(ofCount: n) {
         let layers = s.frontierReductions(0, unit: 1, step)
         let ways = layers.reduce([:]) { _, layer in layer }[0, default: 0]
-        let all = s.lazy.flatReduce(0, step).filter { $0 == 0 }
-        XCTAssertEqual(ways, all.count)
+        let count = s.lazy.flatReduce(0, step).count { $0 == 0 }
+        XCTAssertEqual(ways, count)
       }
     }
   }

@@ -41,7 +41,7 @@ final class ChoiceAlgebraTests: XCTestCase {
           XCTAssertEqual(rows[i], masks[reversedBits])
         }
         let layers = input.frontierReductions(0, unit: 1) { s, x in [s, 10 * s + x] }
-        XCTAssertEqual(Array(layers).last, counts(masks))
+        XCTAssertEqual(layers.reduce([:]) { _, layer in layer }, counts(masks))
       }
     }
   }

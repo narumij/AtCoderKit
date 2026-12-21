@@ -64,7 +64,7 @@ final class CollectSurveyTests: XCTestCase {
         }
         let expected = products.count { $0 == target }
         XCTAssertEqual(rows.count, expected)
-        XCTAssertEqual(leaves.filter { $0 == 1 }.count, expected)
+        XCTAssertEqual(leaves.count { $0 == 1 }, expected)
       }
     }
   }

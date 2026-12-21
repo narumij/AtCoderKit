@@ -81,7 +81,7 @@ final class LayerReductionsTests: XCTestCase {
       calls += 1
       return [s, s + 1]
     }
-    let last = Array(layers).last!
+    let last = layers.reduce([:]) { _, layer in layer }
     XCTAssertEqual(last.count, 61)
     XCTAssertEqual(last.values.reduce(0, +), 1 << 60)
     XCTAssertEqual(calls, 1830)
