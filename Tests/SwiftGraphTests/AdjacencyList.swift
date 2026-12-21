@@ -238,3 +238,12 @@ extension AdjacencyListTests {
     XCTAssertEqual(g.removalOrder(vertexWeights: [1, 2, 3, 4], atMost: 3).count, 4)
   }
 }
+
+extension AdjacencyListTests {
+  // ABC303 E。葉から隣の中心まで一歩、隣り合う星の中心間は三歩。
+  func testStarCenters() {
+    let g = [[1], [0, 2], [1, 3], [2, 4], [3, 5, 6], [4], [4]]
+    let d = g.distances(from: g.firstIndex { $0.count == 1 }!)
+    XCTAssertEqual(g.indices.filter { d[$0]! % 3 == 1 }.map { g[$0].count }.sorted(), [2, 3])
+  }
+}

@@ -72,3 +72,17 @@ extension WeightedAdjacencyListTests {
     XCTAssertEqual(costs.last, 0)
   }
 }
+
+extension WeightedAdjacencyListTests {
+  // ABC363 E。外周からの経路で最高標高が最小になるものを選ぶ。
+  func testFloodFromPerimeter() {
+    let heights = [5, 4, 5, 3, 1, 6, 5, 4, 5]
+    let g = heights.indices.map { v in
+      heights.indices.filter { u in
+        abs(v / 3 - u / 3) + abs(v % 3 - u % 3) == 1
+      }.map { ($0, heights[$0]) }
+    }
+    let starts = heights.indices.filter { $0 != 4 }.map { ($0, heights[$0]) }
+    XCTAssertEqual(g.distances(fromAnyOf: starts, arrival: max)[4], 3)
+  }
+}
