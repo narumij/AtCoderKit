@@ -41,7 +41,7 @@ import AlgorithmsExtra
 import AlgorithmsAdvance
 ```
 
-根の番号は 0。辺がなければ子を作るので、`_advance` は登録用に使う。検索だけなら `children[parent][key]` を読み、辺がなければそこで止める。
+根の番号は 0。辺がなければ子を作るので、`_advance` は登録用に使う。検索だけなら `_children[parent][key]` を読み、辺がなければそこで止める。
 
 ```swift
 var words = Trie<UInt8>()
@@ -105,7 +105,7 @@ ABC377 G では同じ `nodes` を `nodes.enumerated().dropFirst()` でたどる�
 
 ### 最後に一度だけ答えるなら、ノード番号を逆にたどる
 
-今の `Trie` は子を作るたびに `children` の末尾へ追加する。必ず親の番号より子の番号が大きいので、番号を逆順にたどると、親を処理する時点で子の集計がすべて終わっている。DFS のスタックも、語ごとの経路配列もいらない。
+今の `Trie` は子を作るたびに `_children` の末尾へ追加する。必ず親の番号より子の番号が大きいので、番号を逆順にたどると、親を処理する時点で子の集計がすべて終わっている。DFS のスタックも、語ごとの経路配列もいらない。
 
 ```swift
 var trie = Trie<UInt8>()
@@ -216,7 +216,7 @@ for (parent, value) in input {
 }
 
 let order = (0...).lazy.preorder(0) { v, _ in
-  arrays.children[v].sorted { $0.key < $1.key }.map(\.value)
+  arrays._children[v].sorted { $0.key < $1.key }.map(\.value)
 }
 print(order.flatMap { ids[$0] ?? [] })  // [2, 4, 3, 1]
 ```

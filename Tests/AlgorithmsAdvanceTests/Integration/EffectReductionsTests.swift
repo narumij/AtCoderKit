@@ -18,7 +18,7 @@ final class EffectReductionsTests: XCTestCase {
       node.append(v)
     }
     let order = (0...).lazy.preorder(0) { v, _ in
-      trie.children[v].sorted { $0.key < $1.key }.map(\.value)
+      trie._children[v].sorted { $0.key < $1.key }.map(\.value)
     }
     XCTAssertEqual(order.flatMap { ids[$0] ?? [] }, [2, 4, 5, 3, 6, 1])
   }

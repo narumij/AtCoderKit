@@ -11,7 +11,7 @@ final class SortedRankedPathsTests: XCTestCase {
     }
     let counts = trie.subtreeTotals(ends, identity: 0, combine: +)
     return SortedRankedPaths(root: 0, endings: { ends[$0] ?? 0 }) { v in
-      trie.children[v].map { ($0.key, $0.value, counts[$0.value]) }.sorted { $0.0 < $1.0 }
+      trie._children[v].map { ($0.key, $0.value, counts[$0.value]) }.sorted { $0.0 < $1.0 }
     }
   }
 

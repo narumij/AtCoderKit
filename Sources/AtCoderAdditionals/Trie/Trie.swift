@@ -4,19 +4,19 @@ import AlgorithmsExtra
 public struct Trie<Key: Hashable> {
   public init() {}
 
-  public private(set) var children: [[Key: Int]] = [[:]]
+  public private(set) var _children: [[Key: Int]] = [[:]]
 
   public subscript(_ parent: Int, _ key: Key) -> Int? {
-    children[parent][key]
+    _children[parent][key]
   }
 
   public mutating func _advance(from parent: Int, by key: Key) -> Int {
-    if let child = children[parent][key] {
+    if let child = _children[parent][key] {
       return child
     }
-    let child = children.count
-    children[parent][key] = child
-    children.append([:])
+    let child = _children.count
+    _children[parent][key] = child
+    _children.append([:])
     return child
   }
 }
@@ -51,9 +51,9 @@ extension Trie {
   public func subtreeTotals<Value>(
     _ endings: [Int: Value], identity: Value, combine: (Value, Value) -> Value
   ) -> [Value] {
-    var totals = Array(repeating: identity, count: children.count)
-    for v in children.indices.reversed() {
-      totals[v] = children[v].values.reduce(endings[v] ?? identity) {
+    var totals = Array(repeating: identity, count: _children.count)
+    for v in _children.indices.reversed() {
+      totals[v] = _children[v].values.reduce(endings[v] ?? identity) {
         combine($0, totals[$1])
       }
     }
@@ -68,7 +68,7 @@ extension Trie where Key: Comparable {
   public func sortedPaths(endings: [Int: Int]) -> TriePaths<Key> {
     let counts = subtreeTotals(endings, identity: 0, combine: +)
     return TriePaths(counts: counts) { v in
-      children[v].compactMap { key, child in
+      _children[v].compactMap { key, child in
         counts[child] > 0 ? (key, child) : nil
       }.sorted { $0.0 < $1.0 }
     }

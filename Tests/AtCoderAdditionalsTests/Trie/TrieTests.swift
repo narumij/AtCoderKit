@@ -11,8 +11,8 @@ final class TrieTests: XCTestCase {
     XCTAssertEqual(abc, [0, 1, 2, 3])
     XCTAssertEqual(abd, [0, 1, 2, 4])
     XCTAssertEqual("abc".utf8.reduce(0) { trie._advance(from: $0, by: $1) }, abc.last)
-    XCTAssertNil(trie.children[0][UInt8(ascii: "x")])
-    XCTAssertEqual(trie.children.count, 5)
+    XCTAssertNil(trie._children[0][UInt8(ascii: "x")])
+    XCTAssertEqual(trie._children.count, 5)
   }
 
   // ABC353 E — 根を除き、同じ接頭辞を通った既出語の数を足す。
@@ -58,9 +58,9 @@ final class TrieTests: XCTestCase {
       XCTAssertEqual(best, expected)
     }
     XCTAssertEqual(trie.path("abc"), trie.path("abcd").map { Array($0.dropLast()) })
-    let size = trie.children.count
+    let size = trie._children.count
     XCTAssertNil(trie.path("abz"))
-    XCTAssertEqual(trie.children.count, size)
+    XCTAssertEqual(trie._children.count, size)
     XCTAssertEqual(trie.path(""), [0])
   }
 
@@ -156,7 +156,7 @@ final class TrieTests: XCTestCase {
       }
       endings[path.last!] = word.count
       let shortest = trie.subtreeTotals(endings, identity: Int.max, combine: min)
-      XCTAssertEqual(shortest, trie.children.indices.map { online[$0]! })
+      XCTAssertEqual(shortest, trie._children.indices.map { online[$0]! })
     }
   }
 

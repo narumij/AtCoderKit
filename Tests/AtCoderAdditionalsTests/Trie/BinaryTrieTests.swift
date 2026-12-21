@@ -13,16 +13,16 @@ final class BinaryTrieTests: XCTestCase {
       var v = 0
       for shift in (0..<8).reversed() {
         let bit = (value >> shift) & 1
-        XCTAssertEqual(binary[v, bit], trie.children[v][bit])
+        XCTAssertEqual(binary[v, bit], trie._children[v][bit])
         let next = binary._advance(from: v, by: bit)
         XCTAssertEqual(next, trie._advance(from: v, by: bit))
         v = next
       }
     }
-    XCTAssertEqual(trie.children.count, 511)
-    for v in trie.children.indices {
+    XCTAssertEqual(trie._children.count, 511)
+    for v in trie._children.indices {
       for bit in 0...1 {
-        XCTAssertEqual(binary[v, bit], trie.children[v][bit])
+        XCTAssertEqual(binary[v, bit], trie._children[v][bit])
       }
     }
   }
