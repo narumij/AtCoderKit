@@ -261,3 +261,22 @@ extension Array where Element == [Int] {
     }
   }
 }
+
+// MARK: - 有向・無向グラフの到達可能性
+
+extension Array where Element == [Int] {
+  /// 始点を追加し、そこから到達できる頂点を true にする。グラフを固定し、全て false から使い始める。
+  /// 既に到達済みの頂点は再探索しない。Q 回の呼び出しで合計時間 O(V + E + Q)。
+  public func markReachable(from start: Int, in reached: inout [Bool]) {
+    precondition(reached.count == count)
+    guard !reached[start] else { return }
+    reached[start] = true
+    var stack = [start]
+    while let v = stack.popLast() {
+      for u in self[v] where !reached[u] {
+        reached[u] = true
+        stack.append(u)
+      }
+    }
+  }
+}

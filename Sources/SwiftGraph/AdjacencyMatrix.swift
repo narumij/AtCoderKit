@@ -9,6 +9,15 @@ extension Array {
   public func allPairsDistances<Weight: AdditiveArithmetic & Comparable>(
     infinity: Weight
   ) -> [[Weight]] where Element == [Weight] {
+    allPairsDistances(infinity: infinity) { _, _ in }
+  }
+
+  /// 経由点 k を許可するたびに k と更新後の距離行列を渡す。時間 O(V³) に各処理の時間を加える。
+  /// 行列の条件は allPairsDistances(infinity:) と同じ。全段階を保存すると空間 O(V³)。
+  @discardableResult
+  public func allPairsDistances<Weight: AdditiveArithmetic & Comparable>(
+    infinity: Weight, afterEach: (Int, [[Weight]]) -> Void
+  ) -> [[Weight]] where Element == [Weight] {
     var d = self
     for i in indices { d[i][i] = Swift.min(.zero, d[i][i]) }
     for k in indices {
@@ -20,6 +29,7 @@ extension Array {
           if candidate < d[i][j] { d[i][j] = candidate }
         }
       }
+      afterEach(k, d)
     }
     return d
   }

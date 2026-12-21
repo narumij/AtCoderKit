@@ -130,3 +130,49 @@ extension AdjacencyListTests {
     }
   }
 }
+
+extension AdjacencyListTests {
+  func testABC435D() {
+    let reverse = [[2], [0], [1], [0], [3, 1]]
+    var reached = [Bool](repeating: false, count: 5)
+    reverse.markReachable(from: 2, in: &reached)
+    XCTAssertEqual(reached, [true, true, true, false, false])
+    reverse.markReachable(from: 0, in: &reached)
+    reverse.markReachable(from: 4, in: &reached)
+    XCTAssertTrue(reached.allSatisfy { $0 })
+  }
+
+  func testABC037D() {
+    let values = [1, 4, 5, 2, 4, 9]
+    var g = [[Int]](repeating: [], count: values.count)
+    for i in values.indices {
+      let (r, c) = (i / 3, i % 3)
+      for (y, x) in [(r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)]
+      where (0..<2).contains(y) && (0..<3).contains(x) {
+        let j = y * 3 + x
+        if values[i] < values[j] { g[i].append(j) }
+      }
+    }
+    var paths = [Int](repeating: 1, count: g.count)
+    for v in g.topologicalOrder()! {
+      for u in g[v] { paths[u] = (paths[u] + paths[v]) % 1_000_000_007 }
+    }
+    XCTAssertEqual(paths.reduce(0, +) % 1_000_000_007, 18)
+  }
+
+  func testABC146D() {
+    let edges = [(0, 1), (1, 2), (1, 3), (1, 4), (3, 6), (4, 5), (5, 7)]
+    let g = edges.adjacencyList(vertexCount: 8, directed: false)
+    let parent = g.breadthFirstParents(from: 0)
+    var color = [Int](repeating: 0, count: g.count)
+    for v in g.depthFirstOrder(from: 0).order {
+      var next = 1
+      for u in g[v] where parent[u] == v {
+        if next == color[v] { next += 1 }
+        color[u] = next
+        next += 1
+      }
+    }
+    XCTAssertEqual(edges.map { parent[$0] == $1 ? color[$0] : color[$1] }, [1, 2, 3, 4, 1, 1, 2])
+  }
+}
