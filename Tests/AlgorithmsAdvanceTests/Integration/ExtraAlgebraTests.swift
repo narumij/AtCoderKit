@@ -32,7 +32,7 @@ final class ExtraAlgebraTests: XCTestCase {
   func testDepthProjection() {
     for n in 0...4 {
       for axes in [[], [1], [2, 1], [1, 1]].repeatedPermutations(ofCount: n) {
-        let nodes = Array(axes.lazy.preorder([Int]()) { path, axis in axis.map { path + [$0] } })
+        let nodes = Array(axes.lazy.flatExpand(preorder: [Int]()) { path, axis in axis.map { path + [$0] } })
         let layers = Array(axes.productReductions([Int]()) { $0 + [$1] })
         XCTAssertEqual(layers.count, n + 1)
         for depth in 0...n {

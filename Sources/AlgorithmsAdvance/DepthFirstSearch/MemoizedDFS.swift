@@ -1,3 +1,4 @@
+import AlgorithmsExtra
 import Algorithms
 
 private enum Visit<State, Context> {
@@ -38,7 +39,7 @@ public func memoizedDFS<State: Hashable, Context, Value>(
     chain(children.lazy.map(Event.enter), tail)
   }
 
-  let events = (0...).lazy.preorder(Event.enter(root)) { event, _ in
+  let events = (0...).lazy.flatExpand(preorder: Event.enter(root)) { event, _ in
     guard case .enter(let state) = event, memo.index(forKey: state) == nil else {
       return visits([], followedBy: [])
     }

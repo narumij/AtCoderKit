@@ -13,7 +13,7 @@
 | 組の名前を区別しない集合分割 | [partitionLabels](../Sources/AlgorithmsAdvance/Enumeration/PartitionLabels.swift) | AlgorithmsAdvance |
 | 各部分集合の合計など | [subsetReduce](../Sources/AlgorithmsExtra/EnumerationReduce/SubsetReduce.swift) | AlgorithmsExtra |
 | 入力を最後まで使った状態 | [flatReduce](AlgorithmsExtra+DFS.md) | AlgorithmsExtra |
-| 途中で途切れた枝を含む全状態の訪問順 | [preorder](AlgorithmsExtra+DFS.md) | AlgorithmsAdvance |
+| 途中で途切れた枝を含む全状態の訪問順 | [flatExpand(preorder:_:)](AlgorithmsExtra+DFS.md) | AlgorithmsExtra |
 | ある解の順位範囲、ある順位の解 | [RankedPaths](../Sources/AlgorithmsAdvance/RankedPaths/RankedPaths.swift) | AlgorithmsAdvance |
 | 条件を満たす第 K 解の選択経路 | [flatReduceChoices](../Sources/AlgorithmsAdvance/Choices/FlatReduceChoices.swift) | AlgorithmsAdvance |
 | 最大値・最小値と、それを達成する第 K 解の選択経路 | [optimalChoices](../Sources/AlgorithmsAdvance/Choices/OptimalChoices.swift) | AlgorithmsAdvance |

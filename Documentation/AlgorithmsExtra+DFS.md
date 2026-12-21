@@ -1,6 +1,41 @@
-# flatReduce と preorder で深さ優先探索を書く
+# flatReduce と flatExpand で深さ優先探索を書く
 
-以下の例では、完走した経路を扱うために `import AlgorithmsExtra`、途中の状態も訪問する `preorder` を使うために `import AlgorithmsAdvance` が必要になる。
+以下の探索には `import AlgorithmsExtra` を使う。
+
+`steps.flatExpand(preorder: root, step)` は根から行きがけ順に訪れた全ノードを配列で返す。
+`steps.lazy.flatExpand(preorder: root, step)` は同じ順で、要求された分だけ探索する。
+`(0...)` で深さを指定せずに全件を受け取る場合は、探索が有限回で終わることを確認する。
+
+行きがけ順は「親を 1 件出し、各子の探索結果を順につなぐ」と書ける。
+
+```swift
+import Algorithms
+
+func visit(_ node: Int, _ depth: Int) -> [Int] {
+  let here = CollectionOfOne(node)
+  guard depth < limit else { return Array(here) }
+  let rest = children(node, depth)
+    .flatMap { visit($0, depth + 1) }
+  return Array(chain(here, rest))
+}
+```
+
+どちらも Swift Algorithms の `chain` で親と子孫をつなぐ。遅延版では最初の `flatMap` で、子の生成を次の値が必要になるまで遅らせる。
+
+```swift
+import Algorithms
+
+func lazyVisit(_ node: Int, _ depth: Int) -> AnySequence<Int> {
+  let here = CollectionOfOne(node)
+  guard depth < limit else { return AnySequence(here) }
+  let rest = here.lazy
+    .flatMap { children($0, depth) }
+    .flatMap { lazyVisit($0, depth + 1) }
+  return AnySequence(chain(here, rest))
+}
+```
+
+製品では上の再帰合成を使う。即時版では深い一本道で配列のコピーが増え、遅延版では深さに応じてイテレータが入れ子になる。深さ 10 万の一本道では両方ともスタックを使い切って停止した。実測用の明示スタック版は[比較テスト](../Tests/AlgorithmsExtraTests/Expand/FlatExpandTests.swift)に置いている。
 
 以下はすべて [遅延版](AlgorithmsExtra.md#flat-系の即時評価と遅延評価) を使う。
 
@@ -12,11 +47,11 @@
 |---|---|
 | ちょうど K 歩進んだ状態 | `(0..<k).lazy.flatReduce(start, step)` |
 | ちょうど K 歩進んだ経路ごとの履歴 | [flatReductions](#経路ごとに履歴を残す) |
-| 0 歩から K 歩までに訪れる全状態 | `(0..<k).lazy.preorder(start, step)` |
-| K 歩以内にゴールに着いた状態 | `(0..<k).lazy.preorder(start, step).lazy.filter(isGoal)` |
-| 枝ごとに行き止まりまで進む | `(0...).lazy.preorder(start, step)` |
+| 0 歩から K 歩までに訪れる全状態 | `(0..<k).lazy.flatExpand(preorder: start, step)` |
+| K 歩以内にゴールに着いた状態 | `(0..<k).lazy.flatExpand(preorder: start, step).lazy.filter(isGoal)` |
+| 枝ごとに行き止まりまで進む | `(0...).lazy.flatExpand(preorder: start, step)` |
 
-**枝ごとに深さが変わる探索には、`(0...).lazy.preorder` を使える。** 頂点番号・訪問済みのビット集合・得点など、少数の整数で状態を持つ 3 例では、所要時間は再帰版の 1.17〜1.30 倍だった。再帰の深さを気にせず、途中の状態を `min()` や `first(where:)` に渡せる。
+**枝ごとに深さが変わる探索には、`(0...).lazy.flatExpand(preorder:_:)` を使える。**
 
 枝ごとに配列を持つ集合分割では、配列を直接更新して戻す再帰版のほうが速かった。[性能メモ](Performance.md) に入力と測定条件を示す。
 
@@ -41,12 +76,12 @@ func children(_ n: Int, _ depth: Int) -> [Int] {
 
 let steps = 0..<2
 print(Array(steps.lazy.flatReduce(1, children)))      // [4, 5]
-print(Array(steps.lazy.preorder(1, children)))  // [1, 2, 4, 5, 3]
+print(Array(steps.lazy.flatExpand(preorder: 1, children)))  // [1, 2, 4, 5, 3]
 ```
 
 **3 も葉なのに、最初の結果には入らない。** [flatReduce](../Sources/AlgorithmsExtra/Reduce/FlatReduce.swift) は入力を最後まで使った状態を返す。3 からは次に進めず、あと 1 歩を消費できない。
 
-[preorder](../Sources/AlgorithmsAdvance/DepthFirstSearch/Preorder.swift) は、子を調べる前に現在の状態を返す。再帰で書くと、次の `print` と同じ順になる。
+[flatExpand(preorder:_:)](../Sources/AlgorithmsExtra/Expand/FlatExpand.swift) は、子を調べる前に現在の状態を返す。再帰で書くと、次の `print` と同じ順になる。
 
 ```swift
 func visit(_ n: Int, _ depth: Int) {
@@ -70,7 +105,7 @@ let paths = steps.lazy.flatReductions(1, children)
 print(Array(paths))  // [[1, 2, 4], [1, 2, 5]]
 ```
 
-頂点 3 では 2 歩目に進めないため、経路 `[1, 3]` は結果に含まれない。頂点 3 自体も訪問順に受け取るには `steps.lazy.preorder(1, children)` を使う。次の候補を決めるときに経路全体を参照したい場合は [flatSelections](../Sources/AlgorithmsExtra/Selections/FlatSelections.swift) を使う。
+頂点 3 では 2 歩目に進めないため、経路 `[1, 3]` は結果に含まれない。頂点 3 自体も訪問順に受け取るには `steps.lazy.flatExpand(preorder: 1, children)` を使う。次の候補を決めるときに経路全体を参照したい場合は [flatSelections](../Sources/AlgorithmsExtra/Selections/FlatSelections.swift) を使う。
 
 各経路の末尾を取ると、`flatReduce` と同じ順で 4 と 5 が得られる。
 
@@ -120,7 +155,7 @@ func step(_ path: Path, _ depth: Int) -> [Path] {
   }
 }
 
-let paths = (0..<(edges.count - 1)).lazy.preorder(start, step)
+let paths = (0..<(edges.count - 1)).lazy.flatExpand(preorder: start, step)
 let costs = paths.lazy.filter { $0.vertex == goal }.map(\.xor)
 print(costs.min()!)  // 1
 ```
@@ -135,7 +170,7 @@ print(costs.min()!)  // 1
 
 ```swift
 let numbers = (1...9).flatMap { first in
-  (0..<9).lazy.preorder(first) { n, _ in
+  (0..<9).lazy.flatExpand(preorder: first) { n, _ in
     (0..<(n % 10)).map { n * 10 + $0 }
   }
 }.sorted()
@@ -149,7 +184,7 @@ print(numbers.count)  // 1022
 ABC321 C では末尾の数字が必ず小さくなるので、先ほどの `(0..<9)` を `(0...)` に替えても同じ結果になる。最初の木でも、次のように書けば各枝の終わりを `children` だけで決められる。
 
 ```swift
-print(Array((0...).lazy.preorder(1, children)))  // [1, 2, 4, 5, 3]
+print(Array((0...).lazy.flatExpand(preorder: 1, children)))  // [1, 2, 4, 5, 3]
 ```
 
 `(0...)` では根の深さを 0 として、子へ進むたびに 1 を足す。`(1...)` なら根から 1 で数える。内部では `Int.max` に達した状態まで返し、その子は調べない。最初の枝が延々と続けば次の枝に進めない。循環のあるグラフでは、再訪を防ぐか、歩数の上限を決めておく。
@@ -172,7 +207,7 @@ enum Event {
   case leave(Int)
 }
 
-let events = (0...).lazy.preorder(Event.enter(1)) { event, depth -> [Event] in
+let events = (0...).lazy.flatExpand(preorder: Event.enter(1)) { event, depth -> [Event] in
   guard case .enter(let v) = event else { return [] }
   return children(v, depth).map(Event.enter) + [.leave(v)]
 }
@@ -204,7 +239,7 @@ for event in events {
 
 ## 探索の書き方と実行時間
 
-[性能メモ](Performance.md) では、同じ子生成関数を使って `(0...).lazy.preorder` と再帰版の実行時間を比較した。
+[性能メモ](Performance.md) では、同じ子生成関数を使って `(0...).lazy.flatExpand(preorder:_:)` と再帰版の実行時間を比較した。
 
 ### 集合分割の `flatReduce` と再帰版
 

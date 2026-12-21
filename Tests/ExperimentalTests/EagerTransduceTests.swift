@@ -128,7 +128,7 @@ final class EagerTransduceTests: XCTestCase {
         XCTAssertEqual(axes.eagerFlatReduce(0, step), Array(axes.lazy.flatReduce(0, step)))
         XCTAssertEqual(axes.flatPrefixes(next), Array(axes.lazy.flatSelections(next)))
         XCTAssertEqual(axes.eagerFlatCollect { $0 }, Array(axes.lazy.flatCollect()))
-        XCTAssertEqual(axes.recursivePreorder(0, step), Array(axes.lazy.preorder(0, step)))
+        XCTAssertEqual(axes.recursivePreorder(0, step), Array(axes.lazy.flatExpand(preorder: 0, step)))
         let eager = axes.flatPaths(0, pair)
         let paths = axes.flatTransduce(0, pair)
         XCTAssertEqual(paths.map { $0.accumulator }, eager.map { $0.0 })
@@ -176,8 +176,8 @@ final class EagerTransduceTests: XCTestCase {
     func children(_ s: Int, _ depth: Int) -> [Int] {
       depth < 9 ? [s + depth, s - depth] : []
     }
-    XCTAssertEqual(Array((7...).lazy.preorder(0, children)), [0, 7, 15, -1, -7, 1, -15])
-    XCTAssertEqual(Array((Int.max...).lazy.preorder(1, children)), [1])
+    XCTAssertEqual(Array((7...).lazy.flatExpand(preorder: 0, children)), [0, 7, 15, -1, -7, 1, -15])
+    XCTAssertEqual(Array((Int.max...).lazy.flatExpand(preorder: 1, children)), [1])
   }
 
   func testPrunedPrefixIsStillVisited() {
