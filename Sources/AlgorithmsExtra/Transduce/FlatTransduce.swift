@@ -11,9 +11,9 @@ extension Collection {
   /// - Complexity: Each extension copies the output prefix in linear time,
   ///   in addition to candidate generation. Stores up to two levels of paths.
   @inlinable
-  public func flatTransduce<State, Output, Choices: Sequence>(
-    _ initial: State, _ step: (State, Element) -> Choices
-  ) -> [(state: State, outputs: [Output])] where Choices.Element == (State, Output) {
+  public func flatTransduce<Accumulator, Output, Choices: Sequence>(
+    _ initial: Accumulator, _ step: (Accumulator, Element) -> Choices
+  ) -> [(state: Accumulator, outputs: [Output])] where Choices.Element == (Accumulator, Output) {
     flatReduce((state: initial, outputs: [Output]())) { path, element in
       step(path.state, element).map { next, output in
         (state: next, outputs: path.outputs + [output])
@@ -44,9 +44,9 @@ extension LazyCollectionProtocol {
   ///   path of length n, excluding candidate generation and iteration.
   ///   The traversal uses O(n) storage excluding candidate iterators.
   @inlinable
-  public func flatTransduce<State, Output, Choices: Sequence>(
-    _ initial: State, _ step: @escaping (State, Element) -> Choices
-  ) -> some Sequence<(state: State, outputs: [Output])> where Choices.Element == (State, Output) {
+  public func flatTransduce<Accumulator, Output, Choices: Sequence>(
+    _ initial: Accumulator, _ step: @escaping (Accumulator, Element) -> Choices
+  ) -> some Sequence<(state: Accumulator, outputs: [Output])> where Choices.Element == (Accumulator, Output) {
     #if true
     typealias Frame = (next: Index, choices: Choices.Iterator)
     let start = (started: false, stack: [Frame](), prefix: [Output]())

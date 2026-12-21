@@ -11,9 +11,9 @@ extension Sequence {
   /// - Throws: The first error thrown by `step`. No further input is read.
   /// - Complexity: O(n) time for constant-time steps and O(n) output storage.
   @inlinable
-  public func maybeTransduce<State, Output>(
-    _ initial: State, _ step: (State, Element) throws -> (State, Output)?
-  ) rethrows -> (state: State, outputs: [Output])? {
+  public func maybeTransduce<Accumulator, Output>(
+    _ initial: Accumulator, _ step: (Accumulator, Element) throws -> (Accumulator, Output)?
+  ) rethrows -> (state: Accumulator, outputs: [Output])? {
     #if true
     var outputs = [Output]()
     let state = try maybeReduce(initial) { state, element in

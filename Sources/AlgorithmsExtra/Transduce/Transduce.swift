@@ -23,9 +23,9 @@ extension Sequence {
   /// - Throws: The first error thrown by `step`. No later elements are processed.
   /// - Complexity: O(n) time for a constant-time step and O(n) output storage.
   @inlinable
-  public func transduce<State, Output>(
-    _ initial: State, _ step: (State, Element) throws -> (State, Output)
-  ) rethrows -> (state: State, outputs: [Output]) {
+  public func transduce<Accumulator, Output>(
+    _ initial: Accumulator, _ step: (Accumulator, Element) throws -> (Accumulator, Output)
+  ) rethrows -> (state: Accumulator, outputs: [Output]) {
     #if true
     var outputs = [Output]()
     let state = try reduce(initial) { state, element in

@@ -10,9 +10,9 @@ extension Sequence {
   ///   Empty input succeeds with the initial state and no outputs.
   /// - Complexity: O(n) time for constant-time steps and O(n) output storage.
   @inlinable
-  public func resultTransduce<State, Output, Failure: Error>(
-    _ initial: State, _ step: (State, Element) -> Result<(State, Output), Failure>
-  ) -> Result<(state: State, outputs: [Output]), Failure> {
+  public func resultTransduce<Accumulator, Output, Failure: Error>(
+    _ initial: Accumulator, _ step: (Accumulator, Element) -> Result<(Accumulator, Output), Failure>
+  ) -> Result<(state: Accumulator, outputs: [Output]), Failure> {
     #if true
     var outputs = [Output]()
     let state = resultReduce(initial) { state, element in
