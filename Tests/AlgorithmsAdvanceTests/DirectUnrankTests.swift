@@ -90,7 +90,7 @@ final class DirectUnrankTests: XCTestCase {
     // 先頭を除くと上限は 3 から 2 に下がる。
     XCTAssertEqual(unrankCombination(of: 6, taking: 2, at: 8), [1, 5])
     XCTAssertEqual(unrankCombination(of: 6, taking: 2, at: 9), [2, 3])
-    // 2 本以上飛ばせることが下限だけで分かり、上限も 2。
+    // 順位 10 では下限が 2、上限が 3。
     XCTAssertEqual(unrankCombination(of: 6, taking: 2, at: 10), [2, 4])
     XCTAssertEqual(unrankCombination(of: 10000, taking: 9999, at: 1),
                    Array(0..<9998) + [9999])
