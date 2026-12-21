@@ -33,9 +33,20 @@ struct ChoiceTable {
     return id
   }
 
-  func paths(from root: Int) -> CappedPaths<Int, Int> {
-    // 検索には行だけを残し、構築用の辞書は手放す。
-    CappedPaths(root: root, endings: { $0 == Self.terminal ? 1 : 0 },
-                branches: { [rows] id, _ in rows[id] })
+  consuming func paths(from root: Int) -> CappedPaths<Int, Int> {
+    ids.removeAll()
+    // 親で選ばれなかった枝の先は、別の親から使われるときだけ残す。
+    // 子の行番号は親より小さいので、逆順の一走査で到達の有無が決まる。
+    var reachable = Array(repeating: false, count: rows.count)
+    reachable[root] = true
+    for id in rows.indices.reversed() {
+      if reachable[id] {
+        for branch in rows[id] { reachable[branch.child] = true }
+      } else {
+        rows[id] = []
+      }
+    }
+    return CappedPaths(root: root, endings: { $0 == Self.terminal ? 1 : 0 },
+                       branches: { [rows] id, _ in rows[id] })
   }
 }

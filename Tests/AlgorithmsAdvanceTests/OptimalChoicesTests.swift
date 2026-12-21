@@ -3,6 +3,17 @@ import AlgorithmsExtra
 import XCTest
 
 final class OptimalChoicesTests: XCTestCase {
+  func testDiscardedParentDoesNotKeepItsPrivateBranches() {
+    var table = ChoiceTable()
+    let shared = table.register([(0, ChoiceTable.terminal, 1)])
+    let discarded = table.register([(1, shared, 1)])
+    let kept = table.register([(2, shared, 1)])
+    let root = table.register([(3, kept, 1)])
+    let paths = table.paths(from: root)
+    XCTAssertTrue(paths.branches(discarded, 1).isEmpty)
+    XCTAssertEqual(paths.unrank(0), [3, 2, 0])
+  }
+
   func testLaterImprovementResetsSaturatedTies() throws {
     let edges = [(0, 2), (0, 2), (0, 3), (0, 3), (0, 3)]
     let layers = [0]
