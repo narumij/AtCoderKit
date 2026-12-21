@@ -19,3 +19,15 @@ extension GridTests {
     XCTAssertEqual(d.joined().compactMap { $0 }.count { $0 <= 1 }, 6)
   }
 }
+
+extension GridTests {
+  func testSensorComponents() {
+    let grid = ["#..#", ".#..", ".#.."].map(Array.init)
+    XCTAssertEqual(grid.eightNeighbors(of: (0, 0)).count, 3)
+    XCTAssertEqual(grid.eightNeighbors(of: (1, 1)).count, 8)
+    XCTAssertEqual(grid.connectedComponents { $0 == "#" }.map(\.count), [1, 1, 2])
+    let sensors = grid.connectedComponents(includingDiagonals: true) { $0 == "#" }
+    XCTAssertEqual(sensors.map(\.count), [3, 1])
+    XCTAssertTrue(grid.connectedComponents { $0 == "X" }.isEmpty)
+  }
+}
