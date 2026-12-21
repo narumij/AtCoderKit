@@ -39,9 +39,14 @@ final class ExtraAdvanceTests: XCTestCase {
         }
 
         let accepted = histories.filter { $0.accumulator == 1 }.map(\.outputs)
+        let paths = try layers.rankedChoices(0, step) { $0 == 1 }
+        XCTAssertEqual(paths == nil, accepted.isEmpty)
+        XCTAssertNil(paths?.unrank(accepted.count))
         for (i, path) in accepted.enumerated() {
           let keys = try XCTUnwrap(layers.flatReduceChoices(0, step, at: i) { $0 == 1 })
           XCTAssertEqual(keys, path.map { $0.edge })
+          XCTAssertEqual(paths?.unrank(i), keys)
+          XCTAssertEqual(paths?.firstRank(of: keys), i)
           XCTAssertEqual(replay(layers, keys), [0] + path.map { $0.node })
         }
         XCTAssertNil(try layers.flatReduceChoices(0, step, at: accepted.count) { $0 == 1 })
@@ -59,10 +64,17 @@ final class ExtraAdvanceTests: XCTestCase {
 
         // 得点は状態和。同点かつ同じ終点でも辺番号を区別する。
         let scores = accepted.map { $0.map { $0.node }.reduce(0, +) }
-        let winners = zip(accepted, scores).filter { $0.1 == scores.max() }
+        let maximum = scores.max()
+        let winners = zip(accepted, scores).filter { $0.1 == maximum }
+        func scored(_ v: Int, _ layer: Layer) -> [(Int, Int)] { layer[v].map { ($0, $0) } }
+        let optimal = try layers.rankedOptimalChoices(0, scored, by: >, accepting: { $0 == 1 })
+        XCTAssertEqual(optimal?.score, maximum)
         for rank in 0...winners.count {
-          let result = try layers.optimalChoices(0, { v, layer in layer[v].map { ($0, $0) } },
-                                                 at: rank, by: >, accepting: { $0 == 1 })
+          let result = try layers.optimalChoices(0, scored, at: rank, by: >, accepting: { $0 == 1 })
+          XCTAssertEqual(optimal?.paths.unrank(rank), result?.choices)
+          if let keys = result?.choices {
+            XCTAssertEqual(optimal?.paths.firstRank(of: keys), rank)
+          }
           if rank == winners.count {
             XCTAssertNil(result)
           } else {
