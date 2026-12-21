@@ -37,6 +37,19 @@ final class BreadthFirstTests: XCTestCase {
     XCTAssertEqual(arrows.map { String($0) }, ["E<<>E", "^###^", "^<<>^"])
   }
 
+  func testExhaustedIteratorDoesNotExpandLastVertexAgain() {
+    var expanded: [Int] = []
+    var visits = breadthFirst(from: [0]) { v -> [Int] in
+      expanded.append(v)
+      return v < 3 ? [v + 1] : []
+    }.makeIterator()
+    for v in 0...3 { XCTAssertEqual(visits.next()?.vertex, v) }
+    XCTAssertEqual(expanded, [0, 1, 2])
+    XCTAssertNil(visits.next())
+    XCTAssertNil(visits.next())
+    XCTAssertEqual(expanded, [0, 1, 2, 3])
+  }
+
   func testNoExpansionBeyondLimitOrFirstMatch() {
     var expanded: [Int] = []
     func next(_ x: Int) -> [Int] {

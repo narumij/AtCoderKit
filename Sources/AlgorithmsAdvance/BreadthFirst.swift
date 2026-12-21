@@ -1,3 +1,5 @@
+import Collections
+
 public struct BreadthFirstVisit<Vertex> {
   public let vertex: Vertex
   public let source: Vertex
@@ -11,8 +13,8 @@ struct BreadthFirstQueue<Vertex, Seen> {
   typealias Visit = BreadthFirstVisit<Vertex>
   private var seen: Seen
   private let admit: (inout Seen, Vertex, Vertex) -> Bool
-  private var queue: [Visit] = []
-  private var head = 0
+  private var queue: Deque<Visit> = []
+  private var previous: Visit?
   private let limit: Int
 
   init(
@@ -33,18 +35,14 @@ struct BreadthFirstQueue<Vertex, Seen> {
     neighbors: (Vertex) -> Neighbors
   ) -> Visit? where Neighbors.Element == Vertex {
     // 次の要素が要求されて初めて、直前に返した頂点から先を調べる。
-    if head > 0 {
-      let visit = queue[head - 1]
-      if visit.distance < limit {
-        for w in neighbors(visit.vertex) where admit(&seen, w, visit.source) {
-          queue.append(Visit(vertex: w, source: visit.source, parent: visit.vertex,
-                             distance: visit.distance + 1))
-        }
+    if let visit = previous, visit.distance < limit {
+      for w in neighbors(visit.vertex) where admit(&seen, w, visit.source) {
+        queue.append(Visit(vertex: w, source: visit.source, parent: visit.vertex,
+                           distance: visit.distance + 1))
       }
     }
-    guard head < queue.count else { return nil }
-    defer { head += 1 }
-    return queue[head]
+    previous = queue.popFirst()
+    return previous
   }
 }
 
