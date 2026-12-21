@@ -84,7 +84,8 @@ let package = Package(
     ),
     .target(
       name: "SwiftGraph",
-      dependencies: [.product(name: "AtCoder", package: "swift-ac-library")]
+      dependencies: [.product(name: "AtCoder", package: "swift-ac-library")],
+      exclude: ["README.md"]
     ),
     .target(
       name: "SwiftGrid",
