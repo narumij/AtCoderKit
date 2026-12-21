@@ -39,9 +39,7 @@ extension Collection where Index: Hashable {
     let limit = UInt(Int.max) + 1
     typealias Position = SuffixPosition<Index, State>
     let start = Position(index: startIndex, state: initial)
-    // 受理した終端からの追加得点はすべてゼロで、続きは空列の 1 通り。
-    let terminal = 0
-    var edges: [[CappedPaths<Int, Int>.Branch]] = [[]]
+    var table = ChoiceTable()
     let root: Optimum<Score>? = try memoizedDFS(start, expand: { position -> ([Score], [Position]) in
       guard position.index != endIndex else { return ([], []) }
       let next = index(after: position.index)
@@ -55,7 +53,7 @@ extension Collection where Index: Hashable {
     }) { position, scores, children in
       if position.index == endIndex {
         guard accepts(position.state) else { return nil }
-        return Optimum(id: terminal, score: .zero, count: 1)
+        return Optimum(id: ChoiceTable.terminal, score: .zero, count: 1)
       }
       var best: Score?
       var count: UInt = 0
@@ -75,13 +73,10 @@ extension Collection where Index: Hashable {
         count += Swift.min(limit - count, child.count)
       }
       guard let best else { return nil }
-      edges.append(winners)
-      return Optimum(id: edges.count - 1, score: best, count: count)
+      // 親の比較に使う得点は状態ごとに保持し、復元する番号列だけを共有する。
+      return Optimum(id: table.register(winners), score: best, count: count)
     }
     guard let root else { return nil }
-    let paths = CappedPaths<Int, Int>(
-      root: root.id, endings: { $0 == terminal ? 1 : 0 },
-      branches: { id, _ in edges[id] })
-    return (root.score, paths)
+    return (root.score, table.paths(from: root.id))
   }
 }

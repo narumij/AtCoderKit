@@ -1,8 +1,22 @@
-import AlgorithmsAdvance
+@testable import AlgorithmsAdvance
 import AlgorithmsExtra
 import XCTest
 
 final class OptimalChoicesTests: XCTestCase {
+  func testSharedContinuationsKeepDistinctSuffixScores() throws {
+    let best = try XCTUnwrap([0, 1].rankedOptimalChoices(0, { state, depth in
+      depth == 0 ? [(1, 9), (2, 8), (3, 0)] : [(0, state), (0, 0)]
+    }, by: >))
+    XCTAssertEqual(best.score, 10)
+    let paths = best.paths
+    let branches = paths.branches(paths.root, 3)
+    XCTAssertEqual(branches.map(\.key), [0, 1])
+    XCTAssertEqual(Set(branches.map(\.child)).count, 1)
+    XCTAssertEqual(paths.unrank(0), [0, 0])
+    XCTAssertEqual(paths.unrank(1), [1, 0])
+    XCTAssertNil(paths.firstRank(of: [2, 0]))
+  }
+
   func testDistinctAcceptedStatesCanShareAnOptimalScore() throws {
     let best = try XCTUnwrap([0].rankedOptimalChoices(0, { _, _ in
       [(0, 9), (1, 5), (2, 3), (3, 5), (1, 5)]
