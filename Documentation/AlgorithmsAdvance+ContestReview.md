@@ -16,7 +16,7 @@ ARC047 C では二つの操作を組み合わせる。例えば N = 4、K = 2 �
 
 前半は [直積の分位点](AlgorithmsAdvance+Quantiles.md) で求める。各段でどの候補を選んでも、続きの候補数が同じなら、総数を計算せずに選べる。後半は値の有無を 1 と 0 で表し、セグメント木の `max_right` で累積個数が指定位置を初めて超える値を探す。この後半だけを使うのが ARC033 C と ABC234 D だ。
 
-[順位と削除のテスト](../Tests/ExperimentalTests/ContestReview/RelativeRanksTests.swift)・[分位点のテスト](../Tests/AlgorithmsAdvanceTests/ProductQuantileTests.swift)
+[順位と削除のテスト](../Tests/ExperimentalTests/ContestReview/RelativeRanksTests.swift)・[分位点のテスト](../Tests/AlgorithmsAdvanceTests/Ranking/ProductQuantileTests.swift)
 
 ## 値の代わりに添字を動かす
 

@@ -26,7 +26,7 @@ let (digit, remainder) = (p * w - 1).quotientAndRemainder(dividingBy: q)
 let next = remainder + 1
 ```
 
-割る前に 1 を引くと、ちょうど境界に来たときは左の枝の最後を選ぶ。例えば 4 本の枝の半分は、0 始まりの枝 1 の最後になる。[実装](../Sources/AlgorithmsAdvance/ProductQuantile.swift)では乗算の前に Int128 に変換し、分子だけを `maybeTransduce` で次の段へ渡す。返す桁が出力で、分子が状態になる。
+割る前に 1 を引くと、ちょうど境界に来たときは左の枝の最後を選ぶ。例えば 4 本の枝の半分は、0 始まりの枝 1 の最後になる。[実装](../Sources/AlgorithmsAdvance/Ranking/ProductQuantile.swift)では乗算の前に Int128 に変換し、分子だけを `maybeTransduce` で次の段へ渡す。返す桁が出力で、分子が状態になる。
 
 ARC047 C の順列では幅を N, N−1, …, 1 とする。N = 4、K = 3 なら全 24 通りの 8 番目を選ぶ。
 
@@ -64,4 +64,4 @@ n 段なら戻る回数は n−1 以下。埋め直す桁数の合計は、そ�
 
 各段の幅は正で、同じ段の全ての入口で共通とする。順列のように候補の内容が違っても、同じ段で枝の件数がそろえば候補番号に適用できる。候補の先にある件数が異なる組合せには、そのまま使えない。途中の特定の長さだけを除く場合も、直前の列を求める手順が変わる。
 
-[検算](../Tests/AlgorithmsAdvanceTests/ProductQuantileTests.swift)では幅 1〜3、深さ 1〜5、分母 1〜9 の全 16,335 通りを、全列を混ぜて辞書順に並べた結果と比較した。幅 1 と幅 300,000 ではそれぞれ 300,000 段も確認した。
+[検算](../Tests/AlgorithmsAdvanceTests/Ranking/ProductQuantileTests.swift)では幅 1〜3、深さ 1〜5、分母 1〜9 の全 16,335 通りを、全列を混ぜて辞書順に並べた結果と比較した。幅 1 と幅 300,000 ではそれぞれ 300,000 段も確認した。

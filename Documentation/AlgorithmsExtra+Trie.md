@@ -61,7 +61,7 @@ print(path)  // [0, 1, 2, 4]
 
 どちらの列でも、一歩進む処理は同じで、登録には `advance`、検索には添字を使う。
 `abc` だけを登録しても `ab` の終点は存在する。語として登録されたかを知るには、そのノードで終わった語の数を別に記録する。
-[Trie のテスト](../Tests/AlgorithmsAdvanceTests/TrieTests.swift)と [BinaryTrie のテスト](../Tests/AlgorithmsAdvanceTests/BinaryTrieTests.swift)で、空の列や途中で辺が欠ける場合の挙動を確かめている。
+[Trie のテスト](../Tests/AlgorithmsAdvanceTests/Trie/TrieTests.swift)と [BinaryTrie のテスト](../Tests/AlgorithmsAdvanceTests/Trie/BinaryTrieTests.swift)で、空の列や途中で辺が欠ける場合の挙動を確かめている。
 
 ### 問題を解くときに覚えること
 
@@ -166,11 +166,11 @@ ABC377 G で使えるのは各時点の既出語だけ。全語をまとめて�
 
 今度は `ab` を禁止するとする。すでに `a` または `ab` が禁止されていれば何もしない。そうでなければ、`ab` の通過数を根、`a`、`ab` から一度ずつ引き、`ab` に禁止の印を付ける。以後、子孫へ向かう経路は必ずこの印を通るので、子孫の件数を消しに行く必要がない。禁止を解除しないことが前提になる。
 
-[実装と直接計算の比較](../Tests/AlgorithmsAdvanceTests/TrieTests.swift)では、同じ語の複数回の追加や、子を禁止してから親を禁止する場合も確かめている。
+[実装と直接計算の比較](../Tests/AlgorithmsAdvanceTests/Trie/TrieTests.swift)では、同じ語の複数回の追加や、子を禁止してから親を禁止する場合も確かめている。
 
 ## 辞書順の順位と接頭辞の範囲
 
-終点ごとの件数があれば、`sortedPaths(endings:)` で [SortedRankedPaths](../Sources/AlgorithmsAdvance/SortedRankedPaths.swift) を作れる。ある語そのものが占める順位と、その語で始まるすべての列が占める順位を区別できる。
+終点ごとの件数があれば、`sortedPaths(endings:)` で [SortedRankedPaths](../Sources/AlgorithmsAdvance/RankedPaths/SortedRankedPaths.swift) を作れる。ある語そのものが占める順位と、その語で始まるすべての列が占める順位を区別できる。
 
 ```swift
 var tree = Trie<Character>()
@@ -195,7 +195,7 @@ print(String(sorted.ranking.unrank(4)!))  // apple
 
 `BinaryTrie` では枝の順序が 0、1 に決まっている。順位表の構築は平均 O(V) 時間で済むが、回答を一つ変更するたびに全体を作り直す必要はない。古い列の経路から 1 を引き、新しい列の経路に 1 を足す。固定長の列なら、1 の枝へ進むたびに 0 の子の件数を足し、最後に終点の件数を足すと、同順位の最後までの人数が分かる。
 
-[全 64 盤面のテスト](../Tests/AlgorithmsAdvanceTests/BinaryTrieTests.swift)では、この経路だけの更新で求めた人数を、毎回作り直した `sorted.bisectRight(row)` と照合している。
+[全 64 盤面のテスト](../Tests/AlgorithmsAdvanceTests/Trie/BinaryTrieTests.swift)では、この経路だけの更新で求めた人数を、毎回作り直した `sorted.bisectRight(row)` と照合している。
 
 ## ABC437 E — 親の位置から作り、根から読む
 

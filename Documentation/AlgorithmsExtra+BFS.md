@@ -10,16 +10,16 @@
 | 必ず通る頂点 | `mandatoryVertices` | 始点と終点を含む |
 | 最短経路のうち第 K 経路 | `path(at:)` | 各頂点の隣接列の順に選ぶ |
 | たどった辺の番号 | `choices(at:)` | 元の隣接列の添字。同じ行き先の平行辺も区別する |
-| 最短経路のうち、得点が最も高いもの | [optimalPath](../Sources/AlgorithmsAdvance/ShortestPaths+Queries.swift) | 最短の歩数を先に固定し、その中で得点を比べる |
-| 順位の区間に含まれる経路の得点合計 | [scoreSums](../Sources/AlgorithmsAdvance/ShortestPaths+Scores.swift) | 経路の順序は得点で並べ替えない |
+| 最短経路のうち、得点が最も高いもの | [optimalPath](../Sources/AlgorithmsAdvance/ShortestPaths/ShortestPaths+Queries.swift) | 最短の歩数を先に固定し、その中で得点を比べる |
+| 順位の区間に含まれる経路の得点合計 | [scoreSums](../Sources/AlgorithmsAdvance/ShortestPaths/ShortestPaths+Scores.swift) | 経路の順序は得点で並べ替えない |
 
 ## 一つの頂点に何件の到達を残すか
 
 | 必要な情報 | 操作 | 同じ頂点に複数の経路が届いたら |
 |---|---|---|
-| 最寄りの出口と、そこに向かう一歩 | [breadthFirst](../Sources/AlgorithmsAdvance/BreadthFirst.swift) | 最初の到達だけを残す |
-| 近い順に K 個の異なる出口 | [nearestSources](../Sources/AlgorithmsAdvance/NearestSources.swift) | 始点ごとに最初の到達を最大 K 件残す |
-| ある終点への最短経路の数や順位 | [ShortestPaths](../Sources/AlgorithmsAdvance/ShortestPaths.swift) | 最短経路に使える辺をすべて残す |
+| 最寄りの出口と、そこに向かう一歩 | [breadthFirst](../Sources/AlgorithmsAdvance/BreadthFirstSearch/BreadthFirst.swift) | 最初の到達だけを残す |
+| 近い順に K 個の異なる出口 | [nearestSources](../Sources/AlgorithmsAdvance/BreadthFirstSearch/NearestSources.swift) | 始点ごとに最初の到達を最大 K 件残す |
+| ある終点への最短経路の数や順位 | [ShortestPaths](../Sources/AlgorithmsAdvance/ShortestPaths/ShortestPaths.swift) | 最短経路に使える辺をすべて残す |
 
 ### 複数の出口から一斉に進む
 
@@ -37,9 +37,9 @@ print(exits[2]!.map { $0.source })    // [0, 4]
 print(exits[1]!.map { $0.distance })  // [1, 3]
 ```
 
-[ABC383 C 型の範囲と ABC405 D 型の矢印](../Tests/AlgorithmsAdvanceTests/BreadthFirstTests.swift) は同じ探索で扱える。距離の上限を含めて数えるなら `through:` を指定する。出口への矢印を書くなら、各マスから発見元の `parent` に向ける。始点自身には親がない。有向グラフで各頂点から出口へ向かいたい場合は、辺を逆にして出口から探索する。
+[ABC383 C 型の範囲と ABC405 D 型の矢印](../Tests/AlgorithmsAdvanceTests/BreadthFirstSearch/BreadthFirstTests.swift) は同じ探索で扱える。距離の上限を含めて数えるなら `through:` を指定する。出口への矢印を書くなら、各マスから発見元の `parent` に向ける。始点自身には親がない。有向グラフで各頂点から出口へ向かいたい場合は、辺を逆にして出口から探索する。
 
-[異なる始点を K 個求める場合](../Tests/AlgorithmsAdvanceTests/NearestSourcesTests.swift)、同じ出口に通じる道が何本あっても 1 件と数える。ある頂点に既に K 個の始点から届いていれば、後から届いた始点をそこから先へ進める必要はない。先着した K 個も同じ道を進めるからだ。各頂点の展開は最大 K 回で済む。始点によって通れる辺が変わる場合はこの前提が崩れる。
+[異なる始点を K 個求める場合](../Tests/AlgorithmsAdvanceTests/BreadthFirstSearch/NearestSourcesTests.swift)、同じ出口に通じる道が何本あっても 1 件と数える。ある頂点に既に K 個の始点から届いていれば、後から届いた始点をそこから先へ進める必要はない。先着した K 個も同じ道を進めるからだ。各頂点の展開は最大 K 回で済む。始点によって通れる辺が変わる場合はこの前提が崩れる。
 
 ### 同じマスを別の頂点として扱う場合
 
@@ -53,7 +53,7 @@ S..
 
 右、下と進むと中央から次は横へ進む。右は壁だ。一方、下、右と進むと同じ中央から下、右でゴールできる。マスだけで訪問済みとすると、先に調べた方向によってはこの 4 歩の解を失う。
 
-[交互移動のテスト](../Tests/AlgorithmsAdvanceTests/BreadthFirstStateTests.swift) では「マスと次の移動方向」を一つの頂点とし、開始マスで横に進む状態と縦に進む状態を二つの始点にした。どこから来たかによって次の候補が違うときは、その違いを頂点に持たせる。
+[交互移動のテスト](../Tests/AlgorithmsAdvanceTests/BreadthFirstSearch/BreadthFirstStateTests.swift) では「マスと次の移動方向」を一つの頂点とし、開始マスで横に進む状態と縦に進む状態を二つの始点にした。どこから来たかによって次の候補が違うときは、その違いを頂点に持たせる。
 
 ## 隣接リストから最短経路を取り出す
 
@@ -125,7 +125,7 @@ print(best!.vertices)                  // 両方の印を通る最短経路の�
 
 中央の (2, 2) を全経路が通る。そこまでと、そこから先は、それぞれ右 2 歩と下 2 歩を並べる 6 通り。印を通るのはそれぞれ 4 通りなので、全体で 6 × 6 = 36 通りのうち 4 × 4 = 16 通りが 2 点になる。
 
-`optimalPath(at: 1, by: >)` なら 2 点を取れる経路のうち 2 番目を返す。[盤面のテスト](../Tests/AlgorithmsAdvanceTests/ShortestPathGridTests.swift) では 16 通りすべてを照合している。`by: <` でも歩数を先に固定する。歩数が増えても移動費の総額を減らしたい場合は、非負の辺コストならダイクストラ法を検討する。
+`optimalPath(at: 1, by: >)` なら 2 点を取れる経路のうち 2 番目を返す。[盤面のテスト](../Tests/AlgorithmsAdvanceTests/ShortestPaths/ShortestPathGridTests.swift) では 16 通りすべてを照合している。`by: <` でも歩数を先に固定する。歩数が増えても移動費の総額を減らしたい場合は、非負の辺コストならダイクストラ法を検討する。
 
 ## 経路を順位順に並べ、区間の得点を合計する
 
@@ -143,7 +143,7 @@ print(sums.rangeReduction(1..<3)!)  // 順位 1 と 2 の得点を足して 11
 
 **枝全体の得点合計 = 合流までの得点 × 残りの経路数 + 合流後の得点の総和**
 
-この式を使うと、合流までの得点は問い合わせの際に持ち回ればよい。[60 段の二択の例](../Tests/AlgorithmsAdvanceTests/ShortestPathScoreTests.swift) では、各段の 2 本の辺が同じ次の頂点に届き、片方だけがその桁のビットに相当する点数を持つ。全経路の得点は 0 から 2⁶⁰ − 1 まで互いに異なる。辺の採点は 120 回で済む。
+この式を使うと、合流までの得点は問い合わせの際に持ち回ればよい。[60 段の二択の例](../Tests/AlgorithmsAdvanceTests/ShortestPaths/ShortestPathScoreTests.swift) では、各段の 2 本の辺が同じ次の頂点に届き、片方だけがその桁のビットに相当する点数を持つ。全経路の得点は 0 から 2⁶⁰ − 1 まで互いに異なる。辺の採点は 120 回で済む。
 
 ただし、そこまでの得点によって次に進める辺が変わる場合には、頂点だけでは以後の計算を決められない。
 
@@ -165,11 +165,11 @@ print(paths.rank(of: choices) == Int.max)  // true
 
 `rank(of:)` は、選んだ辺より先に並ぶ枝の件数だけを足す。選んだ枝の下に何通りあっても、その件数を順位に加える必要はない。最短経路にならない辺番号列や、順位自体が Int を超える場合は nil を返す。
 
-一般の [CappedPaths](../Sources/AlgorithmsAdvance/CappedPaths.swift) では、同じキー列が複数回現れることがある。`firstRank(of:)` は最初の 0 始まりの順位を返す。重複のない最短経路の辺番号列なら、復元してから順位を求めると元の順位に戻る。[小さな有向グラフと巨大な経路数での検算](../Tests/AlgorithmsAdvanceTests/ShortestPathsTests.swift)
+一般の [CappedPaths](../Sources/AlgorithmsAdvance/RankedPaths/CappedPaths.swift) では、同じキー列が複数回現れることがある。`firstRank(of:)` は最初の 0 始まりの順位を返す。重複のない最短経路の辺番号列なら、復元してから順位を求めると元の順位に戻る。[小さな有向グラフと巨大な経路数での検算](../Tests/AlgorithmsAdvanceTests/ShortestPaths/ShortestPathsTests.swift)
 
 ## 同じ距離の頂点をまとめて処理する
 
-[`breadthFirstLayers`](../Sources/AlgorithmsAdvance/BreadthFirstLayers.swift) は、距離ごとに「頂点 → 集計値」の辞書を受け取る。次の距離で届く頂点に `send` で値を渡すと、同じ宛先の値がまとめられる。辞書の走査順によらず同じ結果になる演算を使う。
+[`breadthFirstLayers`](../Sources/AlgorithmsAdvance/BreadthFirstSearch/BreadthFirstLayers.swift) は、距離ごとに「頂点 → 集計値」の辞書を受け取る。次の距離で届く頂点に `send` で値を渡すと、同じ宛先の値がまとめられる。辞書の走査順によらず同じ結果になる演算を使う。
 
 先ほどの隣接リストでは、頂点 3 に合流する 2 経路を足してから、4 と 5 にそれぞれ 2 を送る。
 
@@ -193,7 +193,7 @@ print(counts[6]!.value)  // 4
 
 [ABC319 G](https://atcoder.jp/contests/abc319/tasks/abc319_g) では、未到達の頂点について、今の層から通れない辺の本数を数える。層の頂点数より少なければ到達できる。経路数を 998244353 で割った余りが 0 でも、到達できるなら `send(w, 0)` を呼ぶ。送らなければ未到達のままになる。
 
-[二つの実装例](../Tests/AlgorithmsAdvanceTests/BreadthFirstLayersTests.swift) では、ワープ先の一覧を文字ごとに一度だけ使う。補グラフでは各層で未到達の頂点を調べる。次の層でも調べることになる頂点には、今の層から少なくとも一本の禁止辺がある。したがって全層を通じた確認回数は、頂点数と禁止辺数の和に比例する範囲に収まる。
+[二つの実装例](../Tests/AlgorithmsAdvanceTests/BreadthFirstSearch/BreadthFirstLayersTests.swift) では、ワープ先の一覧を文字ごとに一度だけ使う。補グラフでは各層で未到達の頂点を調べる。次の層でも調べることになる頂点には、今の層から少なくとも一本の禁止辺がある。したがって全層を通じた確認回数は、頂点数と禁止辺数の和に比例する範囲に収まる。
 
 ## 最短で着くのか、ちょうど K 歩で着くのか
 
@@ -212,16 +212,16 @@ for layer in walks {
 | 操作 | 同じ頂点への再訪 | 保持する情報 |
 |---|---|---|
 | `flatReduce` | 経路ごとに残す | 入力を使い切った状態を候補順に列挙 |
-| [frontierReductions](../Sources/AlgorithmsAdvance/FrontierReductions.swift) | 同じ段だけでまとめる | 各段の状態ごとの件数 |
+| [frontierReductions](../Sources/AlgorithmsAdvance/DynamicProgramming/FrontierReductions.swift) | 同じ段だけでまとめる | 各段の状態ごとの件数 |
 | `breadthFirstLayers` | 過去の段への到達を除く | 最短距離と同距離からの集計値 |
 
-`frontierReductions` の初期値は始点に 1 件を置いた辞書。各段で、親の件数を子に足し込んで次の辞書を作る。これは辞書を累積値にした `reductions` として書ける。[比較テスト](../Tests/AlgorithmsAdvanceTests/FrontierReductionsTests.swift) では、各段までの `flatReduce` の結果を集計した辞書とも照合している。
+`frontierReductions` の初期値は始点に 1 件を置いた辞書。各段で、親の件数を子に足し込んで次の辞書を作る。これは辞書を累積値にした `reductions` として書ける。[比較テスト](../Tests/AlgorithmsAdvanceTests/DynamicProgramming/FrontierReductionsTests.swift) では、各段までの `flatReduce` の結果を集計した辞書とも照合している。
 
 手元の Swift Algorithms では初期値付きの `lazy.reductions` が現在の結果を返す前に次の段を計算した。この実装は途中で止めたときの余分な展開を避けるため、次の辞書を要求された時点で作る。辞書には列挙順や親の情報がないので、件数だけから経路を復元することはできない。
 
 ## 両側から探索して、出会った層で数える
 
-始点と終点の両方が分かり、逆向きの移動も作れる場合は [bidirectionalBFS](../Sources/AlgorithmsAdvance/BidirectionalBFS.swift) を使える。始点側からは出辺、終点側からは入辺を逆にたどる。
+始点と終点の両方が分かり、逆向きの移動も作れる場合は [bidirectionalBFS](../Sources/AlgorithmsAdvance/BreadthFirstSearch/BidirectionalBFS.swift) を使える。始点側からは出辺、終点側からは入辺を逆にたどる。
 
 ```swift
 let incoming = [[], [0], [0], [1, 2], [3], [3], [4, 5]]
@@ -246,7 +246,7 @@ if let answer = bidirectionalBFS(
 
 どこで切っても、各最短経路はその層を一度だけ通る。表の 3 行は同じ 4 経路の別々の数え方なので、行同士は足さない。
 
-`through:` は両側の歩数の合計に対する上限。指定した歩数以内に届かなければ `nil` になる。[ABC336 F](https://atcoder.jp/contests/abc336/tasks/abc336_f) の長方形の 180 度回転はもう一度回すと元に戻るので、両方向に同じ関数を渡せる。[入力例を使ったテスト](../Tests/AlgorithmsAdvanceTests/SearchMeetingTests.swift) では上限 1 で届かず、上限 2 で届く。
+`through:` は両側の歩数の合計に対する上限。指定した歩数以内に届かなければ `nil` になる。[ABC336 F](https://atcoder.jp/contests/abc336/tasks/abc336_f) の長方形の 180 度回転はもう一度回すと元に戻るので、両方向に同じ関数を渡せる。[入力例を使ったテスト](../Tests/AlgorithmsAdvanceTests/Integration/SearchMeetingTests.swift) では上限 1 で届かず、上限 2 で届く。
 
 返るのは経路の一例で、隣接列の順で最初とは限らない。経路数が `Int` を超えた場合も距離と一例は返り、`count` だけが `nil` になる。双方向でもグラフ全体を調べる場合がある。
 
@@ -279,7 +279,7 @@ print(ways)  // 12
 |---|---|
 | 始点ごとに移動できる歩数が違う | 仮想の始点を置き、初期費用の差をつけてダイクストラ法を使う |
 | 特定の場所で移動可能な歩数を設定し直せる | 一度の補給で届く場所を BFS で調べ、その到達関係をもう一度 BFS でたどる |
-| 各辺の費用が 0 か 1 | [zeroOneBFS](../Sources/AlgorithmsAdvance/ZeroOneBFS.swift) で費用が改善した頂点を再び候補に入れる |
+| 各辺の費用が 0 か 1 | [zeroOneBFS](../Sources/AlgorithmsAdvance/BreadthFirstSearch/ZeroOneBFS.swift) で費用が改善した頂点を再び候補に入れる |
 
 ### 始点ごとの違いを、最初の辺の費用に移す
 
@@ -289,7 +289,7 @@ print(ways)  // 12
 
 [ABC348 D](https://atcoder.jp/contests/abc348/tasks/abc348_d) では薬を使うと残りのエネルギーがその薬の値に置き換わる。そこで薬を使ったマスから、次に薬を使えるマスとゴールを探す。途中に別の薬があっても、使わずに通り過ぎてよい。
 
-[二重の BFS の例](../Tests/AlgorithmsAdvanceTests/BreadthFirstCompositionTests.swift) では、内側が盤面を 1 マスずつ進み、外側が薬から次の薬へ進む。外側で同じ薬に戻る経路があっても、その薬を使った直後の状態は毎回同じなので、戻ってくるまでの区間を省ける。到達できるかだけを問うなら、使用済みの薬をすべて状態に持たずに済む。薬ごとに盤面全体を調べる場合があるため、薬の個数が多いときは探索量に注意する。
+[二重の BFS の例](../Tests/AlgorithmsAdvanceTests/BreadthFirstSearch/BreadthFirstCompositionTests.swift) では、内側が盤面を 1 マスずつ進み、外側が薬から次の薬へ進む。外側で同じ薬に戻る経路があっても、その薬を使った直後の状態は毎回同じなので、戻ってくるまでの区間を省ける。到達できるかだけを問うなら、使用済みの薬をすべて状態に持たずに済む。薬ごとに盤面全体を調べる場合があるため、薬の個数が多いときは探索量に注意する。
 
 ### 歩数と費用のどちらを先に最小化するか
 
@@ -300,7 +300,7 @@ print(ways)  // 12
 | 歩数、次に費用 | 0 → 3 |
 | 費用、次に歩数 | 0 → 1 → 3 と 0 → 2 → 3 |
 
-前者は `ShortestPaths` に `optimalPath(by: <)` を組み合わせる。後者は [0-1 BFS と ShortestPaths の組み合わせ](../Tests/AlgorithmsAdvanceTests/ZeroOneBFSTests.swift) で求める。
+前者は `ShortestPaths` に `optimalPath(by: <)` を組み合わせる。後者は [0-1 BFS と ShortestPaths の組み合わせ](../Tests/AlgorithmsAdvanceTests/BreadthFirstSearch/ZeroOneBFSTests.swift) で求める。
 
 1. 費用 0 の移動先を両端キューの先頭、費用 1 の移動先を末尾に追加し、各頂点への最小費用 d を求める。
 2. `d[v] + weight == d[w]` を満たす辺 v → w だけを残す。この時点では 1 と 2 の間の閉路も残る。

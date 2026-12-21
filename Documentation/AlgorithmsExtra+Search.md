@@ -10,15 +10,15 @@
 | 初期値から完走までの状態の列 | [flatReductions](../Sources/AlgorithmsExtra/Reductions/FlatReductions.swift) | AlgorithmsExtra |
 | 状態と別に残す出力列（平行辺の番号など） | [flatTransduce](../Sources/AlgorithmsExtra/Transduce/FlatTransduce.swift) | AlgorithmsExtra |
 | それまでの選択に応じて候補が変わる組 | [flatSelections](../Sources/AlgorithmsExtra/Selections/FlatSelections.swift) | AlgorithmsExtra |
-| 組の名前を区別しない集合分割 | [partitionLabels](../Sources/AlgorithmsAdvance/PartitionLabels.swift) | AlgorithmsAdvance |
+| 組の名前を区別しない集合分割 | [partitionLabels](../Sources/AlgorithmsAdvance/Enumeration/PartitionLabels.swift) | AlgorithmsAdvance |
 | 各部分集合の合計など | [subsetReduce](../Sources/AlgorithmsExtra/EnumerationReduce/SubsetReduce.swift) | AlgorithmsExtra |
 | 入力を最後まで使った状態 | [flatReduce](AlgorithmsExtra+DFS.md) | AlgorithmsExtra |
 | 途中で途切れた枝を含む全状態の訪問順 | [preorder](AlgorithmsExtra+DFS.md) | AlgorithmsAdvance |
-| ある解の順位範囲、ある順位の解 | [RankedPaths](../Sources/AlgorithmsAdvance/RankedPaths.swift) | AlgorithmsAdvance |
-| 条件を満たす第 K 解の選択経路 | [flatReduceChoices](../Sources/AlgorithmsAdvance/FlatReduceChoices.swift) | AlgorithmsAdvance |
-| 最大値・最小値と、それを達成する第 K 解の選択経路 | [optimalChoices](../Sources/AlgorithmsAdvance/OptimalChoices.swift) | AlgorithmsAdvance |
-| 列挙順の区間集計と、集計値が条件を満たす境界 | [flatReduceBlocks](../Sources/AlgorithmsAdvance/FlatReduceBlocks.swift) | AlgorithmsAdvance |
-| 最短経路の復元・最短経路間の得点比較 | [ShortestPaths](../Sources/AlgorithmsAdvance/ShortestPaths.swift) | AlgorithmsAdvance |
+| ある解の順位範囲、ある順位の解 | [RankedPaths](../Sources/AlgorithmsAdvance/RankedPaths/RankedPaths.swift) | AlgorithmsAdvance |
+| 条件を満たす第 K 解の選択経路 | [flatReduceChoices](../Sources/AlgorithmsAdvance/Choices/FlatReduceChoices.swift) | AlgorithmsAdvance |
+| 最大値・最小値と、それを達成する第 K 解の選択経路 | [optimalChoices](../Sources/AlgorithmsAdvance/Choices/OptimalChoices.swift) | AlgorithmsAdvance |
+| 列挙順の区間集計と、集計値が条件を満たす境界 | [flatReduceBlocks](../Sources/AlgorithmsAdvance/ReductionBlocks/FlatReduceBlocks.swift) | AlgorithmsAdvance |
+| 最短経路の復元・最短経路間の得点比較 | [ShortestPaths](../Sources/AlgorithmsAdvance/ShortestPaths/ShortestPaths.swift) | AlgorithmsAdvance |
 
 例では `AlgorithmsExtra` と [AlgorithmsAdvance](AlgorithmsAdvance.md) をインポートする。以下の順位と候補番号はすべて 0 始まり。例の `try` はエラーを送出できる場所で使う。
 
@@ -95,7 +95,7 @@ let another = try items.optimalChoices(5, pack, at: 1, by: >)
 
 残りの品物と空き容量が同じなら、これから追加できる最大価値も同じになる。そこで状態には空き容量だけを持たせる。各候補の増分にその先の最大価値を足し、最大値を達成する枝の件数だけを合計する。あとは部分和と同じ手順で復元できる。
 
-最小化には `by: <` を使う。[終点を指定する最小コスト経路の例](../Tests/AlgorithmsAdvanceTests/OptimalChoicesTests.swift) では、各段で（移動先、コスト）を返し、`accepting: { $0 == 1 }` で終点を絞る。入力一つにつき一段進むので、段数が決まっている経路に使える。得点は加算で大小や同点の関係が保たれ、途中の和も型に収まる必要がある。
+最小化には `by: <` を使う。[終点を指定する最小コスト経路の例](../Tests/AlgorithmsAdvanceTests/Choices/OptimalChoicesTests.swift) では、各段で（移動先、コスト）を返し、`accepting: { $0 == 1 }` で終点を絞る。入力一つにつき一段進むので、段数が決まっている経路に使える。得点は加算で大小や同点の関係が保たれ、途中の和も型に収まる必要がある。
 
 ## 全探索の結果を、実体化しない整列済みコレクションとして扱う
 
@@ -113,11 +113,11 @@ let ranks = pairs.rank([1, 2])   // 3..<4
 
 | 問い | 操作 | 前提 |
 |---|---|---|
-| 順列・組合せ・直積の順位を相互変換したい | [rankedPermutations、rankedCombinations、rankedProduct](../Sources/AlgorithmsAdvance/RankedEnumeration.swift)（AlgorithmsAdvance） | 総数が `Int` に収まる |
-| 存在しないキーの挿入位置や接頭辞の範囲を知りたい | [bisectLeft、bisectRight、prefixRange](../Sources/AlgorithmsAdvance/SortedRankedPaths.swift)（AlgorithmsAdvance） | 兄弟のキーが昇順で、親で終わる解が子孫より先 |
-| 総数が巨大でも第 K 解だけ欲しい | [CappedPaths](../Sources/AlgorithmsAdvance/CappedPaths.swift)（AlgorithmsAdvance） | 枝の件数を残り順位 + 1 まで求められる |
-| 直積や順列で各段の枝が同じ件数を持つ | [unrankProduct、unrankPermutation](../Sources/AlgorithmsAdvance/DirectUnrank.swift)（AlgorithmsAdvance） | 末尾の軸から幅で割った余りが選択位置になる |
-| 組合せの総数が巨大でも第 K 解だけ欲しい | [unrankCombination](../Sources/AlgorithmsAdvance/DirectUnrank.swift)（AlgorithmsAdvance） | 飛ばす枝の件数だけ正確に求める |
+| 順列・組合せ・直積の順位を相互変換したい | [rankedPermutations、rankedCombinations、rankedProduct](../Sources/AlgorithmsAdvance/Ranking/RankedEnumeration.swift)（AlgorithmsAdvance） | 総数が `Int` に収まる |
+| 存在しないキーの挿入位置や接頭辞の範囲を知りたい | [bisectLeft、bisectRight、prefixRange](../Sources/AlgorithmsAdvance/RankedPaths/SortedRankedPaths.swift)（AlgorithmsAdvance） | 兄弟のキーが昇順で、親で終わる解が子孫より先 |
+| 総数が巨大でも第 K 解だけ欲しい | [CappedPaths](../Sources/AlgorithmsAdvance/RankedPaths/CappedPaths.swift)（AlgorithmsAdvance） | 枝の件数を残り順位 + 1 まで求められる |
+| 直積や順列で各段の枝が同じ件数を持つ | [unrankProduct、unrankPermutation](../Sources/AlgorithmsAdvance/Ranking/DirectUnrank.swift)（AlgorithmsAdvance） | 末尾の軸から幅で割った余りが選択位置になる |
+| 組合せの総数が巨大でも第 K 解だけ欲しい | [unrankCombination](../Sources/AlgorithmsAdvance/Ranking/DirectUnrank.swift)（AlgorithmsAdvance） | 飛ばす枝の件数だけ正確に求める |
 
 順位を求めるときは、選んだ枝より前の件数を足す。順位から復元するときは、同じ順に件数を引く。どちらも、その頂点で終わる解を子の枝より先に数える。重複する解があれば、一つの経路に複数の順位が対応する。
 
@@ -128,7 +128,7 @@ let ranks = pairs.rank([1, 2])   // 3..<4
 
 ### 順位から復元するとき、途中で何を覚えておくか
 
-[直積・順列・組合せの復元](../Sources/AlgorithmsAdvance/DirectUnrank.swift)では、どれも選んだ位置の配列を返す。次の位置を決めるために使う情報はそれぞれ違う。
+[直積・順列・組合せの復元](../Sources/AlgorithmsAdvance/Ranking/DirectUnrank.swift)では、どれも選んだ位置の配列を返す。次の位置を決めるために使う情報はそれぞれ違う。
 
 | 列挙 | 次の選択に必要な情報 | 出力の作り方 |
 | --- | --- | --- |
@@ -138,11 +138,11 @@ let ranks = pairs.rank([1, 2])   // 3..<4
 
 順列で 3、1 の順に選ぶと、出力は `[3, 1]`、使用済みの位置は `[1, 3]` になる。未使用の位置を小さい順に数えるときに後者を使う。組合せで `[1, 3]` まで選んだら、次は 4 から探せばよい。どちらも 0 から n 未満の全候補を配列にする必要はない。
 
-直積も商を状態、余りを出力とする [transduce の例](../Tests/AlgorithmsAdvanceTests/TransduceIntegrationTests.swift)で表せる。余りは末尾の桁から得られるため、実装では出力配列の後ろから書き込み、最後に反転する手間を省いている。
+直積も商を状態、余りを出力とする [transduce の例](../Tests/AlgorithmsAdvanceTests/Integration/TransduceIntegrationTests.swift)で表せる。余りは末尾の桁から得られるため、実装では出力配列の後ろから書き込み、最後に反転する手間を省いている。
 
 ### 総数が Int に収まらないときの順位
 
-[順位の計算](../Sources/AlgorithmsAdvance/DirectRank.swift)も[復元](../Sources/AlgorithmsAdvance/DirectUnrank.swift)も、位置と順位は 0 始まり。総数を求める必要はない。入力が不正な場合や、求める順位が Int に収まらない場合は nil を返す。
+[順位の計算](../Sources/AlgorithmsAdvance/Ranking/DirectRank.swift)も[復元](../Sources/AlgorithmsAdvance/Ranking/DirectUnrank.swift)も、位置と順位は 0 始まり。総数を求める必要はない。入力が不正な場合や、求める順位が Int に収まらない場合は nil を返す。
 
 | 対象 | 位置から順位へ | 順位から位置へ |
 | --- | --- | --- |
@@ -196,7 +196,7 @@ $$
 
 先ほどの例で順位 9 なら、先頭の 5 件を除いた残りは 4 本で 10 件。上限は 1 + ⌊4 × 4 / 10⌋ = 2 に下がる。順位 5 なら上下限がともに 1 になり、二分探索も残り順位の計算に使う二項係数の再計算も不要になる。
 
-固定幅の Int では k 段の直積と順列の順位計算・復元は O(k) 時間。組合せの順位計算は O(k²) 時間。組合せの復元は O(k² log(n + 2)) 時間で済む。[小さい列挙と巨大な順位の検算](../Tests/AlgorithmsAdvanceTests/DirectRankTests.swift)
+固定幅の Int では k 段の直積と順列の順位計算・復元は O(k) 時間。組合せの順位計算は O(k²) 時間。組合せの復元は O(k² log(n + 2)) 時間で済む。[小さい列挙と巨大な順位の検算](../Tests/AlgorithmsAdvanceTests/Ranking/DirectRankTests.swift)
 
 ### 同じ文字を区別するかどうかで、順位が変わる
 
@@ -297,7 +297,7 @@ if let sums = try weights.flatReduceBlocks(
 
 `minLeft` では子を逆順にたどり、結合する引数も入れ替える。例えば「abcde」の右端から「cde」を取り出すとき、先に「de」を受け入れたら、次の「c」は左に結合する。逆順で 3 文字を受け入れた時点の位置は 3 なので、元の列の左端は 5 − 3 = 2 になる。
 
-[文字列の全区間による検算](../Tests/AlgorithmsAdvanceTests/RankedPathBoundaryTests.swift)
+[文字列の全区間による検算](../Tests/AlgorithmsAdvanceTests/RankedPaths/RankedPathBoundaryTests.swift)
 
 ## BFS で深さが決まる探索（AlgorithmsAdvance）
 
@@ -311,12 +311,12 @@ if let sums = try weights.flatReduceBlocks(
 |---|---|---|
 | 次の候補を作れる | `flatReduce` | 要求されたところまで探索する |
 | 同じ位置と状態なら続きが同じ | `flatReduceBlocks`、`flatReduceChoices`、`optimalChoices` | 到達する位置と状態の組ごとに候補を調べる |
-| 部分木の件数と集計値を直接計算できる | [RankedPathReductions](../Sources/AlgorithmsAdvance/RankedPathReductions.swift) | 問い合わせ時に必要な枝の情報を求める |
-| 既に作った部分列を繰り返し連結する | [ReductionBlocks](../Sources/AlgorithmsAdvance/ReductionBlocks.swift) | 連結ごとに長さと集計値を保存する |
+| 部分木の件数と集計値を直接計算できる | [RankedPathReductions](../Sources/AlgorithmsAdvance/RankedPaths/RankedPathReductions.swift) | 問い合わせ時に必要な枝の情報を求める |
+| 既に作った部分列を繰り返し連結する | [ReductionBlocks](../Sources/AlgorithmsAdvance/ReductionBlocks/ReductionBlocks.swift) | 連結ごとに長さと集計値を保存する |
 
 たとえば 60 個の要素から選んだ**個数**だけを考える。先頭から i 個を処理した段階で、選択済み個数は 0 から i まで。同じ段の同じ個数から先は、どの要素を選んできたかによらず同じ列になる。
 
-[この例のテスト](../Tests/AlgorithmsAdvanceTests/FlatReduceBlocksTests.swift) では、解は 2⁶⁰ 通りあるが、遷移の呼び出しは 1 + 2 + … + 60 = 1,830 回で済む。終状態の 61 通りを含めると 1,891 状態になる。件数は `Int` に収まるが、選択済み個数の総和は 60 × 2⁵⁹ なので `Int128` を使っている。
+[この例のテスト](../Tests/AlgorithmsAdvanceTests/ReductionBlocks/FlatReduceBlocksTests.swift) では、解は 2⁶⁰ 通りあるが、遷移の呼び出しは 1 + 2 + … + 60 = 1,830 回で済む。終状態の 61 通りを含めると 1,891 状態になる。件数は `Int` に収まるが、選択済み個数の総和は 60 × 2⁵⁹ なので `Int128` を使っている。
 
 一方、重さが 1, 2, 4, 8, … の部分和は、同じ段で合計がすべて異なる。合計を状態にすると同じ状態に合流しない。得点の総和だけを求めるなら、[BFS の得点集計](AlgorithmsExtra+BFS.md) のように合計を状態から外せる。先頭の数件だけでよければ、全状態を調べる前に止められる `flatReduce` が向いている。
 
