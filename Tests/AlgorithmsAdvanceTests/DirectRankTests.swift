@@ -1,16 +1,18 @@
 import Algorithms
 import AlgorithmsAdvance
+import AlgorithmsExtra
 import XCTest
 
 final class DirectRankTests: XCTestCase {
   func testProductOrder() {
-    var i = 0
-    for x in 0..<2 {
-      for y in 0..<3 {
-        for z in 0..<4 {
-          XCTAssertEqual(rankProduct([2, 3, 4], positions: [x, y, z]), i)
-          i += 1
+    for count in 0...4 {
+      for widths in (0...4).repeatedPermutations(ofCount: count) {
+        let rows = widths.map { 0..<$0 }.cartesianProduct()
+        for (rank, row) in rows.enumerated() {
+          XCTAssertEqual(rankProduct(widths, positions: row), rank)
+          XCTAssertEqual(unrankProduct(widths, at: rank), row)
         }
+        XCTAssertNil(unrankProduct(widths, at: widths.reduce(1, *)))
       }
     }
   }

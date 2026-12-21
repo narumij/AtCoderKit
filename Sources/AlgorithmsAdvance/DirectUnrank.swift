@@ -25,12 +25,9 @@ public func unrankPermutation(of n: Int, taking k: Int, at index: Int) -> [Int]?
   // 使用済みの位置だけを昇順に持つ。領域は O(k)、位置の復元は合計 O(k²)。
   var used = [Int]()
   return positions.map { position in
-    var value = position
-    var i = 0
-    while i < used.count && used[i] <= value {
-      value += 1
-      i += 1
-    }
+    // used[i] より小さい未使用の値は used[i] - i 個。この個数は広義単調増加する。
+    let i = used.indices.partitioningIndex { used[$0] - $0 > position }
+    let value = position + i
     used.insert(value, at: i)
     return value
   }
