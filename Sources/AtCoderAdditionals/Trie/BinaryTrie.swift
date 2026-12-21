@@ -66,28 +66,36 @@ extension BinaryTrie {
     return word
   }
 
-  /// prefix で始まる登録語を、完全一致も含めてすべて返す。0 を 1 より先にたどる辞書順で返す。
-  /// 空の接頭辞なら全登録語を返す。削除後も残る経路は探索するが、未登録の語は返さない。
-  public func matches(withPrefix prefix: some Sequence<Int>) -> [[Int]] {
-    var v = 0
+  /// prefix で始まる登録語を完全一致も含めて列挙する。0 を 1 より先にたどる辞書順で返す。
+  /// 接頭辞は呼び出し時に一度だけたどる。部分木は結果を取り出すたびに必要な分だけ探索する。
+  /// 空の接頭辞なら全登録語が対象。削除後に残った経路も探索する。
+  public func matches(withPrefix prefix: some Sequence<Int>) -> some Sequence<[Int]> {
+    var node: Int? = 0
     var word = [Int]()
     for key in prefix {
-      guard let child = self[v, key] else { return [] }
-      v = child
+      guard let v = node, let child = self[v, key] else {
+        node = nil
+        break
+      }
+      node = child
       word.append(key)
     }
 
-    var result = [[Int]]()
-    var stack = [(child: Int, depth: Int, key: Int)]()
-    while true {
-      if _terminals.contains(v) { result.append(word) }
-      let (zero, one) = _children[v]
-      if one >= 0 { stack.append((one, word.count, 1)) }
-      if zero >= 0 { stack.append((zero, word.count, 0)) }
-      guard let next = stack.popLast() else { return result }
-      word.removeLast(word.count - next.depth)
-      word.append(next.key)
-      v = next.child
+    let stack = [(child: Int, depth: Int, bit: Int)]()
+    return sequence(state: (node: node, word: word, stack: stack)) { state -> [Int]? in
+      while true {
+        if let v = state.node {
+          state.node = nil
+          let (zero, one) = _children[v]
+          if one >= 0 { state.stack.append((one, state.word.count, 1)) }
+          if zero >= 0 { state.stack.append((zero, state.word.count, 0)) }
+          if _terminals.contains(v) { return state.word }
+        }
+        guard let next = state.stack.popLast() else { return nil }
+        state.word.removeLast(state.word.count - next.depth)
+        state.word.append(next.bit)
+        state.node = next.child
+      }
     }
   }
 

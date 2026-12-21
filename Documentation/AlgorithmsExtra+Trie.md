@@ -88,7 +88,9 @@ trie.longestPrefix(of: "abx").map { String($0) }  // "a"（"ab" は未登録）
 trie.matches(withPrefix: "ab").map { String($0) }.sorted()  // ["abc", "abd"]
 ```
 
-一致しないときは、前者は `nil`、後者は空配列を返す。`matches(withPrefix:)` の列挙順は `Trie` では未指定、`BinaryTrie` では辞書順になる。
+一致しないときは、前者は `nil`、後者は空の列を返す。`matches(withPrefix:)` の列挙順は `Trie` では未指定、`BinaryTrie` では辞書順になる。
+
+`matches(withPrefix:)` は接頭辞を一度たどり、呼び出し時点の登録語を遅延列挙する。先頭の 1 件だけなら `trie.matches(withPrefix: "ab").prefix(1)` で探索を途中で止められる。全件を配列にするには `Array(trie.matches(withPrefix: "ab"))` を使う。必要なメモリは返す語の長さの合計に比例する。
 
 ### 問題を解くときに覚えること
 

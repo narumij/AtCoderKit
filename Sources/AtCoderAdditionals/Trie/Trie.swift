@@ -61,28 +61,38 @@ extension Trie {
     return word
   }
 
-  /// prefix で始まる登録語を、完全一致も含めてすべて返す。順序は未指定。
-  /// 空の接頭辞なら全登録語を返す。削除後も残る経路は探索するが、未登録の語は返さない。
-  public func matches(withPrefix prefix: some Sequence<Key>) -> [[Key]] {
-    var v = 0
+  /// prefix で始まる登録語を完全一致も含めて列挙する。順序は未指定。
+  /// 接頭辞は呼び出し時に一度だけたどる。部分木は結果を取り出すたびに必要な分だけ探索する。
+  /// 空の接頭辞なら全登録語が対象。削除後に残った経路も探索する。
+  public func matches(withPrefix prefix: some Sequence<Key>) -> some Sequence<[Key]> {
+    var node: Int? = 0
     var word = [Key]()
     for key in prefix {
-      guard let child = self[v, key] else { return [] }
-      v = child
+      guard let v = node, let child = self[v, key] else {
+        node = nil
+        break
+      }
+      node = child
       word.append(key)
     }
 
-    var result = [[Key]]()
-    var stack = [(child: Int, depth: Int, key: Key)]()
-    while true {
-      if _terminals.contains(v) { result.append(word) }
-      for (key, child) in _children[v] {
-        stack.append((child, word.count, key))
+    let stack = [Dictionary<Key, Int>.Iterator]()
+    return sequence(state: (node: node, word: word, stack: stack)) { state -> [Key]? in
+      while true {
+        if let v = state.node {
+          state.node = nil
+          state.stack.append(_children[v].makeIterator())
+          if _terminals.contains(v) { return state.word }
+        }
+        guard var edges = state.stack.popLast() else { return nil }
+        if let (key, child) = edges.next() {
+          state.stack.append(edges)
+          state.word.append(key)
+          state.node = child
+        } else if !state.stack.isEmpty {
+          state.word.removeLast()
+        }
       }
-      guard let next = stack.popLast() else { return result }
-      word.removeLast(word.count - next.depth)
-      word.append(next.key)
-      v = next.child
     }
   }
 
