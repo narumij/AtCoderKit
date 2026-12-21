@@ -330,3 +330,36 @@ extension Array where Element == [Int] {
     return result
   }
 }
+
+// MARK: - 隣接頂点の集計
+
+extension Array where Element == [Int] {
+  /// 各頂点について出辺の行き先の値を合計する。多重辺は本数分加算する。時間 O(V + E)。
+  public func neighborSums<Value: AdditiveArithmetic>(_ values: [Value]) -> [Value] {
+    precondition(values.count == count)
+    return map { row in row.reduce(Value.zero) { $0 + values[$1] } }
+  }
+}
+
+// MARK: - 無向木の全方位の距離和
+
+extension Array where Element == [Int] {
+  /// 各始点からの辺数に到着先の頂点重みを掛けて合計する。連結な木を渡す。時間 O(V)。
+  public func distanceSums(vertexWeights: [Int]) -> [Int] {
+    precondition(vertexWeights.count == count)
+    guard !isEmpty else { return [] }
+    let parent = breadthFirstParents(from: 0)
+    let order = breadthFirstOrder(from: 0)
+    var mass = vertexWeights
+    var sums = [Int](repeating: 0, count: count)
+    for v in order.dropFirst().reversed() {
+      mass[parent[v]!] += mass[v]
+      sums[0] += mass[v]
+    }
+    // 根を子へ移すと、子の部分木だけ一歩近づき、残りは一歩遠ざかる。
+    for v in order.dropFirst() {
+      sums[v] = sums[parent[v]!] + (mass[0] - mass[v]) - mass[v]
+    }
+    return sums
+  }
+}

@@ -190,3 +190,33 @@ extension AdjacencyListTests {
     XCTAssertEqual(g.winningStates(), [false, true, false, nil, nil, true])
   }
 }
+
+extension AdjacencyListTests {
+  func testNeighborSums() {
+    let g = [[1], [0, 2], [1], []]
+    // ABC212 E。全体から自分と禁止された移動先を除く。
+    let dp = [1, 2, 3, 4]
+    let total = dp.reduce(0, +)
+    let excluded = g.neighborSums(dp)
+    XCTAssertEqual(g.indices.map { total - dp[$0] - excluded[$0] }, [7, 4, 5, 6])
+    // ABC244 E。特別な頂点への到着時だけ偶奇を反転する。
+    var even = [1, 0, 0, 0], odd = [0, 0, 0, 0]
+    for _ in 0..<2 {
+      even = g.neighborSums(even)
+      odd = g.neighborSums(odd)
+      swap(&even[1], &odd[1])
+    }
+    XCTAssertEqual(odd, [1, 0, 1, 0])
+  }
+
+  func testDistanceSumsAgainstBFS() {
+    let g = [[1, 2], [0, 3, 4], [0], [1], [1]]
+    let weights = [2, 8, 1, 3, 5]
+    let sums = g.distanceSums(vertexWeights: weights)
+    for v in g.indices {
+      let d = g.distances(from: v)
+      XCTAssertEqual(sums[v], g.indices.reduce(0) { $0 + d[$1]! * weights[$1] })
+    }
+    XCTAssertEqual([[Int]]().distanceSums(vertexWeights: []), [])
+  }
+}
