@@ -87,8 +87,11 @@ final class DirectUnrankTests: XCTestCase {
     // 先頭の枝が 5 通り。順位 5 では探索上限と答えがともに 1。
     XCTAssertEqual(unrankCombination(of: 6, taking: 2, at: 4), [0, 5])
     XCTAssertEqual(unrankCombination(of: 6, taking: 2, at: 5), [1, 2])
-    // 上限 3 に対し、実際に飛ばす枝は 2 本。
+    // 先頭を除くと上限は 3 から 2 に下がる。
+    XCTAssertEqual(unrankCombination(of: 6, taking: 2, at: 8), [1, 5])
     XCTAssertEqual(unrankCombination(of: 6, taking: 2, at: 9), [2, 3])
+    // 2 本以上飛ばせることが下限だけで分かり、上限も 2。
+    XCTAssertEqual(unrankCombination(of: 6, taking: 2, at: 10), [2, 4])
     XCTAssertEqual(unrankCombination(of: 10000, taking: 9999, at: 1),
                    Array(0..<9998) + [9999])
   }

@@ -57,19 +57,23 @@ public func unrankCombination(of n: Int, taking k: Int, at index: Int) -> [Int]?
     }
     let k = left + 1
     // 先頭の枝だけで残り順位を覆うなら、総数を計算せずに進める。
-    guard let total = combinationBlock(n - start, taking: k, firstAtMost: remaining) else {
+    guard let (first, total) = combinationCounts(n - start, taking: k, firstAtMost: remaining) else {
       return ((start + 1, remaining), start)
     }
     guard UInt128(remaining) < total else { return nil }
     // 後ろに残す件数が初めて目標を下回る候補を選ぶ。
     // 候補を進めると先頭の枝は増えないので、以下の二項係数は必ず求まる。
     let target = total - UInt128(remaining)
-    // 枝の件数は広義単調減少。先頭から飛ばす枝の平均件数は全体の平均以上。
-    let width = n - left - start
-    let last = start + Int(UInt128(remaining) * UInt128(width) / total)
-    let x = ((start + 1)..<last).partitioningIndex { candidate in
+    // 最大でも各枝 first 件なので、少なくとも remaining / first 本は飛ばせる。
+    let lower = start + remaining / first
+    // 先頭を除いた枝にも、件数の平均から求めた上限を適用できる。
+    let afterFirst = remaining - first
+    let width = n - left - start - 1
+    let upper = start + 1 + Int(UInt128(afterFirst) * UInt128(width) / (total - UInt128(first)))
+    let x = (lower..<upper).partitioningIndex { candidate in
       combinationBlock(n - candidate - 1, taking: k)! < target
     }
+    if x == start + 1 { return ((x + 1, afterFirst), x) }
     let next = Int(combinationBlock(n - x, taking: k)! - target)
     return ((x + 1, next), x)
   }?.outputs
