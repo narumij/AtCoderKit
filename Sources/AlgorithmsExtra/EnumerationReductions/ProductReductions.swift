@@ -13,6 +13,9 @@ extension Sequence where Element: Collection {
   /// An empty axis produces an empty array for that prefix and every
   /// subsequent prefix. Use `productReduce(_:_:)` for the final array alone.
   ///
+  /// Each traversal uses one input iterator. The result can be traversed
+  /// again if the input supports repeated traversal.
+  ///
   /// - Parameters:
   ///   - initial: The result before selecting any elements.
   ///   - combine: Extends a partial result without modifying earlier results.
@@ -24,13 +27,13 @@ extension Sequence where Element: Collection {
     _ initial: Result,
     _ combine: @escaping (Result, Element.Element) -> Result
   ) -> some Sequence<[Result]> {
-    let start = (input: makeIterator(), results: [initial], first: true)
+    let start = (input: Iterator?.none, results: [initial])
     return sequence(state: start) { cursor in
-      if cursor.first {
-        cursor.first = false
+      if cursor.input == nil {
+        cursor.input = makeIterator()
         return cursor.results
       }
-      guard let axis = cursor.input.next() else { return nil }
+      guard let axis = cursor.input?.next() else { return nil }
       if cursor.results.isEmpty || axis.isEmpty {
         cursor.results = []
       } else {

@@ -34,6 +34,27 @@ final class ProductReductionsTests: XCTestCase {
     XCTAssertEqual(calls, 6)
   }
 
+  func testOneInputIteratorPerTraversal() {
+    var calls = 0
+    let axes = AnySequence {
+      calls += 1
+      return [[1], [2]].makeIterator()
+    }
+    let layers = axes.productReductions(0, +)
+    var a = layers.makeIterator()
+    var b = layers.makeIterator()
+    XCTAssertEqual(a.next(), [0])
+    XCTAssertEqual(a.next(), [1])
+    XCTAssertEqual(calls, 1)
+    XCTAssertEqual(b.next(), [0])
+    XCTAssertEqual(b.next(), [1])
+    XCTAssertEqual(a.next(), [3])
+    XCTAssertEqual(b.next(), [3])
+    XCTAssertNil(a.next())
+    XCTAssertNil(b.next())
+    XCTAssertEqual(calls, 2)
+  }
+
   func testEmptyLayerDoesNotEndInput() {
     let layers = [[1], [], [2]].productReductions(0, +)
     XCTAssertEqual(Array(layers), [[0], [1], [], []])
