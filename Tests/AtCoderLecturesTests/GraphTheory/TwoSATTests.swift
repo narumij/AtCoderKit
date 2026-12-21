@@ -14,8 +14,10 @@ final class TwoSATTests: XCTestCase {
       rows[b ^ 1].append(a)
     }
     let id = AdjacencyList(rows).stronglyConnectedComponentIDs()
-    guard (0..<n).allSatisfy({ id[2 * $0] != id[2 * $0 + 1] }) else { return nil }
-    return (0..<n).map { id[2 * $0] < id[2 * $0 + 1] }
+    return (0..<n).maybeCollect { i -> Bool? in
+      let negative = id[2 * i], positive = id[2 * i + 1]
+      return negative == positive ? nil : negative < positive
+    }
   }
 
   func testAllTwoVariableFormulas() {
