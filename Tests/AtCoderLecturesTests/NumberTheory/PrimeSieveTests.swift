@@ -62,6 +62,16 @@ final class PrimeSieveTests: XCTestCase {
     XCTAssertTrue(PrimeSieve.factorize(1, spf: spf).isEmpty)
   }
 
+  func test_multiplicativeBaseCases() {
+    for n in 0...1 {
+      let values = PrimeSieve.multiplicative(upTo: n, spf: []) { _, _ in
+        XCTFail("No prime powers for n = \(n)")
+        return 0
+      }
+      XCTAssertEqual(values, Array(0...n))
+    }
+  }
+
   func test_multiplicativeFunctions() {
     // §5.2 の例: 約数の個数、約数の和、Euler の φ を愚直な数え上げと比べる
     let n = 500

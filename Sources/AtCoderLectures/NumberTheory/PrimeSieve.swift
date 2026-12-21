@@ -10,6 +10,8 @@
 //
 // spf の 0 と 1 は 0 とする（素因数を持たない）。
 
+import AlgorithmsExtra
+
 public enum PrimeSieve {
 
   /// §3 Eratosthenes の篩。isPrime[i] は i が素数か（0 <= i <= n）。
@@ -92,10 +94,8 @@ public enum PrimeSieve {
   public static func multiplicative(
     upTo n: Int, spf: [Int], _ primePower: (_ p: Int, _ e: Int) -> Int
   ) -> [Int] {
-    var f = [Int](repeating: 0, count: n + 1)
-    if n >= 1 { f[1] = 1 }
-    if n < 2 { return f }
-    for i in 2...n {
+    (0..<(n + 1)).selections { (f: [Int], i) in
+      if i < 2 { return i }
       // i = m·p^e、p = spf(i)、p ∤ m
       let p = spf[i]
       var (m, e) = (i, 0)
@@ -103,9 +103,8 @@ public enum PrimeSieve {
         m /= p
         e += 1
       }
-      f[i] = f[m] * primePower(p, e)
+      return f[m] * primePower(p, e)
     }
-    return f
   }
 
   /// §6 区間篩。[l, r] の素数を昇順に。1 <= l <= r。
