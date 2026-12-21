@@ -224,3 +224,40 @@ extension Array where Element == [Int] {
     return order.count == count ? order : nil
   }
 }
+
+// MARK: - 有向・無向グラフの単純路
+
+extension Array where Element == [Int] {
+  /// 始点を含む単純路を隣接順に列挙する。終点を省くと始点だけの経路から順に全て渡す。
+  /// maxEdges は辺数の上限。visit が false を返すと列挙全体を終了する。多重辺は別々に数える。
+  /// 時間は O(V + 探索中に調べた延べ辺数 + visit の総処理時間)。経路数は階乗規模になり得る。
+  public func forEachSimplePath(
+    from start: Int, to goal: Int? = nil, maxEdges: Int = .max,
+    _ visit: ([Int]) throws -> Bool
+  ) rethrows {
+    precondition(maxEdges >= 0)
+    var used = [Bool](repeating: false, count: count)
+    var path = [start]
+    var next = [0]
+    used[start] = true
+    while let v = path.last {
+      let depth = path.count - 1
+      let i = next[depth]
+      if i == 0 && (goal == nil || v == goal) {
+        guard try visit(path) else { return }
+      }
+      if v == goal || depth == maxEdges || i == self[v].count {
+        used[v] = false
+        path.removeLast()
+        next.removeLast()
+        continue
+      }
+      next[depth] += 1
+      let u = self[v][i]
+      if used[u] { continue }
+      used[u] = true
+      path.append(u)
+      next.append(0)
+    }
+  }
+}

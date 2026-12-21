@@ -93,3 +93,40 @@ extension AdjacencyListTests {
     XCTAssertEqual(ranges[n - 1], (n - 1)..<n)
   }
 }
+
+extension AdjacencyListTests {
+  func testSimplePathsToGoal() {
+    let g = [[0, 1, 2], [0, 2, 3], [0, 1, 3], [1, 2]]
+    var paths = [[Int]]()
+    g.forEachSimplePath(from: 0, to: 3) {
+      paths.append($0)
+      return true
+    }
+    XCTAssertEqual(paths, [[0, 1, 2, 3], [0, 1, 3], [0, 2, 1, 3], [0, 2, 3]])
+    paths.removeAll()
+    g.forEachSimplePath(from: 0, to: 3, maxEdges: 2) {
+      paths.append($0)
+      return true
+    }
+    XCTAssertEqual(paths, [[0, 1, 3], [0, 2, 3]])
+  }
+
+  // ABC284 E のように始点だけの経路を含め、指定件数で探索全体を打ち切る。
+  func testSimplePathCutoff() {
+    let g = [[1, 1, 2], [0], []]
+    var paths = [[Int]]()
+    g.forEachSimplePath(from: 0) {
+      paths.append($0)
+      return paths.count < 3
+    }
+    XCTAssertEqual(paths, [[0], [0, 1], [0, 1]])
+    g.forEachSimplePath(from: 0, maxEdges: 0) {
+      XCTAssertEqual($0, [0])
+      return true
+    }
+    g.forEachSimplePath(from: 0, to: 0) {
+      XCTAssertEqual($0, [0])
+      return true
+    }
+  }
+}
