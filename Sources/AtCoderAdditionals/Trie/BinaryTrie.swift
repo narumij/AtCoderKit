@@ -119,27 +119,23 @@ extension BinaryTrie {
     let match = prefix.maybeTransduce(0) { v, key in
       self[v, key].map { ($0, key) }
     }
-    guard let match else { return AnySequence<[Int]>([]) }
-
-    typealias Visit = (id: Int, depth: Int, key: Int?)
-    let root = Visit(match.accumulator, match.outputs.count, nil)
-    let nodes = (root.depth...).lazy.flatten(tree: root) { node, depth in
-      (0...1).lazy.compactMap { bit in
-        self[node.id, bit].map { Visit($0, depth, bit) }
+    let stack = [(child: Int, depth: Int, bit: Int)]()
+    let initial = (node: match?.accumulator, word: match?.outputs ?? [], stack: stack)
+    return sequence(state: initial) { state -> [Int]? in
+      while true {
+        if let v = state.node {
+          state.node = nil
+          let (zero, one) = _children[v]
+          if one >= 0 { state.stack.append((one, state.word.count, 1)) }
+          if zero >= 0 { state.stack.append((zero, state.word.count, 0)) }
+          if _terminals.contains(v) { return state.word }
+        }
+        guard let next = state.stack.popLast() else { return nil }
+        state.word.removeLast(state.word.count - next.depth)
+        state.word.append(next.bit)
+        state.node = next.child
       }
     }
-
-    // 兄弟へ移るときは親の長さまで戻し、通った辺のキーだけを足す。
-    let words = nodes.lazy.transduce(match.outputs) {
-      (prefix: consuming [Int], node: Visit) -> ([Int], [Int]?) in
-      var word = consume prefix
-      if let key = node.key {
-        word.removeLast(word.count - node.depth)
-        word.append(key)
-      }
-      return (word, _terminals.contains(node.id) ? word : nil)
-    }
-    return AnySequence(words.compacted())
   }
 }
 

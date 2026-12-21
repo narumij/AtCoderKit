@@ -1,6 +1,6 @@
 # flatReduce と flatten で深さ優先探索を書く
 
-以下の探索には `import AlgorithmsExtra` を使う。
+`flatReduce` と `flatReductions` には `import AlgorithmsExtra`、`flatten(tree:_:)` には `import AlgorithmsAdvance` を使う。
 
 `steps.flatten(tree: root, step)` は根から行きがけ順に訪れた全ノードを配列で返す。
 `steps.lazy.flatten(tree: root, step)` は同じ順で、要求された分だけ探索する。
@@ -35,7 +35,7 @@ func lazyVisit(_ node: Int, _ depth: Int) -> AnySequence<Int> {
 }
 ```
 
-[Flatten.swift](../Sources/AlgorithmsExtra/Flatten/Flatten.swift) の各メソッドの先頭に、探索順を示す再帰合成版を置いた（`#if FLATTEN_TREE_COMPOSITION`）。深い探索では再帰が呼び出しスタックを使い切ることがあるため、通常は `#else` の明示スタック版を使う。どちらも `chain(here, rest)` で根と子孫をつなぐ。
+[Flatten.swift](../Sources/AlgorithmsAdvance/DepthFirstSearch/Flatten.swift) の各メソッドの先頭に、探索順を示す再帰合成版を置いた（`#if FLATTEN_TREE_COMPOSITION`）。深い探索では再帰が呼び出しスタックを使い切ることがあるため、通常は `#else` の明示スタック版を使う。どちらも `chain(here, rest)` で根と子孫をつなぐ。
 
 以下はすべて [遅延版](AlgorithmsExtra.md#flat-系の即時評価と遅延評価) を使う。
 
@@ -81,7 +81,7 @@ print(Array(steps.lazy.flatten(tree: 1, children)))  // [1, 2, 4, 5, 3]
 
 **3 も葉なのに、最初の結果には入らない。** [flatReduce](../Sources/AlgorithmsExtra/Reduce/FlatReduce.swift) は入力を最後まで使った状態を返す。3 からは次に進めず、あと 1 歩を消費できない。
 
-[flatten(tree:_:)](../Sources/AlgorithmsExtra/Flatten/Flatten.swift) は、子を調べる前に現在の状態を返す。再帰で書くと、次の `print` と同じ順になる。
+[flatten(tree:_:)](../Sources/AlgorithmsAdvance/DepthFirstSearch/Flatten.swift) は、子を調べる前に現在の状態を返す。再帰で書くと、次の `print` と同じ順になる。
 
 ```swift
 func visit(_ n: Int, _ depth: Int) {

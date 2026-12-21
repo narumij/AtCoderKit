@@ -9,7 +9,7 @@
 ### Changed
 
 - `productReductions` を AlgorithmsExtra から AlgorithmsAdvance へ移動。利用するには `import AlgorithmsAdvance` が必要。
-- 行きがけ順で全状態を列挙する操作を AlgorithmsExtra の `flatten(tree:_:)` に変更。従来の `xs.lazy.preorder(initial, step)` は `xs.lazy.flatten(tree: initial, step)` に置き換える。
+- 行きがけ順で全状態を列挙する操作を AlgorithmsAdvance の `flatten(tree:_:)` に変更。従来の `xs.lazy.preorder(initial, step)` は `xs.lazy.flatten(tree: initial, step)` に置き換える。
 
 - AlgorithmsExtra の `flatReduce`、`flatReductions`、`flatTransduce`、`flatSelections`、`flatCollect` は結果を配列で返す。従来の遅延列挙を使う場合は [呼び出し前に .lazy を付ける](Documentation/AlgorithmsExtra.md#flat-系の即時評価と遅延評価)。
 

@@ -1,6 +1,6 @@
 # Trie と Algorithms — 接頭辞をたどる、枝をたどる
 
-`import AtCoderAdditionals` で `Trie`、`BinaryTrie`、`TriePaths` を使える。行きがけ順の列挙に `flatten(tree:_:)` を使う例では、別途 `AlgorithmsExtra` を読み込む。
+`import AtCoderAdditionals` で `Trie`、`BinaryTrie`、`TriePaths` を使える。行きがけ順の列挙に `flatten(tree:_:)` を使う例では、別途 `AlgorithmsAdvance` を読み込む。
 
 `abc` と `abd` を Trie に入れると、先頭の `a` と `ab` は同じ経路を通る。各ノードに番号を振ると、接頭辞の比較や集計にその番号を使える。
 
@@ -13,7 +13,7 @@
 |---|---|---|
 | 一つの語の終点 | Swift 標準の `reduce` | `abd` → 4 |
 | 一つの語が通る全ノード | Swift Algorithms の [reductions](SwiftAlgorithms+reductions.md) | `abd` → 0, 1, 2, 4 |
-| 根から分岐する全ノード | AlgorithmsExtra の [flatten(tree:_:)](AlgorithmsExtra+DFS.md) | 子を文字順にたどると 0, 1, 2, 3, 4 |
+| 根から分岐する全ノード | AlgorithmsAdvance の [flatten(tree:_:)](AlgorithmsExtra+DFS.md) | 子を文字順にたどると 0, 1, 2, 3, 4 |
 
 `reductions` では入力の次の文字が進む枝を決める。`flatten(tree:_:)` では今いるノードから進める枝をすべて返す。どちらも根を最初に受け取れる。
 
@@ -37,7 +37,7 @@
 
 ```swift
 import Algorithms
-import AlgorithmsExtra
+import AlgorithmsAdvance
 import AtCoderAdditionals
 ```
 
