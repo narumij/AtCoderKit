@@ -34,9 +34,17 @@ extension Array where Element == [Int] {
 extension Array where Element == [Int] {
   /// 幅優先探索で始点からの最短距離を返す。到達不能なら nil。時間 O(V + E)。
   public func distances(from start: Int) -> [Int?] {
+    distances(fromAnyOf: [start])
+  }
+
+  /// 最寄りの始点からの距離を返す。始点がなければ全頂点が nil。時間 O(V + E + 始点数)。
+  public func distances(fromAnyOf starts: some Sequence<Int>) -> [Int?] {
     var distance = [Int?](repeating: nil, count: count)
-    distance[start] = 0
-    var queue = [start]
+    var queue = [Int]()
+    for v in starts where distance[v] == nil {
+      distance[v] = 0
+      queue.append(v)
+    }
     var head = 0
     while head < queue.count {
       let v = queue[head]

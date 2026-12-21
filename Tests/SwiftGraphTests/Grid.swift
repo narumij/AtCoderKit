@@ -9,3 +9,13 @@ final class GridTests: XCTestCase {
     XCTAssertNil(g.distances(from: (0, 1)) { $0 != "#" }[0][0])
   }
 }
+
+extension GridTests {
+  func testNearestHumidifier() {
+    // ABC383 C。加湿器の位置をすべて距離 0 とする。
+    let g = ["H.#.H", "..#.."].map(Array.init)
+    let d = g.distances(fromAnyOf: [(0, 0), (0, 4), (0, 2), (-1, 0)]) { $0 != "#" }
+    XCTAssertEqual(d, [[0, 1, nil, 1, 0], [1, 2, nil, 2, 1]])
+    XCTAssertEqual(d.joined().compactMap { $0 }.count { $0 <= 1 }, 6)
+  }
+}

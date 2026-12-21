@@ -7,8 +7,19 @@
 public func distances<State: Hashable, Next: Sequence>(
   from start: State, neighbors: (State) -> Next
 ) -> [State: Int] where Next.Element == State {
-  var d = [start: 0]
-  var queue = [start]
+  distances(fromAnyOf: [start], neighbors: neighbors)
+}
+
+/// いずれかの始点から到達できる状態に、最小の遷移回数を付ける。期待時間 O(V + E + 始点数)。
+public func distances<State: Hashable, Next: Sequence>(
+  fromAnyOf starts: some Sequence<State>, neighbors: (State) -> Next
+) -> [State: Int] where Next.Element == State {
+  var d = [State: Int]()
+  var queue = [State]()
+  for v in starts where d[v] == nil {
+    d[v] = 0
+    queue.append(v)
+  }
   var head = 0
   while head < queue.count {
     let v = queue[head]

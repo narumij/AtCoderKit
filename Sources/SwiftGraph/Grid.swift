@@ -18,11 +18,21 @@ extension Array where Element == [Character] {
 extension Array where Element == [Character] {
   /// 通行可能なマスを上下左右に進む最短距離を返す。到達不能なら nil。時間 O(HW)。
   public func distances(from start: (Int, Int), isPassable: (Character) -> Bool) -> [[Int?]] {
+    distances(fromAnyOf: [start], isPassable: isPassable)
+  }
+
+  /// 最寄りの始点からの距離を返す。盤面外や通行不能の始点は無視する。時間 O(HW + 始点数)。
+  public func distances(
+    fromAnyOf starts: some Sequence<(Int, Int)>, isPassable: (Character) -> Bool
+  ) -> [[Int?]] {
     var d = map { [Int?](repeating: nil, count: $0.count) }
-    let (r, c) = start
-    guard indices.contains(r), self[r].indices.contains(c), isPassable(self[r][c]) else { return d }
-    d[r][c] = 0
-    var queue = [start]
+    var queue = [(Int, Int)]()
+    for (r, c) in starts {
+      guard indices.contains(r), self[r].indices.contains(c),
+        d[r][c] == nil, isPassable(self[r][c]) else { continue }
+      d[r][c] = 0
+      queue.append((r, c))
+    }
     var head = 0
     while head < queue.count {
       let p = queue[head]

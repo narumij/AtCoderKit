@@ -14,3 +14,15 @@ final class StateGraphTests: XCTestCase {
     XCTAssertEqual(d, [0: 0, 1: 0, 2: 0, 3: 1])
   }
 }
+
+extension StateGraphTests {
+  func testMultipleSources() {
+    var calls = 0
+    let d = distances(fromAnyOf: [0, 3, 0]) { mask in
+      calls += 1
+      return [mask ^ 1, mask ^ 2]
+    }
+    XCTAssertEqual(d, [0: 0, 1: 1, 2: 1, 3: 0])
+    XCTAssertEqual(calls, 4)
+  }
+}

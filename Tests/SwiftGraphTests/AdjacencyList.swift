@@ -55,3 +55,11 @@ extension AdjacencyListTests {
     XCTAssertEqual(graph.scc().map(\.count).sorted(), [1, 3])
   }
 }
+
+extension AdjacencyListTests {
+  func testNearestSource() {
+    let g = [[1], [2], [3], [2], []]
+    XCTAssertEqual(g.distances(fromAnyOf: [0, 3, 0]), [0, 1, 1, 0, nil])
+    XCTAssertEqual(g.distances(fromAnyOf: []), [nil, nil, nil, nil, nil])
+  }
+}
