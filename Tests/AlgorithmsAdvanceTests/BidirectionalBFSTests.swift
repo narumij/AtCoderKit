@@ -33,6 +33,14 @@ final class BidirectionalBFSTests: XCTestCase {
     XCTAssertEqual(paths?.count, 4)
   }
 
+  func testBackEdgesDoNotReopenEarlierLayers() {
+    let graph = [[0, 1, 1], [0, 1, 2], [1, 3], [2, 4, 4], [3, 4]]
+    let incoming = [[0, 1], [0, 0, 1, 2], [1, 3], [2, 4], [3, 3, 4]]
+    let result = bidirectionalBFS(from: 0, to: 4, forward: { graph[$0] }, backward: { incoming[$0] })
+    XCTAssertEqual(result?.path, [0, 1, 2, 3, 4])
+    XCTAssertEqual(result?.count, 4)
+  }
+
   func testZeroDistanceAndOverflow() {
     let zero = bidirectionalBFS(from: 0, to: 0, forward: { [$0] }, backward: { [$0] })
     XCTAssertEqual(zero?.path, [0])

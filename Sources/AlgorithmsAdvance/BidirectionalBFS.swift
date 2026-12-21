@@ -8,12 +8,14 @@ public struct BidirectionalResult<Vertex> {
 private let pathLimit = UInt(Int.max) + 1
 
 private struct Wave<Vertex: Hashable> {
+  let start: Vertex
   var layer: [Vertex]
   var ways: [Vertex: UInt]
   var parent: [Vertex: Vertex] = [:]
   var depth = 0
 
   init(_ start: Vertex) {
+    self.start = start
     layer = [start]
     ways = [start: 1]
   }
@@ -24,16 +26,18 @@ private struct Wave<Vertex: Hashable> {
     var counts: [Vertex: UInt] = [:]
     for v in layer {
       let n = ways[v]!
-      for w in neighbors(v) where ways[w] == nil {
-        if counts[w] == nil {
+      for w in neighbors(v) {
+        if let old = counts[w] {
+          counts[w] = old + min(pathLimit - old, n)
+        } else if w != start && parent[w] == nil {
           next.append(w)
           parent[w] = v
+          counts[w] = n
         }
-        let old = counts[w] ?? 0
-        counts[w] = old + min(pathLimit - old, n)
       }
     }
-    for (v, n) in counts { ways[v] = n }
+    // 既訪問の判定には始点と親の表を使う。合流の判定に必要なのは最新層の件数だけ。
+    ways = counts
     layer = next
     depth += 1
   }
