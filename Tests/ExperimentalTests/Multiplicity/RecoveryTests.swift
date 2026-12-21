@@ -133,12 +133,11 @@ final class RecoveryTests: XCTestCase {
       var overlapping = 0
       var unique: [[Int]] = []
       for cut in n...(2 * n) {
-        for left in (0..<cut).combinations(ofCount: n) {
-          for right in (cut..<values.count).combinations(ofCount: n) {
-            guard score(left + right) == best else { continue }
-            overlapping += 1
-            if left.last == cut - 1 { unique.append(left + right) }
-          }
+        let halves = [0..<cut, cut..<values.count]
+        let choices = halves.map { Array($0.combinations(ofCount: n)) }
+        for indices in choices.productReduce([Int](), +) where score(indices) == best {
+          overlapping += 1
+          if indices[n - 1] == cut - 1 { unique.append(indices) }
         }
       }
       XCTAssertEqual(Set(unique), Set(expected))
