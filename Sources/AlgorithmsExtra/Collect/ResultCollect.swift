@@ -4,11 +4,11 @@ extension Sequence {
   ///
   /// - Complexity: O(n) time for a constant-time transform.
   @inlinable
-  public func resultCollect<Value, Failure: Error>(
-    _ transform: (Element) -> Result<Value, Failure>
-  ) -> Result<[Value], Failure> {
+  public func resultCollect<Success, Failure: Error>(
+    _ transform: (Element) -> Result<Success, Failure>
+  ) -> Result<[Success], Failure> {
     #if true
-    var values = [Value]()
+    var values = [Success]()
     for element in self {
       switch transform(element) {
       case .success(let value): values.append(value)
@@ -26,8 +26,8 @@ extension Sequence {
   ///
   /// - Complexity: O(n) time.
   @inlinable
-  public func resultCollect<Value, Failure: Error>() -> Result<[Value], Failure>
-  where Element == Result<Value, Failure> {
+  public func resultCollect<Success, Failure: Error>() -> Result<[Success], Failure>
+  where Element == Result<Success, Failure> {
     resultCollect { $0 }
   }
 }

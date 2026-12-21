@@ -10,16 +10,16 @@ extension Sequence {
   ///   prefixes, and O(n) output storage. Retaining prefixes can cause
   ///   quadratic copying.
   @inlinable
-  public func maybeSelections<Value>(_ next: ([Value], Element) throws -> Value?) rethrows -> [Value]? {
+  public func maybeSelections<Selection>(_ next: ([Selection], Element) throws -> Selection?) rethrows -> [Selection]? {
     #if true
-    var prefix = [Value]()
+    var prefix = [Selection]()
     for x in self {
       guard let value = try next(prefix, x) else { return nil }
       prefix.append(value)
     }
     return prefix
     #else
-    try maybeReduce([Value]()) { prefix, element in
+    try maybeReduce([Selection]()) { prefix, element in
       try next(prefix, element).map { prefix + [$0] }
     }
     #endif

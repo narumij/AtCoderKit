@@ -9,11 +9,11 @@ extension Sequence {
   ///   prefixes, and O(n) output storage. Retaining prefixes can cause
   ///   quadratic copying.
   @inlinable
-  public func resultSelections<Value, Failure: Error>(
-    _ next: ([Value], Element) -> Result<Value, Failure>
-  ) -> Result<[Value], Failure> {
+  public func resultSelections<Selection, Failure: Error>(
+    _ next: ([Selection], Element) -> Result<Selection, Failure>
+  ) -> Result<[Selection], Failure> {
     #if true
-    var prefix = [Value]()
+    var prefix = [Selection]()
     for x in self {
       switch next(prefix, x) {
       case .success(let value): prefix.append(value)
@@ -22,7 +22,7 @@ extension Sequence {
     }
     return .success(prefix)
     #else
-    resultReduce([Value]()) { prefix, element in
+    resultReduce([Selection]()) { prefix, element in
       next(prefix, element).map { prefix + [$0] }
     }
     #endif

@@ -7,9 +7,9 @@ extension Sequence {
   /// - Throws: The first error thrown by `transform`. No further input is read.
   /// - Complexity: O(n) time for a constant-time transform.
   @inlinable
-  public func maybeCollect<Value>(_ transform: (Element) throws -> Value?) rethrows -> [Value]? {
+  public func maybeCollect<Wrapped>(_ transform: (Element) throws -> Wrapped?) rethrows -> [Wrapped]? {
     #if true
-    var values = [Value]()
+    var values = [Wrapped]()
     for element in self {
       guard let value = try transform(element) else { return nil }
       values.append(value)
@@ -29,7 +29,7 @@ extension Sequence {
   /// - Throws: The first error thrown by `transform`.
   /// - Complexity: O(n) time for a constant-time transform.
   @inlinable
-  public func maybeMap<Value>(_ transform: (Element) throws -> Value?) rethrows -> [Value]? {
+  public func maybeMap<Wrapped>(_ transform: (Element) throws -> Wrapped?) rethrows -> [Wrapped]? {
     try maybeCollect(transform)
   }
 
@@ -38,7 +38,7 @@ extension Sequence {
   ///
   /// - Complexity: O(n) time.
   @inlinable
-  public func maybeCollect<Value>() -> [Value]? where Element == Value? {
+  public func maybeCollect<Wrapped>() -> [Wrapped]? where Element == Wrapped? {
     maybeCollect { $0 }
   }
 }
