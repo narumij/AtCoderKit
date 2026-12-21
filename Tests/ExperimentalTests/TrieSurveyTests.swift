@@ -1,4 +1,5 @@
 import AlgorithmsAdvance
+import AlgorithmsExtra
 import XCTest
 
 final class TrieSurveyTests: XCTestCase {
@@ -31,10 +32,9 @@ final class TrieSurveyTests: XCTestCase {
     let actual = coverCounts(words)
     let leaves = Array(words.prefix(4))
     for i in words.indices {
-      let valid = (0..<(1 << (i+1))).count { mask in
-        leaves.allSatisfy { leaf in
-          (0...i).contains { j in mask & (1 << j) != 0 && leaf.hasPrefix(words[j]) }
-        }
+      let subsets = words[...i].subsetReduce([String]()) { $0 + [$1] }
+      let valid = subsets.count { chosen in
+        leaves.allSatisfy { leaf in chosen.contains { leaf.hasPrefix($0) } }
       }
       XCTAssertEqual(actual[i], valid)
     }

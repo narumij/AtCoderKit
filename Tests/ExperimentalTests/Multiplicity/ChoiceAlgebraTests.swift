@@ -68,13 +68,11 @@ final class ChoiceAlgebraTests: XCTestCase {
       for f in steps {
         XCTAssertEqual(then(unit, f)(x), f(x))
         XCTAssertEqual(then(f, unit)(x), f(x))
-        for g in steps {
-          for h in steps {
-            let actual = Array([f, g, h].lazy.flatReduce(x) { value, step in step(value) })
-            XCTAssertEqual(actual, then(then(f, g), h)(x))
-            XCTAssertEqual(actual, then(f, then(g, h))(x))
-          }
-        }
+      }
+      for (f, g, h) in product(steps, steps, steps) {
+        let actual = Array([f, g, h].lazy.flatReduce(x) { value, step in step(value) })
+        XCTAssertEqual(actual, then(then(f, g), h)(x))
+        XCTAssertEqual(actual, then(f, then(g, h))(x))
       }
     }
   }

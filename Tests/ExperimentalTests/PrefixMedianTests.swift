@@ -1,4 +1,5 @@
 import Algorithms
+import AlgorithmsExtra
 import XCTest
 
 final class PrefixMedianTests: XCTestCase {
@@ -37,18 +38,14 @@ final class PrefixMedianTests: XCTestCase {
         }
         return d
       }
-      for i in words.indices {
-        for j in words.indices {
-          for k in words.indices {
-            let (word, cost) = solve(words[i], words[j], words[k])
-            func total(_ w: [Int]) -> Int {
-              distances[i][w]! + distances[j][w]! + distances[k][w]!
-            }
-            XCTAssertTrue(words.contains(word))
-            XCTAssertEqual(cost, total(word))
-            XCTAssertEqual(cost, words.map(total).min())
-          }
+      for (i, j, k) in product(words.indices, words.indices, words.indices) {
+        let (word, cost) = solve(words[i], words[j], words[k])
+        func total(_ w: [Int]) -> Int {
+          distances[i][w]! + distances[j][w]! + distances[k][w]!
         }
+        XCTAssertTrue(words.contains(word))
+        XCTAssertEqual(cost, total(word))
+        XCTAssertEqual(cost, words.map(total).min())
       }
     }
   }
