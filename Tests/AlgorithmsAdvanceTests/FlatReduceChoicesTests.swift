@@ -1,5 +1,6 @@
 @testable import AlgorithmsAdvance
 import AlgorithmsExtra
+import Algorithms
 import XCTest
 
 final class FlatReduceChoicesTests: XCTestCase {
@@ -32,11 +33,13 @@ final class FlatReduceChoicesTests: XCTestCase {
   }
 
   func testSubsetSumWithDuplicateWeights() throws {
-    let weights = [0, 2, 1, 2, 0]
+    let weights = [0, 2, 1, 2, 0, -1]
     func step(_ sum: Int, _ weight: Int) -> [Int] { [sum, sum + weight] }
-    let sums = Array(weights.lazy.flatReduce(0, step))
-    for target in 0...6 {
-      let matches = sums.indices.filter { sums[$0] == target }
+    // DFS では最後の重みが最下位ビット。部分集合を独立に列挙して順位を照合する。
+    let sums = weights.reversed().subsetReduce(0, +)
+    let masks = sums.indices.grouped { sums[$0] }
+    for target in -2...6 {
+      let matches = masks[target] ?? []
       let paths = try weights.rankedChoices(0, step) { $0 == target }
       XCTAssertEqual(paths == nil, matches.isEmpty)
       for rank in -1...matches.count {
