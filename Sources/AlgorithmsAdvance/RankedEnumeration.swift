@@ -12,18 +12,19 @@ internal func suffixProducts(_ widths: some BidirectionalCollection<Int>) -> [In
 /// Ranks length-`k` permutations of positions in `0..<n` in lexicographic order.
 ///
 /// Returns `nil` unless `0 <= k <= n` and the count fits in `Int`.
-/// Each step copies the remaining positions for each possible choice.
+/// Each branch stores only its selected prefix. Expanding a prefix of length
+/// d takes O(n * (d + 1)) time. For large n, prefer rankPermutation or
+/// unrankPermutation to avoid materializing sibling branches.
 @inlinable
 public func rankedPermutations(of n: Int, taking k: Int) -> RankedPaths<[Int], Int>? {
   guard n >= 0, (0...n).contains(k) else { return nil }
   guard let sizes = suffixProducts((0..<k).lazy.map { n - $0 }) else { return nil }
-  return RankedPaths(root: Array(0..<n), endings: { $0.count == n - k ? 1 : 0 }) { available in
-    let left = available.count - (n - k)
+  return RankedPaths(root: [], endings: { $0.count == k ? 1 : 0 }) { prefix in
+    let left = k - prefix.count
     guard left > 0 else { return [] }
-    return available.indices.map { i in
-      var next = available
-      let key = next.remove(at: i)
-      return (key, next, sizes[left - 1])
+    return (0..<n).compactMap { key in
+      guard !prefix.contains(key) else { return nil }
+      return (key, prefix + [key], sizes[left - 1])
     }
   }
 }

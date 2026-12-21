@@ -32,6 +32,18 @@ final class RankedEnumerationTests: XCTestCase {
     }
   }
 
+  func testShortSelectionsFromLargeUniverses() throws {
+    let empty = try XCTUnwrap(rankedPermutations(of: Int.max, taking: 0))
+    XCTAssertEqual(empty.rank([]), 0..<1)
+    XCTAssertEqual(empty.unrank(0), [])
+    XCTAssertNil(empty.unrank(1))
+
+    let pairs = try XCTUnwrap(rankedPermutations(of: 10_000, taking: 2))
+    let last = 10_000 * 9_999 - 1
+    XCTAssertEqual(pairs.unrank(last), [9_999, 9_998])
+    XCTAssertEqual(pairs.rank([9_999, 9_998]), last..<(last + 1))
+  }
+
   func test_invalidPathsAndSizes() throws {
     let permutations = try XCTUnwrap(rankedPermutations(of: 4, taking: 2))
     XCTAssertNil(permutations.rank([0]))
