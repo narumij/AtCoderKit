@@ -1,4 +1,3 @@
-import Algorithms
 import AlgorithmsAdvance
 import AlgorithmsExtra
 import XCTest
@@ -8,8 +7,8 @@ final class InverseTests: XCTestCase {
   private func layers(_ items: [Int], through k: Int) -> [[Int: Int]] {
     (0...k).map { size in
       var counts: [Int: Int] = [:]
-      for choice in items.combinations(ofCount: size) {
-        counts[choice.reduce(0, +), default: 0] += 1
+      for sum in items.combinationReduce(ofCount: size, 0, +) {
+        counts[sum, default: 0] += 1
       }
       return counts
     }
@@ -64,9 +63,9 @@ final class InverseTests: XCTestCase {
         let types = [(2, 2), (w, limit ?? bound / w), (3, 3)]
         func histogram(_ kinds: [(Int, Int)]) -> [Int] {
           var result = Array(repeating: 0, count: bound + 1)
-          for counts in kinds.map({ 0...$0.1 }).cartesianProduct() {
-            let sum = kinds.indices.reduce(0) { $0 + kinds[$1].0 * counts[$1] }
-            if sum <= bound { result[sum] += 1 }
+          let weights = kinds.map { weight, limit in (0...limit).map { $0 * weight } }
+          for sum in weights.productReduce(0, +) where sum <= bound {
+            result[sum] += 1
           }
           return result
         }

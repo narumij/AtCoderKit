@@ -1,4 +1,4 @@
-import Algorithms
+import AlgorithmsExtra
 import XCTest
 
 final class RangeSubsetTests: XCTestCase {
@@ -54,9 +54,8 @@ final class RangeSubsetTests: XCTestCase {
       for l in 0...n {
         for r in l...n {
           var expected = Array(repeating: 0, count: limit + 1)
-          for subset in weights[l..<r].combinations(ofCount: 0...) {
-            let sum = subset.reduce(0, +)
-            if sum <= limit { expected[sum] += 1 }
+          for sum in weights[l..<r].subsetReduce(0, +) where sum <= limit {
+            expected[sum] += 1
           }
           for s in 0...limit {
             XCTAssertEqual(table.count(in: l..<r, sum: s), expected[s])
