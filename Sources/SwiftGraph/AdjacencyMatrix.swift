@@ -34,3 +34,23 @@ extension Array {
     return d
   }
 }
+
+// MARK: - 全点対最短距離の更新
+
+extension Array {
+  /// 全点対最短距離表に有向辺を一本追加する。無向辺なら両方向に一度ずつ呼ぶ。時間 O(V²)。
+  /// 追加後も負閉路がなく、有限距離は infinity 未満で、途中の和は Weight に収まること。
+  public mutating func addEdgeToDistances<Weight: AdditiveArithmetic & Comparable>(
+    from u: Int, to v: Int, weight: Weight, infinity: Weight
+  ) where Element == [Weight] {
+    guard weight < self[u][v] else { return }
+    let suffix = self[v]
+    for i in indices where self[i][u] != infinity {
+      let prefix = self[i][u] + weight
+      for j in indices where suffix[j] != infinity {
+        let candidate = prefix + suffix[j]
+        if candidate < self[i][j] { self[i][j] = candidate }
+      }
+    }
+  }
+}
