@@ -18,17 +18,19 @@ public func rankProduct(_ widths: [Int], positions: [Int]) -> Int? {
 }
 
 /// 0..<n から重複なく選んだ k 個の位置の辞書順順位を 0 始まりで返す。
-/// 不正な位置・重複・順位の桁あふれなら nil。時間 O(k²)、追加領域 O(k)。
+/// 不正な位置・重複・順位の桁あふれなら nil。固定幅の Int では時間 O(k)、追加領域 O(1)。
 public func rankPermutation(of n: Int, positions: [Int]) -> Int? {
   guard positions.count <= n else { return nil }
+  // 0..<start はすでに順に使った。ここまでの順位は 0。
+  let start = positions.indices.first { positions[$0] != $0 } ?? positions.count
   var used = [Int]()
-  return positions.maybeReduce(0) { rank, x in
-    guard (0..<n).contains(x) else { return nil }
+  return positions[start...].maybeReduce(0) { rank, x in
+    guard (start..<n).contains(x) else { return nil }
     let i = used.partitioningIndex { $0 >= x }
     guard i == used.count || used[i] != x else { return nil }
-    let radix = n - used.count
+    let radix = n - start - used.count
     used.insert(x, at: i)
-    return appendingDigit(x - i, radix: radix, to: rank)
+    return appendingDigit(x - start - i, radix: radix, to: rank)
   }
 }
 

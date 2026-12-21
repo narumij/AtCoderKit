@@ -4,6 +4,14 @@ import AlgorithmsExtra
 import XCTest
 
 final class DirectRankTests: XCTestCase {
+  func testPermutationAfterIdentityPrefix() {
+    let prefix = Array(0..<10000)
+    XCTAssertEqual(rankPermutation(of: 10003, positions: prefix + [10002, 10000]), 4)
+    XCTAssertNil(rankPermutation(of: 10003, positions: prefix + [10002, 9999]))
+    XCTAssertNil(rankPermutation(of: 10003, positions: prefix + [10002, 10002]))
+    XCTAssertNil(rankPermutation(of: 10022, positions: prefix + [10001, 10000] + Array(10002..<10022)))
+  }
+
   func testProductOrder() {
     for count in 0...4 {
       for widths in (0...4).repeatedPermutations(ofCount: count) {
