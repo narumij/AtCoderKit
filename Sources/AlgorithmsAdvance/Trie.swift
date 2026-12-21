@@ -68,7 +68,10 @@ extension Trie where Key: Comparable {
   public func sortedPaths(endings: [Int: Int]) -> SortedRankedPaths<Int, Key> {
     let counts = subtreeTotals(endings, identity: 0, combine: +)
     let branches = children.map { edges in
-      edges.sorted { $0.key < $1.key }.map { ($0.key, $0.value, counts[$0.value]) }
+      // この順位表で終端に届く枝だけを辞書順に並べる。
+      edges.compactMap { key, child in
+        counts[child] > 0 ? (key, child, counts[child]) : nil
+      }.sorted { $0.0 < $1.0 }
     }
     return SortedRankedPaths(
       root: 0, endings: { endings[$0] ?? 0 }, branches: { branches[$0] })

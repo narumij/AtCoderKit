@@ -74,7 +74,8 @@ extension BinaryTrie {
     let counts = subtreeTotals(endings, identity: 0, combine: +)
     return SortedRankedPaths(root: 0, endings: { endings[$0] ?? 0 }) { v in
       (0...1).compactMap { bit in
-        self[v, bit].map { (bit, $0, counts[$0]) }
+        guard let child = self[v, bit], counts[child] > 0 else { return nil }
+        return (bit, child, counts[child])
       }
     }
   }
