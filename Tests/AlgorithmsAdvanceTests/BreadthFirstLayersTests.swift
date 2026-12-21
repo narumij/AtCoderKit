@@ -27,11 +27,7 @@ final class BreadthFirstLayersTests: XCTestCase {
 
   func testTeleportAgainstExplicitEdges() {
     let grid = [[1, 3], [0, 2, 4], [1, 5], [0, 4], [1, 3, 5], [2, 4]]
-    for var code in 0..<729 {
-      let labels = grid.map { _ -> Int in
-        defer { code /= 3 }
-        return code % 3 - 1
-      }
+    for labels in (-1...1).repeatedPermutations(ofCount: grid.count) {
       let result = teleport(grid, labels)
       let paths = ShortestPaths(from: 0, to: 5) { v in
         grid[v] + grid.indices.filter { labels[v] >= 0 && labels[v] == labels[$0] && v != $0 }

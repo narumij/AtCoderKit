@@ -1,4 +1,5 @@
 import AlgorithmsAdvance
+import AlgorithmsExtra
 import XCTest
 
 final class BreadthFirstCompositionTests: XCTestCase {
@@ -42,14 +43,8 @@ final class BreadthFirstCompositionTests: XCTestCase {
   func testMedicinesOnTwoByThreeGrid() {
     // 0 が始点、5 が終点。途中の 4 マスは壁、空き、薬 1〜3 のいずれか。
     let grid = [[1, 3], [0, 2, 4], [1, 5], [0, 4], [1, 3, 5], [2, 4]]
-    for layout in 0..<625 {
-      var code = layout
-      var energy = [0]
-      for _ in 0..<4 {
-        energy.append(code % 5 - 1)
-        code /= 5
-      }
-      energy.append(0)
+    for layout in (-1...3).repeatedPermutations(ofCount: grid.count - 2) {
+      var energy = [0] + layout + [0]
       let graph = grid.map { row in row.filter { energy[$0] >= 0 } }
       for initial in 0...3 {
         energy[0] = initial

@@ -1,4 +1,5 @@
 import AlgorithmsAdvance
+import AlgorithmsExtra
 import XCTest
 
 final class ZeroOneBFSTests: XCTestCase {
@@ -26,14 +27,10 @@ final class ZeroOneBFSTests: XCTestCase {
   }
 
   func testEveryThreeVertexGraphIncludingLoops() {
-    for var code in 0..<19683 {
-      var g = Array(repeating: [(Int, Int)](), count: 3)
-      for v in 0..<3 {
-        for w in 0..<3 {
-          if code % 3 != 0 { g[v].append((w, code % 3 - 1)) }
-          code /= 3
-        }
-      }
+    let rows = [nil, 0, 1].repeatedPermutations(ofCount: 3).map { weights in
+      weights.enumerated().compactMap { v, weight in weight.map { (v, $0) } }
+    }
+    for g in rows.repeatedPermutations(ofCount: 3) {
       var all: [(cost: Int, path: [Int])] = []
       func visit(_ path: [Int], _ cost: Int) {
         let v = path.last!
