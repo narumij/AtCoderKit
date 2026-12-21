@@ -2,6 +2,19 @@ import AtCoderAdditionals
 import XCTest
 
 final class BinaryTrieTests: XCTestCase {
+  func testTerminalsAreIndependentOfPaths() {
+    var trie = BinaryTrie()
+    let path = trie.insertPath([0, 1])
+    XCTAssertTrue(trie.terminals.isEmpty)
+    trie.terminals.insert(path[2])
+    XCTAssertFalse(trie.terminals.contains(path[1]))
+    trie.terminals.insert(path[1])
+    trie.terminals.insert(0)
+    trie.terminals.remove(path[1])
+    XCTAssertEqual(trie.terminals, [0, path[2]])
+    XCTAssertEqual(trie.path([0, 1]), path)
+  }
+
   func test_allEightBitKeysMatchDictionaryTrie() {
     var binary = BinaryTrie()
     var trie = Trie<Int>()

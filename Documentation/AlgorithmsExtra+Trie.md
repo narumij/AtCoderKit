@@ -61,8 +61,17 @@ print(path)  // [0, 1, 2, 4]
 | 子を作って進む | `reduce` → `_ensureNode` | `reductions` → `insertPath` |
 | そこで止まり nil を返す | `maybeReduce` → `node` | `maybeReductions` → `path` |
 
-どちらの列でも、一歩進む処理は同じで、登録には `_advance`、検索には添字を使う。
-`abc` だけを登録しても `ab` の終点は存在する。語として登録されたかを知るには、そのノードで終わった語の数を別に記録する。
+どちらの列でも、一歩進む処理は同じで、辺の追加には `_advance`、検索には添字を使う。
+`Trie` と `BinaryTrie` では、経路を作る操作と語の終端を登録する操作を分けている。登録の有無だけなら、終端のノード番号を `terminals` に入れる。重複を数える場合は別に件数を記録する。
+
+```swift
+var trie = Trie<Character>()
+let end = trie._ensureNode("abc")
+trie.terminals.insert(end)
+trie.node("ab").map(trie.terminals.contains) ?? false  // false
+trie.terminals.remove(end)  // "abc" の経路は残る
+```
+
 [Trie のテスト](../Tests/AtCoderAdditionalsTests/Trie/TrieTests.swift)と [BinaryTrie のテスト](../Tests/AtCoderAdditionalsTests/Trie/BinaryTrieTests.swift)で、空の列や途中で辺が欠ける場合の挙動を確かめている。
 
 ### 問題を解くときに覚えること

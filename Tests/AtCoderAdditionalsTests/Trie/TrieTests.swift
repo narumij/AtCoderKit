@@ -4,6 +4,19 @@ import AlgorithmsExtra
 import XCTest
 
 final class TrieTests: XCTestCase {
+  func testTerminalsAreIndependentOfPaths() {
+    var trie = Trie<Int>()
+    let path = trie.insertPath([0, 1])
+    XCTAssertTrue(trie.terminals.isEmpty)
+    trie.terminals.insert(path[2])
+    XCTAssertFalse(trie.terminals.contains(path[1]))
+    trie.terminals.insert(path[1])
+    trie.terminals.insert(0)
+    trie.terminals.remove(path[1])
+    XCTAssertEqual(trie.terminals, [0, path[2]])
+    XCTAssertEqual(trie.path([0, 1]), path)
+  }
+
   func test_sharedPrefixesAndMissingEdge() {
     var trie = Trie<UInt8>()
     let abc = "abc".utf8.reductions(0) { trie._advance(from: $0, by: $1) }

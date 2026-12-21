@@ -5,6 +5,10 @@ import AlgorithmsExtra
 public struct BinaryTrie {
   public init() {}
 
+  /// 語の終端として登録したノード番号。経路を作るだけでは追加されない。
+  /// 空列は根の 0 で表す。終端を削除しても経路は残る。
+  public var terminals: Set<Int> = []
+
   public private(set) var _children: [(zero: Int, one: Int)] = [(-1, -1)]
 
   public subscript(_ parent: Int, _ bit: Int) -> Int? {

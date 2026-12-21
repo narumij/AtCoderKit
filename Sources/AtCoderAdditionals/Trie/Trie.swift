@@ -4,6 +4,10 @@ import AlgorithmsExtra
 public struct Trie<Key: Hashable> {
   public init() {}
 
+  /// 語の終端として登録したノード番号。経路を作るだけでは追加されない。
+  /// 空列は根の 0 で表す。終端を削除しても経路は残る。
+  public var terminals: Set<Int> = []
+
   public private(set) var _children: [[Key: Int]] = [[:]]
 
   public subscript(_ parent: Int, _ key: Key) -> Int? {
