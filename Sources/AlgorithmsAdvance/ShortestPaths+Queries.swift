@@ -1,5 +1,3 @@
-import AlgorithmsExtra
-
 extension ShortestPaths {
   /// すべての最短経路が通る頂点を始点から順に返す。始点と終点を含む。
   public var mandatoryVertices: [Vertex] {

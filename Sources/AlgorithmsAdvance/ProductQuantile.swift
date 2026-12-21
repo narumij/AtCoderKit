@@ -29,21 +29,15 @@ public func productPrefixQuantile(
   _ widths: [Int], numerator p: Int, denominator q: Int
 ) -> [Int]? {
   guard !widths.isEmpty, p > 0, p <= q else { return nil }
-  var excess: Int128 = 0
-  var carry = p
-  var path: [Int] = []
-  path.reserveCapacity(widths.count)
-  for width in widths {
+  let initial = (carry: p, excess: Int128.zero)
+  let digits = widths.maybeTransduce(initial) { state, width -> ((Int, Int128), Int)? in
     guard width > 0 else { return nil }
-    let (next, digit) = quantileDigit(carry, width: width, denominator: q)
-    carry = next
-    path.append(digit)
-    // この深さの切り上げ誤差に q を掛けた値。全段でも n(q - 1) 以下。
-    excess += Int128(q - carry)
+    let (carry, digit) = quantileDigit(state.carry, width: width, denominator: q)
+    return ((carry, state.excess + Int128(q - carry)), digit)
   }
+  guard case (let state, var path)? = digits else { return nil }
 
-  // 最初の子の直前は親。それ以外では左隣の兄弟から最後の子をたどる。
-  for _ in 0..<Int(excess / Int128(q)) {
+  for _ in 0..<Int(state.excess / Int128(q)) {
     let digit = path.removeLast()
     if digit > 0 {
       path.append(digit - 1)

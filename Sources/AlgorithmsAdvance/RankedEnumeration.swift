@@ -33,12 +33,10 @@ public func rankedPermutations(of n: Int, taking k: Int) -> RankedPaths<[Int], I
 @inlinable
 internal func combinationCount(_ n: Int, _ k: Int, upTo limit: Int) -> Int? {
   guard limit >= 1 else { return nil }
-  var count: UInt128 = 1
-  for i in 0..<min(k, n - k) {
-    count = count * UInt128(n - i) / UInt128(i + 1)
-    if count > UInt128(limit) { return nil }
+  return (0..<min(k, n - k)).maybeReduce(1) { count, i in
+    let next = UInt128(count) * UInt128(n - i) / UInt128(i + 1)
+    return next <= UInt128(limit) ? Int(next) : nil
   }
-  return Int(count)
 }
 
 /// Ranks increasing selections of `k` positions in `0..<n` in lexicographic order.

@@ -1,5 +1,3 @@
-import AlgorithmsExtra
-
 private enum Visit<State, Context> {
   case enter(State)
   case leave(State, [State], Context)

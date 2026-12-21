@@ -4,13 +4,13 @@ import AlgorithmsExtra
 /// 末尾の軸から余りを取り、直積の総数や各軸の候補配列を作らずに位置を求める。
 public func unrankProduct(_ widths: [Int], at index: Int) -> [Int]? {
   guard index >= 0 else { return nil }
-  var quotient = index
-  var result = widths
-  for i in widths.indices.reversed() {
-    guard widths[i] > 0 else { return nil }
-    (quotient, result[i]) = quotient.quotientAndRemainder(dividingBy: widths[i])
+  let digits = widths.reversed().maybeTransduce(index) { quotient, width -> (Int, Int)? in
+    guard width > 0 else { return nil }
+    return quotient.quotientAndRemainder(dividingBy: width)
   }
-  return quotient == 0 ? result : nil
+  guard var digits, digits.state == 0 else { return nil }
+  digits.outputs.reverse()
+  return digits.outputs
 }
 
 /// 順列の各段の選択肢は n, n-1, ... 個。同じ段ではどの枝も同じ件数を持つ。
