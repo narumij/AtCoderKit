@@ -2,6 +2,17 @@ import AtCoderAdditionals
 import XCTest
 
 final class BinaryTrieTests: XCTestCase {
+  #if !FLATTEN_TREE_COMPOSITION
+  func testMatchesDeepBranchAndSibling() {
+    var trie = BinaryTrie()
+    let deep = Array(repeating: 0, count: 100_000)
+    trie.insert(deep)
+    trie.insert([0, 1])
+    let matches = trie.matches(withPrefix: [0])
+    XCTAssertEqual(Array(matches), [deep, [0, 1]])
+  }
+  #endif
+
   func testMatchesStopsAtMissingEdge() {
     var trie = BinaryTrie()
     trie.insert([0, 1])

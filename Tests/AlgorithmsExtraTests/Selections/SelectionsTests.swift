@@ -41,4 +41,50 @@ final class SelectionsTests: XCTestCase {
       }
     }
   }
+
+  func testMatchesEagerSelectionsAndSingleChoiceFlatSelections() {
+    func next(_ prefix: [Int], _ parent: Int) -> Int {
+      parent == -1 ? 0 : prefix[parent] + 1
+    }
+    for parents in [[], [-1], [-1, 0, 0, 1, 3, 2]] {
+      let expected = parents.selections(next)
+      let values = parents.lazy.selections(next)
+      XCTAssertEqual(Array(values), expected)
+      XCTAssertEqual(Array(parents.lazy.flatSelections { [next($0, $1)] }), [expected])
+    }
+  }
+
+  func testBothFormsMatchReductionWithOptionalSelections() {
+    func next(_ prefix: [Int?], _ x: Int) -> Int? {
+      x == 0 ? nil : prefix.count + x
+    }
+    for n in 0...6 {
+      for input in [0, 1].repeatedPermutations(ofCount: n) {
+        let expected = input.reduce([Int?]()) { prefix, x in prefix + [next(prefix, x)] }
+        XCTAssertEqual(input.selections(next), expected)
+        XCTAssertEqual(Array(input.lazy.selections(next)), expected)
+      }
+    }
+  }
+
+  func testNoReadAheadOnInfiniteInput() {
+    var reads = 0
+    let values = (1...).lazy.selections { (prefix: [Int], x) in
+      reads += 1
+      return (prefix.last ?? 0) + x
+    }
+    XCTAssertEqual(reads, 0)
+    XCTAssertEqual(Array(values.prefix(4)), [1, 3, 6, 10])
+    XCTAssertEqual(reads, 4)
+  }
+
+  func testIndependentPrefixes() {
+    let values = (0..<100_000).lazy.selections { (prefix: [Int], _) in prefix.count }
+    var a = values.makeIterator()
+    var b = values.makeIterator()
+    XCTAssertEqual(a.next(), 0)
+    XCTAssertEqual(a.next(), 1)
+    XCTAssertEqual(b.next(), 0)
+    XCTAssertEqual(values.reduce(0, +), 4_999_950_000)
+  }
 }

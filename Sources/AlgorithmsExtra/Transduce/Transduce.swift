@@ -26,7 +26,13 @@ extension Sequence {
   public func transduce<Accumulator, Output>(
     _ initial: Accumulator, _ step: (Accumulator, Element) throws -> (Accumulator, Output)
   ) rethrows -> (accumulator: Accumulator, outputs: [Output]) {
-    #if true
+    #if REDUCE_COMPOSITION
+    typealias Path = (accumulator: Accumulator, outputs: [Output])
+    return try reduce(Path(initial, [])) { path, element in
+      let (next, output) = try step(path.accumulator, element)
+      return Path(next, path.outputs + [output])
+    }
+    #else
     var outputs = [Output]()
     let accumulator = try reduce(initial) { accumulator, element in
       let (next, output) = try step(accumulator, element)
@@ -34,11 +40,33 @@ extension Sequence {
       return next
     }
     return (accumulator, outputs)
-    #else
-    try reduce((accumulator: initial, outputs: [Output]())) { path, element in
-      let (next, output) = try step(path.accumulator, element)
-      return (accumulator: next, outputs: path.outputs + [output])
-    }
     #endif
+  }
+}
+
+extension LazySequenceProtocol {
+  /// Emits one output per input, carrying an accumulator between steps.
+  ///
+  /// Each iterator starts with `initial`. Requesting an output consumes one
+  /// input. The initial and final accumulators are not emitted. Use the eager
+  /// overload if you need the final accumulator.
+  ///
+  ///     let digits = [17, 9, 9].lazy.transduce(0) { carry, sum in
+  ///       let total = carry + sum
+  ///       return (total / 10, total % 10)
+  ///     }
+  ///     // Array(digits) == [7, 0, 0]
+  ///
+  /// - Complexity: O(1) to create. Each output requires one step.
+  @inlinable
+  public func transduce<Accumulator, Output>(
+    _ initial: Accumulator,
+    _ step: @escaping (consuming Accumulator, Element) -> (Accumulator, Output)
+  ) -> some Sequence<Output> {
+    typealias Path = (accumulator: Accumulator, output: Output?)
+    return reduce(initial: Path(initial, nil)) { (path: consuming Path, element: Element) in
+      let (next, output) = step(path.accumulator, element)
+      return Path(next, .some(output))
+    }.lazy.map { $0.output! }
   }
 }

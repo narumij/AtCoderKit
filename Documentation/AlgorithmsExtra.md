@@ -56,7 +56,31 @@
 - `xs.lazy.flatten(tree: s, step)` は深さ優先の行きがけ順で、途中で途切れた枝の状態も残す。終わりが決まっていない探索で先頭だけを使うなら `(0...).lazy.flatten(tree:_:)` を使う。
 - `flatCollect` は両版とも各入力を先に一度ずつ変換する。遅延版は組み合わせを要求された分だけ作る。
 
+### selections と transduce を reduce で書く
+
+[selections](../Sources/AlgorithmsExtra/Selections/Selections.swift) の即時版・遅延版と [transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) の即時版には、`#if REDUCE_COMPOSITION` に畳み込みの見本を残している。
+
+| 操作 | 畳み込む値 | 即時版で返すもの | 遅延版で一つずつ返すもの |
+|---|---|---|---|
+| `selections` | それまでの選択列 | 完成した選択列 | 追加した選択値 |
+| `transduce` | 累積値とそれまでの出力列 | 最後の累積値と完成した出力列 | 追加した出力値 |
+
+見本では毎回 `+ [value]` で配列を作る。通常のビルドでは `#else` の実装で配列のコピーを減らす。遅延版の `transduce` は過去の出力を次の計算に使わないので、直近の出力だけを保持する。
+
 ### selections と flatSelections
+
+`lazy.selections` は [遅延 reduce](../Sources/AlgorithmsExtra/Reduce/Reduce.swift) で選択値を一つずつ返す。
+各ステップで確定するのは、選択列の末尾に追加した一つの値。
+
+```swift
+let sums = (1...).lazy.selections { (prefix: [Int], x) in
+  (prefix.last ?? 0) + x
+}
+print(Array(sums.prefix(4)))  // [1, 3, 6, 10]
+```
+
+`xs.lazy.reduce(initial: 0, +)` は入力を一つ読むたびに加算後の値を返す。初期値は列に含めない。
+たとえば入力が `[1, 2, 3]` なら `[1, 3, 6]` となる。ラベルを省いた `xs.lazy.reduce(0, +)` は標準の即時評価で、最後の値 `6` を返す。
 
 **旧版の `selections` で候補を列挙していた箇所は従来の遅延評価を保つために `lazy.flatSelections` に変更する。** 配列を返すクロージャは、旧名のままでもコンパイルが通って別の結果になる場合がある。
 
@@ -239,6 +263,10 @@ let (carry, digits) = [17, 9, 9].transduce(0) { carry, sum in
 ```
 
 最後の繰り上がりを最上位に置くと 1007 になる。[transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) は各入力につき一つの値を出力し、最後の累積値も返す。戻り値の `.accumulator` で累積値を、`.outputs` で出力列を取り出せる。累積値と出力は異なる型でもよい。
+
+`xs.lazy.transduce(initial, step)` は出力だけを順に返す。最終状態が必要なら即時版を使う。
+即時版は `reduce(initial, combine)`、遅延版は `reduce(initial: initial, combine)` で状態を更新する。
+遅延版では各ステップで確定した出力をその場で返せるため、過去の出力列を保存しない。
 
 4つの操作では、クロージャが現在の累積値と入力を受け取り、次の累積値と出力を組にして返す。
 

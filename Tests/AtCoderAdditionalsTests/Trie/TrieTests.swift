@@ -4,6 +4,17 @@ import AlgorithmsExtra
 import XCTest
 
 final class TrieTests: XCTestCase {
+  #if !FLATTEN_TREE_COMPOSITION
+  func testMatchesDeepBranchAndSibling() {
+    var trie = Trie<Int>()
+    let deep = Array(repeating: 0, count: 100_000)
+    trie.insert(deep)
+    trie.insert([0, 1])
+    let matches = trie.matches(withPrefix: [0])
+    XCTAssertEqual(Set(matches), Set([deep, [0, 1]]))
+  }
+  #endif
+
   func testMatchesStopsAtMissingEdge() {
     var trie = Trie<Int>()
     trie.insert([0, 1])

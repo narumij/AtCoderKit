@@ -114,25 +114,27 @@ extension Trie {
     let match = prefix.maybeTransduce(0) { v, key in
       self[v, key].map { ($0, key) }
     }
-    let stack = [Dictionary<Key, Int>.Iterator]()
-    let initial = (node: match?.accumulator, word: match?.outputs ?? [], stack: stack)
-    return sequence(state: initial) { state -> [Key]? in
-      while true {
-        if let v = state.node {
-          state.node = nil
-          state.stack.append(_children[v].makeIterator())
-          if _terminals.contains(v) { return state.word }
-        }
-        guard var edges = state.stack.popLast() else { return nil }
-        if let (key, child) = edges.next() {
-          state.stack.append(edges)
-          state.word.append(key)
-          state.node = child
-        } else if !state.stack.isEmpty {
-          state.word.removeLast()
-        }
+    guard let match else { return AnySequence<[Key]>([]) }
+
+    typealias Visit = (id: Int, depth: Int, key: Key?)
+    let root = Visit(match.accumulator, match.outputs.count, nil)
+    let nodes = (root.depth...).lazy.flatten(tree: root) { node, depth in
+      _children[node.id].lazy.map { key, child in
+        Visit(child, depth, key)
       }
     }
+
+    // 兄弟へ移るときは親の長さまで戻し、通った辺のキーだけを足す。
+    let words = nodes.lazy.transduce(match.outputs) {
+      (prefix: consuming [Key], node: Visit) -> ([Key], [Key]?) in
+      var word = consume prefix
+      if let key = node.key {
+        word.removeLast(word.count - node.depth)
+        word.append(key)
+      }
+      return (word, _terminals.contains(node.id) ? word : nil)
+    }
+    return AnySequence(words.compacted())
   }
 }
 
