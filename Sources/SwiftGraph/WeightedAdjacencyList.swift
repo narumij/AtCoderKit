@@ -116,3 +116,26 @@ extension Array {
     return values
   }
 }
+
+// MARK: - 重み付きグラフの歩道列挙
+
+extension Array {
+  /// ちょうど steps 辺を通る歩道ごとに終点と重みの和を渡す。同じ辺の再利用を許し、多重辺は別々に数える。
+  /// 途中の和は Weight に収める。時間は途中を含む歩道数と visit の総処理時間に比例し、歩道数は指数的に増え得る。
+  public func forEachWalk<Weight: AdditiveArithmetic>(
+    from start: Int, steps: Int, _ visit: (Int, Weight) throws -> Void
+  ) rethrows where Element == [(Int, Weight)] {
+    precondition(steps >= 0)
+    var stack = [(start, Weight.zero, 0)]
+    while let (v, cost, i) = stack.popLast() {
+      if stack.count == steps {
+        try visit(v, cost)
+        continue
+      }
+      guard i < self[v].count else { continue }
+      let (u, weight) = self[v][i]
+      stack.append((v, cost, i + 1))
+      stack.append((u, cost + weight, 0))
+    }
+  }
+}

@@ -49,3 +49,26 @@ extension WeightedAdjacencyListTests {
     XCTAssertEqual(g.distances(fromAnyOf: seeds, arrival: max), [0, 1, 3, 1, nil])
   }
 }
+
+extension WeightedAdjacencyListTests {
+  func testABC441D() {
+    let g = [[(1, 20), (2, 70)], [(0, 30), (4, 10)], [(1, 10), (3, 30), (4, 20)], [], [(0, 70)]]
+    var result = Set<Int>()
+    g.forEachWalk(from: 0, steps: 3) { v, cost in
+      if (80...100).contains(cost) { result.insert(v + 1) }
+    }
+    XCTAssertEqual(result.sorted(), [1, 5])
+  }
+
+  func testWalkMultiplicity() {
+    let g = [[(0, 2), (0, 3), (1, 1)], []]
+    var costs = [Int]()
+    g.forEachWalk(from: 0, steps: 2) { _, cost in costs.append(cost) }
+    XCTAssertEqual(costs, [4, 5, 3, 5, 6, 4])
+    g.forEachWalk(from: 1, steps: 0) { v, cost in
+      XCTAssertEqual(v, 1)
+      costs.append(cost)
+    }
+    XCTAssertEqual(costs.last, 0)
+  }
+}
