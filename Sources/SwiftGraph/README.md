@@ -66,7 +66,55 @@ SwiftGraph を解法の主要な処理に使える 327 問について、調査�
 | AdjacencyMatrix | 13 | 4.0% |
 | ParentArray | 13 | 4.0% |
 
-操作候補の記載別では、隣接リストの `depthFirstOrder` が 33 問、隣接リストの `distances` が 25 問、状態グラフの `distances` が 22 問、辺リストの `dsu` が 21 問、重み付き隣接リストの `distances` が 20 問でした。多始点版など、別に記載した候補は含みません。
+### 機能別の出現率
+
+主要な処理に使える 327 問のうち、各機能が操作候補に挙がった問題の割合です。例えば、隣接リスト・状態グラフ・盤面の単位コストの最短距離は、多始点版も含めて同じ行にまとめました。重み付きの最短距離は別に数えています。
+
+複数の機能を組み合わせる問題は、それぞれの行で 1 問と数えます。同じ機能は 1 問につき 1 回だけ数えます。ファイル別の表と違い、割合の合計は 100% を超えます。二部マッチング用の最大流は「二部マッチング」にだけ含めました。
+
+| 機能 | 主な操作 | 問題数 | 割合 |
+|---|---|---:|---:|
+| 幅優先探索での最短距離 | `distances` | 65 | 19.9% |
+| DFSの訪問順・部分木区間 | `depthFirstOrder` | 38 | 11.6% |
+| ダイクストラ法・最早到着時刻 | `distances` | 27 | 8.3% |
+| 連結性の管理 | `dsu` | 21 | 6.4% |
+| 最大流 | `mfGraph` | 19 | 5.8% |
+| 連結成分の列挙 | `connectedComponents` | 18 | 5.5% |
+| 全点対最短距離 | `allPairsDistances` | 12 | 3.7% |
+| 幅優先探索の親 | `breadthFirstParents` | 12 | 3.7% |
+| トポロジカル順 | `topologicalOrder`、`lexicographicallyFirstTopologicalOrder` | 11 | 3.4% |
+| 祖先・木上の距離 | `ancestorQueries` | 10 | 3.1% |
+| 最小費用流 | `mcfGraph` | 9 | 2.8% |
+| 0-1 BFS | `zeroOneDistances` | 9 | 2.8% |
+| DFSの入退場 | `depthFirstTraversal` | 9 | 2.8% |
+| 関数グラフの閉路 | `cycles`、`cycleVertices` | 9 | 2.8% |
+| 二部マッチング | `mfGraph(leftCount:rightCount:)` | 8 | 2.4% |
+| 最小全域木 | `minimumSpanningTree` | 7 | 2.1% |
+| 辺に沿った値の伝播 | `propagatedValues` | 6 | 1.8% |
+| 強連結成分分解 | `sccGraph` | 6 | 1.8% |
+| 単純路の列挙 | `forEachSimplePath` | 5 | 1.5% |
+| 隣接リストの構築 | `adjacencyList` | 5 | 1.5% |
+| 関数グラフの周期 | `orbit` | 4 | 1.2% |
+| 負辺を含む最短距離 | `bellmanFord` | 4 | 1.2% |
+| 根までの経路 | `pathToRoot` | 4 | 1.2% |
+| 二部判定・彩色 | `bipartitions` | 4 | 1.2% |
+| 橋・関節点 | `lowlink` | 3 | 0.9% |
+| 最短経路数 | `shortestPathCounts` | 2 | 0.6% |
+| 根付き木の子 | `children` | 2 | 0.6% |
+| 隣接頂点の値の合計 | `neighborSums` | 2 | 0.6% |
+| 幅優先順 | `breadthFirstOrder` | 2 | 0.6% |
+| ラベル別の最短候補 | `nearestLabels` | 2 | 0.6% |
+| 根からの深さ | `depths` | 1 | 0.3% |
+| ゲームの後退解析 | `winningStates` | 1 | 0.3% |
+| 無向グラフの閉路判定 | `hasUndirectedCycle` | 1 | 0.3% |
+| 頂点除去 | `removalOrder` | 1 | 0.3% |
+| 全頂点からの距離和 | `distanceSums` | 1 | 0.3% |
+| 関数グラフの到達可能頂点数 | `reachableCounts` | 1 | 0.3% |
+| 辺追加後の全点対距離更新 | `addEdgeToDistances` | 1 | 0.3% |
+| 到達済み集合の更新 | `markReachable` | 1 | 0.3% |
+| 歩道の列挙 | `forEachWalk` | 1 | 0.3% |
+| 奇閉路の復元 | `oddCycle` | 1 | 0.3% |
+| 全頂点のK歩先 | `successors` | 1 | 0.3% |
 
 ### 問題番号別のカバー率
 
