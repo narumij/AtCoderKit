@@ -4,16 +4,63 @@ import AlgorithmsExtra
 import XCTest
 
 final class TrieTests: XCTestCase {
+  func testRemoveKeepsPathsAndLongerWords() {
+    var trie = Trie<Int>()
+    let end = trie.insert([0, 1])
+    XCTAssertFalse(trie.isEmpty)
+    XCTAssertFalse(trie.remove([0]))
+    XCTAssertFalse(trie.remove([1]))
+    trie.insert([0])
+    trie.insert([0])
+    XCTAssertEqual(trie.count, 2)
+    XCTAssertTrue(trie.remove([0]))
+    XCTAssertFalse(trie.remove([0]))
+    XCTAssertFalse(trie.contains([0]))
+    XCTAssertTrue(trie.contains([0, 1]))
+    XCTAssertEqual(trie.count, 1)
+    XCTAssertTrue(trie.remove([0, 1]))
+    XCTAssertTrue(trie.isEmpty)
+    XCTAssertEqual(trie.node([0, 1]), end)
+    trie.insert([])
+    XCTAssertTrue(trie.remove([]))
+    XCTAssertEqual(trie.count, 0)
+  }
+
+  func testContainsRequiresRegisteredEndpoint() {
+    var trie = Trie<Int>()
+    _ = trie.insertPath([0, 1])
+    XCTAssertFalse(trie.contains([0, 1]))
+    trie.insert([0, 1])
+    XCTAssertTrue(trie.contains([0, 1]))
+    XCTAssertFalse(trie.contains([0]))
+    XCTAssertFalse(trie.contains([0, 1, 0]))
+    XCTAssertFalse(trie.contains([]))
+    trie.insert([])
+    XCTAssertTrue(trie.contains([]))
+  }
+
+  func testInsertRegistersOnlyTheEndpoint() {
+    var trie = Trie<Int>()
+    let path = trie.insertPath([0, 1])
+    XCTAssertTrue(trie._terminals.isEmpty)
+    XCTAssertEqual(trie.insert([0, 1]), path[2])
+    trie.insert([0, 1])
+    XCTAssertEqual(trie._terminals, [path[2]])
+    XCTAssertEqual(trie.insert([0]), path[1])
+    XCTAssertEqual(trie.insert([]), 0)
+    XCTAssertEqual(trie._terminals, Set(path))
+  }
+
   func testTerminalsAreIndependentOfPaths() {
     var trie = Trie<Int>()
     let path = trie.insertPath([0, 1])
-    XCTAssertTrue(trie.terminals.isEmpty)
-    trie.terminals.insert(path[2])
-    XCTAssertFalse(trie.terminals.contains(path[1]))
-    trie.terminals.insert(path[1])
-    trie.terminals.insert(0)
-    trie.terminals.remove(path[1])
-    XCTAssertEqual(trie.terminals, [0, path[2]])
+    XCTAssertTrue(trie._terminals.isEmpty)
+    trie._terminals.insert(path[2])
+    XCTAssertFalse(trie._terminals.contains(path[1]))
+    trie._terminals.insert(path[1])
+    trie._terminals.insert(0)
+    trie._terminals.remove(path[1])
+    XCTAssertEqual(trie._terminals, [0, path[2]])
     XCTAssertEqual(trie.path([0, 1]), path)
   }
 

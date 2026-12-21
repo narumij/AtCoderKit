@@ -6,9 +6,15 @@ public struct Trie<Key: Hashable> {
 
   /// 語の終端として登録したノード番号。経路を作るだけでは追加されない。
   /// 空列は根の 0 で表す。終端を削除しても経路は残る。
-  public var terminals: Set<Int> = []
+  public var _terminals: Set<Int> = []
 
   public private(set) var _children: [[Key: Int]] = [[:]]
+
+  /// 登録した異なる語の数を返す。
+  public var count: Int { _terminals.count }
+
+  /// 登録語が一つもないかを返す。
+  public var isEmpty: Bool { _terminals.isEmpty }
 
   public subscript(_ parent: Int, _ key: Key) -> Int? {
     _children[parent][key]
@@ -26,6 +32,26 @@ public struct Trie<Key: Hashable> {
 }
 
 extension Trie {
+  /// 語を登録し、終端のノード番号を返す。同じ語を再登録しても終端は一つ。空列なら根を登録する。
+  @discardableResult
+  public mutating func insert(_ keys: some Sequence<Key>) -> Int {
+    let end = _ensureNode(keys)
+    _terminals.insert(end)
+    return end
+  }
+
+  /// 入力と完全に一致する語が登録されているかを返す。
+  public func contains(_ keys: some Sequence<Key>) -> Bool {
+    node(keys).map(_terminals.contains) ?? false
+  }
+
+  /// 完全一致した語の登録を解除できたら true を返す。経路とノード番号は残す。
+  @discardableResult
+  public mutating func remove(_ keys: some Sequence<Key>) -> Bool {
+    guard let end = node(keys) else { return false }
+    return _terminals.remove(end) != nil
+  }
+
   /// 足りない辺を作り、終点だけを返す。空の列なら根（0）を返す。
   public mutating func _ensureNode(_ keys: some Sequence<Key>) -> Int {
     keys.reduce(0) { _advance(from: $0, by: $1) }
