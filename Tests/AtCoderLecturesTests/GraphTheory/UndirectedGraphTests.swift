@@ -1,5 +1,6 @@
 import XCTest
 
+import Algorithms
 import AlgorithmsExtra
 import AtCoderLectures
 
@@ -29,6 +30,7 @@ final class UndirectedGraphTests: XCTestCase {
   }
   func testLowlinkAgainstDeletion() {
     let n = 5
+    let colorings = Array([false, true].repeatedPermutations(ofCount: n))
     let pairs = (0..<n).flatMap { u in ((u + 1)..<n).map { (u, $0) } }
     let subsets = pairs.subsetReduce([(Int, Int)]()) { $0 + [$1] }
     for edges in subsets {
@@ -52,8 +54,8 @@ final class UndirectedGraphTests: XCTestCase {
       let cuts = (0..<n).filter { v in count(edges.filter { $0.0 != v && $0.1 != v }) - 1 > c }
       XCTAssertEqual(g.bridges(), bridges)
       XCTAssertEqual(g.articulationPoints(), cuts)
-      let possible = (0..<(1 << n)).contains { colors in
-        edges.allSatisfy { u, v in ((colors >> u) ^ (colors >> v)) & 1 == 1 }
+      let possible = colorings.contains { colors in
+        edges.allSatisfy { u, v in colors[u] != colors[v] }
       }
       XCTAssertEqual(g.isBipartite, possible)
       if let p = g.oddCycle() {
@@ -83,16 +85,17 @@ final class UndirectedGraphTests: XCTestCase {
     let path = Multigraph(vertexCount: 3, edges: [(0, 1), (1, 2)])
     XCTAssertNil(path.eulerTrail(from: 1))
     XCTAssertEqual(path.eulerTrail(from: 2), [1, 0])
-    let pairs = (0..<3).flatMap { u in (0..<3).map { (u, $0) } }
+    let pairs = Array(product(0..<3, 0..<3))
+    let sides = (0..<3).combinations(ofCount: 0...).map { Set($0) }
     let subsets = pairs.subsetReduce([(Int, Int)]()) { $0 + [$1] }
     for edges in subsets {
       let g = BipartiteGraph(left: 3, right: 3, edges: edges)
       let m = g.maximumMatching()
       let (l, r) = g.minimumVertexCover()
       let (a, b) = g.maximumIndependentSet()
-      let size = (0..<64).filter { set in
-        edges.allSatisfy { x, y in ((set >> x) | (set >> (y + 3))) & 1 == 1 }
-      }.map { $0.nonzeroBitCount }.min()!
+      let size = product(sides, sides).lazy.filter { left, right in
+        edges.allSatisfy { x, y in left.contains(x) || right.contains(y) }
+      }.map { left, right in left.count + right.count }.min()!
       XCTAssertEqual(m.count, size)
       XCTAssertEqual(Set(m.map { $0.left }).count, size)
       XCTAssertEqual(Set(m.map { $0.right }).count, size)
