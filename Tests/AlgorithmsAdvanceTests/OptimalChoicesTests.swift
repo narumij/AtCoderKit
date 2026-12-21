@@ -3,6 +3,16 @@ import AlgorithmsExtra
 import XCTest
 
 final class OptimalChoicesTests: XCTestCase {
+  func testLaterImprovementResetsSaturatedTies() throws {
+    let edges = [(0, 2), (0, 2), (0, 3), (0, 3), (0, 3)]
+    let layers = [0]
+    let best = try XCTUnwrap(layers.rankedOptimalChoices(0, { _, _ in edges }, through: 1, by: >))
+    XCTAssertEqual(best.score, 3)
+    XCTAssertEqual(best.paths.branches(best.paths.root, 5).map(\.key), [2, 3])
+    XCTAssertEqual(try layers.optimalChoices(0, { _, _ in edges }, by: >)?.choices, [2])
+    XCTAssertEqual(try layers.optimalChoices(0, { _, _ in edges }, at: 2, by: >)?.choices, [4])
+  }
+
   func testSharedContinuationsKeepDistinctSuffixScores() throws {
     let best = try XCTUnwrap([0, 1].rankedOptimalChoices(0, { state, depth in
       depth == 0 ? [(1, 9), (2, 8), (3, 0)] : [(0, state), (0, 0)]

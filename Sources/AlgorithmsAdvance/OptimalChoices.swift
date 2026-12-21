@@ -22,7 +22,7 @@ extension Collection where Index: Hashable {
     accepting accepts: (State) -> Bool = { _ in true }
   ) throws -> (score: Score, choices: [Int])? where Next.Element == (State, Score) {
     guard rank >= 0 else { return nil }
-    guard let best = try rankedOptimalChoices(initial, step, by: better, accepting: accepts),
+    guard let best = try rankedOptimalChoices(initial, step, through: rank, by: better, accepting: accepts),
       let choices = best.paths.unrank(rank)
     else { return nil }
     return (best.score, choices)
@@ -36,7 +36,17 @@ extension Collection where Index: Hashable {
     by better: (Score, Score) -> Bool,
     accepting accepts: (State) -> Bool = { _ in true }
   ) throws -> (score: Score, paths: CappedPaths<Int, Int>)? where Next.Element == (State, Score) {
-    let limit = UInt(Int.max) + 1
+    try rankedOptimalChoices(initial, step, through: Int.max, by: better, accepting: accepts)
+  }
+
+  internal func rankedOptimalChoices<State: Hashable, Score: AdditiveArithmetic, Next: Sequence>(
+    _ initial: State,
+    _ step: @escaping (State, Element) -> Next,
+    through rank: Int,
+    by better: (Score, Score) -> Bool,
+    accepting accepts: (State) -> Bool = { _ in true }
+  ) throws -> (score: Score, paths: CappedPaths<Int, Int>)? where Next.Element == (State, Score) {
+    let limit = UInt(rank) + 1
     typealias Position = SuffixPosition<Index, State>
     let start = Position(index: startIndex, state: initial)
     var table = ChoiceTable()
@@ -69,6 +79,8 @@ extension Collection where Index: Hashable {
           }
         }
         best = score
+        // 同点の枝は指定順位までで足りるが、後続により良い得点がないかは最後まで調べる。
+        guard count < limit else { continue }
         winners.append((i, child.id, child.count))
         count += Swift.min(limit - count, child.count)
       }
