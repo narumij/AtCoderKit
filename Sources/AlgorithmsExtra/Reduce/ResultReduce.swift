@@ -4,9 +4,9 @@ extension Sequence {
   ///
   /// - Complexity: O(n) time for constant-time steps.
   @inlinable
-  public func resultReduce<State, Failure: Error>(
-    _ initial: State, _ step: (State, Element) -> Result<State, Failure>
-  ) -> Result<State, Failure> {
+  public func resultReduce<Success, Failure: Error>(
+    _ initial: Success, _ step: (Success, Element) -> Result<Success, Failure>
+  ) -> Result<Success, Failure> {
     var state = initial
     for element in self {
       switch step(state, element) {

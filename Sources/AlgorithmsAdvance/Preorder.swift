@@ -24,13 +24,13 @@ extension LazyCollectionProtocol {
   ///   storage retained by the candidates. Work depends on the branches
   ///   visited and the cost of generating their candidates.
   @inlinable
-  public func preorder<State, Next: Sequence>(
-    _ initial: State,
-    _ step: @escaping (State, Element) -> Next
-  ) -> some Sequence<State> where Next.Element == State {
-    typealias Node = (value: State, index: Index)
-    typealias Frame = (index: Index, children: Next.Iterator)
-    return sequence(state: (previous: Node?.none, stack: [Frame]())) { traversal -> State? in
+  public func preorder<Node, Children: Sequence>(
+    _ initial: Node,
+    _ step: @escaping (Node, Element) -> Children
+  ) -> some Sequence<Node> where Children.Element == Node {
+    typealias Visit = (value: Node, index: Index)
+    typealias Frame = (index: Index, children: Children.Iterator)
+    return sequence(state: (previous: Visit?.none, stack: [Frame]())) { traversal -> Node? in
       guard let parent = traversal.previous else {
         traversal.previous = (initial, startIndex)
         return .some(initial)
@@ -77,10 +77,10 @@ extension LazySequenceProtocol where Elements == PartialRangeFrom<Int> {
   /// - Complexity: O(1) to create. At depth d, iteration stores O(d) pending
   ///   iterators plus the storage they retain.
   @inlinable
-  public func preorder<State, Next: Sequence>(
-    _ initial: State,
-    _ step: @escaping (State, Int) -> Next
-  ) -> some Sequence<State> where Next.Element == State {
+  public func preorder<Node, Children: Sequence>(
+    _ initial: Node,
+    _ step: @escaping (Node, Int) -> Children
+  ) -> some Sequence<Node> where Children.Element == Node {
     (elements.lowerBound..<Int.max).lazy.preorder(initial, step)
   }
 }

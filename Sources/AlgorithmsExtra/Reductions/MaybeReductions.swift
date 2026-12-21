@@ -9,10 +9,10 @@ extension Sequence {
   ///
   /// - Complexity: O(n) time for constant-time steps and O(n) storage.
   @inlinable
-  public func maybeReductions<State>(
-    _ initial: State, _ step: (State, Element) throws -> State?
-  ) rethrows -> [State]? {
-    try maybeSelections { (prefix: [State], element) in
+  public func maybeReductions<Wrapped>(
+    _ initial: Wrapped, _ step: (Wrapped, Element) throws -> Wrapped?
+  ) rethrows -> [Wrapped]? {
+    try maybeSelections { (prefix: [Wrapped], element) in
       try step(prefix.last ?? initial, element)
     }.map { [initial] + $0 }
   }

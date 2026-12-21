@@ -9,10 +9,10 @@ extension Sequence {
   ///
   /// - Complexity: O(n) time for constant-time steps and O(n) storage.
   @inlinable
-  public func resultReductions<State, Failure: Error>(
-    _ initial: State, _ step: (State, Element) -> Result<State, Failure>
-  ) -> Result<[State], Failure> {
-    resultSelections { (prefix: [State], element) in
+  public func resultReductions<Success, Failure: Error>(
+    _ initial: Success, _ step: (Success, Element) -> Result<Success, Failure>
+  ) -> Result<[Success], Failure> {
+    resultSelections { (prefix: [Success], element) in
       step(prefix.last ?? initial, element)
     }.map { [initial] + $0 }
   }

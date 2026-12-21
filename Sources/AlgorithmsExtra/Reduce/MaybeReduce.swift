@@ -5,9 +5,9 @@ extension Sequence {
   ///
   /// - Complexity: O(n) time for constant-time steps.
   @inlinable
-  public func maybeReduce<State>(
-    _ initial: State, _ step: (State, Element) throws -> State?
-  ) rethrows -> State? {
+  public func maybeReduce<Wrapped>(
+    _ initial: Wrapped, _ step: (Wrapped, Element) throws -> Wrapped?
+  ) rethrows -> Wrapped? {
     var state = initial
     for element in self {
       guard let next = try step(state, element) else { return nil }
