@@ -30,9 +30,9 @@ final class SelectionBoundaryTests: XCTestCase {
         self.moves(masks, person).map { ($0.state, $0.label) }
       }
       XCTAssertEqual(actual.map { $0.outputs }, expected)
-      let counts = Array(input.frontierReductions([Int](), unit: 1) { masks, person in
+      let counts = input.frontierReductions([Int](), unit: 1) { masks, person in
         self.moves(masks, person).map { $0.state }
-      }).last!
+      }.reduce([:]) { _, layer in layer }
       let totals = Dictionary(uniqueKeysWithValues: counts.map { ($0.key.count, $0.value) })
       XCTAssertEqual(totals, Dictionary(grouping: expected) { $0.max()! + 1 }.mapValues { $0.count })
     }

@@ -33,7 +33,7 @@ final class SelectionAndFrontierTests: XCTestCase {
     for n in 0...6 {
       for cards in [-1, 0, 1].repeatedPermutations(ofCount: n) {
         let layers = cards.frontierReductions(0, unit: 1) { sum, x in [sum, sum + x] }
-        let counts = Array(layers).last!
+        let counts = layers.reduce([:]) { _, layer in layer }
         let ways = counts[0, default: 0] - 1
         XCTAssertEqual(ways, cards.subsetReduce(0, +).filter { $0 == 0 }.count - 1)
       }
@@ -51,7 +51,7 @@ final class SelectionAndFrontierTests: XCTestCase {
     for n in 0...6 {
       for s in Array("()?").repeatedPermutations(ofCount: n) {
         let layers = s.frontierReductions(0, unit: 1, step)
-        let ways = Array(layers).last![0, default: 0]
+        let ways = layers.reduce([:]) { _, layer in layer }[0, default: 0]
         let all = s.lazy.flatReduce(0, step).filter { $0 == 0 }
         XCTAssertEqual(ways, all.count)
       }

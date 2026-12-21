@@ -17,7 +17,8 @@ final class SelectionCompressionTests: XCTestCase {
         0...((prefix.max() ?? -1) + 1)
       }
       XCTAssertEqual(Array(histories), rows)
-      let counts = Array(steps.frontierReductions(0, unit: 1, next)).last!
+      let counts = steps.frontierReductions(0, unit: 1, next)
+      .reduce([:]) { _, layer in layer }
       let groups = Dictionary(grouping: rows) { ($0.max() ?? -1) + 1 }
       XCTAssertEqual(counts, groups.mapValues { $0.count })
       for (k, subset) in groups {
@@ -41,7 +42,8 @@ final class SelectionCompressionTests: XCTestCase {
         ways[r][k] = UInt128(k) * ways[r - 1][k] + ways[r - 1][k + 1]
       }
     }
-    let counts = Array((0..<n).frontierReductions(0, unit: UInt128(1), next)).last!
+    let counts = (0..<n).frontierReductions(0, unit: UInt128(1), next)
+    .reduce([:]) { _, layer in layer }
     XCTAssertEqual(counts.values.reduce(0, +), ways[n][0])
     XCTAssertEqual(ways[n][0], 49_631_246_523_618_756_274)
     let paths = try XCTUnwrap((0..<n).rankedChoices(0, next) { _ in true })

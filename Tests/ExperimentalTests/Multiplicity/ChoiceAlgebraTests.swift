@@ -84,7 +84,7 @@ final class ChoiceAlgebraTests: XCTestCase {
     let paths = [0, 1].lazy.flatReduce(1) { value, stage in
       stage == 0 ? [value, value] : [value * value]
     }
-    XCTAssertEqual(Array(layers).last?[0], 4)
+    XCTAssertEqual(layers.reduce([:]) { _, layer in layer }[0], 4)
     XCTAssertEqual(paths.reduce(0, +), 2)
   }
 }

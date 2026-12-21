@@ -55,7 +55,7 @@ final class TransitionProductTests: XCTestCase {
                 let layers = bits[i..<j].frontierReductions(start, unit: 1) {
                   [$0, (2 * $0 + $1) % 3]
                 }
-                let counts = Array(layers).last!
+                let counts = layers.reduce([:]) { _, layer in layer }
                 XCTAssertEqual(row[start], (0..<3).map { counts[$0, default: 0] })
               }
             }
