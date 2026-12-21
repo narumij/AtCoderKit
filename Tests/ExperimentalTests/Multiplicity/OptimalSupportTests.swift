@@ -50,11 +50,11 @@ final class OptimalSupportTests: XCTestCase {
   func testAgainstEveryOptimalSelection() throws {
     let choices: [Plan] = [(1, [1, 0]), (1, [0, 1]), (2, [1, 1]), (3, [2, 0])]
     for n in 0...5 {
+      let subsets = (0..<n).subsetReduce(Set<Int>()) { $0.union([$1]) }
       for plans in choices.repeatedCombinations(ofCount: n) {
         for goal in [[0, 0], [1, 1], [2, 1], [2, 2], [3, 2]] {
           var candidates: [(cost: Int, chosen: Set<Int>)] = []
-          for mask in 0..<(1 << n) {
-            let chosen = Set(plans.indices.filter { mask & (1 << $0) != 0 })
+          for chosen in subsets {
             guard goal.indices.allSatisfy({ j in
               chosen.reduce(0) { $0 + plans[$1].skills[j] } >= goal[j]
             }) else { continue }

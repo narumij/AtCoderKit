@@ -142,14 +142,14 @@ extension ExpressionTests {
     for n in 1...6 {
       for digits in [1, 9].repeatedPermutations(ofCount: n) {
         var expected = Array(repeating: [0, 0], count: n - 1)
-        for mask in 0..<(1 << (n - 1)) {
+        for gaps in [0, 1].repeatedPermutations(ofCount: n - 1) {
           var text = String(digits[0])
           for gap in expected.indices {
-            if mask & (1 << gap) != 0 { text += "+" }
+            if gaps[gap] == 1 { text += "+" }
             text += String(digits[gap + 1])
           }
           let value = text.split(separator: "+").reduce(0) { $0 + Int($1)! }
-          for gap in expected.indices { expected[gap][(mask >> gap) & 1] += value }
+          for gap in expected.indices { expected[gap][gaps[gap]] += value }
         }
         XCTAssertEqual(sumsByGap(digits), expected)
       }
