@@ -6,6 +6,20 @@
 
 順列・組合せ・直積を列挙せずに順位から取り出すには、`AlgorithmsAdvance` の [rankedPermutations、rankedCombinations、rankedProduct](AlgorithmsExtra+Search.md) を使う。これらが返す `RankedPaths` も同じモジュールにある。
 
+## 直積を一段ずつ集計する
+
+[`productReductions`](../Sources/AlgorithmsAdvance/ProductReductions.swift) は、先頭から使う軸を一つずつ増やし、各段で作れる値を配列で返す。
+
+```swift
+import AlgorithmsAdvance
+
+let digits = [[1, 2], [3, 4]]
+let layers = digits.productReductions(0) { $0 * 10 + $1 }
+print(Array(layers))  // [[0], [1, 2], [13, 14, 23, 24]]
+```
+
+最初の配列には初期値だけが入る。候補のない軸に出会うと、その段以降は空配列が続く。最後の段だけが必要なら AlgorithmsExtra の `productReduce` を使う。各経路の履歴を取り出す `flatReductions` では、最初の経路は `[0, 1, 13]` になる。
+
 ## 深さ優先探索の訪問順
 
 [`preorder`](../Sources/AlgorithmsAdvance/Preorder.swift) は根から行きがけ順に全状態を返す。途中で途切れた枝も含む。深さを制限するには `(0..<k).lazy.preorder(initial, step)`、行き止まりまで進むには `(0...).lazy.preorder(initial, step)` を使う。[完走した経路との比較](AlgorithmsExtra+DFS.md)も参照。

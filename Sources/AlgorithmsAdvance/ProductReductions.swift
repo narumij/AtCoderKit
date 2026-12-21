@@ -11,7 +11,7 @@ extension Sequence where Element: Collection {
   ///     Array(layers) // [[0], [1, 2], [4, 5, 5, 6]]
   ///
   /// An empty axis produces an empty array for that prefix and every
-  /// subsequent prefix. Use `productReduce(_:_:)` for the final array alone.
+  /// subsequent prefix. Use `AlgorithmsExtra`’s `productReduce(_:_:)` for the final array alone.
   ///
   /// Each traversal uses one input iterator. The result can be traversed
   /// again if the input supports repeated traversal.
