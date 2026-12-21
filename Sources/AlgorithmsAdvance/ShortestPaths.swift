@@ -1,3 +1,5 @@
+import AlgorithmsExtra
+
 /// 単位コストの辺をたどり、始点から終点への最短経路を隣接列の順で扱う。
 /// 同じ頂点への平行辺も、元の隣接列の位置で区別する。
 public struct ShortestPaths<Vertex: Hashable> {
@@ -39,22 +41,28 @@ public struct ShortestPaths<Vertex: Hashable> {
 
     // 終点を発見した段を最後まで処理してから、終点に届く枝だけを残す。
     let limit = UInt(Int.max) + 1
+    // 辺は必ず次の層に進む。件数は隣の層だけを参照し、復元に使う分は辺に残す。
+    levels[levels.count - 1] = [goal]
     var ways: [Vertex: UInt] = [goal: 1]
-    for level in levels.dropLast().reversed() {
-      for v in level {
-        var sum: UInt = 0
-        forward[v] = forward[v]!.compactMap { edge in
-          guard let n = ways[edge.child] else { return nil }
-          sum += Swift.min(limit - sum, n)
-          return (edge.key, edge.child, n)
+    for i in levels.indices.dropLast().reversed() {
+      var current: [Vertex: UInt] = [:]
+      for v in levels[i] {
+        let viable = forward[v]!.lazy.compactMap { edge -> Edge? in
+          ways[edge.child].map { (edge.key, edge.child, $0) }
         }
-        if sum > 0 { ways[v] = sum } else { forward[v] = nil }
+        let (sum, outgoing) = viable.transduce(UInt.zero) { count, edge in
+          (count + Swift.min(limit - count, edge.count), edge)
+        }
+        forward[v] = outgoing.isEmpty ? nil : outgoing
+        if sum > 0 { current[v] = sum }
       }
+      levels[i].removeAll { current[$0] == nil }
+      ways = current
     }
     self.start = start
     self.goal = goal
     distance = levels.count - 1
-    layers = levels.map { $0.filter { ways[$0] != nil } }
+    layers = levels
     edges = forward
     total = ways[start]!
   }

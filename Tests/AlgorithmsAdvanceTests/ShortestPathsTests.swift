@@ -41,6 +41,15 @@ final class ShortestPathsTests: XCTestCase {
     XCTAssertNil(paths.path(at: -1))
   }
 
+  func testPrunesDeadChainsAcrossMultipleLayers() throws {
+    let graph = [[1, 2], [3], [4, 5], [6], [7], [8, 8], [], [], []]
+    let paths = try XCTUnwrap(ShortestPaths(from: 0, to: 8) { graph[$0] })
+    XCTAssertEqual(paths.layers, [[0], [2], [5], [8]])
+    XCTAssertEqual(paths.count, 2)
+    XCTAssertEqual(paths.choices(at: 1), [1, 1, 1])
+    XCTAssertNil(paths.rank(of: [0, 0, 0]))
+  }
+
   func testZeroDistanceAndHugeCount() throws {
     let zero = try XCTUnwrap(ShortestPaths(from: 1, to: 1) { _ -> [Int] in
       XCTFail(); return []
