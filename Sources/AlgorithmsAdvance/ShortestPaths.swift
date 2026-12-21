@@ -74,20 +74,26 @@ public struct ShortestPaths<Vertex: Hashable> {
     )
   }
 
-  /// 各段で選んだ辺の番号を返す。最短経路から外れた辺も番号に含める。
+  func containsRank(_ rank: Int) -> Bool {
+    rank >= 0 && UInt(rank) < total
+  }
+
   /// 元の隣接列での辺番号列から最短経路の順位を求める。総数が Int を超えても使える。
   /// 最短経路を表さない列や、順位が Int に収まらない場合は nil。
   public func rank(of choices: some Sequence<Int>) -> Int? {
     paths.firstRank(of: choices)
   }
 
+  /// 各段で選んだ辺の番号を返す。最短経路から外れた辺も番号に含める。
   public func choices(at rank: Int) -> [Int]? {
-    paths.unrank(rank)
+    guard containsRank(rank) else { return nil }
+    return paths.unrank(rank)
   }
 
   /// 選んだ辺の行き先を始点から順に記録する。
   public func path(at rank: Int = 0) -> [Vertex]? {
-    paths.unrank(rank, startingWith: [start]) { $0.child }
+    guard containsRank(rank) else { return nil }
+    return paths.unrank(rank, startingWith: [start]) { $0.child }
   }
 
   /// 経路数が Int に収まる場合は辺番号列から順位も引ける。

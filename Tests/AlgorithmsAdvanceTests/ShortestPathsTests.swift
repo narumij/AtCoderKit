@@ -64,6 +64,17 @@ final class ShortestPathsTests: XCTestCase {
     XCTAssertEqual(best.score, 3)
   }
 
+  func testImpossibleRankSkipsScoring() throws {
+    let paths = try XCTUnwrap(ShortestPaths(from: 0, to: 2) { [$0 + 1, $0 + 1] })
+    for rank in [-1, 4, Int.max] {
+      XCTAssertNil(try paths.optimalPath(at: rank, by: >) { _, _, _ -> Int in
+        XCTFail("Rank outside all shortest paths")
+        return 0
+      })
+    }
+    XCTAssertNil(try paths.optimalPath(at: 1, by: >) { _, key, _ in key })
+  }
+
   func testZeroDistanceAndHugeCount() throws {
     let zero = try XCTUnwrap(ShortestPaths(from: 1, to: 1) { _ -> [Int] in
       XCTFail(); return []

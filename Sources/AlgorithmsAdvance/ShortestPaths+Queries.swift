@@ -10,6 +10,7 @@ extension ShortestPaths {
     at rank: Int = 0, by better: (Score, Score) -> Bool,
     score: @escaping (Vertex, Int, Vertex) -> Score
   ) throws -> (score: Score, vertices: [Vertex], choices: [Int])? {
+    guard containsRank(rank) else { return nil }
     guard var best = try (0..<distance).optimalChoices(start, { v, _ in
       (edges[v] ?? []).lazy.map { ($0.child, score(v, $0.key, $0.child)) }
     }, at: rank, by: better) else { return nil }
