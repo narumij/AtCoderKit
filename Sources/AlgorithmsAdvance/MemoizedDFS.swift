@@ -1,3 +1,5 @@
+import Algorithms
+
 private enum Visit<State, Context> {
   case enter(State)
   case leave(State, [State], Context)
@@ -31,13 +33,18 @@ public func memoizedDFS<State: Hashable, Context, Value>(
   var memo: [State: Value] = [:]
   var active: Set<State> = []
 
-  let events = (0...).lazy.preorder(Event.enter(root)) { event, _ -> [Event] in
+  // 帰りがけにも使う子の列をそのまま走査し、訪問イベントの配列を別に作らない。
+  func visits(_ children: [State], followedBy tail: [Event]) -> some Sequence<Event> {
+    chain(children.lazy.map(Event.enter), tail)
+  }
+
+  let events = (0...).lazy.preorder(Event.enter(root)) { event, _ in
     guard case .enter(let state) = event, memo.index(forKey: state) == nil else {
-      return []
+      return visits([], followedBy: [])
     }
     active.insert(state)
     let (context, next) = expand(state)
-    return next.map(Event.enter) + [.leave(state, next, context)]
+    return visits(next, followedBy: [.leave(state, next, context)])
   }
 
   for event in events {
