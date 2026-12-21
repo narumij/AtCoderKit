@@ -105,15 +105,22 @@ extension ParentLookup {
 
   /// 二頂点に共通する最も深い祖先を返す。自身も祖先に含める。
   public func lowestCommonAncestor(_ u: Int, _ v: Int) -> Int {
+    commonAncestorAndDistance(u, v).ancestor
+  }
+
+  internal func commonAncestorAndDistance(_ u: Int, _ v: Int) -> (ancestor: Int, distance: Int) {
+    if u == v { return (u, 0) }
     let a = depth(of: u)
     let b = depth(of: v)
     var x = ancestor(of: u, steps: max(0, a - b))!
     var y = ancestor(of: v, steps: max(0, b - a))!
+    var distance = abs(a - b)
     while x != y {
       x = parent(of: x)!
       y = parent(of: y)!
+      distance += 2
     }
-    return x
+    return (x, distance)
   }
 
   /// 各頂点の子孫の数を返す。自身は数えない。

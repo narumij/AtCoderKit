@@ -3,6 +3,19 @@ import XCTest
 import AtCoderLectures
 
 final class TreeTraversalTests: XCTestCase {
+  func testEveryPairAgainstExplicitRootPaths() {
+    let tree = RootedTree(root: 2, children: [[1], [], [3, 0], [4, 5], [], []])
+    let paths = [[2, 0], [2, 0, 1], [2], [2, 3], [2, 3, 4], [2, 3, 5]]
+    for (u, a) in paths.enumerated() {
+      for (v, b) in paths.enumerated() {
+        let shared = zip(a, b).prefix { $0 == $1 }.count
+        XCTAssertEqual(tree.lowestCommonAncestor(u, v), a[shared - 1])
+        XCTAssertEqual(tree.distance(from: u, to: v), a.count + b.count - 2 * shared)
+        XCTAssertEqual(tree.isAncestor(u, of: v), b.contains(u))
+      }
+    }
+  }
+
   func testSubtreeRangeSkipsUnrelatedDescendants() {
     final class Probe: RootedTreeProtocol, ChildEnumeration {
       let vertexCount = 5
