@@ -11,3 +11,35 @@ final class EdgeListTests: XCTestCase {
     XCTAssertEqual(g[1][0].1, 2.5)
   }
 }
+
+extension EdgeListTests {
+  func testConnectivity() {
+    let edges = [(0, 1), (2, 1)]
+    var sets = edges.dsu(vertexCount: 4)
+    XCTAssertTrue(sets.same(0, 2))
+    XCTAssertFalse(sets.same(0, 3))
+    XCTAssertEqual(sets.size(1), 3)
+    _ = sets.merge(2, 3)
+    XCTAssertEqual(sets.size(0), 4)
+    XCTAssertEqual(Set(edges.connectedComponents(vertexCount: 4).map { $0.sorted() }), [[0, 1, 2], [3]])
+  }
+
+  func testUndirectedCycles() {
+    XCTAssertFalse([(0, 1), (2, 1)].hasUndirectedCycle(vertexCount: 4))
+    XCTAssertTrue([(0, 1), (2, 1), (2, 0)].hasUndirectedCycle(vertexCount: 4))
+    XCTAssertTrue([(0, 0)].hasUndirectedCycle(vertexCount: 1))
+    XCTAssertTrue([(1, 0), (0, 1)].hasUndirectedCycle(vertexCount: 2))
+  }
+
+  func testKruskal() throws {
+    let edges = [(0, 1, 7), (1, 2, 3), (0, 1, -2), (0, 0, -9), (0, 2, 4)]
+    let tree = try XCTUnwrap(edges.minimumSpanningTree(vertexCount: 3))
+    XCTAssertEqual(tree.weight, 1)
+    XCTAssertEqual(tree.edges, [2, 1])
+    XCTAssertNil(edges.minimumSpanningTree(vertexCount: 4))
+    let empty = [(Int, Int, Double)]()
+    XCTAssertEqual(empty.minimumSpanningTree(vertexCount: 0)?.weight, 0)
+    XCTAssertEqual(empty.minimumSpanningTree(vertexCount: 1)?.edges, [])
+    XCTAssertEqual([(0, 1, 1.5)].minimumSpanningTree(vertexCount: 2)?.weight, 1.5)
+  }
+}
