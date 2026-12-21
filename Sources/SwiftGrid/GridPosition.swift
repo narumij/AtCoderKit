@@ -69,3 +69,58 @@ public extension GridPosition where Scalar: SignedInteger {
     return [[up, left], [up, right], [down, left], [down, right]]
   }
 }
+
+public extension GridPosition where Scalar: SignedNumeric {
+  /// 行を一つ減らす。
+  static var up: Self { [-1, 0] }
+  /// 行を一つ増やす。
+  static var down: Self { [1, 0] }
+  /// 列を一つ減らす。
+  static var left: Self { [0, -1] }
+  /// 列を一つ増やす。
+  static var right: Self { [0, 1] }
+
+  /// ユークリッド距離の二乗を返す。整数の場合は結果が Scalar に収まること。
+  func squaredDistance(to other: Self) -> Scalar {
+    let dr = row - other.row
+    let dc = column - other.column
+    return dr * dr + dc * dc
+  }
+}
+
+public extension GridPosition where Scalar: SignedNumeric & Comparable {
+  /// 四近傍で障害物がないときの最短距離を返す。整数の場合は結果が Scalar に収まること。
+  func manhattanDistance(to other: Self) -> Scalar {
+    abs(row - other.row) + abs(column - other.column)
+  }
+
+  /// 八近傍で障害物がないときの最短距離を返す。整数の場合は結果が Scalar に収まること。
+  func chebyshevDistance(to other: Self) -> Scalar {
+    max(abs(row - other.row), abs(column - other.column))
+  }
+}
+
+public extension GridPosition where Scalar: SignedInteger {
+  /// ユークリッド距離を返す。差が小さい大座標でも精度を保つため、同符号なら整数で差を取る。
+  func distance(to other: Self) -> Double {
+    func delta(_ a: Scalar, _ b: Scalar) -> Double {
+      (a < 0) == (b < 0) ? Double(a - b) : Double(a) - Double(b)
+    }
+    let dr = delta(row, other.row)
+    let dc = delta(column, other.column)
+    return (dr * dr + dc * dc).squareRoot()
+  }
+}
+
+public extension GridPosition where Scalar: BinaryFloatingPoint {
+  /// ユークリッド距離を返す。
+  func distance(to other: Self) -> Scalar {
+    let dr = abs(row - other.row)
+    let dc = abs(column - other.column)
+    // 大きな差を直接二乗すると、距離が表現範囲内でも無限大になり得る。
+    let scale = max(dr, dc)
+    guard scale != 0, scale.isFinite else { return scale }
+    let ratio = min(dr, dc) / scale
+    return scale * (1 + ratio * ratio).squareRoot()
+  }
+}
