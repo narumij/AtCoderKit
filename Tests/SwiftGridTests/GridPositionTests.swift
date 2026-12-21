@@ -46,6 +46,16 @@ extension GridPositionTests {
     XCTAssertEqual(p &+ .right, [2, 6])
   }
 
+  func testMoved() {
+    let p = GridPosition(row: 2, column: 5)
+    XCTAssertEqual(p.moved(.upLeft), [1, 4])
+    XCTAssertEqual(p.moved(.upRight), [1, 6])
+    XCTAssertEqual(p.moved(.downLeft), [3, 4])
+    XCTAssertEqual(p.moved(.downRight), p.moved(.down).moved(.right))
+    XCTAssertEqual(p.moved([2, -3]), [4, 2])
+    XCTAssertEqual(GridPosition<Double>.up.moved(.downRight), .right)
+  }
+
   func testDistances() {
     let p = GridPosition(row: -1, column: 3)
     let q = GridPosition(row: 2, column: -1)
