@@ -17,6 +17,13 @@ final class TransposedTests: XCTestCase {
     XCTAssertEqual(rows.transposed(), [[1, 4], [2, 5], [3, 6]])
   }
 
+  func test_doesNotAdvanceLaterRowsAfterAnEarlierRowEnds() {
+    let last = AnyIterator((4...6).makeIterator())
+    let rows = [AnyIterator((1...1).makeIterator()), last]
+    XCTAssertEqual(rows.transposed(), [[1, 4]])
+    XCTAssertEqual(last.next(), 5)
+  }
+
   func test_nilElementDoesNotEndARow() {
     let rows: [[Int?]] = [[nil, 1, 2], [3, nil]]
     XCTAssertEqual(rows.transposed(), [[nil, 3], [1, nil]])
