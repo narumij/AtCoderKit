@@ -30,16 +30,17 @@ final class SplitSearchTests: XCTestCase {
     func mask(sum: Int, at rank: Int) -> Int? {
       guard rank >= 0 else { return nil }
       var offset = rank
-      for prefix in 0..<(1 << cut) {
-        var need = sum
-        for i in 0..<cut where prefix & (1 << (cut - i - 1)) != 0 {
-          need -= weights[i]
-        }
-        let count = suffix[cut][need, default: 0]
+      // 上位桁から「選ばない、選ぶ」の順に分岐すると列挙番号が上位ビットになる。
+      let remainders = weights.prefix(cut).lazy.flatReduce(sum) { need, weight in
+        [need, need - weight]
+      }
+      for (prefix, remainder) in remainders.enumerated() {
+        let count = suffix[cut][remainder, default: 0]
         if offset >= count {
           offset -= count
           continue
         }
+        var need = remainder
         var mask = prefix
         for i in cut..<weights.count {
           let skip = suffix[i + 1][need, default: 0]
@@ -95,20 +96,11 @@ final class SplitSearchTests: XCTestCase {
       // 連結すると (s, 10x+d)、区切ると (s+x, d)。
       (a, b, c) = (2 * a, 10 * b + a, 2 * (b * d + c))
     }
-    var result = 0
-    for mask in 0..<(1 << (cut - 1)) {
-      var sum = 0, last = digits[0]
-      for i in 1..<cut {
-        if mask & (1 << (i - 1)) == 0 {
-          last = last * 10 + digits[i]
-        } else {
-          sum += last
-          last = digits[i]
-        }
-      }
-      result += a * sum + b * last + c
+    // 左側は桁をつなぐか、直前の項を確定して新しい項を始める。
+    let left = digits[1..<cut].lazy.flatReduce((sum: 0, last: digits[0])) { value, digit in
+      [(value.sum, 10 * value.last + digit), (value.sum + value.last, digit)]
     }
-    return result
+    return left.reduce(0) { $0 + (a * $1.sum + b * $1.last + c) }
   }
 
   func testARC061C() {
