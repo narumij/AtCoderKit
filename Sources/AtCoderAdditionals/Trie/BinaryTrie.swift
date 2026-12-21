@@ -1,7 +1,7 @@
 import Algorithms
 import AlgorithmsExtra
 
-/// 0 と 1 だけをキーにする場合の比較用。子がない辺は -1 で表す。
+/// 0 と 1 をキーとする Trie。子がない辺は -1 で表す。
 public struct BinaryTrie {
   public init() {}
 
@@ -70,12 +70,12 @@ extension BinaryTrie {
 extension BinaryTrie {
   /// 現在の終端件数で辞書順の順位を検索する。各分岐では 0 を先に調べる。
   /// 件数は非負で総数は Int に収まること。V ノードで構築は平均 O(V) 時間。
-  public func sortedPaths(endings: [Int: Int]) -> SortedRankedPaths<Int, Int> {
+  public func sortedPaths(endings: [Int: Int]) -> TriePaths<Int> {
     let counts = subtreeTotals(endings, identity: 0, combine: +)
-    return SortedRankedPaths(root: 0, endings: { endings[$0] ?? 0 }) { v in
+    return TriePaths(counts: counts) { v in
       (0...1).compactMap { bit in
         guard let child = self[v, bit], counts[child] > 0 else { return nil }
-        return (bit, child, counts[child])
+        return (bit, child)
       }
     }
   }

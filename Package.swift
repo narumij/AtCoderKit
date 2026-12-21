@@ -50,6 +50,7 @@ let package = Package(
     .testTarget(
       name: "AlgorithmsAdvanceTests",
       dependencies: [
+        "AtCoderAdditionals",
         "AlgorithmsAdvance",
         "AlgorithmsExtra",
         .product(name: "Algorithms", package: "swift-algorithms"),
@@ -91,6 +92,7 @@ let package = Package(
     .target(
       name: "AtCoderAdditionals",
       dependencies: [
+        "AlgorithmsExtra",
         .product(name: "Algorithms", package: "swift-algorithms"),
         .product(name: "AtCoder", package: "swift-ac-library"),
       ]
@@ -143,6 +145,8 @@ let package = Package(
     .testTarget(
       name: "AtCoderAdditionalsTests",
       dependencies: [
+        "AlgorithmsExtra",
+        .product(name: "Algorithms", package: "swift-algorithms"),
         "AtCoderAdditionals",
         .product(name: "AtCoder", package: "swift-ac-library"),
         .product(name: "BigNum", package: "swift-bignum"),

@@ -1,4 +1,4 @@
-import AlgorithmsAdvance
+import AtCoderAdditionals
 import AlgorithmsExtra
 import XCTest
 

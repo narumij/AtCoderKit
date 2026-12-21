@@ -1,4 +1,4 @@
-import AlgorithmsAdvance
+import AtCoderAdditionals
 import Algorithms
 import AlgorithmsExtra
 import XCTest
@@ -36,22 +36,6 @@ final class TrieTests: XCTestCase {
   }
 
   // ABC437 E — 親の終点から一歩進め、同じ列の番号は入力順に残す。
-  func test_lexicographicOrderFromParentIndices() {
-    let input = [(0, 2), (0, 1), (2, 3), (0, 1), (4, 2), (3, 1)]
-    var trie = Trie<Int>()
-    var node = [0]
-    var ids: [Int: [Int]] = [:]
-    for (parent, key) in input {
-      let v = trie.advance(from: node[parent], by: key)
-      ids[v, default: []].append(node.count)
-      node.append(v)
-    }
-    let order = (0...).lazy.preorder(0) { v, _ in
-      trie.children[v].sorted { $0.key < $1.key }.map(\.value)
-    }
-    XCTAssertEqual(order.flatMap { ids[$0] ?? [] }, [2, 4, 5, 3, 6, 1])
-  }
-
   // ABC377 G — 深さ d の接頭辞を残し、末尾だけを削除・追加する。
   func test_editToMatch() {
     let words = ["abc", "ab", "abd", "x", "abc", "abcd", "ab"]
@@ -146,7 +130,7 @@ final class TrieTests: XCTestCase {
           XCTAssertEqual(sorted.bisectRight(prefix), reference.prefix { $0 <= prefix }.count)
         }
         for (i, word) in reference.enumerated() {
-          XCTAssertEqual(sorted.ranking.unrank(i), Array(word))
+          XCTAssertEqual(sorted.unrank(i), Array(word))
         }
         let answer = counts.dropFirst().reduce(0) { $0 + $1 * ($1 - 1) / 2 }
         var expected = 0
@@ -185,8 +169,8 @@ final class TrieTests: XCTestCase {
     ends[trie.ensureNode("c")] = 1
     XCTAssertEqual(saved.prefixRange("a"), 0..<0)
     XCTAssertEqual(saved.prefixRange(""), 0..<2)
-    XCTAssertEqual(saved.ranking.rank("b"), 0..<2)
-    XCTAssertEqual(trie.sortedPaths(endings: ends).ranking.rank("b"), 1..<3)
+    XCTAssertEqual(saved.rank("b"), 0..<2)
+    XCTAssertEqual(trie.sortedPaths(endings: ends).rank("b"), 1..<3)
   }
 
   func testPaths() {

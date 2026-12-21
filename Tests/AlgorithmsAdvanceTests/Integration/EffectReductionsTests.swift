@@ -1,3 +1,4 @@
+import AtCoderAdditionals
 import Algorithms
 import AlgorithmsAdvance
 import AlgorithmsExtra
@@ -5,6 +6,22 @@ import XCTest
 
 final class EffectReductionsTests: XCTestCase {
   private enum Failure: Error, Equatable { case missing(Int) }
+
+  func test_lexicographicOrderFromParentIndices() {
+    let input = [(0, 2), (0, 1), (2, 3), (0, 1), (4, 2), (3, 1)]
+    var trie = Trie<Int>()
+    var node = [0]
+    var ids: [Int: [Int]] = [:]
+    for (parent, key) in input {
+      let v = trie.advance(from: node[parent], by: key)
+      ids[v, default: []].append(node.count)
+      node.append(v)
+    }
+    let order = (0...).lazy.preorder(0) { v, _ in
+      trie.children[v].sorted { $0.key < $1.key }.map(\.value)
+    }
+    XCTAssertEqual(order.flatMap { ids[$0] ?? [] }, [2, 4, 5, 3, 6, 1])
+  }
 
   func testTriePathsAndPrefixes() {
     var trie = Trie<Int>()

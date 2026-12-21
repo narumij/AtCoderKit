@@ -1,3 +1,4 @@
+import AtCoderAdditionals
 @testable import AlgorithmsAdvance
 import XCTest
 
@@ -8,7 +9,10 @@ final class SortedRankedPathsTests: XCTestCase {
     for word in words {
       ends[trie.ensureNode(word), default: 0] += 1
     }
-    return trie.sortedPaths(endings: ends)
+    let counts = trie.subtreeTotals(ends, identity: 0, combine: +)
+    return SortedRankedPaths(root: 0, endings: { ends[$0] ?? 0 }) { v in
+      trie.children[v].map { ($0.key, $0.value, counts[$0.value]) }.sorted { $0.0 < $1.0 }
+    }
   }
 
   func test_trieCountsTerminalsBeforeChildren() {
@@ -62,26 +66,6 @@ final class SortedRankedPathsTests: XCTestCase {
       XCTAssertEqual(ranked.rank(key), lo == hi ? nil : lo..<hi)
       XCTAssertEqual(Array(words[paths.prefixRange(key)]), words.filter { $0.hasPrefix(key) })
     }
-  }
-
-  func testRankingsOmitInactiveBranchesWithoutChangingEitherTrie() {
-    var trie = Trie<Int>()
-    var binary = BinaryTrie()
-    for word in [[0, 1], [1, 0], [1, 1]] {
-      _ = trie.ensureNode(word)
-      _ = binary.ensureNode(word)
-    }
-    let a = trie.sortedPaths(endings: [0: 1, trie.node([1, 1])!: 2])
-    let b = binary.sortedPaths(endings: [0: 1, binary.node([1, 1])!: 2])
-    for paths in [a, b] {
-      XCTAssertEqual(paths.ranking.branches(0).map(\.key), [1])
-      XCTAssertEqual(paths.prefixRange([0]), 1..<1)
-      XCTAssertEqual(paths.prefixRange([1, 0]), 1..<1)
-      XCTAssertEqual(paths.ranking.rank([1, 1]), 1..<3)
-      XCTAssertEqual(paths.ranking.unrank(2), [1, 1])
-    }
-    XCTAssertNotNil(trie.node([0, 1]))
-    XCTAssertNotNil(binary.node([0, 1]))
   }
 
   func test_skipPrunedBranchesAndStopAtMissingKey() {

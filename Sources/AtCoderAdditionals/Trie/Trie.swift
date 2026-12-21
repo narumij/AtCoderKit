@@ -65,15 +65,12 @@ extension Trie where Key: Comparable {
   /// 登録済みの列を辞書順で検索するため、現在の終端件数と枝の順序を保存する。
   /// 件数は非負で総数は Int に収まること。空列は根の件数に含める。
   /// V ノード、最大分岐数 D で平均 O(V log(D + 2)) 時間、O(V) 追加領域。
-  public func sortedPaths(endings: [Int: Int]) -> SortedRankedPaths<Int, Key> {
+  public func sortedPaths(endings: [Int: Int]) -> TriePaths<Key> {
     let counts = subtreeTotals(endings, identity: 0, combine: +)
-    let branches = children.map { edges in
-      // この順位表で終端に届く枝だけを辞書順に並べる。
-      edges.compactMap { key, child in
-        counts[child] > 0 ? (key, child, counts[child]) : nil
+    return TriePaths(counts: counts) { v in
+      children[v].compactMap { key, child in
+        counts[child] > 0 ? (key, child) : nil
       }.sorted { $0.0 < $1.0 }
     }
-    return SortedRankedPaths(
-      root: 0, endings: { endings[$0] ?? 0 }, branches: { branches[$0] })
   }
 }
