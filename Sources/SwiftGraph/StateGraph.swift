@@ -1,0 +1,49 @@
+// 遷移先を関数で与える状態グラフに対応する。状態は Hashable で、到達可能な状態数は有限とする。
+// 状態を頂点に見立て、到達した状態の遷移先だけを生成する。
+
+// MARK: - 単位コストの状態グラフの幅優先探索
+
+/// 単位コストの遷移で到達した状態と最短距離を返す。期待時間 O(V + E)。
+public func distances<State: Hashable, Next: Sequence>(
+  from start: State, neighbors: (State) -> Next
+) -> [State: Int] where Next.Element == State {
+  var d = [start: 0]
+  var queue = [start]
+  var head = 0
+  while head < queue.count {
+    let v = queue[head]
+    head += 1
+    for u in neighbors(v) where d[u] == nil {
+      d[u] = d[v]! + 1
+      queue.append(u)
+    }
+  }
+  return d
+}
+
+// MARK: - 遷移コストが 0 または 1 の状態グラフの 0-1 BFS
+
+/// (次の状態, 0 または 1) の列から最短距離を求める。期待時間 O(V + E)。
+public func zeroOneDistances<State: Hashable, Next: Sequence>(
+  from start: State, neighbors: (State) -> Next
+) -> [State: Int] where Next.Element == (State, Int) {
+  var d = [start: 0]
+  var current = [start]
+  var next = [State]()
+  var cost = 0
+  while !current.isEmpty {
+    while let v = current.popLast() {
+      guard d[v] == cost else { continue }
+      for (u, weight) in neighbors(v) {
+        precondition(weight == 0 || weight == 1)
+        let candidate = cost + weight
+        if let old = d[u], old <= candidate { continue }
+        d[u] = candidate
+        if weight == 0 { current.append(u) } else { next.append(u) }
+      }
+    }
+    swap(&current, &next)
+    cost += 1
+  }
+  return d
+}

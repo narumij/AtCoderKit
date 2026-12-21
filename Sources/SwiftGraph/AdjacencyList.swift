@@ -1,0 +1,175 @@
+// 重みなしの有向・無向グラフに対応する。無向辺は両方向に登録する。
+// g[v] は頂点 v から一歩で進める頂点の列。頂点番号は 0 始まり。
+
+// MARK: - 有向・無向グラフの幅優先探索
+
+extension Array where Element == [Int] {
+  /// 幅優先探索で始点からの最短距離を返す。到達不能なら nil。時間 O(V + E)。
+  public func distances(from start: Int) -> [Int?] {
+    var distance = [Int?](repeating: nil, count: count)
+    distance[start] = 0
+    var queue = [start]
+    var head = 0
+    while head < queue.count {
+      let v = queue[head]
+      head += 1
+      for u in self[v] where distance[u] == nil {
+        distance[u] = distance[v]! + 1
+        queue.append(u)
+      }
+    }
+    return distance
+  }
+
+  /// 最短経路を一本復元するための親配列を返す。始点と未到達の頂点は nil。時間 O(V + E)。
+  public func breadthFirstParents(from start: Int) -> [Int?] {
+    var parent = [Int?](repeating: nil, count: count)
+    var queue = [start]
+    var head = 0
+    while head < queue.count {
+      let v = queue[head]
+      head += 1
+      for u in self[v] where u != start && parent[u] == nil {
+        parent[u] = v
+        queue.append(u)
+      }
+    }
+    return parent
+  }
+
+  /// 各頂点への最短経路数を正の modulus で割った余りを返す。多重辺は区別する。時間 O(V + E)。
+  public func shortestPathCounts(from start: Int, modulus: Int) -> [Int] {
+    precondition(modulus > 0)
+    var ways = [Int](repeating: 0, count: count)
+    ways[start] = 1 % modulus
+    var d = [Int](repeating: -1, count: count)
+    d[start] = 0
+    var queue = [start]
+    var head = 0
+    while head < queue.count {
+      let v = queue[head]
+      head += 1
+      for u in self[v] {
+        if d[u] == -1 {
+          d[u] = d[v] + 1
+          queue.append(u)
+        }
+        if d[u] == d[v] + 1 {
+          ways[u] = Int((UInt(ways[u]) + UInt(ways[v])) % UInt(modulus))
+        }
+      }
+    }
+    return ways
+  }
+}
+
+// MARK: - 有向・無向グラフの深さ優先探索（木の部分木区間）
+
+extension Array where Element == [Int] {
+  /// 深さ優先探索の訪問順と、各頂点の部分木が占める半開区間を返す。未到達なら nil。時間 O(V + E)。
+  public func depthFirstOrder(from start: Int) -> (order: [Int], ranges: [Range<Int>?]) {
+    var order = [start]
+    var ranges = [Range<Int>?](repeating: nil, count: count)
+    var seen = [Bool](repeating: false, count: count)
+    seen[start] = true
+    var stack = [(vertex: start, index: 0, entry: 0)]
+    while let (v, i, entry) = stack.popLast() {
+      if i == self[v].count {
+        ranges[v] = entry..<order.count
+        continue
+      }
+      stack.append((v, i + 1, entry))
+      let u = self[v][i]
+      if seen[u] { continue }
+      seen[u] = true
+      stack.append((u, 0, order.count))
+      order.append(u)
+    }
+    return (order, ranges)
+  }
+}
+
+// MARK: - 無向グラフの二部判定と彩色
+
+extension Array where Element == [Int] {
+  /// 無向グラフを連結成分ごとに二色に塗り分ける。二部グラフでなければ nil。時間 O(V + E)。
+  public func bipartitions() -> [(left: [Int], right: [Int])]? {
+    var color = [Bool?](repeating: nil, count: count)
+    var result = [(left: [Int], right: [Int])]()
+    for root in indices where color[root] == nil {
+      var left = [Int](), right = [Int]()
+      var stack = [root]
+      color[root] = false
+      while let v = stack.popLast() {
+        let side = color[v]!
+        if side { right.append(v) } else { left.append(v) }
+        for u in self[v] {
+          if color[u] == side { return nil }
+          if color[u] == nil {
+            color[u] = !side
+            stack.append(u)
+          }
+        }
+      }
+      result.append((left, right))
+    }
+    return result
+  }
+}
+
+// MARK: - 有向グラフの閉路判定と DAG のトポロジカルソート
+
+extension Array where Element == [Int] {
+  /// 有向グラフのトポロジカル順序を返す。閉路があれば nil。時間 O(V + E)。
+  public func topologicalOrder() -> [Int]? {
+    var degree = [Int](repeating: 0, count: count)
+    for row in self {
+      for u in row { degree[u] += 1 }
+    }
+    var order = indices.filter { degree[$0] == 0 }
+    var head = 0
+    while head < order.count {
+      let v = order[head]
+      head += 1
+      for u in self[v] {
+        degree[u] -= 1
+        if degree[u] == 0 { order.append(u) }
+      }
+    }
+    return order.count == count ? order : nil
+  }
+
+  /// 入次数 0 の頂点から常に最小の番号を選ぶ。閉路があれば nil。時間 O(E + V log(V + 1))。
+  public func lexicographicallyFirstTopologicalOrder() -> [Int]? {
+    var degree = [Int](repeating: 0, count: count)
+    for row in self {
+      for u in row { degree[u] += 1 }
+    }
+    var heap = indices.filter { degree[$0] == 0 }
+    var order = [Int]()
+    while !heap.isEmpty {
+      heap.swapAt(0, heap.count - 1)
+      let v = heap.removeLast()
+      var i = 0
+      while 2 * i + 1 < heap.count {
+        var child = 2 * i + 1
+        if child + 1 < heap.count && heap[child + 1] < heap[child] { child += 1 }
+        if heap[i] <= heap[child] { break }
+        heap.swapAt(i, child)
+        i = child
+      }
+      order.append(v)
+      for u in self[v] {
+        degree[u] -= 1
+        guard degree[u] == 0 else { continue }
+        i = heap.count
+        heap.append(u)
+        while i > 0 && heap[(i - 1) / 2] > u {
+          heap.swapAt((i - 1) / 2, i)
+          i = (i - 1) / 2
+        }
+      }
+    }
+    return order.count == count ? order : nil
+  }
+}
