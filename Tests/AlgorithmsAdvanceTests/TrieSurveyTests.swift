@@ -31,11 +31,13 @@ final class TrieSurveyTests: XCTestCase {
     let words = ["BA", "AA", "BB", "AB", "B", "A"]
     let actual = coverCounts(words)
     let leaves = Array(words.prefix(4))
+    // ビット i は words[i] を選ぶ。先頭 i 語の全部分集合は先頭 2^i 件に一致する。
+    let covers = words.map { word in Set(leaves.filter { $0.hasPrefix(word) }) }
+    let unions = covers.subsetReduce(Set<String>()) { $0.union($1) }
+    var valid = 0
     for i in words.indices {
-      let subsets = words[...i].subsetReduce([String]()) { $0 + [$1] }
-      let valid = subsets.count { chosen in
-        leaves.allSatisfy { leaf in chosen.contains { leaf.hasPrefix($0) } }
-      }
+      let newMasks = (1 << i)..<(2 << i)
+      valid += unions[newMasks].count { $0.count == leaves.count }
       XCTAssertEqual(actual[i], valid)
     }
   }
@@ -61,8 +63,9 @@ final class TrieSurveyTests: XCTestCase {
   func testAGC047B() {
     XCTAssertEqual(reachablePairs(["abcxyx", "cyx", "abc"]), 1)
     XCTAssertEqual(reachablePairs(["b", "a", "abc", "c", "d", "ab"]), 5)
-    var words = ["a", "b"]
-    for _ in 1..<5 { words = ["a", "b"] + words.flatMap { ["a" + $0, "b" + $0] } }
+    let words = (1...5).flatMap { length in
+      "ab".repeatedPermutations(ofCount: length).map { String($0) }
+    }
     func shorten(_ s: String) -> Set<String> {
       guard s.count > 1 else { return [] }
       let a = String(s.dropFirst())
