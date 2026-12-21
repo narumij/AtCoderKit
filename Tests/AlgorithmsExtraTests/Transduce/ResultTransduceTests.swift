@@ -10,10 +10,10 @@ final class ResultTransduceTests: XCTestCase {
       return next < 0 ? .failure(.deficit(-next)) : .success((next, next == 0))
     }
     let empty = try [Int]().resultTransduce(7, step).get()
-    XCTAssertEqual(empty.state, 7)
+    XCTAssertEqual(empty.accumulator, 7)
     XCTAssertEqual(empty.outputs, [])
     let success = try [2, -2, 1].resultTransduce(0, step).get()
-    XCTAssertEqual(success.state, 1)
+    XCTAssertEqual(success.accumulator, 1)
     XCTAssertEqual(success.outputs, [false, true, false])
     let input = AnyIterator([1, -2, 3].makeIterator())
     XCTAssertThrowsError(try input.resultTransduce(0, step).get()) { error in

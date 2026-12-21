@@ -36,7 +36,7 @@ final class MapAccumTests: XCTestCase {
     let steps = 0..<paths.distance
     let routes = steps.lazy.flatTransduce(0) { v, _ in
       graph[v].enumerated().map { ($0.element, $0.offset) }
-    }.filter { $0.state == 3 }
+    }.filter { $0.accumulator == 3 }
     let histories = steps.lazy.flatReductions(0) { v, _ in graph[v] }.filter { $0.last == 3 }
     XCTAssertEqual(histories, [[0, 1, 3], [0, 1, 3], [0, 2, 3]])
     XCTAssertEqual(routes.count, 3)

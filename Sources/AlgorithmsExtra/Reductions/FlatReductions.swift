@@ -17,9 +17,9 @@ extension Collection {
   /// - Complexity: Each extension takes time linear in the prefix length,
   ///   excluding candidate generation. Stores up to two levels of histories.
   @inlinable
-  public func flatReductions<Result, Next: Sequence>(
-    _ initial: Result, _ step: (Result, Element) -> Next
-  ) -> [[Result]] where Next.Element == Result {
+  public func flatReductions<Result, Choices: Sequence>(
+    _ initial: Result, _ step: (Result, Element) -> Choices
+  ) -> [[Result]] where Choices.Element == Result {
     flatSelections { (prefix: [Result], element) in
       step(prefix.last ?? initial, element)
     }.map { [initial] + $0 }
@@ -39,9 +39,9 @@ extension LazyCollectionProtocol {
   ///   history for n inputs, excluding candidate generation and iteration.
   ///   Traversal uses O(n) space plus storage retained by candidate iterators.
   @inlinable
-  public func flatReductions<Result, Next: Sequence>(
-    _ initial: Result, _ step: @escaping (Result, Element) -> Next
-  ) -> some Sequence<[Result]> where Next.Element == Result {
+  public func flatReductions<Result, Choices: Sequence>(
+    _ initial: Result, _ step: @escaping (Result, Element) -> Choices
+  ) -> some Sequence<[Result]> where Choices.Element == Result {
     flatSelections { (prefix: [Result], element) in
       step(prefix.last ?? initial, element)
     }.lazy.map { [initial] + $0 }

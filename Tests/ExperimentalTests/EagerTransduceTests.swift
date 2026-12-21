@@ -87,15 +87,15 @@ final class EagerTransduceTests: XCTestCase {
         }
         let a = xs.plainPath(0, pair)
         let b = xs.transduce(0, pair)
-        XCTAssertEqual(a.0, b.state)
+        XCTAssertEqual(a.0, b.accumulator)
         XCTAssertEqual(a.1, b.outputs)
         let c = xs.maybePath(0, maybe)
         let d = xs.maybeTransduce(0, maybe)
-        XCTAssertEqual(c?.0, d?.state)
+        XCTAssertEqual(c?.0, d?.accumulator)
         XCTAssertEqual(c?.1, d?.outputs)
         let e = xs.resultPath(0, checked)
         let f = xs.resultTransduce(0, checked)
-        XCTAssertEqual(e.map { $0.0 }, f.map { $0.state })
+        XCTAssertEqual(e.map { $0.0 }, f.map { $0.accumulator })
         XCTAssertEqual(e.map { $0.1 }, f.map { $0.outputs })
 
         func choose(_ p: [Int], _ x: Int) -> Int { (p.last ?? 0) + x }
@@ -131,10 +131,10 @@ final class EagerTransduceTests: XCTestCase {
         XCTAssertEqual(axes.recursivePreorder(0, step), Array(axes.lazy.preorder(0, step)))
         let eager = axes.flatPaths(0, pair)
         let paths = axes.flatTransduce(0, pair)
-        XCTAssertEqual(paths.map { $0.state }, eager.map { $0.0 })
+        XCTAssertEqual(paths.map { $0.accumulator }, eager.map { $0.0 })
         XCTAssertEqual(paths.map { $0.outputs }, eager.map { $0.1 })
         let lazy = Array(axes.lazy.flatTransduce(0, pair))
-        XCTAssertEqual(eager.map { $0.0 }, lazy.map { $0.state })
+        XCTAssertEqual(eager.map { $0.0 }, lazy.map { $0.accumulator })
         XCTAssertEqual(eager.map { $0.1 }, lazy.map { $0.outputs })
       }
     }

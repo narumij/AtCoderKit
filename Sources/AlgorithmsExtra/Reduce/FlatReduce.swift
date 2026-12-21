@@ -14,9 +14,9 @@ extension Collection {
   /// - Complexity: Time proportional to the visited nodes plus the cost of
   ///   generating and iterating choices. Stores two adjacent frontiers at most.
   @inlinable
-  public func flatReduce<Result, Next: Sequence>(
-    _ initial: Result, _ step: (Result, Element) -> Next
-  ) -> [Result] where Next.Element == Result {
+  public func flatReduce<Result, Choices: Sequence>(
+    _ initial: Result, _ step: (Result, Element) -> Choices
+  ) -> [Result] where Choices.Element == Result {
     var states = [initial]
     for element in self {
       states = states.flatMap { step($0, element) }
@@ -64,11 +64,11 @@ extension LazyCollectionProtocol {
   ///   storage retained by those iterators. Work depends on the number of
   ///   branches visited and the cost of generating their candidates.
   @inlinable
-  public func flatReduce<Result, Next: Sequence>(
+  public func flatReduce<Result, Choices: Sequence>(
     _ initial: Result,
-    _ step: @escaping (Result, Element) -> Next
-  ) -> some Sequence<Result> where Next.Element == Result {
-    let start = (started: false, stack: [(next: Index, choices: Next.Iterator)]())
+    _ step: @escaping (Result, Element) -> Choices
+  ) -> some Sequence<Result> where Choices.Element == Result {
+    let start = (started: false, stack: [(next: Index, choices: Choices.Iterator)]())
     return sequence(state: start) { search -> Result? in
       if !search.started {
         search.started = true

@@ -8,7 +8,7 @@ public func unrankProduct(_ widths: [Int], at index: Int) -> [Int]? {
     guard width > 0 else { return nil }
     return quotient.quotientAndRemainder(dividingBy: width)
   }
-  guard var digits, digits.state == 0 else { return nil }
+  guard var digits, digits.accumulator == 0 else { return nil }
   digits.outputs.reverse()
   return digits.outputs
 }

@@ -8,10 +8,10 @@ final class MaybeTransduceTests: XCTestCase {
       return next < 0 ? nil : (next, next == 0)
     }
     let empty = [Int]().maybeTransduce(7, step)
-    XCTAssertEqual(empty?.state, 7)
+    XCTAssertEqual(empty?.accumulator, 7)
     XCTAssertEqual(empty?.outputs, [])
     let success = [2, -2, 1].maybeTransduce(0, step)
-    XCTAssertEqual(success?.state, 1)
+    XCTAssertEqual(success?.accumulator, 1)
     XCTAssertEqual(success?.outputs, [false, true, false])
     let input = AnyIterator([1, -2, 3].makeIterator())
     XCTAssertNil(input.maybeTransduce(0, step))
@@ -22,7 +22,7 @@ final class MaybeTransduceTests: XCTestCase {
     let result = try XCTUnwrap([1, 2].maybeTransduce(0) { sum, x -> (Int, Int?)? in
       (sum + x, x == 1 ? nil : sum)
     })
-    XCTAssertEqual(result.state, 3)
+    XCTAssertEqual(result.accumulator, 3)
     XCTAssertEqual(result.outputs, [nil, 1])
   }
 

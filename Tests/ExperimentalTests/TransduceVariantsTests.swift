@@ -12,7 +12,7 @@ final class TransduceVariantsTests: XCTestCase {
         let paths = Array(axes.lazy.flatTransduce(0) { sum, axis in axis.map { (sum + $0, $0) } })
         XCTAssertEqual(paths.map { $0.outputs }, Array(axes.lazy.flatCollect()))
         let sums = axes.lazy.flatReduce(0) { sum, axis in axis.map { sum + $0 } }
-        XCTAssertEqual(paths.map { $0.state }, Array(sums))
+        XCTAssertEqual(paths.map { $0.accumulator }, Array(sums))
       }
     }
   }
@@ -45,7 +45,7 @@ final class TransduceVariantsTests: XCTestCase {
           XCTAssertEqual(paths.count, 1)
           for result in [try XCTUnwrap(maybe), try checked.get(), try XCTUnwrap(paths.first)] {
             XCTAssertEqual(result.outputs, plain.outputs)
-            XCTAssertEqual(result.state, plain.state)
+            XCTAssertEqual(result.accumulator, plain.accumulator)
           }
         }
       }
@@ -71,7 +71,7 @@ final class TransduceVariantsTests: XCTestCase {
       let paths = layers.lazy.flatTransduce(0) { node, edges in
         edges[node].enumerated().map { ($0.element, $0.offset) }
       }
-      let keys = paths.filter { $0.state == 1 }.map { $0.outputs }
+      let keys = paths.filter { $0.accumulator == 1 }.map { $0.outputs }
       for rank in 0...keys.count {
         let result = try layers.flatReduceChoices(0, { v, edges in edges[v] },
                                                   at: rank, accepting: { $0 == 1 })
@@ -98,7 +98,7 @@ extension TransduceVariantsTests {
         let walks = (0..<paths.distance).lazy.flatTransduce(0) { v, _ -> [(Int, Output)] in
           graph[v].enumerated().map { i, w in (w, (i, score(v, i, w))) }
         }
-        let routes = walks.filter { $0.state == goal }.map { $0.outputs }
+        let routes = walks.filter { $0.accumulator == goal }.map { $0.outputs }
         XCTAssertEqual(routes.count, paths.count)
         let scores = routes.map { $0.reduce(0) { $0 + $1.gain } }
         let sums = try XCTUnwrap(paths.scoreSums(score))
@@ -129,11 +129,11 @@ extension TransduceVariantsTests {
       for cut in 0...xs.count {
         let left = xs.prefix(cut).lazy.flatTransduce(0, step)
         let joined = left.flatMap { a in
-          xs.dropFirst(cut).lazy.flatTransduce(a.state, step).map { b in
-            (state: b.state, outputs: a.outputs + b.outputs)
+          xs.dropFirst(cut).lazy.flatTransduce(a.accumulator, step).map { b in
+            (accumulator: b.accumulator, outputs: a.outputs + b.outputs)
           }
         }
-        XCTAssertEqual(all.map { $0.state }, joined.map { $0.state })
+        XCTAssertEqual(all.map { $0.accumulator }, joined.map { $0.accumulator })
         XCTAssertEqual(all.map { $0.outputs }, joined.map { $0.outputs })
       }
     }

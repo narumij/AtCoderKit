@@ -16,7 +16,7 @@ final class TransduceTests: XCTestCase {
       XCTFail("Unexpected step")
       return (7, "")
     }
-    XCTAssertEqual(result.state, 7)
+    XCTAssertEqual(result.accumulator, 7)
     XCTAssertEqual(result.outputs, [])
   }
 
@@ -27,7 +27,7 @@ final class TransduceTests: XCTestCase {
       let inserted = next.insert(x).inserted
       return (next, inserted ? String(x) : nil)
     }
-    XCTAssertEqual(result.state, Set([1, 3]))
+    XCTAssertEqual(result.accumulator, Set([1, 3]))
     XCTAssertEqual(result.outputs, ["3", "1", nil])
   }
 
@@ -41,8 +41,8 @@ final class TransduceTests: XCTestCase {
         let whole = xs.transduce(0, step)
         for cut in 0...length {
           let left = xs.prefix(cut).transduce(0, step)
-          let right = xs.dropFirst(cut).transduce(left.state, step)
-          XCTAssertEqual(right.state, whole.state)
+          let right = xs.dropFirst(cut).transduce(left.accumulator, step)
+          XCTAssertEqual(right.accumulator, whole.accumulator)
           XCTAssertEqual(left.outputs + right.outputs, whole.outputs)
         }
       }

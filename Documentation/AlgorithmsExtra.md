@@ -227,7 +227,7 @@ for bits in axes.cartesianProduct().prefix(2) {
 
 途中で同じ状態に合流する場合は [AlgorithmsAdvance](AlgorithmsAdvance.md) も参照。
 
-## transduce — 状態を更新しながら一つずつ出力する（暫定採用）
+## transduce — 累積値を更新しながら一つずつ出力する（暫定採用）
 
 十進数の筆算で、下の桁から順に足した結果が 17、9、9 になったとする。次の桁に渡すのは繰り上がりで、各桁に書くのは 10 で割った余りになる。
 
@@ -239,29 +239,29 @@ let (carry, digits) = [17, 9, 9].transduce(0) { carry, sum in
 // carry == 1、digits == [7, 0, 0]（下の桁から順に並ぶ）
 ```
 
-最後の繰り上がりを最上位に置くと 1007 になる。[transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) は各入力につき一つの値を出力し、最後の状態も返す。状態と出力は異なる型でもよい。
+最後の繰り上がりを最上位に置くと 1007 になる。[transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) は各入力につき一つの値を出力し、最後の累積値も返す。戻り値の `.accumulator` で累積値を、`.outputs` で出力列を取り出せる。累積値と出力は異なる型でもよい。
 
-4つの操作では、クロージャが現在の状態と入力を受け取り、次の状態と出力を組にして返す。
+4つの操作では、クロージャが現在の累積値と入力を受け取り、次の累積値と出力を組にして返す。
 
 | 操作 | クロージャの戻り値 |
 |---|---|
-| `transduce` | `(State, Output)` |
-| `maybeTransduce` | `(State, Output)?` |
-| `resultTransduce` | `Result<(State, Output), Failure>` |
-| `flatTransduce` | `(State, Output)` を要素とする列 |
+| `transduce` | `(Accumulator, Output)` |
+| `maybeTransduce` | `(Accumulator, Output)?` |
+| `resultTransduce` | `Result<(Accumulator, Output), Failure>` |
+| `flatTransduce` | `(Accumulator, Output)` を要素とする列 |
 
-`maybeTransduce` で `nil` を返すと処理が止まる。出力が Optional のときに `(next, nil)` を返すと、出力列に `nil` が入り、状態 `next` から処理が続く。
+`maybeTransduce` で `nil` を返すと処理が止まる。出力が Optional のときに `(next, nil)` を返すと、出力列に `nil` が入り、累積値 `next` から処理が続く。
 
 | 欲しいもの | 操作 |
 |---|---|
 | 各要素を独立に変換した結果 | `map` |
-| 最後の状態 | `reduce` |
-| 初期値を含む状態の履歴 | `reductions` |
-| 最後の状態と、各段で出力した値の列 | `transduce` |
+| 最後の累積値 | `reduce` |
+| 初期値を含む累積値の履歴 | `reductions` |
+| 最後の累積値と、各段で出力した値の列 | `transduce` |
 
 空入力では初期値と空配列が返る。各段の処理が定数時間なら、入力 n 件の時間計算量は O(n)。
 
-### 状態と出力の両方を使う例
+### 累積値と出力の両方を使う例
 
 [ABC362 C](https://atcoder.jp/contests/abc362/tasks/abc362_c) では、各区間から整数を一つずつ選んで合計を 0 にする。すべて下限を選んだ時点で、合計が正なら解はない。あとは 0 までの不足分を順番に配る。
 

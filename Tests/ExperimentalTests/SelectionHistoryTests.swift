@@ -57,7 +57,7 @@ final class SelectionHistoryTests: XCTestCase {
       bag.indices.compactMap { i in
         rest % bag[i] == 0 ? (rest / bag[i], i) : nil
       }
-    }.filter { $0.state == 1 }
+    }.filter { $0.accumulator == 1 }
     XCTAssertEqual(answers.map { $0.outputs }, [[0, 0, 0], [1, 0, 0], [2, 1, 0]])
   }
 }

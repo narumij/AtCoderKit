@@ -94,7 +94,7 @@ print(vertices.filter { $0.last == 3 })  // [[0, 1, 3], [0, 1, 3], [0, 2, 3]]
 let routes = steps.flatTransduce(0) { v, _ in
   graph[v].enumerated().map { ($0.element, $0.offset) }
 }
-print(routes.filter { $0.state == 3 }.map { $0.outputs })  // [[1, 1], [2, 1], [3, 0]]
+print(routes.filter { $0.accumulator == 3 }.map { $0.outputs })  // [[1, 1], [2, 1], [3, 0]]
 ```
 
 `flatReductions` は同じ頂点列を 2 件とも残す。辺番号を復元したいときは、`flatTransduce` で次の頂点を状態に、隣接リスト内の添字を出力にする。[ABC233 C の例](../Tests/ExperimentalTests/SelectionHistoryTests.swift)でも、残りの商を状態に、選んだ玉の添字を出力にすると、同じ数が書かれた玉を区別できる。
