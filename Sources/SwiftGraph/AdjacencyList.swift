@@ -363,3 +363,61 @@ extension Array where Element == [Int] {
     return sums
   }
 }
+
+// MARK: - 無向グラフの奇閉路
+
+extension Array where Element == [Int] {
+  /// 奇閉路を頂点順に一つ返す。先頭は末尾に重ねない。二部グラフなら nil。時間 O(V + E)。
+  public func oddCycle() -> [Int]? {
+    var depth = [Int](repeating: -1, count: count)
+    var parent = [Int](repeating: -1, count: count)
+    for root in indices where depth[root] == -1 {
+      depth[root] = 0
+      var queue = [root]
+      var head = 0
+      while head < queue.count {
+        let v = queue[head]
+        head += 1
+        for u in self[v] {
+          if depth[u] == -1 {
+            depth[u] = depth[v] + 1
+            parent[u] = v
+            queue.append(u)
+          } else if depth[u] == depth[v] {
+            var a = u, b = v
+            var left = [Int](), right = [Int]()
+            while a != b {
+              left.append(a)
+              right.append(b)
+              a = parent[a]
+              b = parent[b]
+            }
+            return left + [a] + right.reversed()
+          }
+        }
+      }
+    }
+    return nil
+  }
+}
+
+// MARK: - 無向グラフの頂点除去
+
+extension Array where Element == [Int] {
+  /// 残っている隣接頂点の重みの合計が limit 以下の頂点を順に除き、除去順を返す。
+  /// 頂点重みは非負とする。全て 1 なら次数による除去になる。時間 O(V + E)。
+  public func removalOrder(vertexWeights: [Int], atMost limit: Int) -> [Int] {
+    var sums = neighborSums(vertexWeights)
+    var order = indices.filter { sums[$0] <= limit }
+    var head = 0
+    while head < order.count {
+      let v = order[head]
+      head += 1
+      for u in self[v] where sums[u] > limit {
+        sums[u] -= vertexWeights[v]
+        if sums[u] <= limit { order.append(u) }
+      }
+    }
+    return order
+  }
+}

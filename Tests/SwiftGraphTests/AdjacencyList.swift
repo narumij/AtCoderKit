@@ -220,3 +220,21 @@ extension AdjacencyListTests {
     XCTAssertEqual([[Int]]().distanceSums(vertexWeights: []), [])
   }
 }
+
+extension AdjacencyListTests {
+  func testOddCycle() throws {
+    let g = [[], [2], [1, 3, 4], [2, 4], [2, 3]]
+    let cycle = try XCTUnwrap(g.oddCycle())
+    XCTAssertEqual(Set(cycle), [2, 3, 4])
+    XCTAssertEqual(cycle.count, 3)
+    for i in cycle.indices { XCTAssertTrue(g[cycle[i]].contains(cycle[(i + 1) % cycle.count])) }
+    XCTAssertNil([[1], [0], []].oddCycle())
+    XCTAssertEqual([[0]].oddCycle(), [0])
+  }
+
+  func testPeeling() {
+    let g = [[1, 2], [0, 2], [0, 1, 3], [2]]
+    XCTAssertEqual(g.removalOrder(vertexWeights: [1, 1, 1, 1], atMost: 1), [3])
+    XCTAssertEqual(g.removalOrder(vertexWeights: [1, 2, 3, 4], atMost: 3).count, 4)
+  }
+}
