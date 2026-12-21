@@ -45,8 +45,10 @@ public func rankCombination(of n: Int, positions: [Int]) -> Int? {
     guard start <= x, x <= n - k else { return nil }
     if x == start { return rank }
     // 最初の枝を飛ばせるなら、残る側の先頭の枝もそれ以下。
-    guard let all = combinationBlock(n - start, taking: k),
-          let rest = combinationBlock(n - x, taking: k) else { return nil }
+    guard let (first, all) = combinationCounts(n - start, taking: k, firstAtMost: Int.max - rank)
+    else { return nil }
+    if x == start + 1 { return rank + first }
+    guard let rest = combinationBlock(n - x, taking: k) else { return nil }
     return Int(exactly: UInt128(rank) + (all - rest))
   }
 }

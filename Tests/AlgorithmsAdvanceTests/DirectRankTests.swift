@@ -54,6 +54,13 @@ final class DirectRankTests: XCTestCase {
     XCTAssertNil(rankCombination(of: 3, positions: [0, 3]))
   }
 
+  func testSkippingOneBranchAtTheRankLimit() {
+    let n = Int.max
+    XCTAssertEqual(rankCombination(of: n, positions: [1, 2]), n - 1)
+    XCTAssertEqual(rankCombination(of: n, positions: [1, 3]), n)
+    XCTAssertNil(rankCombination(of: n, positions: [2, 3]))
+  }
+
   func testLargeRanks() throws {
     let n = Int.max
     XCTAssertEqual(rankProduct([n, n], positions: [1, 0]), n)
@@ -61,7 +68,6 @@ final class DirectRankTests: XCTestCase {
     XCTAssertNil(rankProduct([n, n], positions: [2, 0]))
     XCTAssertEqual(rankPermutation(of: n, positions: [1, 2]), n)
     XCTAssertNil(rankPermutation(of: n, positions: [1, 3]))
-    XCTAssertEqual(rankCombination(of: n, positions: [1, 3]), n)
     XCTAssertNil(rankCombination(of: n, positions: [1, 4]))
     XCTAssertNil(rankCombination(of: n, positions: [1, 2, 3]))
     XCTAssertEqual(rankCombination(of: n, positions: [0, 1, 2]), 0)
