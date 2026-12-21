@@ -54,6 +54,7 @@ final class CollectSurveyTests: XCTestCase {
   // ABC233 C。枝だけを落とす場合と、直積を作ってから各行を検査する場合。
   func testExactProduct() {
     for bags in [[1, 2, 2], [2, 3], [3, 4]].repeatedPermutations(ofCount: 3) {
+      let products = bags.productReduce(1, *)
       for target in 1...24 {
         let rows = bags.lazy.flatCollect().filter { row in
           row.maybeReduce(target) { rest, x in rest % x == 0 ? rest / x : nil } == 1
@@ -61,7 +62,7 @@ final class CollectSurveyTests: XCTestCase {
         let leaves = bags.lazy.flatReduce(target) { rest, bag in
           bag.compactMap { x in rest % x == 0 ? rest / x : nil }
         }
-        let expected = bags.cartesianProduct().filter { $0.reduce(1, *) == target }.count
+        let expected = products.count { $0 == target }
         XCTAssertEqual(rows.count, expected)
         XCTAssertEqual(leaves.filter { $0 == 1 }.count, expected)
       }

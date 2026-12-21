@@ -137,10 +137,10 @@ final class SearchOrderTests: XCTestCase {
 
   func testAllOutputOrders() {
     for weights in (1...2).repeatedPermutations(ofCount: 4) {
+      let sums = weights.subsetReduce(0, +)
+      let masksBySum = sums.indices.grouped { sums[$0] }
       for target in 1...9 {
-        let answers = (0..<16).filter { mask in
-          weights.indices.filter { mask & (1 << $0) != 0 }.reduce(0) { $0 + weights[$1] } == target
-        }
+        let answers = masksBySum[target, default: []]
         let table = SumTable(weights, target: target)
         XCTAssertEqual(table.counts[target], answers.count)
         var searches = Search.allCases.map { Packing(weights, target: target, search: $0) }
@@ -155,7 +155,7 @@ final class SearchOrderTests: XCTestCase {
               XCTAssertEqual(searches[i].solution(at: rank, order: order), expected)
             }
           }
-          for mask in -1...16 {
+          for mask in -1...sums.count {
             let expected = sorted.firstIndex(of: mask)
             XCTAssertEqual(table.rank(of: mask, order: order), expected)
             for i in searches.indices {

@@ -24,9 +24,10 @@ final class ExpressionTests: XCTestCase {
     for n in 0...4 {
       for weights in [-1, 0, 2].repeatedPermutations(ofCount: n) {
         let sums = weights.reversed().subsetReduce(0, +)
+        let masksBySum = sums.indices.grouped { sums[$0] }
         for target in -n...2 * n {
           let paths = packings(weights, target: target)
-          let masks = sums.indices.filter { sums[$0] == target }
+          let masks = masksBySum[target, default: []]
           for (rank, mask) in masks.enumerated() {
             let bits = weights.indices.reversed().map { (mask >> $0) & 1 }
             XCTAssertEqual(paths.unrank(rank), bits)
