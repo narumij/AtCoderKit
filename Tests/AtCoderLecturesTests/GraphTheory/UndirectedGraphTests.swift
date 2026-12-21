@@ -86,16 +86,18 @@ final class UndirectedGraphTests: XCTestCase {
     XCTAssertNil(path.eulerTrail(from: 1))
     XCTAssertEqual(path.eulerTrail(from: 2), [1, 0])
     let pairs = Array(product(0..<3, 0..<3))
-    let sides = (0..<3).combinations(ofCount: 0...).map { Set($0) }
+    let sides = (0..<3).subsetReduce(Set<Int>()) { $0.union([$1]) }
     let subsets = pairs.subsetReduce([(Int, Int)]()) { $0 + [$1] }
     for edges in subsets {
       let g = BipartiteGraph(left: 3, right: 3, edges: edges)
       let m = g.maximumMatching()
       let (l, r) = g.minimumVertexCover()
       let (a, b) = g.maximumIndependentSet()
-      let size = product(sides, sides).lazy.filter { left, right in
-        edges.allSatisfy { x, y in left.contains(x) || right.contains(y) }
-      }.map { left, right in left.count + right.count }.min()!
+      // 左で覆わなかった辺の右端だけを追加すれば、固定した左集合での最小被覆になる。
+      let size = sides.lazy.map { left in
+        let required = edges.lazy.filter { !left.contains($0.0) }.map { $0.1 }
+        return left.count + Set(required).count
+      }.min()!
       XCTAssertEqual(m.count, size)
       XCTAssertEqual(Set(m.map { $0.left }).count, size)
       XCTAssertEqual(Set(m.map { $0.right }).count, size)
