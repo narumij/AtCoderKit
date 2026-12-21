@@ -63,3 +63,33 @@ extension AdjacencyListTests {
     XCTAssertEqual(g.distances(fromAnyOf: []), [nil, nil, nil, nil, nil])
   }
 }
+
+extension AdjacencyListTests {
+  // ABC213 D のように親へ戻る移動も記録する。
+  func testDepthFirstReturnPath() {
+    let g = [[1, 2], [0, 3], [0], [1], []]
+    var path = [Int](), walk = [Int]()
+    g.depthFirstTraversal(
+      from: 0,
+      onEnter: { v in
+        path.append(v)
+        walk.append(v)
+      },
+      onExit: { v in
+        XCTAssertEqual(path.removeLast(), v)
+        if let parent = path.last { walk.append(parent) }
+      }
+    )
+    XCTAssertTrue(path.isEmpty)
+    XCTAssertEqual(walk, [0, 1, 3, 1, 0, 2, 0])
+  }
+
+  func testDeepCycle() {
+    let n = 50_000
+    let g = (0..<n).map { [($0 + 1) % n] }
+    let (order, ranges) = g.depthFirstOrder(from: 0)
+    XCTAssertEqual(order, Array(0..<n))
+    XCTAssertEqual(ranges[0], 0..<n)
+    XCTAssertEqual(ranges[n - 1], (n - 1)..<n)
+  }
+}

@@ -104,24 +104,39 @@ extension Array where Element == [Int] {
 extension Array where Element == [Int] {
   /// 深さ優先探索の訪問順と、各頂点の部分木が占める半開区間を返す。未到達なら nil。時間 O(V + E)。
   public func depthFirstOrder(from start: Int) -> (order: [Int], ranges: [Range<Int>?]) {
-    var order = [start]
+    var order = [Int]()
     var ranges = [Range<Int>?](repeating: nil, count: count)
+    depthFirstTraversal(
+      from: start,
+      onEnter: { v in
+        ranges[v] = order.count..<order.count
+        order.append(v)
+      },
+      onExit: { v in ranges[v] = ranges[v]!.lowerBound..<order.count }
+    )
+    return (order, ranges)
+  }
+
+  /// 隣接順に深さ優先探索し、初訪問時と全ての隣接先を調べ終えた時に一度ずつ呼ぶ。時間 O(V + E)。
+  public func depthFirstTraversal(
+    from start: Int, onEnter: (Int) -> Void, onExit: (Int) -> Void
+  ) {
     var seen = [Bool](repeating: false, count: count)
     seen[start] = true
-    var stack = [(vertex: start, index: 0, entry: 0)]
-    while let (v, i, entry) = stack.popLast() {
+    onEnter(start)
+    var stack = [(vertex: start, index: 0)]
+    while let (v, i) = stack.popLast() {
       if i == self[v].count {
-        ranges[v] = entry..<order.count
+        onExit(v)
         continue
       }
-      stack.append((v, i + 1, entry))
+      stack.append((v, i + 1))
       let u = self[v][i]
       if seen[u] { continue }
       seen[u] = true
-      stack.append((u, 0, order.count))
-      order.append(u)
+      onEnter(u)
+      stack.append((u, 0))
     }
-    return (order, ranges)
   }
 }
 
