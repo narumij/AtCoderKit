@@ -20,9 +20,28 @@ extension Array {
   public func distances<Edge, Cost: Comparable>(
     from start: Int, initial: Cost, arrival: (Cost, Edge) -> Cost
   ) -> [Cost?] where Element == [(Int, Edge)] {
+    distances(fromAnyOf: [(start, initial)], arrival: arrival)
+  }
+}
+
+// MARK: - 非負重みグラフの多始点最短距離
+
+extension Array {
+  /// (始点, 初期費用) ごとに出発して到達できる最小費用を返す。重みは非負。途中の和は Weight に収める。
+  /// 始点数を S とすると時間 O(V + (E + S) log(E + S + 2))。
+  public func distances<Weight: AdditiveArithmetic & Comparable>(
+    fromAnyOf starts: some Sequence<(Int, Weight)>
+  ) -> [Weight?] where Element == [(Int, Weight)] {
+    distances(fromAnyOf: starts, arrival: +)
+  }
+
+  /// 始点ごとに初期時刻を指定する。各辺の到着時刻は出発時刻以上かつ出発時刻に対して単調非減少とする。
+  /// 始点数を S とすると時間 O(V + (E + S) log(E + S + 2))。
+  public func distances<Edge, Cost: Comparable>(
+    fromAnyOf starts: some Sequence<(Int, Cost)>, arrival: (Cost, Edge) -> Cost
+  ) -> [Cost?] where Element == [(Int, Edge)] {
     var distance = [Cost?](repeating: nil, count: count)
-    distance[start] = initial
-    var heap: [(Int, Cost)] = [(start, initial)]
+    var heap = [(Int, Cost)]()
 
     func push(_ v: Int, _ cost: Cost) {
       var i = heap.count
@@ -49,6 +68,11 @@ extension Array {
       return minimum
     }
 
+    for (v, initial) in starts {
+      if let old = distance[v], old <= initial { continue }
+      distance[v] = initial
+      push(v, initial)
+    }
     while !heap.isEmpty {
       let (v, cost) = pop()
       guard distance[v] == cost else { continue }

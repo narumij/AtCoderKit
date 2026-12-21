@@ -39,3 +39,13 @@ extension WeightedAdjacencyListTests {
     XCTAssertNil([[(0, 1)]].propagatedValues(initial: 0, +))
   }
 }
+
+extension WeightedAdjacencyListTests {
+  func testInitialCosts() {
+    let g = [[(1, 4)], [(2, 3)], [], [(1, 1)], []]
+    let seeds = [(0, 0), (3, 9), (3, 1), (3, 2), (2, 8)]
+    XCTAssertEqual(g.distances(fromAnyOf: seeds), [0, 2, 5, 1, nil])
+    XCTAssertEqual(g.distances(fromAnyOf: [(Int, Int)]()), [nil, nil, nil, nil, nil])
+    XCTAssertEqual(g.distances(fromAnyOf: seeds, arrival: max), [0, 1, 3, 1, nil])
+  }
+}
