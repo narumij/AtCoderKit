@@ -24,6 +24,8 @@ extension Collection where Element: Collection {
   ///     print(Array([[Int]]().cartesianProduct()))
   ///     // [[]]
   ///
+  /// Use `flatCollect()` to materialize all rows in an array.
+  ///
   /// - Returns: A sequence that produces one array at a time. Its length is
   ///   the product of the inner collection counts. Equal elements at distinct
   ///   positions contribute separate choices.

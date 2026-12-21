@@ -19,23 +19,23 @@ extension Sequence {
   ///     // After 9:  [0, 2, 5, 7, 9, 11, 14, 16]
   ///
   /// - Parameters:
-  ///   - initialResult: The result for the empty subset, at index zero.
-  ///   - nextPartialResult: Combines a previous result with one element.
+  ///   - initial: The result for the empty subset, at index zero.
+  ///   - combine: Combines a previous result with one element.
   ///     Earlier results are reused, so the closure must leave them unchanged.
   /// - Returns: An array of 2ⁿ results for n input elements. An empty input
-  ///   yields an array containing only `initialResult`.
-  /// - Throws: Any error thrown by `nextPartialResult`.
+  ///   yields an array containing only `initial`.
+  /// - Throws: Any error thrown by `combine`.
   /// - Complexity: One pass over the input and 2ⁿ − 1 calls to
-  ///   `nextPartialResult`. All 2ⁿ results are stored in memory.
+  ///   `combine`. All 2ⁿ results are stored in memory.
   @inlinable
   public func subsetReduce<Result>(
-    _ initialResult: Result,
-    _ nextPartialResult: (Result, Element) throws -> Result
+    _ initial: Result,
+    _ combine: (Result, Element) throws -> Result
   ) rethrows -> [Result] {
-    var results = [initialResult]
+    var results = [initial]
     for element in self {
       for mask in 0..<results.count {
-        let next = try nextPartialResult(results[mask], element)
+        let next = try combine(results[mask], element)
         results.append(next)
       }
     }
