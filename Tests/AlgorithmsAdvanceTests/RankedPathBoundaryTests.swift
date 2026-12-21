@@ -15,6 +15,19 @@ final class RankedPathBoundaryTests: XCTestCase {
     XCTAssertEqual(visited, [-1, 999])
   }
 
+  func testRangeFromNearerEndPreservesOrder() {
+    var visited: [Int] = []
+    let paths = RankedPathReductions(
+      root: -1, identity: "", combine: +,
+      count: { visited.append($0); return $0 == -1 ? 10 : 1 },
+      aggregate: { String($0) }, children: { _ in Array(0..<10) })
+    XCTAssertEqual(paths.rangeReduction(7..<9), "78")
+    XCTAssertEqual(visited, [-1, 9, 8, 7])
+    visited.removeAll()
+    XCTAssertEqual(paths.rangeReduction(1..<3), "12")
+    XCTAssertEqual(visited, [-1, 0, 1, 2])
+  }
+
   func testAllBoundaries() {
     for mask in 0..<32 {
       let values = (0..<32).map { ($0 & mask).nonzeroBitCount }

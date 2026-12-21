@@ -29,6 +29,12 @@ public struct RankedPathReductions<State, Value> {
   public func rangeReduction(_ range: Range<Int>) -> Value? {
     let size = count(root)
     guard range.lowerBound >= 0, range.upperBound <= size else { return nil }
+    // 両端のうち、読み飛ばす件数の少ない側から始める。
+    if size - range.upperBound < range.lowerBound {
+      let reversed = (size - range.upperBound)..<(size - range.lowerBound)
+      return scan(reversed, size: size, ordered: { children($0).reversed() },
+                  append: { combine($1, $0) }, while: { _ in true }).value
+    }
     return scan(range, size: size, ordered: children,
                 append: combine, while: { _ in true }).value
   }
