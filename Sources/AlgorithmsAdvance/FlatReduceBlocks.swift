@@ -14,6 +14,7 @@ extension Collection where Index: Hashable {
     // 左右の列が同じ連結は一度だけ計算する。評価値の一致だけでは区間の中身は決まらない。
     var joined: [SIMD2<Int>: Int] = [:]
     let root: Int? = try foldSuffixes(initial, step, finish: { blocks.leaf(evaluate($0)) }) { children in
+      if children.count == 1 { return children[0] }
       let ids = children.compactMap { $0 }
       guard !ids.isEmpty else { return nil }
       // 多分岐でも連結の深さが枝数に比例しないよう、中央で分ける。

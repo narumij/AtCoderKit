@@ -3,6 +3,15 @@ import AlgorithmsExtra
 import XCTest
 
 final class FlatReduceBlocksTests: XCTestCase {
+  func testSingleBranchPropagatesBothLeafAndDeadEnd() throws {
+    for stop in [50, 100] {
+      let tree = try (0..<100).flatReduceBlocks(0, { state, i in
+        i == stop ? [] : [state + 1]
+      }, evaluating: { $0 }, identity: 0, combine: +)
+      XCTAssertEqual(tree?.prefixReduction(1), stop == 100 ? 100 : nil)
+    }
+  }
+
   func testRepeatedConcatenationsKeepOrderAndMultiplicity() throws {
     var joins = 0
     let tree = try XCTUnwrap([0, 1].flatReduceBlocks(0, { v, depth in
