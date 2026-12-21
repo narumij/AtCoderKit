@@ -53,8 +53,7 @@ final class FrontierSurveyTests: XCTestCase {
     XCTAssertEqual(score(["XY", "YY"]), 2)
     XCTAssertEqual(score(Array(repeating: String(repeating: "Y", count: 20), count: 10)), 423787835)
     XCTAssertEqual(score(["Y"]), 0)
-    for mask in 0..<512 {
-      let a = (0..<9).map { mask & (1 << $0) == 0 ? "X" : "Y" }
+    for a in ["X", "Y"].repeatedPermutations(ofCount: 9) {
       let rows = [0,3,6].map { a[$0...($0+2)].joined() }
       func enumerate(_ i: Int, _ n: Int) -> Int {
         if i == 8 { return n*n }

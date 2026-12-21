@@ -1,3 +1,4 @@
+import AlgorithmsExtra
 import Algorithms
 import XCTest
 
@@ -12,8 +13,7 @@ final class EqualPairCountTests: XCTestCase {
   // AGC023 A と ARC119 C
   func testPrefixPairs() {
     for n in 0...7 {
-      for mask in 0..<(1 << n) {
-        let a = (0..<n).map { (mask >> $0) & 1 == 0 ? 1 : 2 }
+      for a in [1, 2].repeatedPermutations(ofCount: n) {
         let signed = a.enumerated().map { $0.offset.isMultiple(of: 2) ? $0.element : -$0.element }
         for values in [signed, a.map { $0 == 1 ? -1 : 1 }] {
           var expected = 0

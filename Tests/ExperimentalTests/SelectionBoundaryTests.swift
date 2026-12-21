@@ -20,8 +20,8 @@ final class SelectionBoundaryTests: XCTestCase {
     let n = 5
     let pairs = (0..<n).flatMap { i in (0..<i).map { j in (j, i) } }
     let rows = Array(partitionLabels(ofCount: n))
-    for bits in 0..<(1 << pairs.count) {
-      let conflicts = pairs.indices.compactMap { bits & (1 << $0) == 0 ? nil : pairs[$0] }
+    let graphs = pairs.subsetReduce([(Int, Int)]()) { $0 + [$1] }
+    for conflicts in graphs {
       var forbidden = [Int](repeating: 0, count: n)
       for (a, b) in conflicts { forbidden[a] |= 1 << b }
       let input = Array(forbidden.enumerated()).map { ($0.offset, $0.element) }

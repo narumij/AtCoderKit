@@ -1,3 +1,4 @@
+import AlgorithmsExtra
 import AtCoderLectures
 import XCTest
 
@@ -36,8 +37,7 @@ final class FunctionalGraphTests: XCTestCase {
   }
 
   func testEveryFourVertexFunction() {
-    for code in 0..<256 {
-      let next = (0..<4).map { (code >> (2 * $0)) & 3 }
+    for next in (0..<4).repeatedPermutations(ofCount: 4) {
       let graph = FunctionalGraph(next)
       let expected = next.indices.map { start in
         Set(sequence(first: start) { next[$0] }.prefix(4)).count

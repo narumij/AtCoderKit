@@ -1,3 +1,4 @@
+import AlgorithmsExtra
 import XCTest
 import AtCoderLectures
 
@@ -83,13 +84,7 @@ final class PostorderEdgeTests: XCTestCase {
 
   func testAllRootsThroughSixVertices() {
     for n in 2...6 {
-      let count = (0..<(n - 2)).reduce(1) { x, _ in x * n }
-      for code in 0..<count {
-        var k = code
-        let digits = (0..<(n - 2)).map { _ -> Int in
-          defer { k /= n }
-          return k % n
-        }
+      for digits in (0..<n).repeatedPermutations(ofCount: n - 2) {
         var rows = Array(repeating: [Int](), count: n)
         for (u, v) in PruferCode.decode(digits) {
           rows[u].append(v)

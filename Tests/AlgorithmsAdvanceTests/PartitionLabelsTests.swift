@@ -50,15 +50,9 @@ final class PartitionLabelsTests: XCTestCase {
   func test_teamCountsWithConflicts() {
     for n in 1...5 {
       let labels = Array(partitionLabels(ofCount: n))
-      for mask in 0..<(1 << (n * (n - 1) / 2)) {
-        var bad = Array(repeating: 0, count: n)
-        var k = 0
-        for i in 0..<n {
-          for j in 0..<i {
-            if mask & (1 << k) != 0 { bad[i] |= 1 << j }
-            k += 1
-          }
-        }
+      // 人 i と同じ組に入れない相手を、先に登場した i 人から選ぶ。
+      let conflicts = (0..<n).lazy.flatCollect { i in 0..<(1 << i) }
+      for bad in conflicts {
         var expected = Array(repeating: 0, count: n + 1)
         for row in labels {
           let valid = row.indices.allSatisfy { i in
@@ -88,12 +82,7 @@ final class PartitionLabelsTests: XCTestCase {
   func test_incrementalStoneXor() {
     for n in 1...6 {
       let labels = Array(partitionLabels(ofCount: n))
-      for code in 0..<(0..<n).reduce(1, { x, _ in x * 3 }) {
-        var digits = code
-        let stones = (0..<n).map { _ in
-          defer { digits /= 3 }
-          return digits % 3 + 1
-        }
+      for stones in (1...3).repeatedPermutations(ofCount: n) {
         let expected = labels.map { row in
           var sums = Array(repeating: 0, count: n)
           for i in row.indices { sums[row[i]] += stones[i] }
