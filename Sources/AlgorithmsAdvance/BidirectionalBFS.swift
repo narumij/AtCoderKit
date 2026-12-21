@@ -42,10 +42,12 @@ private struct Wave<Vertex: Hashable> {
     depth += 1
   }
 
-  func trace(_ vertex: Vertex) -> [Vertex] {
-    var path = [vertex]
-    while let p = parent[path.last!] { path.append(p) }
-    return path
+  func appendAncestors(of vertex: Vertex, to path: inout [Vertex]) {
+    var current = vertex
+    while let p = parent[current] {
+      path.append(p)
+      current = p
+    }
   }
 }
 
@@ -68,10 +70,15 @@ public func bidirectionalBFS<Vertex: Hashable, Out: Sequence, In: Sequence>(
     for v in smaller {
       guard let a = left.ways[v], let b = right.ways[v] else { continue }
       if meeting == nil { meeting = v }
-      total = min(UInt128(pathLimit), total + UInt128(a) * UInt128(b))
+      total += UInt128(a) * UInt128(b)
+      if total >= UInt128(pathLimit) { break }
     }
     if let v = meeting {
-      let path = Array(left.trace(v).reversed()) + right.trace(v).dropFirst()
+      var path = [v]
+      path.reserveCapacity(left.depth + right.depth + 1)
+      left.appendAncestors(of: v, to: &path)
+      path.reverse()
+      right.appendAncestors(of: v, to: &path)
       return BidirectionalResult(path: path, count: Int(exactly: total))
     }
     guard left.depth + right.depth < limit else { return nil }
