@@ -1,4 +1,5 @@
 import AlgorithmsAdvance
+import AlgorithmsExtra
 
 // 表現を変えずに使える操作の候補。辺の向きが必要な場合は呼び出し側で指定する。
 
@@ -99,12 +100,7 @@ extension ParentLookup {
   /// 指定回数だけ親をたどる。0 回なら自身、根を越えれば nil を返す。
   public func ancestor(of vertex: Int, steps: Int) -> Int? {
     precondition(steps >= 0)
-    var v = vertex
-    for _ in 0..<steps {
-      guard let p = parent(of: v) else { return nil }
-      v = p
-    }
-    return v
+    return (0..<steps).maybeReduce(vertex) { v, _ in parent(of: v) }
   }
 
   /// 二頂点に共通する最も深い祖先を返す。自身も祖先に含める。
