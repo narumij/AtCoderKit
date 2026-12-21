@@ -121,29 +121,6 @@ final class TrieTests: XCTestCase {
     }
   }
 
-  func test_trieCountsTerminalsBeforeChildren() {
-    let words = ["ab", "a", "", "ab", "apple", "b"]
-    var trie = Trie<Character>()
-    var ends: [Int: Int] = [:]
-    for word in words {
-      ends[trie.ensureNode(word), default: 0] += 1
-    }
-    let sorted = trie.sortedPaths(endings: ends)
-    XCTAssertEqual(sorted.prefixRange("a"), 1..<5)
-    XCTAssertEqual(sorted.prefixRange("ap"), 4..<5)
-    XCTAssertEqual(sorted.prefixRange(""), 0..<6)
-    let paths = sorted.ranking
-    for (i, word) in words.sorted().enumerated() {
-      XCTAssertEqual(paths.unrank(i), Array(word))
-      XCTAssertTrue(paths.rank(word)?.contains(i) == true)
-    }
-    XCTAssertNil(paths.unrank(-1))
-    XCTAssertNil(paths.unrank(words.count))
-    XCTAssertEqual(paths.rank("ab"), 2..<4)
-    XCTAssertNil(paths.rank("ap"))
-    XCTAssertNil(paths.rank("z"))
-  }
-
   // ABC353 E。子を先に集計できるのは、現在の Trie が親より後に子を作るため。
   func testPrefixCountsInReverseCreationOrder() {
     let vocabulary = ["", "a", "ab", "b", "ac"]

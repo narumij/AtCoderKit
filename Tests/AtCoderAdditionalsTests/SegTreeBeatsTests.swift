@@ -1,18 +1,6 @@
 import AtCoderAdditionals
 import XCTest
 
-/// 再現できる乱数
-private struct Xorshift: RandomNumberGenerator {
-  var state: UInt64
-  init(seed: UInt64) { state = seed }
-  mutating func next() -> UInt64 {
-    state ^= state << 13
-    state ^= state >> 7
-    state ^= state << 17
-    return state
-  }
-}
-
 /// 区間 chmin・chmax・加算と区間和（Ji Driver Segment Tree）。
 ///
 /// 作用 f(x) = min(max(x + add, lower), upper)。ノードは最大値・2 番目の最大値・最大値の個数と、

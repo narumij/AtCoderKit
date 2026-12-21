@@ -2,7 +2,7 @@ import AlgorithmsAdvance
 import AlgorithmsExtra
 import XCTest
 
-final class MapAccumTests: XCTestCase {
+final class TransduceIntegrationTests: XCTestCase {
   // DirectUnrank。次段へ渡すのは商、残したいのは余り。最後の商も使う。
   private func digits(_ widths: [Int], _ rank: Int) -> [Int]? {
     guard rank >= 0, widths.allSatisfy({ $0 > 0 }) else { return nil }

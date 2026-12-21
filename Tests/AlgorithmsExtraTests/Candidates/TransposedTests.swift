@@ -27,5 +27,6 @@ final class TransposedTests: XCTestCase {
   func test_nilElementDoesNotEndARow() {
     let rows: [[Int?]] = [[nil, 1, 2], [3, nil]]
     XCTAssertEqual(rows.transposed(), [[nil, 3], [1, nil]])
+    XCTAssertEqual([[nil, 1], [2], [3, 4]].transposed(), [[nil, 2, 3]])
   }
 }

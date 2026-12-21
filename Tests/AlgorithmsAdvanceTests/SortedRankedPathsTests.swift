@@ -11,6 +11,24 @@ final class SortedRankedPathsTests: XCTestCase {
     return trie.sortedPaths(endings: ends)
   }
 
+  func test_trieCountsTerminalsBeforeChildren() {
+    let words = ["ab", "a", "", "ab", "apple", "b"]
+    let sorted = makePaths(words)
+    XCTAssertEqual(sorted.prefixRange("a"), 1..<5)
+    XCTAssertEqual(sorted.prefixRange("ap"), 4..<5)
+    XCTAssertEqual(sorted.prefixRange(""), 0..<6)
+    let paths = sorted.ranking
+    for (i, word) in words.sorted().enumerated() {
+      XCTAssertEqual(paths.unrank(i), Array(word))
+      XCTAssertTrue(paths.rank(word)?.contains(i) == true)
+    }
+    XCTAssertNil(paths.unrank(-1))
+    XCTAssertNil(paths.unrank(words.count))
+    XCTAssertEqual(paths.rank("ab"), 2..<4)
+    XCTAssertNil(paths.rank("ap"))
+    XCTAssertNil(paths.rank("z"))
+  }
+
   func testMissingEdgeStopsAtInsertionPoint() {
     let paths = makePaths(["a", "aa", "aa", "ac", "b"])
     var input = "abx".makeIterator()

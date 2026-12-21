@@ -107,25 +107,6 @@ final class ExtraAdvanceTests: XCTestCase {
     }
     XCTAssertEqual(dfs, [4, 3])
   }
-
-  // 2手単位の直積に分けられなくても、一般の順位復元は使える。
-  func testUniformBlocksAgainstGeneralUnranking() throws {
-    let line = [[1], [0, 2], [1]]
-    for depth in [1, 2, 3, 4, 200] {
-      let layers = Array(repeating: line, count: depth)
-      for rank in [0, 1, 2, 3, 4, Int.max] {
-        let general = try layers.flatReduceChoices(0, { v, layer in layer[v] },
-                                                   at: rank, accepting: { _ in true })
-        let special = unrankUniformPath(layers, from: 0, at: rank)
-        if depth.isMultiple(of: 2) {
-          XCTAssertEqual(special, general)
-        } else {
-          XCTAssertNil(special)
-          if rank == 0 { XCTAssertNotNil(general) }
-        }
-      }
-    }
-  }
 }
 
 extension ExtraAdvanceTests {

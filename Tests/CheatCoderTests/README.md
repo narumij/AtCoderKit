@@ -63,7 +63,7 @@ let tree = g.クラスカル法()  // 重み3、辺番号 [2, 1]
 | `g.ダイクストラ法(from: s)` | `g.dijkstra(from: s)` | 非負の重み。有向なら `WeightedDirectedGraph(vertexCount: n, edges: edges)` を使う。到達できない頂点の距離は nil |
 | `g.クラスカル法()` | `g.minimumSpanningTree()` | 無向グラフの最小全域木。非連結なら nil |
 
-提出用に単体でコピーするときは、遷移を自分で書ける [Dijkstra.swift](../ExperimentalTests/Dijkstra.swift) と、辺の順番と採用時の処理を指定できる [Kruskal.swift](../ExperimentalTests/Kruskal.swift) もある。
+提出用に単体でコピーするときは、遷移を自分で書ける [Dijkstra.swift](../AtCoderLecturesTests/GraphTheory/Candidates/Dijkstra.swift) と、辺の順番と採用時の処理を指定できる [Kruskal.swift](../AtCoderLecturesTests/GraphTheory/Candidates/Kruskal.swift) もある。
 
 ## 全点対最短路
 
@@ -248,7 +248,7 @@ let tree = g.クラスカル法()  // 重み3、辺番号 [2, 1]
 
 | 補完名 | 実装先 |
 |---|---|
-| `二項係数()` | [Binomial.swift](../ExperimentalTests/Binomial.swift) |
+| `二項係数()` | [Binomial.swift](../AtCoderLecturesTests/Counting/Candidates/Binomial.swift) |
 
 ## 検討中
 

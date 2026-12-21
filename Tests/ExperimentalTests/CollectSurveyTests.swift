@@ -98,16 +98,4 @@ final class CollectSurveyTests: XCTestCase {
       }
     }
   }
-
-  // 転置。値が nil でも、行末を示す外側の nil とは区別する。
-  func testColumns() {
-    let rows: [[Int?]] = [[nil, 1], [2], [3, 4]]
-    var iterators = rows.map { $0.makeIterator() }
-    let indices = Array(iterators.indices)
-    let first: [Int?]? = indices.maybeCollect { iterators[$0].next() }
-    XCTAssertEqual(first, [nil, 2, 3])
-    XCTAssertNil(indices.maybeCollect { iterators[$0].next() })
-    XCTAssertEqual(iterators[2].next()!, 4)
-    XCTAssertEqual(rows.transposed(), [[nil, 2, 3]])
-  }
 }

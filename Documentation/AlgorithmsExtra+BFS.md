@@ -283,13 +283,13 @@ print(ways)  // 12
 
 ### 始点ごとの違いを、最初の辺の費用に移す
 
-[ABC305 E](https://atcoder.jp/contests/abc305/tasks/abc305_e) では体力 h の警備員が距離 h までを警備する。最大体力を H として、仮想の始点から各警備員まで費用 H − h の辺を張る。そこから距離 d だけ進むと費用は H − h + d。これが H 以下になる条件は d ≤ h と一致する。既存の [dijkstra](../Tests/ExperimentalTests/Dijkstra.swift) で全警備員をまとめて扱える。
+[ABC305 E](https://atcoder.jp/contests/abc305/tasks/abc305_e) では体力 h の警備員が距離 h までを警備する。最大体力を H として、仮想の始点から各警備員まで費用 H − h の辺を張る。そこから距離 d だけ進むと費用は H − h + d。これが H 以下になる条件は d ≤ h と一致する。既存の [dijkstra](../Tests/AtCoderLecturesTests/GraphTheory/Candidates/Dijkstra.swift) で全警備員をまとめて扱える。
 
 ### BFS の結果を次の BFS の隣接列にする
 
 [ABC348 D](https://atcoder.jp/contests/abc348/tasks/abc348_d) では薬を使うと残りのエネルギーがその薬の値に置き換わる。そこで薬を使ったマスから、次に薬を使えるマスとゴールを探す。途中に別の薬があっても、使わずに通り過ぎてよい。
 
-[二重の BFS の例](../Tests/ExperimentalTests/BreadthFirstCompositionTests.swift) では、内側が盤面を 1 マスずつ進み、外側が薬から次の薬へ進む。外側で同じ薬に戻る経路があっても、その薬を使った直後の状態は毎回同じなので、戻ってくるまでの区間を省ける。到達できるかだけを問うなら、使用済みの薬をすべて状態に持たずに済む。薬ごとに盤面全体を調べる場合があるため、薬の個数が多いときは探索量に注意する。
+[二重の BFS の例](../Tests/AlgorithmsAdvanceTests/BreadthFirstCompositionTests.swift) では、内側が盤面を 1 マスずつ進み、外側が薬から次の薬へ進む。外側で同じ薬に戻る経路があっても、その薬を使った直後の状態は毎回同じなので、戻ってくるまでの区間を省ける。到達できるかだけを問うなら、使用済みの薬をすべて状態に持たずに済む。薬ごとに盤面全体を調べる場合があるため、薬の個数が多いときは探索量に注意する。
 
 ### 歩数と費用のどちらを先に最小化するか
 

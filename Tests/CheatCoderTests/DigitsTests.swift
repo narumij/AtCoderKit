@@ -1,21 +1,7 @@
 import CheatCoder
 import XCTest
 
-final class EnumerationExtrasTests: XCTestCase {
-  func testPairs() {
-    XCTAssertTrue(Array([Int]().pairs()).isEmpty)
-    XCTAssertTrue(Array([1].pairs()).isEmpty)
-    let a = [0, 7, 7, 9][1...]
-    XCTAssertEqual(a.pairs().map { [$0, $1] }, [[7, 7], [7, 9], [7, 9]])
-    XCTAssertEqual(a.indices.pairs().map { [$0, $1] }, [[1, 2], [1, 3], [2, 3]])
-  }
-
-  @available(*, deprecated)
-  func testRepeatedPermutationsAlias() {
-    let rows = (0..<3).重複順列(ofCount: 3)
-    XCTAssertEqual(Array(rows), (0..<27).map { [Int]($0, radix: 3, minimumWidth: 3) })
-  }
-
+final class DigitsTests: XCTestCase {
   func testDigits() {
     XCTAssertEqual([Int](0, radix: 10), [0])
     XCTAssertEqual([Int](10, radix: 3, minimumWidth: 5), [0, 0, 1, 0, 1])

@@ -34,7 +34,6 @@ let package = Package(
         "AlgorithmsExtra",
         .product(name: "Algorithms", package: "swift-algorithms"),
         .product(name: "AtCoder", package: "swift-ac-library"),
-        .product(name: "Collections", package: "swift-collections"),
       ]
     ),
     .testTarget(
@@ -181,7 +180,12 @@ let package = Package(
     ),
     .testTarget(
       name: "AtCoderLecturesTests",
-      dependencies: ["AtCoderKit", "AtCoderLectures"],
+      dependencies: [
+        "AtCoderKit", "AtCoderLectures",
+        .product(name: "Algorithms", package: "swift-algorithms"),
+        .product(name: "AtCoder", package: "swift-ac-library"),
+        .product(name: "Collections", package: "swift-collections"),
+      ],
       exclude: ["README.md", "Geometry/README.md"]
     ),
     .testTarget(

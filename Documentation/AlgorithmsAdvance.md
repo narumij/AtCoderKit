@@ -117,7 +117,7 @@ A と B で最適得点が違っても、同点を含めて残った番号列が
 区間集計の [flatReduceBlocks](../Sources/AlgorithmsAdvance/FlatReduceBlocks.swift) では、左右の列の番号が順に一致する連結を再利用する。
 合計が等しいだけでは、途中で切った区間の答えまで等しいとは限らない。
 
-[ABC322 E の検算](../Tests/AlgorithmsAdvanceTests/OptimalChoicesTests.swift)では、目標を達成する最小費用のプランを同点も含めて全探索と照合した。[集合分割の検算](../Tests/ExperimentalTests/SelectionCompressionTests.swift)では、新しい組を作るか既存の組に入るかの履歴を、使用済みの組数だけで管理している。
+[ABC322 E の検算](../Tests/AlgorithmsAdvanceTests/OptimalChoicesTests.swift)では、目標を達成する最小費用のプランを同点も含めて全探索と照合した。[集合分割の検算](../Tests/AlgorithmsAdvanceTests/SelectionCompressionTests.swift)では、新しい組を作るか既存の組に入るかの履歴を、使用済みの組数だけで管理している。
 
 ## 次の候補を決める情報と、最後に返す情報
 
@@ -133,7 +133,7 @@ let paths = (0..<4).lazy.flatTransduce(0) { groups, _ in
 
 次の候補を決めるには現在の組数だけあればよい。一方、最後に分け方を返すには各段で選んだ組番号が要る。`paths` の各要素は `accumulator` が組数、`outputs` が組番号の列になる。候補の上限は毎段 O(1) 時間で決まる。長さ n の組番号列を一つ出力する時間は O(n)。
 
-組ごとに参加者の相性を調べる場合は、同じ組数でも次に入れる組が異なる。組数だけでよいのは、次の候補が組の中身に依存しないときに限る。[履歴を使う実装との比較](../Tests/ExperimentalTests/SelectionCompressionTests.swift)
+組ごとに参加者の相性を調べる場合は、同じ組数でも次に入れる組が異なる。組数だけでよいのは、次の候補が組の中身に依存しないときに限る。[履歴を使う実装との比較](../Tests/AlgorithmsAdvanceTests/SelectionCompressionTests.swift)
 
 ## 経路を区別する情報と、続きを共有する条件
 
@@ -145,7 +145,7 @@ let paths = (0..<4).lazy.flatTransduce(0) { groups, _ in
 
 頂点に値を付け、各辺の得点を到着点の値から出発点の値を引いたものとする。頂点の値が 0 → 3 → 1 なら 3 − 2 = 1、0 → 0 → 1 なら 0 + 1 = 1 になる。どの経路でも途中の値が打ち消し合う。
 
-始点と終点を固定すれば、全経路が同点になる。このとき、同じ候補順と終端条件を使う `optimalChoices` と `flatReduceChoices` は、同じ順位に対して同じ候補番号列を返す。終点が複数あり、終点ごとに値が違えばこの対応は崩れる。[行き止まりと重複辺を含む検算](../Tests/ExperimentalTests/ExtraAdvanceTests.swift)
+始点と終点を固定すれば、全経路が同点になる。このとき、同じ候補順と終端条件を使う `optimalChoices` と `flatReduceChoices` は、同じ順位に対して同じ候補番号列を返す。終点が複数あり、終点ごとに値が違えばこの対応は崩れる。[行き止まりと重複辺を含む検算](../Tests/AlgorithmsAdvanceTests/ExtraAdvanceTests.swift)
 
 ## 経路が途中で途切れたとき、何が分かるか
 

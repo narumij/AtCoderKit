@@ -3,14 +3,6 @@ import XCTest
 
 final class SqrtTreeTests: XCTestCase {
 
-  private enum Concat: RangeQueryOperator {
-    static func op(_ x: String, _ y: String) -> String { x + y }
-  }
-
-  private enum Sum: RangeQueryOperator {
-    static func op(_ x: Int, _ y: Int) -> Int { x + y }
-  }
-
   /// 一次関数の合成。可換でもべき等でもない。op(f, g) は「f の後に g」
   private enum Affine: RangeQueryOperator {
     static let mod = 998_244_353
@@ -24,7 +16,7 @@ final class SqrtTreeTests: XCTestCase {
     let letters = (0..<70).map { String(UnicodeScalar(UInt8(97 + $0 % 26))) }
     for n in [1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 31, 33, 64, 65, 70] {
       let a = Array(letters.prefix(n))
-      let tree = SqrtTree<Concat>(a)
+      let tree = SqrtTree<StringConcat>(a)
       XCTAssertEqual(tree.count, n)
       for l in 0..<n {
         for r in (l + 1)...n {
@@ -68,48 +60,27 @@ final class SqrtTreeTests: XCTestCase {
 
   func test_sumAndSubscript() {
     let a = [3, -1, 4, 1, -5, 9, 2, -6]
-    let tree = SqrtTree<Sum>(a)
+    let tree = SqrtTree<IntegerSum>(a)
     XCTAssertEqual(tree[0..<8], 7)
     XCTAssertEqual(tree[2..<6], 9)
     XCTAssertEqual(tree[5..<6], 9)
   }
 
   func test_emptyInput() {
-    let tree = SqrtTree<Sum>([])
+    let tree = SqrtTree<IntegerSum>([])
     XCTAssertEqual(tree.count, 0)
   }
 
   func test_releasesAllElements() {
     // 参照型の要素で、木が消えた後に残っていないか確かめる
-    let tracker = SqrtTracker()
+    let tracker = LifetimeTracker()
     for n in [0, 1, 2, 3, 5, 8, 17, 100, 257] {
       do {
-        let a = (0..<n).map { SqrtTag($0, tracker) }
-        let tree = SqrtTree<SqrtKeepLeft>(a)
-        if n > 0 { XCTAssertEqual(tree.prod(0, n).id, 0) }
+        let a = (0..<n).map { TrackedValue($0, tracker) }
+        let tree = SqrtTree<KeepLeft>(a)
+        if n > 0 { XCTAssertEqual(tree.prod(0, n).value, 0) }
       }
       XCTAssertEqual(tracker.alive, 0, "n=\(n)")
     }
   }
-}
-
-private final class SqrtTracker {
-  var alive = 0
-}
-
-private final class SqrtTag {
-  let id: Int
-  let tracker: SqrtTracker
-
-  init(_ id: Int, _ tracker: SqrtTracker) {
-    self.id = id
-    self.tracker = tracker
-    tracker.alive += 1
-  }
-
-  deinit { tracker.alive -= 1 }
-}
-
-private enum SqrtKeepLeft: RangeQueryOperator {
-  static func op(_ x: SqrtTag, _ y: SqrtTag) -> SqrtTag { x }
 }

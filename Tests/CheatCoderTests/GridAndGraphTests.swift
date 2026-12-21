@@ -1,20 +1,11 @@
-import CheatCoder
 import AtCoderKit
+import CheatCoder
 import XCTest
 
 final class GridAndGraphTests: XCTestCase {
-
   func test_transposeSwapsRowsAndColumns() {
     XCTAssertEqual([[1, 2, 3], [4, 5, 6]].transposed(), [[1, 4], [2, 5], [3, 6]])
     XCTAssertEqual([[1, 2, 3], [4, 5]].transposed(), [[1, 4], [2, 5]])
-  }
-
-  func test_fourNeighborsAreTheOrthogonalHalfOfEight() {
-    let four = fourNeighborOffsets()
-    XCTAssertEqual(four.count, 4)
-    XCTAssertTrue(four.allSatisfy { abs($0.0) + abs($0.1) == 1 })
-    let eight = Set(eightNeighborOffsets().map { $0 * 3 + $1 })
-    XCTAssertTrue(Set(four.map { $0 * 3 + $1 }).isSubset(of: eight))
   }
 
   func test_adjacencyList() {
@@ -22,11 +13,6 @@ final class GridAndGraphTests: XCTestCase {
     XCTAssertEqual(adjacencyList(count: 3, edges: edges, directed: false), [[1], [0, 2], [1]])
     XCTAssertEqual(adjacencyList(count: 3, edges: edges, directed: true), [[1], [2], []])
     XCTAssertEqual(adjacencyList(count: 2, edges: [(Int, Int)](), directed: false), [[], []])
-  }
-
-  func test_bitSearchAliasEnumeratesAllMasks() {
-    XCTAssertEqual(Array([5, 6, 7].bitMasks()), Array(0..<8))
-    XCTAssertEqual(Array([Int]().bitMasks()), [0])
   }
 
   func test_rotatedClockwise() {
@@ -45,9 +31,7 @@ final class GridAndGraphTests: XCTestCase {
     XCTAssertEqual(left.rotatedClockwise(), grid)
     XCTAssertEqual(grid.rotatedClockwise().rotatedCounterclockwise(), grid)
   }
-}
 
-extension GridAndGraphTests {
   func testWeightedEdgesKeepMultiplicityAndDirection() {
     let edges = [(0, 1, 2.5), (0, 1, 0.5), (1, 1, -1.0)]
     let g = 重み付き隣接リスト(count: 3, weightedEdges: edges, directed: false)

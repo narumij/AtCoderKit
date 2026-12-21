@@ -1,9 +1,8 @@
-import CheatCoder
 import AtCoderKit
+import CheatCoder
 import XCTest
 
 final class EnumerationTests: XCTestCase {
-
   func test_enumeratedRestartsAtZeroAndIndexedPreservesSliceIndices() {
     let s = [10, 20, 30, 40, 50][2...]
     XCTAssertEqual(s.enumerated().map { $0.0 }, [0, 1, 2])
@@ -63,5 +62,27 @@ final class EnumerationTests: XCTestCase {
     let slices = [0, 1, 2, 3].dropFirst().allSubarrays()
     XCTAssertEqual(slices.map { Array($0) }, [[1], [2], [3], [1, 2], [2, 3], [1, 2, 3]])
     XCTAssertEqual(slices.map { $0.startIndex }, [1, 2, 3, 1, 2, 1])
+  }
+
+  func test_fourNeighborsAreTheOrthogonalHalfOfEight() {
+    let four = fourNeighborOffsets()
+    XCTAssertEqual(four.count, 4)
+    XCTAssertTrue(four.allSatisfy { abs($0.0) + abs($0.1) == 1 })
+    let eight = Set(eightNeighborOffsets().map { $0 * 3 + $1 })
+    XCTAssertTrue(Set(four.map { $0 * 3 + $1 }).isSubset(of: eight))
+  }
+
+  func test_bitSearchAliasEnumeratesAllMasks() {
+    XCTAssertEqual(Array([5, 6, 7].bitMasks()), Array(0..<8))
+    XCTAssertEqual(Array([Int]().bitMasks()), [0])
+  }
+
+  @available(*, deprecated)
+  func testValueSubsets() {
+    XCTAssertEqual(Array([7, 7].組合せ(ofCount: 0...)), [[], [7], [7], [7, 7]])
+    XCTAssertEqual(Array([7, 7].組合せ(ofCount: 1...)), [[7], [7], [7, 7]])
+    XCTAssertEqual(Array([7, 7].組合せ(ofCount: 2)), [[7, 7]])
+    let values = [3, 2, 1].組合せ(ofCount: 1...).compactMap { Int(桁列: $0, 基数: 10) }
+    XCTAssertEqual(values.sorted(), [1, 2, 3, 21, 31, 32, 321])
   }
 }

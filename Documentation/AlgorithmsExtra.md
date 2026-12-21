@@ -97,7 +97,7 @@ let g = (0...6).selections { (g: [Int], i) in
 
 たとえば石が 4 個なら、3 個と 2 個のときの値は 0 と 2。どちらにも現れない最小の非負整数は 1 になる。CheatCoder ではこの計算を `next(i).lazy.map { g[$0] }.mex()` と書ける。移動先の総数を M とすると、各移動先を定数時間で生成できる場合の時間計算量は平均 O(n + 1 + M)。
 
-一方、[全方位木 DP](../Tests/ExperimentalTests/TreeMessages.swift) で各隣接点の左側をまとめるときは、直前の集計値だけで次の値が決まる。`values.reductions(identity, merge)` の添字 j には j 番目の手前までの集計値が入る。右側は後ろから走査し、`merge(values[j], suffix)` の順で更新すると、文字列連結のように左右を交換できない演算でも元の並びを保てる。
+一方、[全方位木 DP](../Tests/AtCoderLecturesTests/GraphTheory/Candidates/TreeMessages.swift) で各隣接点の左側をまとめるときは、直前の集計値だけで次の値が決まる。`values.reductions(identity, merge)` の添字 j には j 番目の手前までの集計値が入る。右側は後ろから走査し、`merge(values[j], suffix)` の順で更新すると、文字列連結のように左右を交換できない演算でも元の並びを保てる。
 
 ## 候補数を足すか、掛けるか
 
@@ -119,7 +119,7 @@ scores.maybeCollect { Int($0) }  // nil
 
 `maybeMap(_:)` は `maybeCollect(_:)` の別名。`maybeCollect` は「欠席」で止まり、"90" を読まない。`scores.map { Int($0) }.maybeCollect()` も結果は nil だが、先に全員分を変換する。`flatCollect` は空の軸があっても、外側の入力を最後まで読む。
 
-[検算例](../Tests/ExperimentalTests/CollectLawsTests.swift)では同じ入力から得た結果と、各操作がどこまで入力を読むかを別々に確かめている。
+[検算例](../Tests/AlgorithmsExtraTests/Collect/CollectLawsTests.swift)では同じ入力から得た結果と、各操作がどこまで入力を読むかを別々に確かめている。
 
 以下の例は冒頭に `import AtCoderKit` を書くと使える。2引数の `product` は Swift Algorithms の実装が優先される。可変長引数の [product](../Sources/AlgorithmsExtra/Enumeration/Product.swift) と [cartesianProduct()](../Sources/AlgorithmsExtra/Enumeration/CartesianProduct.swift) は AlgorithmsExtra が提供する。
 

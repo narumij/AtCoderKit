@@ -1,18 +1,6 @@
 import AtCoderAdditionals
 import XCTest
 
-/// 再現できる乱数
-private struct Xorshift: RandomNumberGenerator {
-  var state: UInt64
-  init(seed: UInt64) { state = seed }
-  mutating func next() -> UInt64 {
-    state ^= state << 13
-    state ^= state >> 7
-    state ^= state << 17
-    return state
-  }
-}
-
 /// x ↦ b x + c (mod 998244353)。非可換
 private enum Affine: DualSegTreeOperator {
   static let mod = 998_244_353

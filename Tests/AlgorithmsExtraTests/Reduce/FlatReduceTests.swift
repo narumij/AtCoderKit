@@ -49,4 +49,12 @@ final class FlatReduceTests: XCTestCase {
     let rows = (0..<10_000).lazy.flatReduce(0) { count, _ in CollectionOfOne(count + 1) }
     XCTAssertEqual(Array(rows), [10_000])
   }
+
+  // ABC015 C — 各行から一つずつ選ぶ。途中状態は選択済みの列を持たず XOR だけでよい。
+  func testXorByChoosingOneValuePerRow() {
+    let rows = [[1, 2], [3, 4], [2, 7]]
+    let values = rows.lazy.flatReduce(0) { xor, row in row.lazy.map { xor ^ $0 } }
+    XCTAssertEqual(Array(values), AnyIterator(rows.makeIterator()).productReduce(0, ^))
+    XCTAssertTrue(values.contains(0))
+  }
 }

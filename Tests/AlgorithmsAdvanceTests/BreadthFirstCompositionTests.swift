@@ -52,24 +52,4 @@ final class BreadthFirstCompositionTests: XCTestCase {
       }
     }
   }
-
-  // ABC305 E。仮想始点から各警備員へ最大体力と本人の体力の差だけ払う。
-  func testGuardsWithDifferentRadii() {
-    let graph = [[1], [0, 2], [1, 3], [2, 4], [3, 5], [4]]
-    for a in 0...5 {
-      for b in 0...5 {
-        let h = max(a, b)
-        let d = dijkstra(count: 7, from: 6, initial: 0, infinity: Int.max) { v, cost, relax in
-          if v == 6 {
-            relax(0, h - a)
-            relax(2, h - b)
-          } else {
-            for w in graph[v] { relax(w, cost + 1) }
-          }
-        }
-        let covered = graph.indices.filter { d[$0] <= h }
-        XCTAssertEqual(covered, graph.indices.filter { $0 <= a || abs($0 - 2) <= b })
-      }
-    }
-  }
 }

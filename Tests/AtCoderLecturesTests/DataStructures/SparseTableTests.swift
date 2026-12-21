@@ -77,35 +77,14 @@ final class SparseTableTests: XCTestCase {
 
   func test_releasesAllElements() {
     // 参照型の要素を持たせ、テーブルが消えたときに全要素が解放されるか確かめる
-    let tracker = Tracker()
+    let tracker = LifetimeTracker()
     for n in [0, 1, 2, 5, 8, 13] {
       do {
-        let a = (0..<n).map { Box(($0 * 7) % 5, tracker) }
-        let table = SparseTable<BoxMin>(a)
+        let a = (0..<n).map { TrackedValue(($0 * 7) % 5, tracker) }
+        let table = SparseTable<TrackedMinimum>(a)
         if n > 0 { XCTAssertEqual(table.prod(0, n).value, 0) }
       }
       XCTAssertEqual(tracker.alive, 0, "n=\(n)")
     }
   }
-}
-
-private final class Tracker {
-  var alive = 0
-}
-
-private final class Box {
-  let value: Int
-  let tracker: Tracker
-
-  init(_ value: Int, _ tracker: Tracker) {
-    self.value = value
-    self.tracker = tracker
-    tracker.alive += 1
-  }
-
-  deinit { tracker.alive -= 1 }
-}
-
-private enum BoxMin: RangeQueryOperator {
-  static func op(_ x: Box, _ y: Box) -> Box { y.value < x.value ? y : x }
 }

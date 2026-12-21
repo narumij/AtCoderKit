@@ -76,15 +76,4 @@ final class ChoiceAlgebraTests: XCTestCase {
       }
     }
   }
-
-  func testMergingBeforeANonlinearStepChangesTheAnswer() {
-    let layers = [0, 1].frontierReductions([0: 1], merging: +) { state, value, stage in
-      stage == 0 ? [(state, value), (state, value)] : [(state, value * value)]
-    }
-    let paths = [0, 1].lazy.flatReduce(1) { value, stage in
-      stage == 0 ? [value, value] : [value * value]
-    }
-    XCTAssertEqual(layers.reduce([:]) { _, layer in layer }[0], 4)
-    XCTAssertEqual(paths.reduce(0, +), 2)
-  }
 }
