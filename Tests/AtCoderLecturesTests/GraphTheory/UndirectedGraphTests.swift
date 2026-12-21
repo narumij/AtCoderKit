@@ -5,6 +5,13 @@ import AlgorithmsExtra
 import AtCoderLectures
 
 final class UndirectedGraphTests: XCTestCase {
+  func testOddCycleExcludesSharedApproach() {
+    let g = UndirectedGraph(vertexCount: 5, edges: [(0, 1), (1, 2), (2, 3), (2, 4), (3, 4)])
+    XCTAssertFalse(g.isBipartite)
+    XCTAssertNil(g.bipartition())
+    XCTAssertEqual(g.oddCycle(), [2, 3, 4, 2])
+  }
+
   func testParallelAndLoop() {
     let g = UndirectedGraph(vertexCount: 3, edges: [(0, 1), (0, 1), (1, 1)])
     XCTAssertEqual(g.incidentEdges(of: 1), [0, 1, 2])

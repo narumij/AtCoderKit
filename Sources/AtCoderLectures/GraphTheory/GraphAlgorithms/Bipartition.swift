@@ -1,11 +1,11 @@
 extension UndirectedGraphProtocol where Self: NeighborEnumeration<Int> {
   /// すべての辺が異なる二組の間を結ぶように頂点を分けられるかを返す。
-  public var isBipartite: Bool { bipartition() != nil }
+  public var isBipartite: Bool { twoColor().conflict == nil }
 
   /// 二部グラフなら二組の頂点を返す。分けられなければ nil を返す。
   public func bipartition() -> (left: [Int], right: [Int])? {
     let result = twoColor()
-    guard result.cycle == nil else { return nil }
+    guard result.conflict == nil else { return nil }
     return (
       result.color.indices.filter { result.color[$0] == 0 },
       result.color.indices.filter { result.color[$0] == 1 }
@@ -13,11 +13,24 @@ extension UndirectedGraphProtocol where Self: NeighborEnumeration<Int> {
   }
 
   /// 二部グラフにできない場合に奇サイクルを始終点込みで一本返す。それ以外は nil を返す。
-  public func oddCycle() -> [Int]? { twoColor().cycle }
+  public func oddCycle() -> [Int]? {
+    var parent = [Int](repeating: -1, count: vertexCount)
+    guard let (v, u) = twoColor(onTreeEdge: { parent[$1] = $0 }).conflict else { return nil }
+    // 無向辺の両端が同色なら BFS の深さは同じ。共通祖先まで同時に戻る。
+    var a = [v], b = [u]
+    while a.last! != b.last! {
+      a.append(parent[a.last!])
+      b.append(parent[b.last!])
+    }
+    a.reverse()
+    a.append(contentsOf: b)
+    return a
+  }
 
-  private func twoColor() -> (color: [Int], cycle: [Int]?) {
+  private func twoColor(onTreeEdge: (Int, Int) -> Void = { _, _ in })
+    -> (color: [Int], conflict: (Int, Int)?)
+  {
     var color = [Int](repeating: -1, count: vertexCount)
-    var parent = [Int?](repeating: nil, count: vertexCount)
     for s in color.indices where color[s] == -1 {
       var q = [s]
       var i = 0
@@ -28,14 +41,10 @@ extension UndirectedGraphProtocol where Self: NeighborEnumeration<Int> {
         for u in neighbors(of: v) {
           if color[u] == -1 {
             color[u] = 1 - color[v]
-            parent[u] = v
+            onTreeEdge(v, u)
             q.append(u)
           } else if color[u] == color[v] {
-            let a = restored(v, parent)
-            let b = restored(u, parent)
-            var j = 0
-            while j + 1 < min(a.count, b.count) && a[j + 1] == b[j + 1] { j += 1 }
-            return (color, Array(a[j...]) + b[j...].reversed())
+            return (color, (v, u))
           }
         }
       }
