@@ -58,3 +58,32 @@ public func zeroOneDistances<State: Hashable, Next: Sequence>(
   }
   return d
 }
+
+// MARK: - ラベル付き状態の多始点 BFS
+
+/// 各頂点で異なるラベルを距離順に limit 個まで採用し、採用した状態だけから遷移する。
+/// 打ち切った候補を使わずに解ける場合に限る。例えば次の辺で禁止されるラベルが一つなら上位二つで足りる。
+/// limit が定数のとき、期待時間は始点数と実際に生成した遷移数の和に比例する。
+public func nearestLabels<Vertex: Hashable, Label: Equatable, Next: Sequence>(
+  fromAnyOf starts: some Sequence<(Vertex, Label)>, limit: Int,
+  neighbors: (Vertex, Label) -> Next
+) -> [Vertex: [(label: Label, distance: Int)]] where Next.Element == (Vertex, Label) {
+  precondition(limit > 0)
+  var result = [Vertex: [(label: Label, distance: Int)]]()
+  var queue = [(Vertex, Label, Int)]()
+  func enqueue(_ v: Vertex, _ label: Label, _ distance: Int) {
+    if let candidates = result[v] {
+      if candidates.count == limit || candidates.contains(where: { $0.label == label }) { return }
+    }
+    result[v, default: []].append((label, distance))
+    queue.append((v, label, distance))
+  }
+  for (v, label) in starts { enqueue(v, label, 0) }
+  var head = 0
+  while head < queue.count {
+    let (v, label, distance) = queue[head]
+    head += 1
+    for (u, next) in neighbors(v, label) { enqueue(u, next, distance + 1) }
+  }
+  return result
+}
