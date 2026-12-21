@@ -44,6 +44,17 @@ final class RankedEnumerationTests: XCTestCase {
     XCTAssertEqual(pairs.rank([9_999, 9_998]), last..<(last + 1))
   }
 
+  func testLargeCombinationBranchCounts() throws {
+    let paths = try XCTUnwrap(rankedCombinations(of: 66, taking: 33))
+    let last = 7_219_428_434_016_265_739
+    for rank in [0, 1, last / 2, last - 1, last] {
+      let row = try XCTUnwrap(paths.unrank(rank))
+      XCTAssertEqual(rankCombination(of: 66, positions: row), rank)
+      XCTAssertEqual(paths.rank(row), rank..<(rank + 1))
+    }
+    XCTAssertNil(paths.unrank(last + 1))
+  }
+
   func test_invalidPathsAndSizes() throws {
     let permutations = try XCTUnwrap(rankedPermutations(of: 4, taking: 2))
     XCTAssertNil(permutations.rank([0]))

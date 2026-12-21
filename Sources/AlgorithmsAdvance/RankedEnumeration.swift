@@ -1,3 +1,4 @@
+import Algorithms
 import AlgorithmsExtra
 
 // sizes[d] は末尾 d 段の選び方の総数。空の末尾は 1 通り。
@@ -50,9 +51,19 @@ public func rankedCombinations(of n: Int, taking k: Int) -> RankedPaths<(start: 
   guard combinationCount(n, k, upTo: Int.max) != nil else { return nil }
   return RankedPaths(root: (start: 0, left: k), endings: { $0.left == 0 ? 1 : 0 }) { state in
     guard state.left > 0 else { return [] }
-    return (state.start...(n - state.left)).map { i in
-      (i, (i + 1, state.left - 1), combinationCount(n - i - 1, state.left - 1, upTo: Int.max)!)
+    // The last branch has one completion. Moving left raises m by one:
+    // C(m, r) = C(m - 1, r) * m / (m - r).
+    let r = state.left - 1
+    let last = n - state.left
+    typealias Branch = RankedPaths<(start: Int, left: Int), Int>.Branch
+    let final: Branch = (last, (last + 1, r), 1)
+    var branches = (state.start..<last).reversed().reductions(final) { previous, i in
+      let m = n - i - 1
+      let count = UInt128(previous.count) * UInt128(m) / UInt128(m - r)
+      return (i, (i + 1, r), Int(count))
     }
+    branches.reverse()
+    return branches
   }
 }
 
