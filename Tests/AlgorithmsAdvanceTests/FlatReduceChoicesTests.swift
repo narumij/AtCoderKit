@@ -20,6 +20,17 @@ final class FlatReduceChoicesTests: XCTestCase {
     }
   }
 
+  func testBoundedTableKeepsJustEnoughBranches() throws {
+    let layers = [0, 1]
+    func step(_ value: Int, _ depth: Int) -> [Int] { [0, 1, 2, 3] }
+    let full = try XCTUnwrap(layers.rankedChoices(0, step) { $0 != 0 })
+    for rank in 0..<12 {
+      let prefix = try XCTUnwrap(layers.rankedChoices(0, step, through: rank) { $0 != 0 })
+      XCTAssertEqual(prefix.branches(prefix.root, 12).count, rank / 3 + 1)
+      for i in 0...rank { XCTAssertEqual(prefix.unrank(i), full.unrank(i)) }
+    }
+  }
+
   func testSubsetSumWithDuplicateWeights() throws {
     let weights = [0, 2, 1, 2, 0]
     func step(_ sum: Int, _ weight: Int) -> [Int] { [sum, sum + weight] }
