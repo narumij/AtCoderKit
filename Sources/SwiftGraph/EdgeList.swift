@@ -83,3 +83,36 @@ extension Array {
     return nil
   }
 }
+
+// MARK: - 有向グラフから ACL の SCCGraph へ
+
+extension Array where Element == (Int, Int) {
+  /// (始点, 終点) を入力順に登録する。孤立点を含む頂点数を指定する。時間 O(V + E)。
+  public func sccGraph(vertexCount: Int) -> SCCGraph {
+    var graph = SCCGraph(vertexCount)
+    for (u, v) in self { graph.add_edge(u, v) }
+    return graph
+  }
+}
+
+// MARK: - 容量付き有向グラフから ACL の MFGraph・MCFGraph へ
+
+extension Array {
+  /// (始点, 終点, 容量) を登録する。容量は非負。配列の添字が ACL の辺番号になる。時間 O(V + E)。
+  public func mfGraph<Capacity>(vertexCount: Int) -> MFGraph<Capacity>
+  where Element == (Int, Int, Capacity), Capacity: ___numeric_limit & Comparable {
+    var graph = MFGraph<Capacity>(count: vertexCount)
+    for (u, v, capacity) in self { _ = graph.add_edge(u, v, capacity) }
+    return graph
+  }
+
+  /// (始点, 終点, 容量, 単位費用) を登録する。容量と費用は非負の整数。時間 O(V + E)。
+  public func mcfGraph<Capacity, Cost>(vertexCount: Int) -> MCFGraph<Capacity, Cost>
+  where Element == (Int, Int, Capacity, Cost),
+    Capacity: ___numeric_limit & BinaryInteger, Cost: ___numeric_limit & SignedInteger
+  {
+    var graph = MCFGraph<Capacity, Cost>(count: vertexCount)
+    for (u, v, capacity, cost) in self { _ = graph.add_edge(u, v, capacity, cost) }
+    return graph
+  }
+}

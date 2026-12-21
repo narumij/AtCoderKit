@@ -3,14 +3,23 @@
 
 import AtCoder
 
+// MARK: - 関数グラフから ACL の SCCGraph へ
+
+extension Array where Element == Int {
+  /// 各頂点から遷移先への辺を一本ずつ登録する。時間 O(N)。
+  public func sccGraph() -> SCCGraph {
+    var graph = SCCGraph(count)
+    for v in indices { graph.add_edge(v, self[v]) }
+    return graph
+  }
+}
+
 // MARK: - 関数グラフの閉路
 
 extension Array where Element == Int {
   private func componentsInTopologicalOrder() -> [[Int]] {
     guard !isEmpty else { return [] }
-    var graph = SCCGraph(count)
-    for v in indices { graph.add_edge(v, self[v]) }
-    return graph.scc()
+    return sccGraph().scc()
   }
 
   /// 閉路上の頂点を番号順に返す。時間 O(N)。

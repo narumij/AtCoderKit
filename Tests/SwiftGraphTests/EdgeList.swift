@@ -43,3 +43,29 @@ extension EdgeListTests {
     XCTAssertEqual([(0, 1, 1.5)].minimumSpanningTree(vertexCount: 2)?.weight, 1.5)
   }
 }
+
+extension EdgeListTests {
+  func testSCCGraph() {
+    var graph = [(0, 1), (1, 2)].sccGraph(vertexCount: 4)
+    graph.add_edge(2, 0)
+    XCTAssertEqual(graph.scc().map(\.count).sorted(), [1, 3])
+  }
+
+  func testMaxFlowAndCut() {
+    let edges: [(Int, Int, Int64)] = [(0, 1, 2), (0, 1, 3)]
+    var graph = edges.mfGraph(vertexCount: 3)
+    XCTAssertEqual(graph.add_edge(1, 2, 4), 2)
+    XCTAssertEqual(graph.flow(0, 2), 4)
+    XCTAssertEqual(graph.min_cut(0), [true, true, false])
+    XCTAssertEqual(graph.get_edge(1).cap, 3)
+  }
+
+  func testMinCostFlow() {
+    let edges: [(Int, Int, Int, Int64)] = [(0, 1, 2, 3), (0, 2, 1, 9)]
+    var graph = edges.mcfGraph(vertexCount: 3)
+    XCTAssertEqual(graph.add_edge(1, 2, 2, 1), 2)
+    let (amount, cost) = graph.flow(0, 2)
+    XCTAssertEqual(amount, 3)
+    XCTAssertEqual(cost, 17)
+  }
+}

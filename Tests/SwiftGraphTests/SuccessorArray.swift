@@ -44,3 +44,12 @@ extension SuccessorArrayTests {
     XCTAssertEqual(a.reachableCounts(), Array((1...n).reversed()))
   }
 }
+
+extension SuccessorArrayTests {
+  func testSCCGraph() {
+    var graph = [1, 2, 1].sccGraph()
+    XCTAssertEqual(graph.scc().map(\.count), [1, 2])
+    graph.add_edge(1, 0)
+    XCTAssertEqual(graph.scc().count, 1)
+  }
+}
