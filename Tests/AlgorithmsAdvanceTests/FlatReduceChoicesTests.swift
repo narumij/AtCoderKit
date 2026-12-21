@@ -31,6 +31,16 @@ final class FlatReduceChoicesTests: XCTestCase {
     XCTAssertEqual(try [1, 2].flatReduceChoices(0, step, at: 2) { $0 == 0 }, [2, 1])
   }
 
+  func testRejectedChoicesLeaveGapsInOriginalIndices() throws {
+    let paths = try XCTUnwrap([0].rankedChoices(0, { _, _ in [0, 1, 2, 3, 1] }) { $0 % 2 == 1 })
+    for (rank, key) in [1, 3, 4].enumerated() {
+      XCTAssertEqual(paths.unrank(rank), [key])
+      XCTAssertEqual(paths.firstRank(of: [key]), rank)
+    }
+    XCTAssertNil(paths.firstRank(of: [2]))
+    XCTAssertNil(paths.unrank(3))
+  }
+
   func testMoreThanIntMaxAcceptedPaths() throws {
     let path = try (0..<100).flatReduceChoices(0, { s, _ in [s, s] }, at: Int.max) { _ in true }
     let ones = Int.bitWidth - 1

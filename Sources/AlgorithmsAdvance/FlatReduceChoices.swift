@@ -23,24 +23,26 @@ extension Collection where Index: Hashable {
     accepting accepts: (State) -> Bool
   ) throws -> CappedPaths<Int, Int>? where Next.Element == State {
     let limit = UInt(Int.max) + 1
-    var edges: [[CappedPaths<Int, Int>.Branch]] = []
+    // 復元するのは候補番号列なので、受理した終端はすべて同じ行を使える。
+    let terminal = 0
+    var edges: [[CappedPaths<Int, Int>.Branch]] = [[]]
     let root: (id: Int, count: UInt) = try foldSuffixes(initial, step, finish: { state in
-      let id = edges.count
-      edges.append([])
-      return (id, accepts(state) ? 1 : 0)
+      (terminal, accepts(state) ? 1 : 0)
     }) { children in
-      let (count, outgoing) = children.enumerated().transduce(UInt.zero) { count, pair in
+      // 候補番号は元の列で付けてから、解を持たない枝を除く。
+      let viable = children.enumerated().lazy.filter { $0.element.count > 0 }
+      let (count, outgoing) = viable.transduce(UInt.zero) { count, pair in
         let (i, child) = pair
         let next = count + Swift.min(limit - count, child.count)
         return (next, (i, child.id, child.count))
       }
+      guard count > 0 else { return (terminal, 0) }
       edges.append(outgoing)
       return (edges.count - 1, count)
     }
     guard root.count > 0 else { return nil }
-    // 件数 0 の枝には降りないため、到達する葉は必ず条件を満たす。
     return CappedPaths<Int, Int>(
-      root: root.id, endings: { edges[$0].isEmpty ? 1 : 0 },
+      root: root.id, endings: { $0 == terminal ? 1 : 0 },
       branches: { id, _ in edges[id] }
     )
   }
