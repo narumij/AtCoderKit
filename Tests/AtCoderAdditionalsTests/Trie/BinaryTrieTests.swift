@@ -20,7 +20,10 @@ final class BinaryTrieTests: XCTestCase {
       }
     }
     XCTAssertEqual(trie._children.count, 511)
+    XCTAssertEqual(binary._children.count, trie._children.count)
     for v in trie._children.indices {
+      XCTAssertEqual(binary._children[v].zero, trie._children[v][0] ?? -1)
+      XCTAssertEqual(binary._children[v].one, trie._children[v][1] ?? -1)
       for bit in 0...1 {
         XCTAssertEqual(binary[v, bit], trie._children[v][bit])
       }

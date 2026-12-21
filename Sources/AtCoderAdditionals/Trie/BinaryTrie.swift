@@ -5,23 +5,23 @@ import AlgorithmsExtra
 public struct BinaryTrie {
   public init() {}
 
-  private var children: [(zero: Int, one: Int)] = [(-1, -1)]
+  public private(set) var _children: [(zero: Int, one: Int)] = [(-1, -1)]
 
   public subscript(_ parent: Int, _ bit: Int) -> Int? {
     precondition(bit == 0 || bit == 1)
-    let child = bit == 0 ? children[parent].zero : children[parent].one
+    let child = bit == 0 ? _children[parent].zero : _children[parent].one
     return child == -1 ? nil : child
   }
 
   public mutating func _advance(from parent: Int, by bit: Int) -> Int {
     if let child = self[parent, bit] { return child }
-    let child = children.count
+    let child = _children.count
     if bit == 0 {
-      children[parent].zero = child
+      _children[parent].zero = child
     } else {
-      children[parent].one = child
+      _children[parent].one = child
     }
-    children.append((-1, -1))
+    _children.append((-1, -1))
     return child
   }
 }
@@ -55,10 +55,10 @@ extension BinaryTrie {
   public func subtreeTotals<Value>(
     _ endings: [Int: Value], identity: Value, combine: (Value, Value) -> Value
   ) -> [Value] {
-    var totals = Array(repeating: identity, count: children.count)
-    for v in children.indices.reversed() {
+    var totals = Array(repeating: identity, count: _children.count)
+    for v in _children.indices.reversed() {
       var value = endings[v] ?? identity
-      let (zero, one) = children[v]
+      let (zero, one) = _children[v]
       if zero >= 0 { value = combine(value, totals[zero]) }
       if one >= 0 { value = combine(value, totals[one]) }
       totals[v] = value
