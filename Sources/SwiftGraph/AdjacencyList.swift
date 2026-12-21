@@ -280,3 +280,53 @@ extension Array where Element == [Int] {
     }
   }
 }
+
+// MARK: - 有向・無向グラフの幅優先順
+
+extension Array where Element == [Int] {
+  /// 始点を含め、距離 maxDepth 以内の頂点を幅優先順に返す。境界の先は探索しない。
+  /// 期待時間は訪問頂点数と調べた辺数の和に比例し、全頂点分の初期化を行わない。
+  public func breadthFirstOrder(from start: Int, maxDepth: Int = .max) -> [Int] {
+    precondition(maxDepth >= 0)
+    var seen: Set<Int> = [start]
+    var order = [start]
+    var head = 0
+    var depth = 0
+    while head < order.count && depth < maxDepth {
+      let end = order.count
+      while head < end {
+        let v = order[head]
+        head += 1
+        for u in self[v] where seen.insert(u).inserted { order.append(u) }
+      }
+      depth += 1
+    }
+    return order
+  }
+}
+
+// MARK: - 有向グラフの後退解析
+
+extension Array where Element == [Int] {
+  /// 交互に一辺進み、動けない側が負けるゲームで、手番側の勝ちは true、負けは false、引き分けは nil。時間 O(V + E)。
+  public func winningStates() -> [Bool?] {
+    var reverse = [[Int]](repeating: [], count: count)
+    for v in indices {
+      for u in self[v] { reverse[u].append(v) }
+    }
+    var remaining = map(\.count)
+    var result = [Bool?](repeating: nil, count: count)
+    var stack = indices.filter { remaining[$0] == 0 }
+    for v in stack { result[v] = false }
+    while let v = stack.popLast() {
+      for u in reverse[v] where result[u] == nil {
+        remaining[u] -= 1
+        if result[v] == false || remaining[u] == 0 {
+          result[u] = result[v] == false
+          stack.append(u)
+        }
+      }
+    }
+    return result
+  }
+}

@@ -176,3 +176,17 @@ extension AdjacencyListTests {
     XCTAssertEqual(edges.map { parent[$0] == $1 ? color[$0] : color[$1] }, [1, 2, 3, 4, 1, 1, 2])
   }
 }
+
+extension AdjacencyListTests {
+  func testLimitedBreadthFirstOrder() {
+    let g = [[2, 1, 2], [3], [0, 3], [4], [], []]
+    XCTAssertEqual(g.breadthFirstOrder(from: 0, maxDepth: 0), [0])
+    XCTAssertEqual(g.breadthFirstOrder(from: 0, maxDepth: 1), [0, 2, 1])
+    XCTAssertEqual(g.breadthFirstOrder(from: 0), [0, 2, 1, 3, 4])
+  }
+
+  func testWinningStates() {
+    let g = [[], [0, 1], [1, 1], [3], [1, 3], [2, 3]]
+    XCTAssertEqual(g.winningStates(), [false, true, false, nil, nil, true])
+  }
+}
