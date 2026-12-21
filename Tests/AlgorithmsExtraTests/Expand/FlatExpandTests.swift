@@ -23,7 +23,7 @@ final class FlatExpandTests: XCTestCase {
     XCTAssertEqual(nodes, [0, 7, -7])
   }
 
-  func test_recursiveExpansionMatchesExplicitStack() {
+  func test_expansionMatchesExplicitStack() {
     for depth in 0...7 {
       let levels = (1...8).prefix(depth)
       for mask in 0..<16 {
@@ -57,10 +57,12 @@ final class FlatExpandTests: XCTestCase {
     XCTAssertEqual(optional, [nil, nil, 1])
   }
 
+  #if !FLAT_EXPAND_COMPOSITION
   func test_eagerStackDeepSingleBranch() {
-    let nodes = (0..<100_000).stackFlatExpand(preorder: 0) { n, _ in CollectionOfOne(n + 1) }
+    let nodes = (0..<100_000).flatExpand(preorder: 0) { n, _ in CollectionOfOne(n + 1) }
     XCTAssertEqual(nodes, Array(0...100_000))
   }
+  #endif
 
   func test_singleChoiceMatchesReductions() {
     let input = [99, 1, 2, 3].dropFirst()
@@ -144,10 +146,12 @@ final class FlatExpandTests: XCTestCase {
     XCTAssertEqual(steps.lazy.flatReduce(start, step).map(\.xor), [6])
   }
 
+  #if !FLAT_EXPAND_COMPOSITION
   func test_lazyStackDeepSingleBranch() {
-    let rows = (0..<100_000).lazy.stackFlatExpand(preorder: 0) { n, _ in CollectionOfOne(n + 1) }
+    let rows = (0..<100_000).lazy.flatExpand(preorder: 0) { n, _ in CollectionOfOne(n + 1) }
     XCTAssertEqual(rows.reduce(0) { count, _ in count + 1 }, 100_001)
   }
+  #endif
 
   func test_partialRangeVisitsBranchesOfDifferentDepths() {
     var depths: [Int] = []

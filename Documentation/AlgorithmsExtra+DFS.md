@@ -35,7 +35,7 @@ func lazyVisit(_ node: Int, _ depth: Int) -> AnySequence<Int> {
 }
 ```
 
-製品では上の再帰合成を使う。即時版では深い一本道で配列のコピーが増え、遅延版では深さに応じてイテレータが入れ子になる。深さ 10 万の一本道では両方ともスタックを使い切って停止した。実測用の明示スタック版は[比較テスト](../Tests/AlgorithmsExtraTests/Expand/FlatExpandTests.swift)に置いている。
+[FlatExpand.swift](../Sources/AlgorithmsExtra/Expand/FlatExpand.swift) の各メソッドの先頭に、探索順を示す再帰合成版を置いた（`#if FLAT_EXPAND_COMPOSITION`）。深い探索では再帰が呼び出しスタックを使い切ることがあるため、通常は `#else` の明示スタック版を使う。どちらも `chain(here, rest)` で根と子孫をつなぐ。
 
 以下はすべて [遅延版](AlgorithmsExtra.md#flat-系の即時評価と遅延評価) を使う。
 

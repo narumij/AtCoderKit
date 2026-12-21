@@ -2,7 +2,7 @@
 
 ## DFS とメモ化 DFS
 
-以下の `flatExpand` の測定値は[実測用の明示スタック版](../Tests/AlgorithmsExtraTests/Expand/FlatExpandTests.swift)のもの。製品の再帰合成版はこの比較に含まない。
+以下の `flatExpand` の測定値は[実測用の明示スタック版](../Tests/AlgorithmsExtraTests/Expand/FlatExpandTests.swift)のもの。現在の製品版と再帰合成版はこの比較に含まない。
 
 **`(0...).lazy.flatExpand(preorder:_:)` の所要時間は、今回の 3 例で再帰版の 1.17〜1.30 倍だった。**
 

@@ -6,13 +6,13 @@ extension Collection {
   /// Each input element supplies one level. Branches without children end early.
   /// Use `lazy.flatExpand(preorder:_:)` to stop before visiting the entire tree.
   ///
-  /// - Complexity: Copied subtree arrays can take quadratic time on a chain.
-  ///   Recursion depth grows with the height of the tree.
+  /// - Complexity: O(v) time and space for v visits, excluding child generation and iteration.
   @inlinable
   public func flatExpand<Node, Children: Sequence>(
     preorder initial: Node,
     _ step: (Node, Element) -> Children
   ) -> [Node] where Children.Element == Node {
+    #if FLAT_EXPAND_COMPOSITION
     func visit(_ node: Node, _ i: Index) -> [Node] {
       let here = CollectionOfOne(node)
       guard i != endIndex else { return Array(here) }
@@ -21,14 +21,33 @@ extension Collection {
       return Array(chain(here, rest))
     }
     return visit(initial, startIndex)
+    #else
+    let here = CollectionOfOne(initial)
+    guard startIndex != endIndex else { return Array(here) }
+
+    var rest = [Node]()
+    let children = step(initial, self[startIndex])
+    var stack = [(next: index(after: startIndex), children: children.makeIterator())]
+    while let top = stack.indices.last {
+      guard let child = stack[top].children.next() else {
+        stack.removeLast()
+        continue
+      }
+      rest.append(child)
+      let i = stack[top].next
+      if i != endIndex {
+        stack.append((index(after: i), step(child, self[i]).makeIterator()))
+      }
+    }
+    return Array(chain(here, rest))
+    #endif
   }
 }
 
 extension PartialRangeFrom where Bound == Int {
   /// Returns all nodes in depth-first preorder. The expansion must terminate.
   ///
-  /// - Complexity: Copied subtree arrays can take quadratic time on a chain.
-  ///   Recursion depth grows with the height of the tree.
+  /// - Complexity: O(v) time and space for v visits, excluding child generation and iteration.
   @inlinable
   public func flatExpand<Node, Children: Sequence>(
     preorder initial: Node,
@@ -59,13 +78,13 @@ extension LazyCollectionProtocol {
   ///     An empty sequence ends the branch without discarding its last state.
   /// - Returns: A sequence of initial, intermediate, and final states.
   ///   An empty collection yields only `initial`.
-  /// - Complexity: O(1) to create. At depth d, a value passes through O(d)
-  ///   nested iterators. Deep branches can exhaust the call stack.
+  /// - Complexity: O(1) to create. Stores one child iterator per active level.
   @inlinable
   public func flatExpand<Node, Children: Sequence>(
     preorder initial: Node,
     _ step: @escaping (Node, Element) -> Children
   ) -> some Sequence<Node> where Children.Element == Node {
+    #if FLAT_EXPAND_COMPOSITION
     func visit(_ node: Node, _ i: Index) -> AnySequence<Node> {
       let here = CollectionOfOne(node)
       guard i != endIndex else { return AnySequence(here) }
@@ -75,6 +94,29 @@ extension LazyCollectionProtocol {
       return AnySequence(chain(here, rest))
     }
     return visit(initial, startIndex)
+    #else
+    let here = CollectionOfOne(initial)
+    typealias Frame = (next: Index, children: Children.Iterator)
+    let start = (node: initial, index: startIndex, stack: [Frame]())
+    let rest = sequence(state: start) { state -> Node? in
+      let i = state.index
+      if i != endIndex {
+        let children = step(state.node, self[i])
+        state.stack.append((index(after: i), children.makeIterator()))
+      }
+      while let top = state.stack.indices.last {
+        guard let child = state.stack[top].children.next() else {
+          state.stack.removeLast()
+          continue
+        }
+        state.node = child
+        state.index = state.stack[top].next
+        return .some(child)
+      }
+      return nil
+    }
+    return chain(here, rest)
+    #endif
   }
 }
 
@@ -98,8 +140,7 @@ extension LazySequenceProtocol where Elements == PartialRangeFrom<Int> {
   ///   - initial: The root state.
   ///   - step: Returns the child states for a node and its depth label.
   /// - Returns: A lazy sequence of states in preorder, preserving duplicates.
-  /// - Complexity: O(1) to create. At depth d, a value passes through O(d)
-  ///   nested iterators. Deep branches can exhaust the call stack.
+  /// - Complexity: O(1) to create. Stores one child iterator per active level.
   @inlinable
   public func flatExpand<Node, Children: Sequence>(
     preorder initial: Node,
