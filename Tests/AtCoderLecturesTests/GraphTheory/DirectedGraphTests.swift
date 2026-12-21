@@ -4,6 +4,20 @@ import AlgorithmsExtra
 import AtCoderLectures
 
 final class DirectedGraphTests: XCTestCase {
+  func testCycleStopsAtFirstBackEdge() {
+    struct Graph: DirectedGraphProtocol, NeighborEnumeration {
+      let vertexCount = 3
+      func neighbors(of vertex: Int) -> AnySequence<Int> {
+        XCTAssertEqual(vertex, 0)
+        return AnySequence([0, 1].lazy.map { v in
+          XCTAssertEqual(v, 0)
+          return v
+        })
+      }
+    }
+    XCTAssertEqual(Graph().cycle(), [0, 0])
+  }
+
   func testIncomingOrder() {
     let g = DirectedGraph(vertexCount: 3, edges: [(2, 1), (0, 1), (2, 1)])
     XCTAssertEqual(g.predecessors(of: 1), [2, 0, 2])
