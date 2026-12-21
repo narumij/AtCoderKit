@@ -8,9 +8,9 @@
 
 ### Changed
 
-- 深さ優先の行きがけ順で状態を列挙する `flatReductions` を `_flatReductions` に改名。従来の呼び出しは遅延版も含めて名前を変更する。
+- 深さ優先の行きがけ順で状態を列挙する `flatReductions` を `preorder` に改名し、AlgorithmsAdvance へ移動。初期値を指定する遅延版を残した。全件を配列で受け取るには `Array(xs.lazy.preorder(initial, step))` を使う。
 
-- AlgorithmsExtra の `flatReduce`、`_flatReductions`、`flatTransduce`、`flatSelections`、`flatCollect` は結果を配列で返す。従来の遅延列挙を使う場合は [呼び出し前に .lazy を付ける](Documentation/AlgorithmsExtra.md#flat-系の即時評価と遅延評価)。
+- AlgorithmsExtra の `flatReduce`、`flatReductions`、`flatTransduce`、`flatSelections`、`flatCollect` は結果を配列で返す。従来の遅延列挙を使う場合は [呼び出し前に .lazy を付ける](Documentation/AlgorithmsExtra.md#flat-系の即時評価と遅延評価)。
 
 - `transduce`、`maybeTransduce`、`resultTransduce` のクロージャから `inout` を削除。状態を値で受け取り、次の状態と出力を組にして返すよう変更。
 

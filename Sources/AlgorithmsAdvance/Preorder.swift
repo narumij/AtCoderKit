@@ -1,0 +1,90 @@
+extension LazyCollectionProtocol {
+  /// Lazily visits the root and its descendants in depth-first preorder.
+  ///
+  /// The sequence starts with `initial`. Each time you request another result,
+  /// iteration explores the children of the previous state in the order
+  /// returned by `step`. If a branch has no children, iteration resumes at
+  /// the nearest ancestor with an unexplored choice.
+  ///
+  ///     let sums = [1, 2].lazy.preorder(0) { sum, x in [sum, sum + x] }
+  ///     print(Array(sums))  // [0, 0, 0, 2, 1, 1, 3]
+  ///
+  /// Equal values reached along different paths appear separately. When
+  /// every step returns exactly one choice, the result order matches
+  /// `reductions(_:_:)`. Use `flatReduce(_:_:)` to visit only final states.
+  ///
+  /// - Parameters:
+  ///   - initial: The first result, before consuming any input.
+  ///   - step: Returns the possible next states for a state and an element.
+  ///     An empty sequence ends the branch without discarding its last state.
+  /// - Returns: A sequence of initial, intermediate, and final states.
+  ///   An empty collection yields only `initial`.
+  /// - Complexity: O(1) to create the sequence. Each iterator stores O(d)
+  ///   indices and candidate iterators at depth d, plus the state and any
+  ///   storage retained by the candidates. Work depends on the branches
+  ///   visited and the cost of generating their candidates.
+  @inlinable
+  public func preorder<State, Next: Sequence>(
+    _ initial: State,
+    _ step: @escaping (State, Element) -> Next
+  ) -> some Sequence<State> where Next.Element == State {
+    typealias Node = (next: Index, value: State)
+    let start = (
+      started: false,
+      pending: Node(next: startIndex, value: initial),
+      stack: [(next: Index, choices: Next.Iterator)]()
+    )
+    return sequence(state: start) { search -> State? in
+      if !search.started {
+        search.started = true
+        return .some(initial)
+      }
+
+      let i = search.pending.next
+      if i != endIndex {
+        let choices = step(search.pending.value, self[i])
+        search.stack.append((index(after: i), choices.makeIterator()))
+      }
+      while let top = search.stack.indices.last {
+        guard let value = search.stack[top].choices.next() else {
+          search.stack.removeLast()
+          continue
+        }
+        search.pending = (search.stack[top].next, value)
+        return .some(value)
+      }
+      return nil
+    }
+  }
+}
+
+extension LazySequenceProtocol where Elements == PartialRangeFrom<Int> {
+  /// Lazily visits a tree in depth-first order without specifying a depth limit.
+  ///
+  /// The root is yielded first. To expand a node, `step` receives its state
+  /// and the range's lower bound plus its depth. Return an empty sequence
+  /// to end that branch. Siblings are visited in the order returned by `step`.
+  ///
+  ///     let nodes = (0...).lazy.preorder(1) { n, _ in
+  ///       n < 3 ? [2 * n, 2 * n + 1] : []
+  ///     }
+  ///     print(Array(nodes))  // [1, 2, 4, 5, 3]
+  ///
+  /// A branch that never ends can prevent later siblings from being visited.
+  /// The traversal uses `lowerBound..<Int.max`, so a node at `Int.max`
+  /// is yielded but never expanded.
+  ///
+  /// - Parameters:
+  ///   - initial: The root state.
+  ///   - step: Returns the child states for a node and its depth label.
+  /// - Returns: A lazy sequence of states in preorder, preserving duplicates.
+  /// - Complexity: O(1) to create. At depth d, iteration stores O(d) pending
+  ///   iterators plus the storage they retain.
+  @inlinable
+  public func preorder<State, Next: Sequence>(
+    _ initial: State,
+    _ step: @escaping (State, Int) -> Next
+  ) -> some Sequence<State> where Next.Element == State {
+    (elements.lowerBound..<Int.max).lazy.preorder(initial, step)
+  }
+}

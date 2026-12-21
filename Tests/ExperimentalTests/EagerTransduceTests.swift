@@ -1,4 +1,5 @@
 import Algorithms
+import AlgorithmsAdvance
 import AlgorithmsExtra
 import XCTest
 
@@ -63,7 +64,7 @@ private extension Array {
   }
 
   // 5. 全ノードを行きがけ順に出す。葉だけを返す flatPaths とは枝刈り時の結果も異なる。
-  func eagerFlatReductions<S>(_ initial: S, _ step: (S, Element) -> [S]) -> [S] {
+  func recursivePreorder<S>(_ initial: S, _ step: (S, Element) -> [S]) -> [S] {
     var nodes = [S]()
     func visit(_ i: Int, _ state: S) {
       nodes.append(state)
@@ -124,11 +125,10 @@ final class EagerTransduceTests: XCTestCase {
         XCTAssertEqual(axes.flatReduce(0, step), axes.eagerFlatReduce(0, step))
         XCTAssertEqual(axes.flatSelections(next), axes.flatPrefixes(next))
         XCTAssertEqual(axes.flatCollect(), axes.eagerFlatCollect { $0 })
-        XCTAssertEqual(axes._flatReductions(0, step), axes.eagerFlatReductions(0, step))
         XCTAssertEqual(axes.eagerFlatReduce(0, step), Array(axes.lazy.flatReduce(0, step)))
         XCTAssertEqual(axes.flatPrefixes(next), Array(axes.lazy.flatSelections(next)))
         XCTAssertEqual(axes.eagerFlatCollect { $0 }, Array(axes.lazy.flatCollect()))
-        XCTAssertEqual(axes.eagerFlatReductions(0, step), Array(axes.lazy._flatReductions(0, step)))
+        XCTAssertEqual(axes.recursivePreorder(0, step), Array(axes.lazy.preorder(0, step)))
         let eager = axes.flatPaths(0, pair)
         let paths = axes.flatTransduce(0, pair)
         XCTAssertEqual(paths.map { $0.state }, eager.map { $0.0 })
@@ -172,21 +172,17 @@ final class EagerTransduceTests: XCTestCase {
     XCTAssertEqual(calls, xs)
   }
 
-  func testOverloadsAndDepthLabels() {
-    func step(_ x: Int, _ y: Int) -> [Int] { [x + y, x - y] }
-    for xs in [[], [1], [1, 2, 3]] {
-      XCTAssertEqual(xs._flatReductions(step), Array(xs.lazy._flatReductions(step)))
-    }
+  func testDepthLabels() {
     func children(_ s: Int, _ depth: Int) -> [Int] {
       depth < 9 ? [s + depth, s - depth] : []
     }
-    XCTAssertEqual((7...)._flatReductions(0, children), Array((7...).lazy._flatReductions(0, children)))
-    XCTAssertEqual((Int.max...)._flatReductions(1, children), [1])
+    XCTAssertEqual(Array((7...).lazy.preorder(0, children)), [0, 7, 15, -1, -7, 1, -15])
+    XCTAssertEqual(Array((Int.max...).lazy.preorder(1, children)), [1])
   }
 
   func testPrunedPrefixIsStillVisited() {
     let axes = [[1, 2], []]
     XCTAssertEqual(axes.flatPrefixes { _, axis in axis }, [])
-    XCTAssertEqual(axes.eagerFlatReductions(0) { _, axis in axis }, [0, 1, 2])
+    XCTAssertEqual(axes.recursivePreorder(0) { _, axis in axis }, [0, 1, 2])
   }
 }

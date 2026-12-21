@@ -6,6 +6,10 @@
 
 順列・組合せ・直積を列挙せずに順位から取り出すには、`AlgorithmsAdvance` の [rankedPermutations、rankedCombinations、rankedProduct](AlgorithmsExtra+Search.md) を使う。これらが返す `RankedPaths` も同じモジュールにある。
 
+## 深さ優先探索の訪問順
+
+[`preorder`](../Sources/AlgorithmsAdvance/Preorder.swift) は根から行きがけ順に全状態を返す。途中で途切れた枝も含む。深さを制限するには `(0..<k).lazy.preorder(initial, step)`、行き止まりまで進むには `(0...).lazy.preorder(initial, step)` を使う。[完走した経路との比較](AlgorithmsExtra+DFS.md)も参照。
+
 ## 同じ深さの枝が同じ件数を持つとき
 
 直積の各軸の長さが 4、3、2 なら、最初の選択肢は 4 個あり、どれを選んでも残りは 3 × 2 = 6 通りになる。4 個から 3 個を選んで並べる順列でも、最初の要素を決めた後は 6 通りになる。

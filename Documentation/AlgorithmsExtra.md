@@ -18,7 +18,7 @@
 | 候補列。各選択を列挙する | [flatCollect](../Sources/AlgorithmsExtra/Collect/FlatCollect.swift) | [flatReduce](../Sources/AlgorithmsExtra/Reduce/FlatReduce.swift) | [flatReductions](../Sources/AlgorithmsExtra/Reductions/FlatReductions.swift) |
 | Result。最初の失敗を返す | [resultCollect](../Sources/AlgorithmsExtra/Collect/ResultCollect.swift) | [resultReduce](../Sources/AlgorithmsExtra/Reduce/ResultReduce.swift) | [resultReductions](../Sources/AlgorithmsExtra/Reductions/ResultReductions.swift) |
 
-`maybeReductions` と `resultReductions` は成功すると初期値を含む履歴を返す。途中で失敗すると履歴を捨て、以降の入力を読まない。`flatReductions` は完走した各経路の履歴を返す。`_flatReductions` は分岐を含む全状態を[深さ優先の訪問順](AlgorithmsExtra+DFS.md)で返す。
+`maybeReductions` と `resultReductions` は成功すると初期値を含む履歴を返す。途中で失敗すると履歴を捨て、以降の入力を読まない。`flatReductions` は完走した各経路の履歴を返す。`AlgorithmsAdvance` の `preorder` は分岐を含む全状態を[深さ優先の訪問順](AlgorithmsExtra+DFS.md)で返す。
 
 ## 状態と出力から操作を選ぶ
 
@@ -46,7 +46,6 @@
 |---|---|---|
 | 各経路の最終状態 | `xs.flatReduce(s, step)` | `xs.lazy.flatReduce(s, step)` |
 | 各経路の状態履歴 | `xs.flatReductions(s, step)` | `xs.lazy.flatReductions(s, step)` |
-| 根から訪れた全状態 | `xs._flatReductions(s, step)` | `xs.lazy._flatReductions(s, step)` |
 | 最終状態と出力列 | `xs.flatTransduce(s, step)` | `xs.lazy.flatTransduce(s, step)` |
 | 履歴に応じた選択 | `xs.flatSelections(next)` | `xs.lazy.flatSelections(next)` |
 | 独立した選択の直積 | `xs.flatCollect(f)` | `xs.lazy.flatCollect(f)` |
@@ -54,7 +53,7 @@
 入力と探索が有限で、候補が引数だけで決まるとき、両版は重複を含めて同じ順に結果を返す。[比較テスト](../Tests/ExperimentalTests/EagerTransduceTests.swift)では、枝が途中で消える場合と空入力も調べている。
 
 - `flatReduce`、`flatReductions`、`flatTransduce`、`flatSelections` の即時版は同じ深さの枝をまとめて進める。遅延版は一つの枝を深くたどる。クロージャが呼ばれる順番は異なる。
-- `_flatReductions` は両版とも深さ優先の行きがけ順で、途中で途切れた枝の状態も残す。終わりが決まっていない探索で先頭だけを使うなら `(0...).lazy._flatReductions` を使う。
+- `AlgorithmsAdvance` の `xs.lazy.preorder(s, step)` は深さ優先の行きがけ順で、途中で途切れた枝の状態も残す。終わりが決まっていない探索で先頭だけを使うなら `(0...).lazy.preorder` を使う。
 - `flatCollect` は両版とも各入力を先に一度ずつ変換する。遅延版は組み合わせを要求された分だけ作る。
 
 ### selections と flatSelections

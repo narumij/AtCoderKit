@@ -15,7 +15,7 @@ final class EffectReductionsTests: XCTestCase {
         XCTAssertEqual(path, trie.path(keys))
         XCTAssertEqual(path?.last, keys.maybeReduce(0) { trie[$0, $1] })
         // 各ノードの子を 0 個か 1 個に限った DFS は、失敗する直前までの経路を返す。
-        let prefix = Array(keys.lazy._flatReductions(0) { trie[$0, $1].map { [$0] } ?? [] })
+        let prefix = Array(keys.lazy.preorder(0) { trie[$0, $1].map { [$0] } ?? [] })
         XCTAssertEqual(prefix, trie.path(keys.prefix(prefix.count - 1)))
         XCTAssertEqual(prefix.count == n + 1 ? prefix : nil, path)
 
