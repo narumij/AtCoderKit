@@ -1,5 +1,6 @@
 import XCTest
 
+import AlgorithmsExtra
 import AtCoderLectures
 
 final class UndirectedGraphTests: XCTestCase {
@@ -29,8 +30,8 @@ final class UndirectedGraphTests: XCTestCase {
   func testLowlinkAgainstDeletion() {
     let n = 5
     let pairs = (0..<n).flatMap { u in ((u + 1)..<n).map { (u, $0) } }
-    for mask in 0..<(1 << pairs.count) {
-      let edges = pairs.indices.filter { mask & (1 << $0) != 0 }.map { pairs[$0] }
+    let subsets = pairs.subsetReduce([(Int, Int)]()) { $0 + [$1] }
+    for edges in subsets {
       let g = UndirectedGraph(vertexCount: n, edges: edges)
       func count(_ e: [(Int, Int)]) -> Int {
         var labels = Array(0..<n)
@@ -82,9 +83,9 @@ final class UndirectedGraphTests: XCTestCase {
     let path = Multigraph(vertexCount: 3, edges: [(0, 1), (1, 2)])
     XCTAssertNil(path.eulerTrail(from: 1))
     XCTAssertEqual(path.eulerTrail(from: 2), [1, 0])
-    for mask in 0..<512 {
-      var edges: [(Int, Int)] = []
-      for i in 0..<9 where (mask >> i) & 1 == 1 { edges.append((i / 3, i % 3)) }
+    let pairs = (0..<3).flatMap { u in (0..<3).map { (u, $0) } }
+    let subsets = pairs.subsetReduce([(Int, Int)]()) { $0 + [$1] }
+    for edges in subsets {
       let g = BipartiteGraph(left: 3, right: 3, edges: edges)
       let m = g.maximumMatching()
       let (l, r) = g.minimumVertexCover()

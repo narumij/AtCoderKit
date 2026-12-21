@@ -1,5 +1,6 @@
 import XCTest
 
+import AlgorithmsExtra
 import AtCoderLectures
 
 final class DirectedGraphTests: XCTestCase {
@@ -18,8 +19,9 @@ final class DirectedGraphTests: XCTestCase {
   }
 
   func testThreeVertices() {
-    for mask in 0..<512 {
-      let edges = (0..<9).filter { (mask >> $0) & 1 == 1 }.map { ($0 / 3, $0 % 3) }
+    let pairs = (0..<3).flatMap { u in (0..<3).map { (u, $0) } }
+    let subsets = pairs.subsetReduce([(Int, Int)]()) { $0 + [$1] }
+    for edges in subsets {
       let g = DirectedGraph(vertexCount: 3, edges: edges)
       var reach = [[Bool]](repeating: [Bool](repeating: false, count: 3), count: 3)
       for (u, v) in edges { reach[u][v] = true }

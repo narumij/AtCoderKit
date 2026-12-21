@@ -1,5 +1,6 @@
 import XCTest
 
+import AlgorithmsExtra
 import AtCoderLectures
 
 // 各問の入力例1。入力時に頂点番号を0始まりに変換している。
@@ -69,12 +70,11 @@ final class ABCBreadthFirstTests: XCTestCase {
 
   // 4頂点の単純有向グラフ全4096通りで、頂点0からの単純パスを直接列挙する。
   func testCountsAgainstSimplePaths() {
-    let edges = (0..<16).filter { $0 / 4 != $0 % 4 }
-    for mask in 0..<4096 {
+    let pairs = (0..<4).flatMap { u in (0..<4).filter { $0 != u }.map { (u, $0) } }
+    let subsets = pairs.subsetReduce([(Int, Int)]()) { $0 + [$1] }
+    for (mask, edges) in subsets.enumerated() {
       var rows = [[Int]](repeating: [], count: 4)
-      for (bit, code) in edges.enumerated() where mask & (1 << bit) != 0 {
-        rows[code / 4].append(code % 4)
-      }
+      for (u, v) in edges { rows[u].append(v) }
       var lengths = [[Int]](repeating: [], count: 4)
       func visit(_ path: [Int]) {
         let u = path.last!

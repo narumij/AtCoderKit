@@ -1,6 +1,7 @@
 import AtCoder
 import XCTest
 
+import AlgorithmsExtra
 import AtCoderLectures
 
 final class TwoSATTests: XCTestCase {
@@ -19,9 +20,9 @@ final class TwoSATTests: XCTestCase {
 
   func testAllTwoVariableFormulas() {
     let pairs = (0..<4).flatMap { a in (a..<4).map { (a, $0) } }
-    let assignments = [[false, false], [false, true], [true, false], [true, true]]
-    for mask in 0..<(1 << pairs.count) {
-      let clauses = pairs.indices.filter { mask & (1 << $0) != 0 }.map { pairs[$0] }
+    let assignments = Array([false, true].repeatedPermutations(ofCount: 2))
+    let subsets = pairs.subsetReduce([(Int, Int)]()) { $0 + [$1] }
+    for clauses in subsets {
       let valid = assignments.filter { values in
         func holds(_ x: Int) -> Bool { values[x / 2] == (x % 2 == 1) }
         return clauses.allSatisfy { holds($0) || holds($1) }
