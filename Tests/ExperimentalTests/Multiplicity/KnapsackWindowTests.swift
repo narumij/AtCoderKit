@@ -1,4 +1,4 @@
-import Algorithms
+import AlgorithmsExtra
 import XCTest
 
 final class KnapsackWindowTests: XCTestCase {
@@ -79,13 +79,10 @@ final class KnapsackWindowTests: XCTestCase {
           if i >= width { window.removeFirst() }
           window.append(items[i])
           let slice = items[max(0, i + 1 - width)...i]
-          var expected = 0
-          for subset in slice.combinations(ofCount: 0...) {
-            let weight = subset.reduce(0) { $0 + $1.weight }
-            if weight <= capacity {
-              expected = max(expected, subset.reduce(0) { $0 + $1.value })
-            }
+          let totals = slice.subsetReduce((weight: 0, value: 0)) { total, item in
+            (total.weight + item.weight, total.value + item.value)
           }
+          let expected = totals.lazy.filter { $0.weight <= capacity }.map(\.value).max()!
           XCTAssertEqual(window.best, expected)
         }
       }

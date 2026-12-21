@@ -1,4 +1,4 @@
-import Algorithms
+import AlgorithmsExtra
 import XCTest
 
 final class KnapsackSplitTests: XCTestCase {
@@ -52,13 +52,11 @@ final class KnapsackSplitTests: XCTestCase {
     for l in 0...items.count {
       for r in l...items.count {
         let slice = items[l..<r]
+        let totals = slice.subsetReduce((weight: 0, value: 0)) { total, item in
+          (total.weight + item.weight, total.value + item.value)
+        }
         for capacity in 0...12 {
-          var expected = 0
-          for subset in slice.combinations(ofCount: 0...) {
-            if subset.reduce(0, { $0 + $1.weight }) <= capacity {
-              expected = max(expected, subset.reduce(0) { $0 + $1.value })
-            }
-          }
+          let expected = totals.lazy.filter { $0.weight <= capacity }.map(\.value).max()!
           var chosen: [Int] = []
           recover(slice, capacity: capacity, into: &chosen)
           XCTAssertEqual(chosen, Set(chosen).sorted())
