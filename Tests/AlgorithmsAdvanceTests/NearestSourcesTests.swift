@@ -3,14 +3,11 @@ import XCTest
 
 final class NearestSourcesTests: XCTestCase {
   func testAgainstAllPairsDistances() {
-    let arcs = (0..<4).flatMap { v in (0..<4).filter { $0 != v }.map { (v, $0) } }
-    for mask in 0..<(1 << arcs.count) {
-      var graph = Array(repeating: [Int](), count: 4)
+    for graph in fourVertexDirectedGraphs() {
       var d = Array(repeating: Array(repeating: 99, count: 4), count: 4)
-      for i in 0..<4 { d[i][i] = 0 }
-      for (i, arc) in arcs.enumerated() where mask & (1 << i) != 0 {
-        graph[arc.0].append(arc.1)
-        d[arc.0][arc.1] = 1
+      for v in graph.indices {
+        d[v][v] = 0
+        for w in graph[v] { d[v][w] = 1 }
       }
       for m in 0..<4 {
         for i in 0..<4 {

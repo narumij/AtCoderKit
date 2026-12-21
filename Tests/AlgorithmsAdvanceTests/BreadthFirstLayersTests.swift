@@ -1,4 +1,5 @@
 import AlgorithmsAdvance
+import AlgorithmsExtra
 import XCTest
 
 final class BreadthFirstLayersTests: XCTestCase {
@@ -66,19 +67,16 @@ final class BreadthFirstLayersTests: XCTestCase {
 
   func testComplementAgainstAllFiveVertexGraphs() {
     let pairs = (0..<5).flatMap { i in ((i + 1)..<5).map { (i, $0) } }
-    for mask in 0..<1024 {
-      var banned = Array(repeating: [Int](), count: 5)
-      var graph = banned
-      for (i, pair) in pairs.enumerated() {
-        let (v, w) = pair
-        if mask & (1 << i) == 0 {
-          graph[v].append(w)
-          graph[w].append(v)
-        } else {
-          banned[v].append(w)
-          banned[w].append(v)
-        }
-      }
+    let empty = Array(repeating: [Int](), count: 5)
+    let graphs = pairs.subsetReduce(empty) { graph, edge in
+      let (v, w) = edge
+      var next = graph
+      next[v].append(w)
+      next[w].append(v)
+      return next
+    }
+    // ビットマスク順を逆にすると、各辺の有無が反転する。
+    for (banned, graph) in zip(graphs, graphs.reversed()) {
       let expected = graph.indices.map { goal in ShortestPaths(from: 0, to: goal) { graph[$0] } }
       for modulus in [2, 998244353] {
         let result = complement(banned, modulus: modulus)

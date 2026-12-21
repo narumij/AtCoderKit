@@ -70,11 +70,11 @@ final class ABCBreadthFirstTests: XCTestCase {
 
   // 4頂点の単純有向グラフ全4096通りで、頂点0からの単純パスを直接列挙する。
   func testCountsAgainstSimplePaths() {
-    let pairs = (0..<4).flatMap { u in (0..<4).filter { $0 != u }.map { (u, $0) } }
-    let subsets = pairs.subsetReduce([(Int, Int)]()) { $0 + [$1] }
-    for (mask, edges) in subsets.enumerated() {
-      var rows = [[Int]](repeating: [], count: 4)
-      for (u, v) in edges { rows[u].append(v) }
+    let vertices = 0..<4
+    let graphs = vertices.lazy.flatCollect { v in
+      vertices.filter { $0 != v }.subsetReduce([Int]()) { $0 + [$1] }
+    }
+    for rows in graphs {
       var lengths = [[Int]](repeating: [], count: 4)
       func visit(_ path: [Int]) {
         let u = path.last!
@@ -86,7 +86,7 @@ final class ABCBreadthFirstTests: XCTestCase {
       for v in rows.indices {
         let best = lengths[v].min()
         XCTAssertEqual(
-          routes(graph, from: 0, to: v), lengths[v].count { $0 == best }, "mask=\(mask), goal=\(v)")
+          routes(graph, from: 0, to: v), lengths[v].count { $0 == best }, "rows=\(rows), goal=\(v)")
       }
     }
   }

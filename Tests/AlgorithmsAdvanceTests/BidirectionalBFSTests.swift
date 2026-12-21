@@ -3,13 +3,10 @@ import XCTest
 
 final class BidirectionalBFSTests: XCTestCase {
   func testEveryDirectedGraphOnFourVertices() {
-    let arcs = (0..<4).flatMap { i in (0..<4).filter { i != $0 }.map { (i, $0) } }
-    for mask in 0..<4096 {
-      var graph = Array(repeating: [Int](), count: 4)
-      var incoming = graph
-      for (i, arc) in arcs.enumerated() where mask & (1 << i) != 0 {
-        graph[arc.0].append(arc.1)
-        incoming[arc.1].append(arc.0)
+    for graph in fourVertexDirectedGraphs() {
+      var incoming = Array(repeating: [Int](), count: 4)
+      for v in graph.indices {
+        for w in graph[v] { incoming[w].append(v) }
       }
       let one = ShortestPaths(from: 0, to: 3) { graph[$0] }
       let two = bidirectionalBFS(from: 0, to: 3, forward: { graph[$0] }, backward: { incoming[$0] })

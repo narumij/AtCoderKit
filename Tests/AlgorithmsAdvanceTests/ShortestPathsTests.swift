@@ -4,12 +4,7 @@ import XCTest
 
 final class ShortestPathsTests: XCTestCase {
   func testEveryDirectedGraphOnFourVertices() {
-    let arcs = (0..<4).flatMap { v in (0..<4).filter { $0 != v }.map { (v, $0) } }
-    for mask in 0..<(1 << arcs.count) {
-      var graph = Array(repeating: [Int](), count: 4)
-      for (i, arc) in arcs.enumerated() where mask & (1 << i) != 0 {
-        graph[arc.0].append(arc.1)
-      }
+    for graph in fourVertexDirectedGraphs() {
       var all: [[Int]] = []
       func visit(_ path: [Int]) {
         let v = path.last!

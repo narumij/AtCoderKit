@@ -1,4 +1,5 @@
 import AlgorithmsAdvance
+import AlgorithmsExtra
 import XCTest
 
 final class OptimalChoicesTests: XCTestCase {
@@ -31,8 +32,7 @@ final class OptimalChoicesTests: XCTestCase {
         }, by: <, accepting: { $0 == goal })
       var best: Int?
       var choices: [[Int]] = []
-      for mask in 0..<(1 << plans.count) {
-        let bits = plans.indices.map { (mask >> (plans.count - 1 - $0)) & 1 }
+      for bits in [0, 1].repeatedPermutations(ofCount: plans.count) {
         let selected = plans.indices.filter { bits[$0] == 1 }
         guard goal.indices.allSatisfy({ j in
           selected.reduce(0) { $0 + plans[$1].1[j] } >= target
@@ -86,8 +86,7 @@ final class OptimalChoicesTests: XCTestCase {
     let items = [(0, 0), (1, -2), (2, 2), (2, 2), (1, 0), (3, 4)]
     for capacity in 0...9 {
       var scores: [(Int, [Int])] = []
-      for mask in 0..<(1 << items.count) {
-        let bits = items.indices.reversed().map { (mask >> $0) & 1 }
+      for bits in [0, 1].repeatedPermutations(ofCount: items.count) {
         var weight = 0
         var score = 0
         for (item, bit) in zip(items, bits) where bit == 1 {

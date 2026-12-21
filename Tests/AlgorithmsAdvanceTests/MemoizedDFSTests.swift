@@ -1,4 +1,5 @@
 import AlgorithmsAdvance
+import AlgorithmsExtra
 import Algorithms
 import XCTest
 
@@ -75,15 +76,11 @@ final class MemoizedDFSTests: XCTestCase {
 
   func test_matchesPermutationsForAllFourRunnerConstraints() throws {
     let orders = (0..<4).permutations()
-    for bits in 0..<(1 << 12) {
-      var required = [Int](repeating: 0, count: 4)
-      var k = 0
-      for i in 0..<4 {
-        for j in 0..<4 where i != j {
-          if bits & (1 << k) != 0 { required[i] |= 1 << j }
-          k += 1
-        }
-      }
+    let vertices = 0..<4
+    let constraints = vertices.lazy.flatCollect { v in
+      vertices.filter { $0 != v }.subsetReduce(0) { $0 | (1 << $1) }
+    }
+    for required in constraints {
       let expected = orders.filter { order in
         var seen = 0
         for v in order {
@@ -139,8 +136,7 @@ final class MemoizedDFSTests: XCTestCase {
     XCTAssertEqual(try minimum([5, 2, 4, 1, 6, 9]), 51)
     XCTAssertEqual(try minimum([3, 1, 4, 1, 5, 9, 2, 6, 5, 3]), 115)
     for n in 2...7 {
-      for mask in 0..<(1 << n) {
-        let cards = (0..<n).map { (mask >> $0) & 1 }
+      for cards in [0, 1].repeatedPermutations(ofCount: n) {
         XCTAssertEqual(try minimum(cards), enumerate(cards), "\(cards)")
       }
     }

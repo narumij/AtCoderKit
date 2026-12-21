@@ -1,3 +1,4 @@
+import AlgorithmsExtra
 import SwiftGrid
 import XCTest
 
@@ -116,8 +117,8 @@ extension SwiftGridTests {
     func adjacent(_ p: Cell, _ q: Cell) -> Bool {
       abs(p.x - q.x) + abs(p.y - q.y) == 1
     }
-    for mask in 0..<512 {
-      let chosen = Set(cells.enumerated().compactMap { i, p in mask & (1 << i) != 0 ? p : nil })
+    let selections = cells.subsetReduce(Set<Cell>()) { $0.union([$1]) }
+    for (mask, chosen) in selections.enumerated() {
       var g = grid("...", "...", "...")
       for p in chosen { g[p] = "#" }
       let layer = g.layer(".").inverted()
