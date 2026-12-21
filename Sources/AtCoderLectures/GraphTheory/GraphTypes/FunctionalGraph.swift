@@ -12,8 +12,13 @@ public struct FunctionalGraph {
 
   /// 初めて到達するまでの歩数を返す。到達不能なら nil を返す。
   public func distance(from start: Int, to goal: Int) -> Int? {
-    let (prefix, cycle) = orbit(from: start)
-    return prefix.firstIndex(of: goal) ?? cycle.firstIndex(of: goal).map { prefix.count + $0 }
+    var seen = Set<Int>()
+    var v = start
+    while v != goal {
+      guard seen.insert(v).inserted else { return nil }
+      v = successor(of: v)
+    }
+    return seen.count
   }
 }
 
@@ -24,7 +29,16 @@ extension FunctionalGraph {
   public init(from next: SuccessorArray) { self.next = next }
 
   /// 出次数が 1 でない頂点があれば nil を返す。
-  public init?(from edges: EdgeList) { self.init(from: edges.adjacency(directed: true)) }
+  public init?(from edges: EdgeList) {
+    guard edges.edges.count == edges.vertexCount else { return nil }
+    // 辺数が頂点数と等しいので、出発点に重複がなければ全頂点が一度ずつ現れる。
+    var next = Array(repeating: -1, count: edges.vertexCount)
+    for (v, u) in edges.edges {
+      guard next[v] == -1 else { return nil }
+      next[v] = u
+    }
+    self.init(next)
+  }
 
   /// 出次数が 1 でない頂点があれば nil を返す。
   public init?(from list: AdjacencyList) {

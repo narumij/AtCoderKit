@@ -3,6 +3,21 @@ import AtCoderLectures
 import XCTest
 
 final class FunctionalGraphTests: XCTestCase {
+  func testUnorderedEdgesAndFirstArrival() throws {
+    XCTAssertNil(FunctionalGraph(from: EdgeList(vertexCount: 2, edges: [(0, 0), (0, 1)])))
+    XCTAssertNil(FunctionalGraph(from: EdgeList(vertexCount: 2, edges: [(0, 1)])))
+    for next in (0..<4).repeatedPermutations(ofCount: 4) {
+      let edges = next.indices.reversed().map { ($0, next[$0]) }
+      let graph = try XCTUnwrap(FunctionalGraph(from: EdgeList(vertexCount: 4, edges: edges)))
+      for start in next.indices {
+        let path = Array(sequence(first: start) { next[$0] }.prefix(next.count))
+        for goal in next.indices {
+          XCTAssertEqual(graph.distance(from: start, to: goal), path.firstIndex(of: goal))
+        }
+      }
+    }
+  }
+
   func testCyclesFollowSuccessorsAndExcludeTails() {
     let next = [2, 2, 4, 2, 3, 5, 7, 6]
     let cycles = FunctionalGraph(next).cycles()
