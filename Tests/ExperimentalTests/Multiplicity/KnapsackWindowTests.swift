@@ -72,18 +72,18 @@ final class KnapsackWindowTests: XCTestCase {
       Item(weight: 3, value: 10), Item(weight: 2, value: 9), Item(weight: 1, value: 2),
       Item(weight: 5, value: 20), Item(weight: 3, value: 7), Item(weight: 2, value: 6),
     ]
-    for capacity in 0...10 {
-      for width in 1...items.count {
-        var window = Window(capacity: capacity)
-        for i in items.indices {
-          if i >= width { window.removeFirst() }
-          window.append(items[i])
-          let slice = items[max(0, i + 1 - width)...i]
-          let totals = slice.subsetReduce((weight: 0, value: 0)) { total, item in
-            (total.weight + item.weight, total.value + item.value)
-          }
+    for width in 1...items.count {
+      var windows = (0...10).map { Window(capacity: $0) }
+      for i in items.indices {
+        let slice = items[max(0, i + 1 - width)...i]
+        let totals = slice.subsetReduce((weight: 0, value: 0)) { total, item in
+          (total.weight + item.weight, total.value + item.value)
+        }
+        for capacity in windows.indices {
+          if i >= width { windows[capacity].removeFirst() }
+          windows[capacity].append(items[i])
           let expected = totals.lazy.filter { $0.weight <= capacity }.map(\.value).max()!
-          XCTAssertEqual(window.best, expected)
+          XCTAssertEqual(windows[capacity].best, expected)
         }
       }
     }
