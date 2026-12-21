@@ -50,6 +50,20 @@ final class ShortestPathsTests: XCTestCase {
     XCTAssertNil(paths.rank(of: [0, 0, 0]))
   }
 
+  func testOptimalPathScoresOnlySurvivingEdgesOnce() throws {
+    let graph = [[3, 1, 1], [0, 2], [], []]
+    let paths = try XCTUnwrap(ShortestPaths(from: 0, to: 2) { graph[$0] })
+    var calls: [Int] = []
+    let best = try XCTUnwrap(paths.optimalPath(by: >) { _, key, _ in
+      calls.append(key)
+      return key
+    })
+    XCTAssertEqual(calls, [1, 2, 1])
+    XCTAssertEqual(best.choices, [2, 1])
+    XCTAssertEqual(best.vertices, [0, 1, 2])
+    XCTAssertEqual(best.score, 3)
+  }
+
   func testZeroDistanceAndHugeCount() throws {
     let zero = try XCTUnwrap(ShortestPaths(from: 1, to: 1) { _ -> [Int] in
       XCTFail(); return []

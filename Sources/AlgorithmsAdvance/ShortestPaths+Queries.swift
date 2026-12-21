@@ -10,17 +10,17 @@ extension ShortestPaths {
     at rank: Int = 0, by better: (Score, Score) -> Bool,
     score: @escaping (Vertex, Int, Vertex) -> Score
   ) throws -> (score: Score, vertices: [Vertex], choices: [Int])? {
-    let best = try (0..<distance).optimalChoices(start, { v, _ in
-      (edges[v] ?? []).map { ($0.child, score(v, $0.key, $0.child)) }
-    }, at: rank, by: better)
-    guard let best else { return nil }
+    guard var best = try (0..<distance).optimalChoices(start, { v, _ in
+      (edges[v] ?? []).lazy.map { ($0.child, score(v, $0.key, $0.child)) }
+    }, at: rank, by: better) else { return nil }
     // 局所番号で辺を選び、枝刈り前の辺番号を出力する。
     var vertices = [start]
-    let keys = best.choices.map { i in
-      let edge = edges[vertices.last!]![i]
+    vertices.reserveCapacity(distance + 1)
+    for i in best.choices.indices {
+      let edge = edges[vertices.last!]![best.choices[i]]
       vertices.append(edge.child)
-      return edge.key
+      best.choices[i] = edge.key
     }
-    return (best.score, vertices, keys)
+    return (best.score, vertices, best.choices)
   }
 }
