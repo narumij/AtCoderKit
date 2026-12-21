@@ -20,17 +20,22 @@ private func mixedRadixDigits(of index: Int, widths: some BidirectionalCollectio
 /// 順列の各段の選択肢は n, n-1, ... 個。同じ段ではどの枝も同じ件数を持つ。
 public func unrankPermutation(of n: Int, taking k: Int, at index: Int) -> [Int]? {
   guard n >= 0, (0...n).contains(k),
-    let positions = mixedRadixDigits(of: index, widths: (0..<k).lazy.map { n - $0 })
+    var positions = mixedRadixDigits(of: index, widths: (0..<k).lazy.map { n - $0 })
   else { return nil }
-  // 使用済みの位置だけを昇順に持つ。領域は O(k)、位置の復元は合計 O(k²)。
+  // 先頭の 0 は順に 0, 1, ... を選ぶ。残りの桁だけで使用済み位置を管理する。
+  // 残りが m 桁なら順位は (m - 1)! 以上。64 ビットの Int では m <= 21。
+  let start = positions.firstIndex { $0 != 0 } ?? k
+  for i in 0..<start { positions[i] = i }
   var used = [Int]()
-  return positions.map { position in
-    // used[i] より小さい未使用の値は used[i] - i 個。この個数は広義単調増加する。
+  for j in start..<k {
+    let position = start + positions[j]
+    // used[i] より小さい未使用の値は used[i] - start - i 個。
     let i = used.indices.partitioningIndex { used[$0] - $0 > position }
     let value = position + i
     used.insert(value, at: i)
-    return value
+    positions[j] = value
   }
+  return positions
 }
 
 /// 組合せの辞書順順位から k 個の位置を復元する。時間 O(k² log(n + 2))。

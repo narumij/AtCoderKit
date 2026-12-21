@@ -3,6 +3,17 @@ import AlgorithmsAdvance
 import XCTest
 
 final class DirectUnrankTests: XCTestCase {
+  func testLongForcedPrefix() throws {
+    let n = 10000
+    XCTAssertEqual(unrankPermutation(of: n, taking: n, at: 0), Array(0..<n))
+    for k in [n - 5, n] {
+      let row = try XCTUnwrap(unrankPermutation(of: n, taking: k, at: Int.max))
+      XCTAssertEqual(Array(row.prefix(k - 21)), Array(0..<(k - 21)))
+      XCTAssertEqual(rankPermutation(of: n, positions: row), Int.max)
+    }
+    XCTAssertEqual(unrankPermutation(of: Int.max, taking: 2, at: Int.max), [1, 2])
+  }
+
   func testSmallProducts() throws {
     for widths in [[], [0], [1, 0, 2], [2, 1, 3], [3, 4, 5]] {
       let paths = try XCTUnwrap(rankedProduct(widths))
