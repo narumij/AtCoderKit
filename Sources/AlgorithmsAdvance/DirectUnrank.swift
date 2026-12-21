@@ -36,15 +36,19 @@ public func unrankPermutation(of n: Int, taking k: Int, at index: Int) -> [Int]?
 public func unrankCombination(of n: Int, taking k: Int, at index: Int) -> [Int]? {
   guard n >= 0, (0...n).contains(k), index >= 0 else { return nil }
   guard k > 0 else { return index == 0 ? [] : nil }
-  var remaining = index
-  return (0..<k).reversed().maybeSelections { (chosen: [Int], left) in
-    let start = (chosen.last ?? -1) + 1
+  typealias Cursor = (start: Int, remaining: Int)
+  return (0..<k).reversed().maybeTransduce(Cursor(0, index)) { cursor, left -> (Cursor, Int)? in
+    let (start, remaining) = cursor
     // 最後の一段では各候補がちょうど 1 通り。
-    if left == 0 { return remaining < n - start ? start + remaining : nil }
+    if left == 0 {
+      guard remaining < n - start else { return nil }
+      let x = start + remaining
+      return ((x + 1, 0), x)
+    }
     let k = left + 1
     // 先頭の枝だけで残り順位を覆うなら、総数を計算せずに進める。
     guard let total = combinationBlock(n - start, taking: k, firstAtMost: remaining) else {
-      return start
+      return ((start + 1, remaining), start)
     }
     guard UInt128(remaining) < total else { return nil }
     // 後ろに残す件数が初めて目標を下回る候補を選ぶ。
@@ -53,7 +57,7 @@ public func unrankCombination(of n: Int, taking k: Int, at index: Int) -> [Int]?
     let x = ((start + 1)..<(n - left)).partitioningIndex { candidate in
       combinationBlock(n - candidate - 1, taking: k)! < target
     }
-    remaining = Int(combinationBlock(n - x, taking: k)! - target)
-    return x
-  }
+    let next = Int(combinationBlock(n - x, taking: k)! - target)
+    return ((x + 1, next), x)
+  }?.outputs
 }
