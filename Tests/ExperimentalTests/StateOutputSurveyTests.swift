@@ -99,9 +99,9 @@ final class StateOutputSurveyTests: XCTestCase {
     for s in Array("01?").repeatedPermutations(ofCount: 5) {
       let rows = s.lazy.flatCollect { c in c == "?" ? [-1, 1] : [c == "0" ? -1 : 1] }
       let widths = rows.map { row in
-        row.indices.flatMap { i in
-          (i..<row.count).map { j in abs(row[i...j].reduce(0, +)) }
-        }.max()!
+        // 区間和は二つの累積和の差。絶対値の最大は両端の出現順によらない。
+        let (low, high) = row.reductions(0, +).minAndMax()!
+        return high - low
       }
       for k in 1...s.count {
         let layers = s.frontierReductions(Gap(up: 0, down: 0), unit: 1) { gap, c in
