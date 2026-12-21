@@ -5,19 +5,19 @@ public struct GridLayer {
   let grid: Grid
   private(set) var isInverted = false
   // 文字による選択は遅延評価する。文字だけで表せない領域には選択座標を保持する。
-  private let region: Set<SIMD2<Int>>?
+  private let region: Set<GridPosition<Int>>?
 
-  init(character: Character, grid: Grid, region: Set<SIMD2<Int>>? = nil) {
+  init(character: Character, grid: Grid, region: Set<GridPosition<Int>>? = nil) {
     self.character = character
     self.grid = grid
     self.region = region
   }
 
-  private func selecting(_ positions: Set<SIMD2<Int>>) -> Self {
+  private func selecting(_ positions: Set<GridPosition<Int>>) -> Self {
     Self(character: character, grid: grid, region: positions)
   }
 
-  public subscript(_ position: SIMD2<Int>) -> Bool {
+  public subscript(_ position: GridPosition<Int>) -> Bool {
     let selected = region?.contains(position) ?? (grid[position] == character)
     return isInverted ? !selected : selected
   }
@@ -31,8 +31,8 @@ public struct GridLayer {
 }
 
 extension GridLayer {
-  private var positions: some Sequence<SIMD2<Int>> {
-    gridPositions(height: height, width: width).lazy.filter { self[$0] }
+  private var positions: some Sequence<GridPosition<Int>> {
+    gridPositions(height: height, width: width).lazy.map(GridPosition.init).filter { self[$0] }
   }
 
   private var storedCount: Int? {
@@ -50,7 +50,7 @@ extension GridLayer {
     return iterator.next() == nil
   }
 
-  public func coordinates() -> [SIMD2<Int>] { Array(positions) }
+  public func coordinates() -> [GridPosition<Int>] { Array(positions) }
 
   public func boundingBox() -> (rows: Range<Int>, columns: Range<Int>)? {
     // 連結成分ごとに盤面全体を走査しない。反転時は領域の外側を調べる。
@@ -58,7 +58,7 @@ extension GridLayer {
     return bounds(of: positions)
   }
 
-  private func bounds(of points: some Sequence<SIMD2<Int>>) -> (rows: Range<Int>, columns: Range<Int>)? {
+  private func bounds(of points: some Sequence<GridPosition<Int>>) -> (rows: Range<Int>, columns: Range<Int>)? {
     var top = height
     var bottom = -1
     var left = width
@@ -74,36 +74,36 @@ extension GridLayer {
   }
 
   /// 向きは固定し、余白を除いた図形を行優先で配置する。空の図形には配置がない。
-  public func placements(height: Int, width: Int) -> [Set<SIMD2<Int>>] {
+  public func placements(height: Int, width: Int) -> [Set<GridPosition<Int>>] {
     guard let box = boundingBox(), box.rows.count <= height, box.columns.count <= width else {
       return []
     }
-    let origin = SIMD2(box.rows.lowerBound, box.columns.lowerBound)
+    let origin = GridPosition(row: box.rows.lowerBound, column: box.columns.lowerBound)
     let shape = positions.map { $0 &- origin }
     let origins = gridPositions(
-      height: height - box.rows.count + 1, width: width - box.columns.count + 1)
+      height: height - box.rows.count + 1, width: width - box.columns.count + 1).lazy.map(GridPosition.init)
     return origins.map { offset in Set(shape.lazy.map { $0 &+ offset }) }
   }
 
-  public func fourNeighbors(of position: SIMD2<Int>) -> [SIMD2<Int>] {
-    GridGraph(self).fourNeighbors(of: position)
+  public func fourNeighbors(of position: GridPosition<Int>) -> [GridPosition<Int>] {
+    GridGraph(self).fourNeighbors(of: position.vector).map(GridPosition.init)
   }
 
-  public func eightNeighbors(of position: SIMD2<Int>) -> [SIMD2<Int>] {
-    GridGraph(self).eightNeighbors(of: position)
+  public func eightNeighbors(of position: GridPosition<Int>) -> [GridPosition<Int>] {
+    GridGraph(self).eightNeighbors(of: position.vector).map(GridPosition.init)
   }
 
-  public func diagonalNeighbors(of position: SIMD2<Int>) -> [SIMD2<Int>] {
+  public func diagonalNeighbors(of position: GridPosition<Int>) -> [GridPosition<Int>] {
     eightNeighbors(of: position).filter { $0.row != position.row && $0.column != position.column }
   }
 
   /// 選択領域を上下左右に一マス広げる。盤面外には広げない。
   public func dilated() -> Self {
     let outside = GridGraph(inverted())
-    var result = Set<SIMD2<Int>>()
+    var result = Set<GridPosition<Int>>()
     for p in positions {
       result.insert(p)
-      result.formUnion(outside.fourNeighbors(of: p))
+      result.formUnion(outside.fourNeighbors(of: p.vector).lazy.map(GridPosition.init))
     }
     return selecting(result)
   }
@@ -111,15 +111,15 @@ extension GridLayer {
   /// 盤面外は未選択として、上下左右すべてが選択されたマスだけを残す。
   public func eroded() -> Self {
     let graph = GridGraph(self)
-    return selecting(Set(positions.filter { graph.fourNeighbors(of: $0).count == 4 }))
+    return selecting(Set(positions.filter { graph.fourNeighbors(of: $0.vector).count == 4 }))
   }
 
   /// 始点を含む四近傍の連結成分を返す。盤面外や未選択の始点なら空にする。
-  public func floodFill(from position: SIMD2<Int>) -> Self {
-    selecting(Set(GridGraph(self).connectedComponent(containing: position)))
+  public func floodFill(from position: GridPosition<Int>) -> Self {
+    selecting(Set(GridGraph(self).connectedComponent(containing: position.vector).lazy.map(GridPosition.init)))
   }
 
   public func connectedComponents() -> [Self] {
-    GridGraph(self).connectedComponents().map { selecting(Set($0)) }
+    GridGraph(self).connectedComponents().map { selecting(Set($0.lazy.map(GridPosition.init))) }
   }
 }

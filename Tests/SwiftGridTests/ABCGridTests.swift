@@ -27,9 +27,9 @@ final class ABCGridTests: XCTestCase {
     let cake = grid("......", "..#.#.", "..###.", "..###.", "......").layer("#")
     let box = try XCTUnwrap(cake.boundingBox())
     let missing = cake.inverted().coordinates().filter {
-      box.rows.contains($0.x) && box.columns.contains($0.y)
+      box.rows.contains($0.row) && box.columns.contains($0.column)
     }
-    XCTAssertEqual(missing, [SIMD2(1, 3)])
+    XCTAssertEqual(missing, [GridPosition(row: 1, column: 3)])
   }
 
   func testABC450C() {

@@ -7,6 +7,18 @@ final class SwiftGridTests: XCTestCase {
     Grid(cells: rows.map { Array($0) })
   }
 
+  func testGridPosition() {
+    var p = GridPosition(row: 1, column: 2)
+    XCTAssertEqual(p, [1, 2])
+    p.row = 3
+    p.column = 5
+    XCTAssertEqual(p &+ [-1, 2], [2, 7])
+    p[0] = 0
+    p[1] = 1
+    XCTAssertEqual(p.row, 0)
+    XCTAssertEqual(p.column, 1)
+  }
+
   func testRowMajorCoordinates() {
     var g = grid("abc", "def")
     XCTAssertEqual(g.coordinates(), [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2]])
@@ -20,7 +32,7 @@ final class SwiftGridTests: XCTestCase {
 
   func testSingleCellPlacementsInRowMajorOrder() {
     let point = grid("...", "..#").layer("#")
-    let expected: [SIMD2<Int>] = [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2]]
+    let expected: [GridPosition<Int>] = [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2]]
     XCTAssertEqual(point.placements(height: 2, width: 3), expected.map { Set([$0]) })
     XCTAssertTrue(grid("", "").coordinates().isEmpty)
     XCTAssertTrue(grid("", "").layer("#").inverted().isEmpty)
@@ -112,10 +124,10 @@ final class SwiftGridTests: XCTestCase {
 
 extension SwiftGridTests {
   func testAllThreeByThreeLayers() {
-    typealias Cell = SIMD2<Int>
+    typealias Cell = GridPosition<Int>
     let cells = grid("...", "...", "...").coordinates()
     func adjacent(_ p: Cell, _ q: Cell) -> Bool {
-      abs(p.x - q.x) + abs(p.y - q.y) == 1
+      abs(p.row - q.row) + abs(p.column - q.column) == 1
     }
     let selections = cells.subsetReduce(Set<Cell>()) { $0.union([$1]) }
     for (mask, chosen) in selections.enumerated() {

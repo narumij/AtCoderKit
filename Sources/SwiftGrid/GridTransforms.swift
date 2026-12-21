@@ -30,7 +30,7 @@ extension Grid {
   }
 
   /// 盤面の大きさを保ち、はみ出たマスを捨て、空いたマスを "." で埋める。
-  public func translated(by offset: SIMD2<Int>) -> Self {
+  public func translated(by offset: GridPosition<Int>) -> Self {
     var result = Array(repeating: [Character](repeating: ".", count: width), count: height)
     if offset.row.magnitude < height && offset.column.magnitude < width {
       for r in cells.indices where cells.indices.contains(r + offset.row) {
@@ -42,7 +42,7 @@ extension Grid {
     return Self(cells: result)
   }
 
-  public func transformed(by offset: SIMD2<Int>) -> Self { translated(by: offset) }
+  public func transformed(by offset: GridPosition<Int>) -> Self { translated(by: offset) }
 
   /// 指定範囲と盤面が重なる部分を返す。
   public func cropped(rows: Range<Int>, columns: Range<Int>) -> Self {

@@ -3,7 +3,7 @@ import SwiftGrid
 import XCTest
 
 final class GridShapeTests: XCTestCase {
-  private typealias Shape = Set<SIMD2<Int>>
+  private typealias Shape = Set<GridPosition<Int>>
   private let turns: [GridOrientation] = [.up, .right, .down, .left]
   private func grid(_ rows: String...) -> Grid { Grid(cells: rows.map { Array($0) }) }
 

@@ -36,18 +36,9 @@ public extension Grid {
     set { cells[row][column] = newValue }
   }
 
-  subscript(_ position: SIMD2<Int>) -> Character {
+  subscript(_ position: GridPosition<Int>) -> Character {
     get { self[position.row, position.column] }
     set { self[position.row, position.column] = newValue }
-  }
-}
-
-public extension SIMD2 where Scalar: FixedWidthInteger {
-  var row: Scalar { x }
-  var column: Scalar { y }
-
-  init(row: Scalar, column: Scalar) {
-    self.init(row, column)
   }
 }
 
@@ -55,7 +46,7 @@ public extension Grid {
   var height: Int { cells.count }
   var width: Int { cells.first?.count ?? 0 }
 
-  func contains(_ position: SIMD2<Int>) -> Bool {
+  func contains(_ position: GridPosition<Int>) -> Bool {
     cells.indices.contains(position.row) && (0..<width).contains(position.column)
   }
 
@@ -63,7 +54,7 @@ public extension Grid {
 
   func column(_ index: Int) -> [Character] { cells.map { $0[index] } }
 
-  func coordinates() -> [SIMD2<Int>] {
-    Array(gridPositions(height: height, width: width))
+  func coordinates() -> [GridPosition<Int>] {
+    gridPositions(height: height, width: width).map(GridPosition.init)
   }
 }

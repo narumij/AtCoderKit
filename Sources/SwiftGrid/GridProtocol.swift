@@ -43,12 +43,12 @@ public protocol GridProtocol {
   subscript(_ row: Int, _ column: Int) -> Character { get set }
 
   /// 指定した座標のマスの文字を読み書きする。
-  subscript(_ position: SIMD2<Int>) -> Character { get set }
+  subscript(_ position: GridPosition<Int>) -> Character { get set }
 
   // MARK: - 座標と外接矩形
 
   /// 盤面なら全マス、レイヤーなら選んだマスの座標を行・列の順で列挙する。
-  func coordinates() -> [SIMD2<Int>]
+  func coordinates() -> [GridPosition<Int>]
 
   /// 選んだ全マスを囲む最小の長方形を行と列の範囲で返す。空なら nil を返す。
   func boundingBox() -> (rows: Range<Int>, columns: Range<Int>)?
@@ -64,10 +64,10 @@ public protocol GridProtocol {
   // MARK: - 平行移動と配置列挙
 
   /// 各マスを行方向・列方向に offset だけ平行移動する。
-  func transformed(by offset: SIMD2<Int>) -> Self
+  func transformed(by offset: GridPosition<Int>) -> Self
 
   /// 図形を指定サイズの盤面内で平行移動し、各配置を座標の集合として返す。
-  func placements(height: Int, width: Int) -> [Set<SIMD2<Int>>]
+  func placements(height: Int, width: Int) -> [Set<GridPosition<Int>>]
 
   // MARK: - 切り抜きと余白
 
@@ -94,7 +94,7 @@ public protocol GridProtocol {
   // MARK: - 塗りつぶしと連結成分
 
   /// 指定した座標から隣接マスをたどって到達できる領域を塗りつぶす。
-  func floodFill(from position: SIMD2<Int>) -> Self
+  func floodFill(from position: GridPosition<Int>) -> Self
 
   /// 選んだマスを隣接関係でつながった領域ごとに分けて返す。
   func connectedComponents() -> [Self]

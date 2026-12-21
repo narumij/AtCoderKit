@@ -6,6 +6,6 @@ extension GridLayer: GridRepresentation {
 
   /// レイヤーに含まれるマスを通行可能とする。
   public subscript(_ row: Int, _ column: Int) -> Bool {
-    self[SIMD2(row, column)]
+    self[GridPosition(row: row, column: column)]
   }
 }

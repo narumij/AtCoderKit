@@ -13,7 +13,7 @@ final class GridSearchTests: XCTestCase {
     let cells = black.coordinates()
     XCTAssertEqual(components(cells, black.fourNeighbors).count, 2)
     XCTAssertEqual(components(cells, black.eightNeighbors).count, 1)
-    let start = [SIMD2(0, 0)]
+    let start = [GridPosition(row: 0, column: 0)]
     XCTAssertEqual(breadthFirst(from: start, neighbors: black.fourNeighbors).map(\.distance), [0])
     XCTAssertEqual(
       breadthFirst(from: start, neighbors: black.eightNeighbors).map(\.distance), [0, 1])
@@ -36,10 +36,10 @@ final class GridSearchTests: XCTestCase {
   func testABC472D() {
     let board = grid("#..", "...", "..#")
     let bombs = board.layer("#").coordinates()
-    let rows = Set(bombs.map(\.x))
-    let columns = Set(bombs.map(\.y))
+    let rows = Set(bombs.map(\.row))
+    let columns = Set(bombs.map(\.column))
     let floor = board.layer(".")
-    let safe = floor.coordinates().filter { !rows.contains($0.x) && !columns.contains($0.y) }
+    let safe = floor.coordinates().filter { !rows.contains($0.row) && !columns.contains($0.column) }
     let reachable = breadthFirst(from: safe, through: 1, neighbors: floor.fourNeighbors)
     XCTAssertEqual(reachable.count(where: { _ in true }), 5)
   }
@@ -48,8 +48,8 @@ final class GridSearchTests: XCTestCase {
     let board = grid("...E", ".#..", "....")
     let exits = board.layer("E").coordinates()
     let floor = board.layer("#").inverted()
-    let arrows: [SIMD2<Int>: Character] = [
-      SIMD2(-1, 0): "^", SIMD2(1, 0): "v", SIMD2(0, -1): "<", SIMD2(0, 1): ">",
+    let arrows: [GridPosition<Int>: Character] = [
+      GridPosition(row: -1, column: 0): "^", GridPosition(row: 1, column: 0): "v", GridPosition(row: 0, column: -1): "<", GridPosition(row: 0, column: 1): ">",
     ]
     var result = board
     for visit in breadthFirst(from: exits, neighbors: floor.fourNeighbors) {
@@ -64,7 +64,7 @@ final class GridSearchTests: XCTestCase {
         return XCTFail("矢印がないマス: \(p)")
       }
       let next = p &+ step
-      XCTAssertEqual(distances[next.x][next.y], distances[p.x][p.y] - 1)
+      XCTAssertEqual(distances[next.row][next.column], distances[p.row][p.column] - 1)
     }
     XCTAssertEqual(result[0, 3], "E")
     XCTAssertEqual(result[1, 1], "#")

@@ -4,7 +4,7 @@ import SwiftGrid
 import XCTest
 
 final class GridStateTests: XCTestCase {
-  private typealias Cell = SIMD2<Int>
+  private typealias Cell = GridPosition<Int>
   private func grid(_ rows: String...) -> Grid { Grid(cells: rows.map { Array($0) }) }
 
   func testABC308D() {
@@ -13,7 +13,7 @@ final class GridStateTests: XCTestCase {
       let next: [Character: Character] = ["s": "n", "n": "u", "u": "k", "k": "e", "e": "s"]
       guard board[0, 0] == "s" else { return false }
       let layers = next.mapValues { board.layer($0) }
-      let goal = Cell(board.height - 1, board.width - 1)
+      let goal = Cell(row: board.height - 1, column: board.width - 1)
       return breadthFirst(from: [Cell.zero]) { p in
         layers[board[p]]!.fourNeighbors(of: p)
       }.contains { $0.vertex == goal }
@@ -35,7 +35,7 @@ final class GridStateTests: XCTestCase {
       let starts = [false, true].map { State(cell: start, vertical: $0) }
       let visits = breadthFirst(from: starts) { s in
         floor.fourNeighbors(of: s.cell).compactMap { p -> State? in
-          guard (p.x != s.cell.x) == s.vertical else { return nil }
+          guard (p.row != s.cell.row) == s.vertical else { return nil }
           return State(cell: p, vertical: !s.vertical)
         }
       }
@@ -72,7 +72,7 @@ final class GridStateTests: XCTestCase {
   }
 
   private let moves: [Character: Cell] = [
-    "U": Cell(-1, 0), "D": Cell(1, 0), "L": Cell(0, -1), "R": Cell(0, 1),
+    "U": Cell(row: -1, column: 0), "D": Cell(row: 1, column: 0), "L": Cell(row: 0, column: -1), "R": Cell(row: 0, column: 1),
   ]
 
   func testABC341C() {

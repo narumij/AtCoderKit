@@ -7,7 +7,7 @@ final class GridPatternTests: XCTestCase {
   }
 
   // ABC054 B は有無、ABC391 B は左上の位置を答える。
-  private func firstMatch(in board: Grid, pattern: Grid, usingCrop: Bool) -> SIMD2<Int>? {
+  private func firstMatch(in board: Grid, pattern: Grid, usingCrop: Bool) -> GridPosition<Int>? {
     guard pattern.height <= board.height, pattern.width <= board.width else { return nil }
     let rows = 0..<pattern.height
     for r in 0...(board.height - pattern.height) {
@@ -15,9 +15,9 @@ final class GridPatternTests: XCTestCase {
         let columns = c..<(c + pattern.width)
         if usingCrop {
           let part = board.cropped(to: (r..<(r + pattern.height), columns))
-          if rows.allSatisfy({ part.row($0) == pattern.row($0) }) { return SIMD2(r, c) }
+          if rows.allSatisfy({ part.row($0) == pattern.row($0) }) { return GridPosition(row: r, column: c) }
         } else if rows.allSatisfy({ board.row(r + $0)[columns].elementsEqual(pattern.row($0)) }) {
-          return SIMD2(r, c)
+          return GridPosition(row: r, column: c)
         }
       }
     }
@@ -30,7 +30,7 @@ final class GridPatternTests: XCTestCase {
         firstMatch(in: grid("#.#", ".#.", "#.#"), pattern: grid("#.", ".#"), usingCrop: crop))
       XCTAssertEqual(
         firstMatch(in: grid("#.#", "..#", "##."), pattern: grid(".#", "#."), usingCrop: crop),
-        SIMD2(1, 1))
+        GridPosition(row: 1, column: 1))
       XCTAssertNil(firstMatch(in: grid("..#", "#.."), pattern: grid("##"), usingCrop: crop))
       XCTAssertNil(firstMatch(in: grid("#"), pattern: grid("##"), usingCrop: crop))
     }
