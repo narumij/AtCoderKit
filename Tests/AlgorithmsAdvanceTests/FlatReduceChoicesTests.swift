@@ -1,8 +1,25 @@
-import AlgorithmsAdvance
+@testable import AlgorithmsAdvance
 import AlgorithmsExtra
 import XCTest
 
 final class FlatReduceChoicesTests: XCTestCase {
+  func testDifferentStatesShareOnlyIdenticalContinuations() throws {
+    let paths = try XCTUnwrap([0, 1, 2].rankedChoices(0, { state, depth in
+      switch depth {
+      case 0: return [1, 2, 3]
+      case 1: return [state]
+      default: return state == 3 ? [0, state] : [state, 0]
+      }
+    }) { $0 != 0 })
+    let children = paths.branches(paths.root, 3).map(\.child)
+    XCTAssertEqual(children[0], children[1])
+    XCTAssertNotEqual(children[0], children[2])
+    for (rank, path) in [[0, 0, 0], [1, 0, 0], [2, 0, 1]].enumerated() {
+      XCTAssertEqual(paths.unrank(rank), path)
+      XCTAssertEqual(paths.firstRank(of: path), rank)
+    }
+  }
+
   func testSubsetSumWithDuplicateWeights() throws {
     let weights = [0, 2, 1, 2, 0]
     func step(_ sum: Int, _ weight: Int) -> [Int] { [sum, sum + weight] }
