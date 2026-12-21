@@ -49,16 +49,17 @@ final class RangeSubsetTests: XCTestCase {
   func testEveryRangeIncludingEmptyAndTruncatedBlocks() {
     let weights = [0, 2, 2, 5, 1, 12, 0, 3, 4, 1, 2]
     let limit = 9
-    for n in 0...weights.count {
-      let table = Table(Array(weights.prefix(n)), limit: limit)
-      for l in 0...n {
-        for r in l...n {
-          var expected = Array(repeating: 0, count: limit + 1)
-          for sum in weights[l..<r].subsetReduce(0, +) where sum <= limit {
-            expected[sum] += 1
-          }
+    let tables = (0...weights.count).map { Table(Array(weights.prefix($0)), limit: limit) }
+    // 同じ区間を含む全ての表に対して、部分集合の列挙は一度で済む。
+    for r in 0...weights.count {
+      for l in 0...r {
+        var expected = Array(repeating: 0, count: limit + 1)
+        for sum in weights[l..<r].subsetReduce(0, +) where sum <= limit {
+          expected[sum] += 1
+        }
+        for n in r...weights.count {
           for s in 0...limit {
-            XCTAssertEqual(table.count(in: l..<r, sum: s), expected[s])
+            XCTAssertEqual(tables[n].count(in: l..<r, sum: s), expected[s], "n=\(n), range=\(l)..<\(r), sum=\(s)")
           }
         }
       }
