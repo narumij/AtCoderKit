@@ -137,3 +137,54 @@ extension Array where Element == (Int, Int) {
     return graph
   }
 }
+
+// MARK: - 無向グラフの橋と関節点
+
+extension Array where Element == (Int, Int) {
+  /// 橋の入力番号、関節点の頂点番号、各頂点を単独で除いた後のグラフ全体の連結成分数を返す。
+  /// 自己ループと多重辺を許す。番号は昇順。時間 O(V + E)。
+  public func lowlink(vertexCount n: Int) -> (
+    bridges: [Int], articulationPoints: [Int], componentsAfterRemoval: [Int]
+  ) {
+    let graph = enumerated().map { ($1.0, $1.1, $0) }.adjacencyList(vertexCount: n, directed: false)
+    var order = [Int](repeating: -1, count: n)
+    var low = [Int](repeating: 0, count: n)
+    var parentEdge = [Int](repeating: -1, count: n)
+    var bridge = [Bool](repeating: false, count: count)
+    var delta = [Int](repeating: 0, count: n)
+    var components = 0
+    var time = 0
+    for root in graph.indices where order[root] == -1 {
+      components += 1
+      // 根を除くと元の成分が消え、DFS 木の子ごとに一成分が残る。
+      delta[root] = -1
+      order[root] = time
+      low[root] = time
+      time += 1
+      var stack = [(root, 0)]
+      while let (v, i) = stack.popLast() {
+        if i == graph[v].count {
+          guard let (p, _) = stack.last else { continue }
+          low[p] = Swift.min(low[p], low[v])
+          if low[v] > order[p] { bridge[parentEdge[v]] = true }
+          if low[v] >= order[p] { delta[p] += 1 }
+          continue
+        }
+        stack.append((v, i + 1))
+        let (u, edge) = graph[v][i]
+        if edge == parentEdge[v] { continue }
+        if order[u] != -1 {
+          low[v] = Swift.min(low[v], order[u])
+          continue
+        }
+        parentEdge[u] = edge
+        order[u] = time
+        low[u] = time
+        time += 1
+        stack.append((u, 0))
+      }
+    }
+    return (indices.filter { bridge[$0] }, graph.indices.filter { delta[$0] > 0 },
+            delta.map { components + $0 })
+  }
+}

@@ -80,3 +80,25 @@ extension EdgeListTests {
     XCTAssertEqual(chosen, [1, 2])
   }
 }
+
+extension EdgeListTests {
+  func testLowlinkAgainstIndividualRemovals() {
+    let candidates = [(0, 1), (0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3), (2, 2)]
+    for mask in 0..<(1 << candidates.count) {
+      let edges = candidates.indices.filter { mask & (1 << $0) != 0 }.map { candidates[$0] }
+      let result = edges.lowlink(vertexCount: 5)
+      let count = edges.connectedComponents(vertexCount: 5).count
+      let bridges = edges.indices.filter { i in
+        var remaining = edges
+        remaining.remove(at: i)
+        return remaining.connectedComponents(vertexCount: 5).count > count
+      }
+      let after = (0..<5).map { v in
+        edges.filter { $0.0 != v && $0.1 != v }.connectedComponents(vertexCount: 5).count - 1
+      }
+      XCTAssertEqual(result.bridges, bridges)
+      XCTAssertEqual(result.articulationPoints, after.indices.filter { after[$0] > count })
+      XCTAssertEqual(result.componentsAfterRemoval, after)
+    }
+  }
+}
