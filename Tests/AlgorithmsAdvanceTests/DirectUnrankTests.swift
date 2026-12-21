@@ -83,6 +83,16 @@ final class DirectUnrankTests: XCTestCase {
     XCTAssertEqual(choose(67, 33) - after - 1, UInt128(Int.max))
   }
 
+  func testCombinationSearchBound() {
+    // 先頭の枝が 5 通り。順位 5 では探索上限と答えがともに 1。
+    XCTAssertEqual(unrankCombination(of: 6, taking: 2, at: 4), [0, 5])
+    XCTAssertEqual(unrankCombination(of: 6, taking: 2, at: 5), [1, 2])
+    // 上限 3 に対し、実際に飛ばす枝は 2 本。
+    XCTAssertEqual(unrankCombination(of: 6, taking: 2, at: 9), [2, 3])
+    XCTAssertEqual(unrankCombination(of: 10000, taking: 9999, at: 1),
+                   Array(0..<9998) + [9999])
+  }
+
   func testCombinationBranchBoundary() {
     // 先頭が 0 の枝には C(4, 2) = 6 通りある。
     XCTAssertEqual(unrankCombination(of: 5, taking: 3, at: 5), [0, 3, 4])
