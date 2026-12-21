@@ -46,18 +46,24 @@ final class TransitionProductTests: XCTestCase {
             tree.set(edit - 1, .digit(bits[edit - 1]))
           }
           for i in 0...n {
-            for j in i...n {
-              let row = tree.prod(i, j).rows
-              for start in 0..<3 {
-                let numbers = bits[i..<j].subsetReduce(start) { 2 * $0 + $1 }
-                let expected = numbers.reduce(into: [0, 0, 0]) { $0[$1 % 3] += 1 }
+            let rows = (i...n).map { tree.prod(i, $0).rows }
+            for start in 0..<3 {
+              let numbers = bits[i...].subsetReduce(start) { 2 * $0 + $1 }
+              let layers = bits[i...].frontierReductions(start, unit: 1) {
+                [$0, (2 * $0 + $1) % 3]
+              }
+              var expected = [0, 0, 0]
+              var processed = 0
+              for (length, counts) in layers.enumerated() {
+                // 先頭 length 桁だけを使う部分集合は先頭 2^length 件。
+                let end = 1 << length
+                for value in numbers[processed..<end] { expected[value % 3] += 1 }
+                processed = end
+                let row = rows[length]
                 XCTAssertEqual(row[start], expected)
-                let layers = bits[i..<j].frontierReductions(start, unit: 1) {
-                  [$0, (2 * $0 + $1) % 3]
-                }
-                let counts = layers.reduce([:]) { _, layer in layer }
                 XCTAssertEqual(row[start], (0..<3).map { counts[$0, default: 0] })
               }
+              XCTAssertEqual(processed, numbers.count)
             }
           }
         }
