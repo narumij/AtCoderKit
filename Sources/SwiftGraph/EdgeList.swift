@@ -116,3 +116,24 @@ extension Array {
     return graph
   }
 }
+
+// MARK: - 二部グラフから最大マッチング用の MFGraph へ
+
+extension Array where Element == (Int, Int) {
+  /// 左右それぞれ 0 始まりの (左の頂点, 右の頂点) を容量 1 の辺に変換する。
+  /// 右の頂点には leftCount を足す。始点は左右の頂点数の和、終点はその次。
+  /// 最大流を求めた後、元の辺 i が選ばれたかを get_edge(i).flow で調べられる。
+  /// 時間 O(V + E)。
+  public func mfGraph(leftCount: Int, rightCount: Int) -> MFGraph<Int> {
+    let source = leftCount + rightCount
+    let sink = source + 1
+    var graph = MFGraph<Int>(count: sink + 1)
+    for (left, right) in self {
+      precondition((0..<leftCount).contains(left) && (0..<rightCount).contains(right))
+      _ = graph.add_edge(left, leftCount + right, 1)
+    }
+    for left in 0..<leftCount { _ = graph.add_edge(source, left, 1) }
+    for right in 0..<rightCount { _ = graph.add_edge(leftCount + right, sink, 1) }
+    return graph
+  }
+}

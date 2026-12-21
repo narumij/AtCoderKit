@@ -69,3 +69,14 @@ extension EdgeListTests {
     XCTAssertEqual(cost, 17)
   }
 }
+
+extension EdgeListTests {
+  func testMatchingAndRecovery() {
+    let edges = [(0, 0), (0, 1), (1, 0)]
+    let source = 2 + 3
+    var graph = edges.mfGraph(leftCount: 2, rightCount: 3)
+    XCTAssertEqual(graph.flow(source, source + 1), 2)
+    let chosen = edges.indices.filter { graph.get_edge($0).flow == 1 }
+    XCTAssertEqual(chosen, [1, 2])
+  }
+}
