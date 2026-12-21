@@ -46,27 +46,32 @@ extension GridPosition: IOConversion, IOReader.Component, IOReader.Numeric
 where Scalar: IOReader.Component {}
 
 public extension GridPosition where Scalar: SignedInteger {
+  private func moved(_ direction: Self) -> Self {
+    Self(row: row + direction.row, column: column + direction.column)
+  }
+
   /// 盤面の範囲を問わず、上・左・右・下の順に四近傍を返す。
   var fourNeighbors: [Self] {
-    [[row - 1, column], [row, column - 1], [row, column + 1], [row + 1, column]]
+    [moved(.up), moved(.left), moved(.right), moved(.down)]
   }
 
   /// 盤面の範囲を問わず、左上から行優先で八近傍を返す。
   var eightNeighbors: [Self] {
-    let up = row - 1, down = row + 1
-    let left = column - 1, right = column + 1
+    let above = moved(.up), below = moved(.down)
     return [
-      [up, left], [up, column], [up, right],
-      [row, left], [row, right],
-      [down, left], [down, column], [down, right],
+      above.moved(.left), above, above.moved(.right),
+      moved(.left), moved(.right),
+      below.moved(.left), below, below.moved(.right),
     ]
   }
 
   /// 盤面の範囲を問わず、左上・右上・左下・右下の順に斜め四近傍を返す。
   var diagonalNeighbors: [Self] {
-    let up = row - 1, down = row + 1
-    let left = column - 1, right = column + 1
-    return [[up, left], [up, right], [down, left], [down, right]]
+    let above = moved(.up), below = moved(.down)
+    return [
+      above.moved(.left), above.moved(.right),
+      below.moved(.left), below.moved(.right),
+    ]
   }
 }
 
