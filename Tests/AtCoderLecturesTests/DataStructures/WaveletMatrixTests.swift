@@ -27,6 +27,19 @@ final class WaveletMatrixTests: XCTestCase {
     }
   }
 
+  func testAlignedUpperBounds() {
+    let high = 1 << 62
+    let values = [0, 1, 7, 8, 8, 9, high - 1, high, Int.max]
+    let wm = WaveletMatrix(values)
+    for upper in [1, 2, 8, 12, high, high + 8, Int.max] {
+      for l in 0...values.count {
+        for r in l...values.count {
+          XCTAssertEqual(wm.countLess(l, r, than: upper), values[l..<r].count { $0 < upper })
+        }
+      }
+    }
+  }
+
   func test_allZeros() {
     let wm = WaveletMatrix([0, 0, 0])
     XCTAssertEqual(wm.height, 0)
