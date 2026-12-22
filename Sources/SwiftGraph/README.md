@@ -9,18 +9,38 @@ print(next.cycleVertices().count)  // 2
 
 ## 入力から選ぶ
 
-パッケージで使うときは `import SwiftGraph`。提出先に SwiftGraph がなければ、必要なファイルの中身を提出コードに貼ります。各ファイルは単独で使えます。表の「ACL」が必要なファイルは Swift 版 AtCoder Library の `import AtCoder` を含みます。
+パッケージでは `import SwiftGraph` で両方を使えます。提出コードに貼る場合は、必要な操作を含むファイルを選びます。無印は Swift 標準ライブラリだけで動きます。
 
-| 手元のデータ | ファイル | できること | ACL |
-|---|---|---|---|
-| 各頂点の隣接先 `[[Int]]` | [AdjacencyList.swift](AdjacencyList.swift) | BFS、DFS、二部判定、トポロジカル順 | 必要 |
-| 辺の列 `[(Int, Int)]` など | [EdgeList.swift](EdgeList.swift) | 隣接リストの作成、連結成分、橋、ACL への変換 | 必要 |
-| 状態と次の状態を返す関数 | [StateGraph.swift](StateGraph.swift) | 到達した状態だけを展開する BFS、0-1 BFS | — |
-| 行き先と重み `[[(Int, Weight)]]` | [WeightedAdjacencyList.swift](WeightedAdjacencyList.swift) | ダイクストラ法、相対値の伝播、歩道の列挙 | — |
-| 各頂点の唯一の行き先 `[Int]` | [SuccessorArray.swift](SuccessorArray.swift) | 閉路、周期、K 歩先 | 必要 |
-| 文字盤面 `[[Character]]` | [Grid.swift](Grid.swift) | 四近傍の最短距離、四近傍・八近傍の連結成分 | — |
-| 辺の重みの表 `[[Weight]]` | [AdjacencyMatrix.swift](AdjacencyMatrix.swift) | 全点対最短距離、辺追加後の更新 | — |
-| 各頂点の親 `[Int?]` | [ParentArray.swift](ParentArray.swift) | 根までの経路、深さ、K 代祖先、最小共通祖先 | — |
+| 手元のデータ | ファイル | できること |
+|---|---|---|
+| 各頂点の隣接先 `[[Int]]` | [AdjacencyList.swift](AdjacencyList.swift) | BFS、DFS、二部判定、トポロジカル順 |
+| 辺の列 `[(Int, Int)]` など | [EdgeList.swift](EdgeList.swift) | 隣接リストの作成、橋・関節点、Bellman–Ford 法 |
+| 状態と次の状態を返す関数 | [StateGraph.swift](StateGraph.swift) | 到達した状態だけを展開する BFS、0-1 BFS |
+| 行き先と重み `[[(Int, Weight)]]` | [WeightedAdjacencyList.swift](WeightedAdjacencyList.swift) | ダイクストラ法、相対値の伝播、歩道の列挙 |
+| 各頂点の唯一の行き先 `[Int]` | [SuccessorArray.swift](SuccessorArray.swift) | 閉路、周期、K 歩先 |
+| 文字盤面 `[[Character]]` | [Grid.swift](Grid.swift) | 四近傍の最短距離、四近傍・八近傍の連結成分 |
+| 辺の重みの表 `[[Weight]]` | [AdjacencyMatrix.swift](AdjacencyMatrix.swift) | 全点対最短距離、辺追加後の更新 |
+| 各頂点の親 `[Int?]` | [ParentArray.swift](ParentArray.swift) | 根までの経路、深さ、K 代祖先、最小共通祖先 |
+
+### ACL を使う場合
+
+次のファイルはそれぞれ単独で貼れます。提出先で Swift 版 AtCoder Library（`import AtCoder`）が必要です。
+
+| ファイル | できること |
+|---|---|
+| [AdjacencyList+ACL.swift](AdjacencyList+ACL.swift) | 隣接リストから SCCGraph・DSU を作る |
+| [EdgeList+ACL.swift](EdgeList+ACL.swift) | 連結成分、無向閉路判定、最小全域木、DSU・SCCGraph・最大流・最小費用流への変換 |
+| [SuccessorArray+ACL.swift](SuccessorArray+ACL.swift) | 後続配列から SCCGraph を作る、強連結成分から閉路と到達可能な頂点数を求める |
+
+ABC489 D のように閉路上の頂点を数えるなら、冒頭の例と `SuccessorArray.swift` だけで済みます。無印では入次数が 0 の頂点を順に取り除くため、再帰対策は不要です。
+
+| 後続配列の操作 | 無印 | +ACL |
+|---|---|---|
+| 閉路上の頂点 | `cycleVertices()` | `cycleVerticesUsingSCC()` |
+| 各閉路の頂点列 | `cycles()` | `cyclesUsingSCC()` |
+| 各頂点から到達可能な頂点数 | `reachableCounts()` | `reachableCountsUsingSCC()` |
+
+### 入力の注意点
 
 頂点番号、行、列は 0 始まりです。入力が 1 始まりなら読み取り時に 1 を引きます。根の親は `nil` です。`[[Int]]` は隣接行列にも使えるため注意してください。`distances(from:)` は各行の整数を行き先の頂点番号として読みます。
 
@@ -32,11 +52,11 @@ ABC001〜488 のうち、問題一覧に含まれなかった ABC316 を除く 4
 - グラフ問題が 1 問以上あったのは **301 大会（61.8%）** でした。
 - 472 問の内訳は、一般 246 問、木 108 問、グリッド 54 問、状態グラフ 25 問、関数グラフ 21 問、DAG 17 問、なもりグラフ 1 問です。各問を一つに分類しました。
 
-### どのファイルをよく使うか
+### どの表現をよく使うか
 
-SwiftGraph を解法の主要な処理に使える 327 問について、調査表の「操作候補」の先頭に挙げたファイルを 1 問につき一つ数えました。**隣接リストと辺リストで 204 問（62.4%）** を占めます。実際の提出コードの利用統計ではありません。
+SwiftGraph を解法の主要な処理に使える 327 問について、調査表の「操作候補」の先頭に挙げた表現（無印と `+ACL` の合算）を 1 問につき一つ数えました。**隣接リストと辺リストで 204 問（62.4%）** を占めます。実際の提出コードの利用統計ではありません。
 
-| ファイル | 問題数 | 割合 |
+| 表現 | 問題数 | 割合 |
 |---|---:|---:|
 | AdjacencyList | 115 | 35.2% |
 | EdgeList | 89 | 27.2% |
@@ -51,7 +71,7 @@ SwiftGraph を解法の主要な処理に使える 327 問について、調査�
 
 主要な処理に使える 327 問のうち、各機能が操作候補に挙がった問題の割合です。例えば、隣接リスト・状態グラフ・盤面の単位コストの最短距離は、多始点版も含めて同じ行にまとめました。重み付きの最短距離は別に数えています。
 
-複数の機能を組み合わせる問題は、それぞれの行で 1 問と数えます。同じ機能は 1 問につき 1 回だけ数えます。ファイル別の表と違い、割合の合計は 100% を超えます。二部マッチング用の最大流は「二部マッチング」にだけ含めました。
+複数の機能を組み合わせる問題は、それぞれの行で 1 問と数えます。同じ機能は 1 問につき 1 回だけ数えます。表現別の表と違い、割合の合計は 100% を超えます。二部マッチング用の最大流は「二部マッチング」にだけ含めました。
 
 | 機能 | 主な操作 | 問題数 | 割合 |
 |---|---|---:|---:|
@@ -218,5 +238,5 @@ done.wait()
 `worker.start()` の前に `stackSize` を指定します。`main()` が戻ると `done.signal()` で完了が通知されます。元のスレッドは `done.wait()` で待つので、出力前にプログラムが終了するのを防げます。
 
 - 隣接リストや辺リストから作った `SCCGraph` にも同じ方法が使えます。
-- 後続配列の `cycleVertices()`、`cycles()`、`reachableCounts()` も内部で `scc()` を呼びます。
+- 後続配列の `cycleVerticesUsingSCC()`、`cyclesUsingSCC()`、`reachableCountsUsingSCC()` も内部で `scc()` を呼びます。
 - 同じ搭載版の `MFGraph.flow` は明示スタックを使うため、最大流だけならこの対策は不要です。

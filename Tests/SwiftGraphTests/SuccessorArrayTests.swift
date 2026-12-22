@@ -46,15 +46,6 @@ extension SuccessorArrayTests {
 }
 
 extension SuccessorArrayTests {
-  func testSCCGraph() {
-    var graph = [1, 2, 1].sccGraph()
-    XCTAssertEqual(graph.scc().map(\.count), [1, 2])
-    graph.add_edge(1, 0)
-    XCTAssertEqual(graph.scc().count, 1)
-  }
-}
-
-extension SuccessorArrayTests {
   func testOrbitStartsAtCycleEntry() {
     let a = [4, 2, 3, 1, 3, 5]
     let orbit = a.orbit(from: 0)

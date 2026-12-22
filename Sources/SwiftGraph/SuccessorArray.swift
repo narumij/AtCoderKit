@@ -1,34 +1,28 @@
 // 全頂点の出次数が 1 の有向グラフ（関数グラフ）に対応する。自己ループも扱える。
 // a[v] は頂点 v の唯一の遷移先。頂点番号は 0 始まり。
 
-import AtCoder
-
-// MARK: - 関数グラフから ACL の SCCGraph へ
-
-extension Array where Element == Int {
-  /// 各頂点から遷移先への辺を一本ずつ登録する。時間 O(N)。
-  public func sccGraph() -> SCCGraph {
-    var graph = SCCGraph(count)
-    for v in indices { graph.add_edge(v, self[v]) }
-    return graph
-  }
-}
-
 // MARK: - 関数グラフの閉路
 
 extension Array where Element == Int {
-  private func componentsInTopologicalOrder() -> [[Int]] {
-    guard !isEmpty else { return [] }
-    return sccGraph().scc()
+  // 入次数が 0 の頂点を順に除く。残った頂点は閉路上にある。
+  private func peel() -> (order: [Int], indegree: [Int]) {
+    var indegree = [Int](repeating: 0, count: count)
+    for u in self { indegree[u] += 1 }
+    var order = indices.filter { indegree[$0] == 0 }
+    var head = 0
+    while head < order.count {
+      let u = self[order[head]]
+      head += 1
+      indegree[u] -= 1
+      if indegree[u] == 0 { order.append(u) }
+    }
+    return (order, indegree)
   }
 
   /// 閉路上の頂点を番号順に返す。時間 O(N)。
   public func cycleVertices() -> [Int] {
-    var onCycle = [Bool](repeating: false, count: count)
-    for group in componentsInTopologicalOrder() {
-      for v in group { onCycle[v] = group.count > 1 || self[v] == v }
-    }
-    return indices.filter { onCycle[$0] }
+    let indegree = peel().indegree
+    return indices.filter { indegree[$0] != 0 }
   }
 
   /// 各閉路を最小の頂点から遷移順に一周する。始点は末尾に重ねない。時間 O(N)。
@@ -71,13 +65,22 @@ extension Array where Element == Int {
 
   /// 各頂点から到達可能な頂点数を、自身を含めて返す。時間 O(N)。
   public func reachableCounts() -> [Int] {
+    let (order, indegree) = peel()
     var counts = [Int](repeating: 0, count: count)
-    // 閉路では成分の大きさ、閉路の手前では遷移先の答えに自分を足す。
-    for group in componentsInTopologicalOrder().reversed() {
-      for v in group {
-        counts[v] = (group.count > 1 || self[v] == v) ? group.count : 1 + counts[self[v]]
+    for start in indices where indegree[start] != 0 && counts[start] == 0 {
+      var length = 1
+      var v = self[start]
+      while v != start {
+        length += 1
+        v = self[v]
       }
+      repeat {
+        counts[v] = length
+        v = self[v]
+      } while v != start
     }
+    // 除去順を逆にたどると、遷移先の答えが先に確定する。
+    for v in order.reversed() { counts[v] = counts[self[v]] + 1 }
     return counts
   }
 }
