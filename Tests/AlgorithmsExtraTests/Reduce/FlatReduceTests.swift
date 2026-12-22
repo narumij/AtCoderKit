@@ -2,6 +2,28 @@ import AlgorithmsExtra
 import XCTest
 
 final class FlatReduceTests: XCTestCase {
+  func testSinglePassStopsWhenAllBranchesEnd() {
+    let input = AnyIterator([1, 2, 3].makeIterator())
+    let values = input.flatReduce(0) { state, x in
+      x == 2 ? [] : [state, state + x]
+    }
+    XCTAssertEqual(values, [])
+    XCTAssertEqual(input.next(), 3)
+  }
+
+  func testThrowStopsBeforeNextBranchAndInput() {
+    enum Failure: Error { case stop }
+    let input = AnyIterator([1, 2, 3].makeIterator())
+    var visited = [Int]()
+    XCTAssertThrowsError(try input.flatReduce(0) { state, x -> [Int] in
+      visited.append(state)
+      if x == 2 { throw Failure.stop }
+      return [1, 2]
+    })
+    XCTAssertEqual(visited, [0, 1])
+    XCTAssertEqual(input.next(), 3)
+  }
+
   func testSingleChoiceMatchesReduce() {
     let xs = [1, 2, 3]
     XCTAssertEqual(Array(xs.lazy.flatReduce(0) { [$0 + $1] }), [xs.reduce(0, +)])

@@ -21,11 +21,17 @@ extension Sequence where Element: Collection {
     _ initial: Result,
     _ combine: (Result, Element.Element) throws -> Result
   ) rethrows -> [Result] {
+    #if false
+    return try flatReduce(initial) { value, axis in
+      try axis.map { try combine(value, $0) }
+    }
+    #else
     var results = [initial]
     for axis in self {
       if axis.isEmpty { return [] }
       results = try product(results, axis).map { try combine($0, $1) }
     }
     return results
+    #endif
   }
 }

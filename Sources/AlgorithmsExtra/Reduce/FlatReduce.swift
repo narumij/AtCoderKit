@@ -1,4 +1,4 @@
-extension Collection {
+extension Sequence {
   /// Returns the final states of all branches in candidate order, including duplicates.
   ///
   /// Each input advances the entire frontier before the next input is read.
@@ -11,15 +11,16 @@ extension Collection {
   /// - Parameters:
   ///   - initial: The state before the first input.
   ///   - step: Returns the finite sequence of successor states for a branch.
+  /// - Throws: The first error from `step`, without reading further inputs.
   /// - Complexity: Time proportional to the visited nodes plus the cost of
   ///   generating and iterating choices. Stores two adjacent frontiers at most.
   @inlinable
   public func flatReduce<Result, Choices: Sequence>(
-    _ initial: Result, _ step: (Result, Element) -> Choices
-  ) -> [Result] where Choices.Element == Result {
+    _ initial: Result, _ step: (Result, Element) throws -> Choices
+  ) rethrows -> [Result] where Choices.Element == Result {
     var states = [initial]
     for element in self {
-      states = states.flatMap { step($0, element) }
+      states = try states.flatMap { try step($0, element) }
       if states.isEmpty { break }
     }
     return states

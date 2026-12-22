@@ -21,7 +21,9 @@ final class ProductReduceTests: XCTestCase {
 
   func test_emptyProductAndEmptyAxis() {
     XCTAssertEqual(Array([[Int]]().productReduce(1, *)), [1])
-    XCTAssertEqual(Array([[1], [], [2]].productReduce(1, *)), [])
+    let axes = AnyIterator([[1], [], [2]].makeIterator())
+    XCTAssertEqual(axes.productReduce(1, *), [])
+    XCTAssertEqual(axes.next(), [2])
   }
 
   func test_singlePassAndThrowingInputs() {

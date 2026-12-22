@@ -32,6 +32,11 @@ extension Sequence {
     _ initial: Result,
     _ combine: (Result, Element) throws -> Result
   ) rethrows -> [Result] {
+    #if false
+    return try reduce([initial]) { results, element in
+      try results + results.map { try combine($0, element) }
+    }
+    #else
     var results = [initial]
     for element in self {
       for mask in 0..<results.count {
@@ -40,5 +45,6 @@ extension Sequence {
       }
     }
     return results
+    #endif
   }
 }
