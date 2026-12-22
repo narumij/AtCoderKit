@@ -1,11 +1,11 @@
-// 試作: 動的遅延セグメント木（コピペ用）
-// 木の形は seg_lib (MIT OR Apache-2.0) の DynamicLazySegmentTree を参考にした
-//   https://docs.rs/seg_lib/latest/src/seg_lib/dynamic_lazy.rs.html
-// - 使い勝手は LazySegTree と同じ（op / e / mapping / composition / id）
-// - 区間 [lo, hi) を半分ずつに割り、1区間に1ノード。子は遅延を伝播するときに作る
-// - まだノードのない長さ k の区間の値は fill(k)。既定は e（LazySegTree(n) と同じく全部 e）
-// - ノードは |Bucket|Node|Node|... の塊に置き、子へのリンクはポインタ
-// - LazySegTreeOperator / LazySegTreeOperation は AtCoder のものを使う
+// (claude) 試作: 動的遅延セグメント木（コピペ用）
+// (claude) 木の形は seg_lib (MIT OR Apache-2.0) の DynamicLazySegmentTree を参考にした
+// (claude)   https://docs.rs/seg_lib/latest/src/seg_lib/dynamic_lazy.rs.html
+// (claude) - 使い勝手は LazySegTree と同じ（op / e / mapping / composition / id）
+// (claude) - 区間 [lo, hi) を半分ずつに割り、1区間に1ノード。子は遅延を伝播するときに作る
+// (claude) - まだノードのない長さ k の区間の値は fill(k)。既定は e（LazySegTree(n) と同じく全部 e）
+// (claude) - ノードは |Bucket|Node|Node|... の塊に置き、子へのリンクはポインタ
+// (claude) - LazySegTreeOperator / LazySegTreeOperation は AtCoder のものを使う
 
 import AtCoder
 
@@ -182,7 +182,7 @@ extension DynamicLazySegTree {
   @inlinable
   public init<C>(_ v: C) where C: Collection, C.Element == S {
     self.init(_count: v.count)
-    // f は添字の昇順に1回ずつ呼ばれるので、コピーせず先頭から順に読む
+    // (claude) f は添字の昇順に1回ずつ呼ばれるので、コピーせず先頭から順に読む
     var it = v.makeIterator()
     initialize { _ in it.next()! }
   }
@@ -223,7 +223,7 @@ extension DynamicLazySegTree {
     self.fill = fill
     root = nil
     count = 0
-    // Swift 6.1 は init 内で mutating メソッドを呼べないため static 関数のみ使う
+    // (claude) Swift 6.1 は init 内で mutating メソッドを呼べないため static 関数のみ使う
     if reserve > 0 {
       let b = Self.createBucket(capacity: reserve)
       head = b
@@ -303,7 +303,7 @@ extension DynamicLazySegTree {
     if l == r { return e() }
     var ptr = rootNode()
     var (nl, nr) = (lo, hi)
-    // 区間が片側に収まる間は1本で降り、分かれたところで左右の境界をそれぞれ降りる
+    // (claude) 区間が片側に収まる間は1本で降り、分かれたところで左右の境界をそれぞれ降りる
     while true {
       if l <= nl && nr <= r { return ptr.pointee.value }
       let (lc, rc) = push(ptr, nl, nr)
@@ -338,7 +338,7 @@ extension DynamicLazySegTree {
     var ptr = rootNode()
     var (nl, nr) = (lo, hi)
     var depth = 0
-    // 通った部分的なノードはすべて stack に積み、最後に深い方から集約し直す
+    // (claude) 通った部分的なノードはすべて stack に積み、最後に深い方から集約し直す
     while true {
       if l <= nl && nr <= r {
         allApply(ptr, f)
@@ -358,7 +358,7 @@ extension DynamicLazySegTree {
         nl = mid
         continue
       }
-      // 左の境界: [l, mid)
+      // (claude) 左の境界: [l, mid)
       var p = lc
       var (a, b) = (nl, mid)
       while true {
@@ -379,7 +379,7 @@ extension DynamicLazySegTree {
           a = m
         }
       }
-      // 右の境界: [mid, r)
+      // (claude) 右の境界: [mid, r)
       p = rc
       (a, b) = (mid, nr)
       while true {
@@ -414,7 +414,7 @@ extension DynamicLazySegTree {
     var ptr = rootNode()
     var (nl, nr) = (lo, hi)
     var depth = 0
-    // l から始まる部分木まで降りる。右の兄弟は後回しにして積む
+    // (claude) l から始まる部分木まで降りる。右の兄弟は後回しにして積む
     while l > nl {
       let (lc, rc) = push(ptr, nl, nr)
       let mid = nl &+ (nr &- nl) >> 1
@@ -448,7 +448,7 @@ extension DynamicLazySegTree {
     var ptr = rootNode()
     var (nl, nr) = (lo, hi)
     var depth = 0
-    // r で終わる部分木まで降りる。左の兄弟は後回しにして積む
+    // (claude) r で終わる部分木まで降りる。左の兄弟は後回しにして積む
     while r < nr {
       let (lc, rc) = push(ptr, nl, nr)
       let mid = nl &+ (nr &- nl) >> 1
@@ -634,7 +634,7 @@ extension DynamicLazySegTree {
   @inlinable
   internal init(_count count: Int) {
     assert(count >= 0)
-    // 完全に作ると 2n - 1 ノード
+    // (claude) 完全に作ると 2n - 1 ノード
     self.init(indices: 0..<count, fill: nil, reservingCapacity: Swift.max(0, 2 &* count &- 1))
   }
 

@@ -1,27 +1,27 @@
-// 注意: `Int.isPrime` は BigNum と名前が重なる
+// (claude) 注意: `Int.isPrime` は BigNum と名前が重なる
 //
-// BigNum は `FixedWidthInteger` に `isPrime: Bool?` を生やしている（BigInt に変換して BPSW 判定するので遅い）。
-// このファイルの `Int.isPrime: Bool` は Int 自身の拡張なので、プロトコル拡張の BigNum 版より優先される。
-// - 型注釈なしの `n.isPrime` や `if n.isPrime` では、こちら（Bool）が選ばれる。
-// - `let r: Bool? = n.isPrime` のように Bool? を書いた場合にどちらが選ばれるかは確認していない。
-// - Int 以外の整数型（UInt64 など）の `.isPrime` は BigNum 版になる。速い判定は `Primes.isPrime(_:)` を使う。
-// 両方を import した状態で確認するテストは PrimesTests.swift の PrimesOverloadTests。
+// (claude) BigNum は `FixedWidthInteger` に `isPrime: Bool?` を生やしている（BigInt に変換して BPSW 判定するので遅い）。
+// (claude) このファイルの `Int.isPrime: Bool` は Int 自身の拡張なので、プロトコル拡張の BigNum 版より優先される。
+// (claude) - 型注釈なしの `n.isPrime` や `if n.isPrime` では、こちら（Bool）が選ばれる。
+// (claude) - `let r: Bool? = n.isPrime` のように Bool? を書いた場合にどちらが選ばれるかは確認していない。
+// (claude) - Int 以外の整数型（UInt64 など）の `.isPrime` は BigNum 版になる。速い判定は `Primes.isPrime(_:)` を使う。
+// (claude) 両方を import した状態で確認するテストは PrimesTests.swift の PrimesOverloadTests。
 //
-// 課題: `multiply`（a × b mod n）をモンゴメリ乗算に置き換える
+// (claude) 課題: `multiply`（a × b mod n）をモンゴメリ乗算に置き換える
 //
-// 今は UInt128 の % で余りを取っていて、128 ÷ 64 ビットの割り算がライブラリ呼び出しになり遅い。
-// 速さはまだ測っていない。置き換える前後で測ること。
-// 方針（R = 2^64、n は奇数。偶数は先に 2 で割るので問題ない）:
-// - 値を a·R mod n（モンゴメリ表現）で持つ。割り算は n ごとの前計算だけ。
-// - 前計算: n⁻¹ mod 2^64 はニュートン法 `inv &*= 2 &- n &* inv` を 5 回（3→6→12→24→48→96 ビット）。
-//   R² mod n は UInt128 の % で 1 回だけ求める。
-// - 積: (hi, lo) = a.multipliedFullWidth(by: b)、m = lo &* n⁻¹、
-//   結果 = hi − (m × n の上位 64 ビット)。負なら n を足す。
-//   m × n の下位 64 ビットが lo と一致するので、引くと下位がちょうど 0 になり、上位の差が ÷R の答えになる。
-//   a, b < n なら結果は (−n, n) に収まるので、n が 2^63 を超えても補正は 1 回で足りる。
-// - ミラーラビン法では、底と比較相手の 1、n − 1 をモンゴメリ表現にしておけば、表現のまま比較できる。
-// - ρ 法の f(x) = x² + c も表現のまま回せる。gcd に渡す差は表現のままでも n との公約数は変わらない
-//   （R と n が互いに素なので）。
+// (claude) 今は UInt128 の % で余りを取っていて、128 ÷ 64 ビットの割り算がライブラリ呼び出しになり遅い。
+// (claude) 速さはまだ測っていない。置き換える前後で測ること。
+// (claude) 方針（R = 2^64、n は奇数。偶数は先に 2 で割るので問題ない）:
+// (claude) - 値を a·R mod n（モンゴメリ表現）で持つ。割り算は n ごとの前計算だけ。
+// (claude) - 前計算: n⁻¹ mod 2^64 はニュートン法 `inv &*= 2 &- n &* inv` を 5 回（3→6→12→24→48→96 ビット）。
+// (claude)   R² mod n は UInt128 の % で 1 回だけ求める。
+// (claude) - 積: (hi, lo) = a.multipliedFullWidth(by: b)、m = lo &* n⁻¹、
+// (claude)   結果 = hi − (m × n の上位 64 ビット)。負なら n を足す。
+// (claude)   m × n の下位 64 ビットが lo と一致するので、引くと下位がちょうど 0 になり、上位の差が ÷R の答えになる。
+// (claude)   a, b < n なら結果は (−n, n) に収まるので、n が 2^63 を超えても補正は 1 回で足りる。
+// (claude) - ミラーラビン法では、底と比較相手の 1、n − 1 をモンゴメリ表現にしておけば、表現のまま比較できる。
+// (claude) - ρ 法の f(x) = x² + c も表現のまま回せる。gcd に渡す差は表現のままでも n との公約数は変わらない
+// (claude)   （R と n が互いに素なので）。
 
 import Algorithms
 
@@ -29,10 +29,10 @@ import Algorithms
 ///
 /// 2^16 未満は表を引くだけで済ませ、それ以上はミラーラビン法と Pollard の ρ 法を使う。
 public enum Primes {
-  // 表の大きさ
-  // 2^16 未満の素数は 6542 個。UInt16 で持つと約 13KB。
-  // 2^16 未満の合成数の最小素因数は √65535 未満、つまり 251 以下なので UInt8 に収まる。
-  // 最小素因数表は 64KB。素数（と 0、1）には 0 を入れる。
+  // (claude) 表の大きさ
+  // (claude) 2^16 未満の素数は 6542 個。UInt16 で持つと約 13KB。
+  // (claude) 2^16 未満の合成数の最小素因数は √65535 未満、つまり 251 以下なので UInt8 に収まる。
+  // (claude) 最小素因数表は 64KB。素数（と 0、1）には 0 を入れる。
   static let tableLimit = 1 << 16
 
   /// n < 2^16 の最小素因数。素数と 0、1 は 0。
@@ -54,12 +54,12 @@ public enum Primes {
   /// n が素数かどうか。
   public static func isPrime(_ n: UInt64) -> Bool {
     if n < tableLimit { return n >= 2 && smallestFactors[Int(n)] == 0 }
-    // 小さい素数で割り切れるものは先に弾く
+    // (claude) 小さい素数で割り切れるものは先に弾く
     for p: UInt64 in [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37] where n % p == 0 {
       return false
     }
-    // 決定的な底
-    // n < 2^32 は {2, 7, 61}、n < 2^64 は Sinclair の 7 個で誤判定が無い。
+    // (claude) 決定的な底
+    // (claude) n < 2^32 は {2, 7, 61}、n < 2^64 は Sinclair の 7 個で誤判定が無い。
     if n < 1 << 32 { return millerRabin(n, bases: [2, 7, 61]) }
     return millerRabin(n, bases: [2, 325, 9375, 28178, 450775, 9780504, 1795265022])
   }
@@ -74,7 +74,7 @@ public enum Primes {
 
   private static func collectPrimeFactors(_ n: UInt64, into primes: inout [UInt64]) {
     var n = n
-    // 2^16 未満になったら表を引くだけで終わる
+    // (claude) 2^16 未満になったら表を引くだけで終わる
     if n < tableLimit {
       while n > 1 {
         let p = smallestFactors[Int(n)]
@@ -121,7 +121,7 @@ public enum Primes {
   /// 合成数 n の 1 でも n でもない約数を 1 つ返す。
   private static func pollardRho(_ n: UInt64) -> UInt64 {
     if n % 2 == 0 { return 2 }
-    // gcd を毎回取らず、差の積をまとめてから 1 回だけ取る
+    // (claude) gcd を毎回取らず、差の積をまとめてから 1 回だけ取る
     let batch = 128
     var c: UInt64 = 1
     while true {
@@ -147,7 +147,7 @@ public enum Primes {
         }
         r <<= 1
       } while g == 1
-      // まとめた積が n の倍数になったら 1 歩ずつやり直す
+      // (claude) まとめた積が n の倍数になったら 1 歩ずつやり直す
       if g == n {
         repeat {
           ys = f(ys)
@@ -161,11 +161,11 @@ public enum Primes {
 
   // MARK: - 剰余演算
 
-  // a × b mod n
-  // ミラーラビン法と ρ 法の計算時間はほぼこの関数で決まる。
-  // a × b は最大 128 ビットになるので UInt128 で掛け、% n で 64 ビットに戻している。
-  // この % は 128 ビットを 64 ビットで割る割り算で、CPU の命令 1 つでは済まずライブラリ関数になり遅い。
-  // 速さが必要なら、割り算を掛け算とシフトに置き換えるモンゴメリ乗算にする。
+  // (claude) a × b mod n
+  // (claude) ミラーラビン法と ρ 法の計算時間はほぼこの関数で決まる。
+  // (claude) a × b は最大 128 ビットになるので UInt128 で掛け、% n で 64 ビットに戻している。
+  // (claude) この % は 128 ビットを 64 ビットで割る割り算で、CPU の命令 1 つでは済まずライブラリ関数になり遅い。
+  // (claude) 速さが必要なら、割り算を掛け算とシフトに置き換えるモンゴメリ乗算にする。
   @inline(__always)
   private static func multiply(_ a: UInt64, _ b: UInt64, _ n: UInt64) -> UInt64 {
     UInt64(UInt128(a) * UInt128(b) % UInt128(n))

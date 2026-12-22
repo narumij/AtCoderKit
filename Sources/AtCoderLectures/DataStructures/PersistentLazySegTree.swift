@@ -1,24 +1,24 @@
-// 講座: 永続セグメント木 https://info.atcoder.jp/entry/algorithm_lectures/persistent_segment_tree
+// (claude) 講座: 永続セグメント木 https://info.atcoder.jp/entry/algorithm_lectures/persistent_segment_tree
 //
-// 講座との対応（一点更新の版は PersistentSegTree.swift。ここは §4.3 と §4.4）
-// - 木の形と版は PersistentSegTree と同じ。区間の中点で左右に割り、版は根へのポインタ（§4.1）。
-// - ノードの値は ACL の遅延セグメント木と同じ約束で持つ。
-//   value はそのノードの区間の積で、自分の lazy は反映済み。lazy は子にまだ伝えていない作用。
-// - §4.3 区間更新: 講座の 3 手順（根から伝播、区間の O(log N) 個に作用、葉側から計算し直し）を
-//   経路上のノードを複製しながら行う。
-//   伝播は「子を複製し、複製先に遅延値を伝えて、ポインタを張り替える」。
-//   講座の注意どおり、既存のノードへは伝播しない（ほかの版が壊れるため）。
-// - §4.4 同一区間のコピー: 区間を覆う O(log N) 個のノードはコピー元のものをそのまま指す。
-//   境界の経路上のノードだけを新しく作る。
-//   コピー元とコピー先の両方を、上と同じく複製して伝播しながら降りる。
-//   こうすると、指した部分木の値に祖先の遅延値が反映済みになる。
-// - 区間積は講座では扱っていない。ここでは伝播もノードの複製もせず、
-//   根から降りながら祖先の lazy を合成し、区間を覆うノードの値に作用させる。
-//   そのため版を読むだけで済み、prod は mutating にならない。
+// (claude) 講座との対応（一点更新の版は PersistentSegTree.swift。ここは §4.3 と §4.4）
+// (claude) - 木の形と版は PersistentSegTree と同じ。区間の中点で左右に割り、版は根へのポインタ（§4.1）。
+// (claude) - ノードの値は ACL の遅延セグメント木と同じ約束で持つ。
+// (claude)   value はそのノードの区間の積で、自分の lazy は反映済み。lazy は子にまだ伝えていない作用。
+// (claude) - §4.3 区間更新: 講座の 3 手順（根から伝播、区間の O(log N) 個に作用、葉側から計算し直し）を
+// (claude)   経路上のノードを複製しながら行う。
+// (claude)   伝播は「子を複製し、複製先に遅延値を伝えて、ポインタを張り替える」。
+// (claude)   講座の注意どおり、既存のノードへは伝播しない（ほかの版が壊れるため）。
+// (claude) - §4.4 同一区間のコピー: 区間を覆う O(log N) 個のノードはコピー元のものをそのまま指す。
+// (claude)   境界の経路上のノードだけを新しく作る。
+// (claude)   コピー元とコピー先の両方を、上と同じく複製して伝播しながら降りる。
+// (claude)   こうすると、指した部分木の値に祖先の遅延値が反映済みになる。
+// (claude) - 区間積は講座では扱っていない。ここでは伝播もノードの複製もせず、
+// (claude)   根から降りながら祖先の lazy を合成し、区間を覆うノードの値に作用させる。
+// (claude)   そのため版を読むだけで済み、prod は mutating にならない。
 //
-// メモリ
-// - ノードの置き方と解放は PersistentSegTree と同じ（|Bucket|Node|Node|... の塊、deinit で塊ごと解放）。
-//   コピーでは版をまたいでノードを共有するが、どのノードも同じ木の塊にあるので扱いは変わらない。
+// (claude) メモリ
+// (claude) - ノードの置き方と解放は PersistentSegTree と同じ（|Bucket|Node|Node|... の塊、deinit で塊ごと解放）。
+// (claude)   コピーでは版をまたいでノードを共有するが、どのノードも同じ木の塊にあるので扱いは変わらない。
 
 import AtCoder
 
@@ -180,14 +180,14 @@ extension PersistentLazySegTree {
   @inlinable
   mutating func apply(_ node: NodePtr, _ nl: Int, _ nr: Int, _ l: Int, _ r: Int, _ f: F) -> NodePtr {
     if r <= nl || nr <= l { return node }
-    // 区間を表す O(log N) 個のノードに作用させる
+    // (claude) 区間を表す O(log N) 個のノードに作用させる
     if l <= nl && nr <= r { return cloneApplying(node, f) }
-    // 根から葉の方向へ伝播してから降りる
+    // (claude) 根から葉の方向へ伝播してから降りる
     let m = (nl + nr) / 2
     let (left, right) = pushedChildren(node)
     let newLeft = apply(left, nl, m, l, r, f)
     let newRight = apply(right, m, nr, l, r, f)
-    // 葉から根の方向へ計算し直す
+    // (claude) 葉から根の方向へ計算し直す
     return makeNode(newLeft, newRight, O.op(newLeft.pointee.value, newRight.pointee.value), O.id)
   }
 
@@ -198,7 +198,7 @@ extension PersistentLazySegTree {
   ) -> NodePtr {
     if r <= nl || nr <= l { return destination }
     if l <= nl && nr <= r { return source }
-    // 両方の木で伝播してから降りる。指す部分木に祖先の遅延値が反映される
+    // (claude) 両方の木で伝播してから降りる。指す部分木に祖先の遅延値が反映される
     let m = (nl + nr) / 2
     let (dl, dr) = pushedChildren(destination)
     let (sl, sr) = pushedChildren(source)
@@ -250,7 +250,7 @@ extension PersistentLazySegTree {
   @inlinable
   mutating func makeNode(_ left: NodePtr?, _ right: NodePtr?, _ value: S, _ lazy: F) -> NodePtr {
     if newest == nil || newest!.pointee.count == newest!.pointee.capacity {
-      // 塊の大きさを全体のノード数に合わせて倍々に増やす
+      // (claude) 塊の大きさを全体のノード数に合わせて倍々に増やす
       reserve(Swift.max(16, nodeCount))
     }
     let b = newest!

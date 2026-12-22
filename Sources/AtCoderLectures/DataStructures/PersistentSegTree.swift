@@ -1,20 +1,20 @@
-// 講座: 永続セグメント木 https://info.atcoder.jp/entry/algorithm_lectures/persistent_segment_tree
+// (claude) 講座: 永続セグメント木 https://info.atcoder.jp/entry/algorithm_lectures/persistent_segment_tree
 //
-// 講座との対応
-// - §4.1 ポインタを利用したセグメント木: 各ノードは左右の子へのポインタを持ち、葉が A の要素を持つ。
-//   内側のノードは子の積も持つ。木の形は講座では決めていないので、区間の中点で左右に割る。
-// - 版と根は 1 対 1（§4.1）。Version は根へのポインタだけを持つ。
-// - §4.2 要素の更新: 根から葉への経路上のノードを複製して書き換え、新しい根を新しい版にする。
-//   経路外のノードは前の版と共有する。一回の更新で増えるノードは O(log N) 個。
-// - §4.3 区間更新と §4.4 同一区間のコピーは遅延伝播が要るので、別の型 PersistentLazySegTree にある。
-// - 【問題 4】の区間 k 番目（S_r と S_{l-1} の差を使う方法）は、テストの
-//   test_rangeKthSmallestByTwoVersions で小さな列に対して確かめている。
+// (claude) 講座との対応
+// (claude) - §4.1 ポインタを利用したセグメント木: 各ノードは左右の子へのポインタを持ち、葉が A の要素を持つ。
+// (claude)   内側のノードは子の積も持つ。木の形は講座では決めていないので、区間の中点で左右に割る。
+// (claude) - 版と根は 1 対 1（§4.1）。Version は根へのポインタだけを持つ。
+// (claude) - §4.2 要素の更新: 根から葉への経路上のノードを複製して書き換え、新しい根を新しい版にする。
+// (claude)   経路外のノードは前の版と共有する。一回の更新で増えるノードは O(log N) 個。
+// (claude) - §4.3 区間更新と §4.4 同一区間のコピーは遅延伝播が要るので、別の型 PersistentLazySegTree にある。
+// (claude) - 【問題 4】の区間 k 番目（S_r と S_{l-1} の差を使う方法）は、テストの
+// (claude)   test_rangeKthSmallestByTwoVersions で小さな列に対して確かめている。
 //
-// メモリ（講座はノードの確保方法を決めていない）
-// - ノードの置き方は swift-ac-library の DynamicSegTree と同じ。
-//   |Bucket|Node|Node|... の塊にノードを追記し、塊を増やしても既存のノードは動かない。
-//   場所が変わらないので、子へのリンクも版の根もポインタで持てる。
-// - ノードは版どうしで共有されるので個別には消さず、deinit で塊ごと解放する。
+// (claude) メモリ（講座はノードの確保方法を決めていない）
+// (claude) - ノードの置き方は swift-ac-library の DynamicSegTree と同じ。
+// (claude)   |Bucket|Node|Node|... の塊にノードを追記し、塊を増やしても既存のノードは動かない。
+// (claude)   場所が変わらないので、子へのリンクも版の根もポインタで持てる。
+// (claude) - ノードは版どうしで共有されるので個別には消さず、deinit で塊ごと解放する。
 
 import AtCoder
 
@@ -203,7 +203,7 @@ extension PersistentSegTree {
   @inlinable
   mutating func makeNode(_ left: NodePtr?, _ right: NodePtr?, _ value: S) -> NodePtr {
     if newest == nil || newest!.pointee.count == newest!.pointee.capacity {
-      // 塊の大きさを全体のノード数に合わせて倍々に増やす
+      // (claude) 塊の大きさを全体のノード数に合わせて倍々に増やす
       reserve(Swift.max(16, nodeCount))
     }
     let b = newest!

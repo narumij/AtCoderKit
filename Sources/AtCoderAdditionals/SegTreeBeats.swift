@@ -1,19 +1,19 @@
-// Segment Tree Beats
+// (claude) Segment Tree Beats
 //
-// hitonanode「atcoder::lazy_segtree に1行書き足すだけの抽象化 Segment Tree Beats」に合わせ、
-// ACL の lazy_segtree に「mapping の失敗」を足したもの。
+// (claude) hitonanode「atcoder::lazy_segtree に1行書き足すだけの抽象化 Segment Tree Beats」に合わせ、
+// (claude) ACL の lazy_segtree に「mapping の失敗」を足したもの。
 //
-// - mapping(f, x) が f と x だけから計算できないとき nil を返す（失敗）。
-// - 失敗したノードでは f を作用素に合成して子へ押し下げ、子から op で値を作り直す。
-//   元記事の all_apply に足す 1 行 `if (d[k].fail) push(k), update(k);` に当たる。
-//   失敗フラグを S に持たせる代わりに Optional で返す。
-// - 速さは失敗の回数で決まる。失敗のたびに減るポテンシャルを Operator 側で設計すること。
+// (claude) - mapping(f, x) が f と x だけから計算できないとき nil を返す（失敗）。
+// (claude) - 失敗したノードでは f を作用素に合成して子へ押し下げ、子から op で値を作り直す。
+// (claude)   元記事の all_apply に足す 1 行 `if (d[k].fail) push(k), update(k);` に当たる。
+// (claude)   失敗フラグを S に持たせる代わりに Optional で返す。
+// (claude) - 速さは失敗の回数で決まる。失敗のたびに減るポテンシャルを Operator 側で設計すること。
 //
-// Operator への要請:
-// - 葉（1 要素）では mapping は失敗しないこと。失敗すると precondition で止まる。
-// - mapping(f, e) は失敗せず e のままであること。長さを 2 の冪に揃えた余りの葉にも作用が届くため。
+// (claude) Operator への要請:
+// (claude) - 葉（1 要素）では mapping は失敗しないこと。失敗すると precondition で止まる。
+// (claude) - mapping(f, e) は失敗せず e のままであること。長さを 2 の冪に揃えた余りの葉にも作用が届くため。
 //
-// composition(f, g) は「g の後に f」を表す（ACL と同じ約束）。
+// (claude) composition(f, g) は「g の後に f」を表す（ACL と同じ約束）。
 //
 // TODO: ACL lazy_segtree の maxRight / minLeft を移す。
 
@@ -153,7 +153,7 @@ public struct SegTreeBeats<O: SegTreeBeatsOperator> {
       d[k] = x
       if k < size { lz[k] = O.composition(f, lz[k]) }
     } else {
-      // 失敗: f を子へ押し下げ、子から作り直す（子でも失敗すれば再帰的に潜る）
+      // (claude) 失敗: f を子へ押し下げ、子から作り直す（子でも失敗すれば再帰的に潜る）
       precondition(k < size, "SegTreeBeats: mapping が葉で失敗した")
       lz[k] = O.composition(f, lz[k])
       push(k)

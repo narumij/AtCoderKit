@@ -1,14 +1,14 @@
-// 講座: 素数篩 https://info.atcoder.jp/entry/algorithm_lectures/prime_sieve
+// (claude) 講座: 素数篩 https://info.atcoder.jp/entry/algorithm_lectures/prime_sieve
 //
-// 講座との対応（講座に実装例の提出はないので、本文の手順に合わせた）
-// - §3.1、§3.4 Eratosthenes の篩: n² <= N の n だけ外側を回し、n の倍数に n² から印を付ける。
-// - §3.5 最小素因数配列: 素数を大きい順に、その倍数の spf を上書きする。最後に残るのが最小の素因数。
-// - §4 線形篩（参考）: n ごとに、spf(n) 以下の素数 p について spf[n·p] = p とする。各合成数に 1 回だけ代入する。
-// - §5.1 素因数分解: spf[n] で割ることを n > 1 の間繰り返す。
-// - §5.2 乗法的関数: n = m·p^e（p = spf(n)、p ∤ m）と分けて f(n) = f(m)·f(p^e)。
-// - §6 区間篩: √R 以下の素数で、[L, R] の中の倍数に max(⌈L/p⌉, p)·p から印を付ける。
+// (claude) 講座との対応（講座に実装例の提出はないので、本文の手順に合わせた）
+// (claude) - §3.1、§3.4 Eratosthenes の篩: n² <= N の n だけ外側を回し、n の倍数に n² から印を付ける。
+// (claude) - §3.5 最小素因数配列: 素数を大きい順に、その倍数の spf を上書きする。最後に残るのが最小の素因数。
+// (claude) - §4 線形篩（参考）: n ごとに、spf(n) 以下の素数 p について spf[n·p] = p とする。各合成数に 1 回だけ代入する。
+// (claude) - §5.1 素因数分解: spf[n] で割ることを n > 1 の間繰り返す。
+// (claude) - §5.2 乗法的関数: n = m·p^e（p = spf(n)、p ∤ m）と分けて f(n) = f(m)·f(p^e)。
+// (claude) - §6 区間篩: √R 以下の素数で、[L, R] の中の倍数に max(⌈L/p⌉, p)·p から印を付ける。
 //
-// spf の 0 と 1 は 0 とする（素因数を持たない）。
+// (claude) spf の 0 と 1 は 0 とする（素因数を持たない）。
 
 import AlgorithmsExtra
 
@@ -20,7 +20,7 @@ public enum PrimeSieve {
     var isPrime = [Bool](repeating: true, count: n + 1)
     isPrime[0] = false
     if n >= 1 { isPrime[1] = false }
-    // §3.4 外側は n² <= N の範囲だけ、内側は n² から
+    // (claude) §3.4 外側は n² <= N の範囲だけ、内側は n² から
     var p = 2
     while p * p <= n {
       if isPrime[p] {
@@ -42,7 +42,7 @@ public enum PrimeSieve {
   /// §3.5 最小素因数配列。spf[i] は i の最小の素因数（0 <= i <= n）。spf[0] = spf[1] = 0。
   public static func smallestPrimeFactors(upTo n: Int) -> [Int] {
     var spf = [Int](repeating: 0, count: n + 1)
-    // 素数を大きい順に、その倍数を上書きする
+    // (claude) 素数を大きい順に、その倍数を上書きする
     for p in primes(upTo: n).reversed() {
       for m in stride(from: p, through: n, by: p) {
         spf[m] = p
@@ -57,12 +57,12 @@ public enum PrimeSieve {
     var primes: [Int] = []
     if n < 2 { return (spf, primes) }
     for i in 2...n {
-      // spf が未決定なら i は素数
+      // (claude) spf が未決定なら i は素数
       if spf[i] == 0 {
         spf[i] = i
         primes.append(i)
       }
-      // spf(i) 以下の素数 p について、i·p の最小素因数は p
+      // (claude) spf(i) 以下の素数 p について、i·p の最小素因数は p
       for p in primes {
         if p > spf[i] || i * p > n { break }
         spf[i * p] = p
@@ -96,7 +96,7 @@ public enum PrimeSieve {
   ) -> [Int] {
     (0..<(n + 1)).selections { (f: [Int], i) in
       if i < 2 { return i }
-      // i = m·p^e、p = spf(i)、p ∤ m
+      // (claude) i = m·p^e、p = spf(i)、p ∤ m
       let p = spf[i]
       var (m, e) = (i, 0)
       while m % p == 0 {
@@ -111,14 +111,14 @@ public enum PrimeSieve {
   public static func primes(in range: ClosedRange<Int>) -> [Int] {
     let (l, r) = (range.lowerBound, range.upperBound)
     precondition(l >= 1)
-    // isPrime[i] は l + i が素数か
+    // (claude) isPrime[i] は l + i が素数か
     var isPrime = [Bool](repeating: true, count: r - l + 1)
     if l == 1 { isPrime[0] = false }
-    // √R 以下の素数（基底素数）
+    // (claude) √R 以下の素数（基底素数）
     var root = 0
     while (root + 1) * (root + 1) <= r { root += 1 }
     for p in primes(upTo: root) {
-      // 区間内の最初の倍数 p·k、k = max(⌈L/p⌉, p)。p 自身は消さない
+      // (claude) 区間内の最初の倍数 p·k、k = max(⌈L/p⌉, p)。p 自身は消さない
       let k = Swift.max((l + p - 1) / p, p)
       for m in stride(from: p * k, through: r, by: p) {
         isPrime[m - l] = false

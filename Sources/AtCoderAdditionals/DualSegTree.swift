@@ -1,17 +1,17 @@
-// 双対セグメント木
+// (claude) 双対セグメント木
 //
-// 遅延セグ木から値のモノイド（op, e）を除き、作用素だけを持たせたもの。
-// できるのは区間への作用と 1 点の取得で、区間積は取れない。
+// (claude) 遅延セグ木から値のモノイド（op, e）を除き、作用素だけを持たせたもの。
+// (claude) できるのは区間への作用と 1 点の取得で、区間積は取れない。
 //
-// - 各ノードは作用素を 1 つ持つ。葉は元の値も持つ。
-// - apply(l, r, f): 区間を覆うノードの作用素に f を合成する。合成が非可換でも正しくなるよう、
-//   先に l と r の境界の祖先から作用素を子へ押し下げる（ACL lazy_segtree の push と同じ）。
-//   可換な作用素でもこのまま使える。押し下げの分だけ定数倍が増えるが計算量は変わらない。
-// - get(p): 押し下げにより、あるノードに作用素が載った時点でその祖先はすべて恒等になっている。
-//   よって祖先に残る作用素ほど新しく、葉から根へ composition(祖先, ここまで) と合成すればよい。
-//   木を書き換えないので get は非 mutating。
+// (claude) - 各ノードは作用素を 1 つ持つ。葉は元の値も持つ。
+// (claude) - apply(l, r, f): 区間を覆うノードの作用素に f を合成する。合成が非可換でも正しくなるよう、
+// (claude)   先に l と r の境界の祖先から作用素を子へ押し下げる（ACL lazy_segtree の push と同じ）。
+// (claude)   可換な作用素でもこのまま使える。押し下げの分だけ定数倍が増えるが計算量は変わらない。
+// (claude) - get(p): 押し下げにより、あるノードに作用素が載った時点でその祖先はすべて恒等になっている。
+// (claude)   よって祖先に残る作用素ほど新しく、葉から根へ composition(祖先, ここまで) と合成すればよい。
+// (claude)   木を書き換えないので get は非 mutating。
 //
-// composition(f, g) は「g の後に f」を表す（ACL と同じ約束）。
+// (claude) composition(f, g) は「g の後に f」を表す（ACL と同じ約束）。
 
 public protocol DualSegTreeOperator {
   associatedtype S
@@ -55,7 +55,7 @@ public struct DualSegTree<O: DualSegTreeOperator> {
     if l == r { return }
     var l = l + size
     var r = r + size
-    // 境界で切れるノードの祖先を上から押し下げ、これから載せるノードの祖先を恒等にする
+    // (claude) 境界で切れるノードの祖先を上から押し下げ、これから載せるノードの祖先を恒等にする
     for i in stride(from: log, through: 1, by: -1) {
       if (l >> i) << i != l { push(l >> i) }
       if (r >> i) << i != r { push((r - 1) >> i) }

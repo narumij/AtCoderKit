@@ -15,7 +15,7 @@ public extension Sequence where Element: AdditiveArithmetic {
   }
 }
 
-// AcFoundation の IOReader にも Numeric プロトコルがあるので、標準のものは Swift.Numeric と書く。
+// (claude) AcFoundation の IOReader にも Numeric プロトコルがあるので、標準のものは Swift.Numeric と書く。
 public extension Sequence where Element: Swift.Numeric {
   /// 総積。標準の reduce に初期値 1 と * を渡す。空なら 1。
   /// 2 つの列の直積は関数の `product(_:_:)`（`直積`）。

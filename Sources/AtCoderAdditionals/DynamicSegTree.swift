@@ -1,12 +1,12 @@
-// 試作: 動的セグメント木（コピペ用）
-// 木の形は seg_lib (MIT OR Apache-2.0) の DynamicSegmentTree を参考にした
-//   https://docs.rs/seg_lib/latest/src/seg_lib/dynamic.rs.html
-// - 各ノードは (index, element) を1組と、部分木全体の積 combined を持つ
-// - 区間の半分割りはセグ木と同じ。加えて「左部分木の添字 < 自分の添字 < 右部分木の添字」を保つ
-// - ノード数は set された相異なる位置の数だけ
-// - ノードは |Bucket|Node|Node|... の塊に置き、塊は連結リスト。増設時に既存ノードは動かない
-// - 子へのリンクは UnsafeMutablePointer<Node>?
-// - max_right / min_left は経路を1回降り、後回しの部分木を stack から順に見る（O(log 幅)）
+// (claude) 試作: 動的セグメント木（コピペ用）
+// (claude) 木の形は seg_lib (MIT OR Apache-2.0) の DynamicSegmentTree を参考にした
+// (claude)   https://docs.rs/seg_lib/latest/src/seg_lib/dynamic.rs.html
+// (claude) - 各ノードは (index, element) を1組と、部分木全体の積 combined を持つ
+// (claude) - 区間の半分割りはセグ木と同じ。加えて「左部分木の添字 < 自分の添字 < 右部分木の添字」を保つ
+// (claude) - ノード数は set された相異なる位置の数だけ
+// (claude) - ノードは |Bucket|Node|Node|... の塊に置き、塊は連結リスト。増設時に既存ノードは動かない
+// (claude) - 子へのリンクは UnsafeMutablePointer<Node>?
+// (claude) - max_right / min_left は経路を1回降り、後回しの部分木を stack から順に見る（O(log 幅)）
 
 import AtCoder
 
@@ -164,7 +164,7 @@ extension DynamicSegTree {
   @inlinable
   public init<C>(_ v: C) where C: Collection, C.Element == S {
     self.init(_count: v.count)
-    // f は添字の昇順に1回ずつ呼ばれるので、コピーせず先頭から順に読む
+    // (claude) f は添字の昇順に1回ずつ呼ばれるので、コピーせず先頭から順に読む
     var it = v.makeIterator()
     initialize { _ in it.next()! }
   }
@@ -203,7 +203,7 @@ extension DynamicSegTree {
     assert(hi.subtractingReportingOverflow(lo).overflow == false)
     root = nil
     count = 0
-    // Swift 6.1 は init 内で mutating メソッドを呼べないため static 関数のみ使う
+    // (claude) Swift 6.1 は init 内で mutating メソッドを呼べないため static 関数のみ使う
     let b: BucketPtr? = reserve > 0 ? Self.createBucket(capacity: reserve) : nil
     head = b
     tail = b
@@ -345,7 +345,7 @@ extension DynamicSegTree {
     var depth = 0
     var ptr = root
     var (nl, nr) = (lo, hi)
-    // l を含む経路を降りる。後回しにする（自分の要素と右部分木）ノードは stack に積む
+    // (claude) l を含む経路を降りる。後回しにする（自分の要素と右部分木）ノードは stack に積む
     while let n = ptr {
       if l <= nl {
         if let p = _maxRightIn(n, &acc, f) { return p }
@@ -389,7 +389,7 @@ extension DynamicSegTree {
     var depth = 0
     var ptr = root
     var (nl, nr) = (lo, hi)
-    // r の手前を通る経路を降りる。後回しにする（自分の要素と左部分木）ノードは stack に積む
+    // (claude) r の手前を通る経路を降りる。後回しにする（自分の要素と左部分木）ノードは stack に積む
     while let n = ptr {
       if nr <= r {
         if let p = _minLeftIn(n, &acc, f) { return p }
