@@ -11,7 +11,7 @@ final class SelectionsFamilyTests: XCTestCase {
       return prefix[parent] + 1
     }
     for n in 0...5 {
-      for input in [-1, 0, 1, 2].repeatedPermutations(ofCount: n) {
+      for input in repeatElement([-1, 0, 1, 2], count: n).cartesianProduct() {
         let maybe = input.maybeSelections(depth)
         let checked = input.resultSelections { (prefix: [Int], parent) -> Result<Int, Failure> in
           guard let x = depth(prefix, parent) else { return .failure(.invalidReference(prefix.count)) }

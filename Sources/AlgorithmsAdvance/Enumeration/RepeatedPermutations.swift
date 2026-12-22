@@ -1,3 +1,5 @@
+import AlgorithmsExtra
+
 extension Collection {
   /// Returns all ordered selections of `k` elements, allowing repetition.
   ///

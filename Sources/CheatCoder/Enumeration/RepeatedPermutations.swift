@@ -1,4 +1,4 @@
-import AtCoderKit
+import AlgorithmsAdvance
 
 public extension Collection {
   /// 同じ位置を何度でも選べる長さ k の列を列挙する。

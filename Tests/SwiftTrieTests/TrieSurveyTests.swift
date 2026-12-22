@@ -1,4 +1,5 @@
 import SwiftTrie
+import AlgorithmsAdvance
 import AlgorithmsExtra
 import XCTest
 

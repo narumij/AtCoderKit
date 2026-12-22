@@ -163,6 +163,7 @@ let package = Package(
     .testTarget(
       name: "SwiftTrieTests",
       dependencies: [
+        "AlgorithmsAdvance",
         "SwiftTrie",
         "AtCoderAdditionals",
         "AlgorithmsExtra",
@@ -222,6 +223,7 @@ let package = Package(
     .testTarget(
       name: "AtCoderLecturesTests",
       dependencies: [
+        "AlgorithmsAdvance",
         "AtCoderKit", "AtCoderLectures",
         .product(name: "Algorithms", package: "swift-algorithms"),
         .product(name: "AtCoder", package: "swift-ac-library"),
@@ -231,7 +233,7 @@ let package = Package(
     ),
     .testTarget(
       name: "CheatCoderTests",
-      dependencies: ["CheatCoder", "AtCoderLectures", "SwiftGrid", "SwiftGraph"],
+      dependencies: ["AlgorithmsAdvance", "CheatCoder", "AtCoderLectures", "SwiftGrid", "SwiftGraph"],
       exclude: ["README.md"]
     ),
   ]

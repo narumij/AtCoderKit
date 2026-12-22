@@ -1,6 +1,7 @@
 import XCTest
 
 import Algorithms
+import AlgorithmsAdvance
 import AlgorithmsExtra
 import AtCoderLectures
 

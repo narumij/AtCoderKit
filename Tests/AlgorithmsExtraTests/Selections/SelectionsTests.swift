@@ -25,7 +25,7 @@ final class SelectionsTests: XCTestCase {
   // 通常版での自己参照。KMP の prefix function は計算済みの表をたどる。
   func testPrefixFunction() {
     for n in 0...9 {
-      for text in [0, 1].repeatedPermutations(ofCount: n) {
+      for text in repeatElement([0, 1], count: n).cartesianProduct() {
         let table = text.indices.selections { (pi: [Int], i) -> Int in
           guard i > 0 else { return 0 }
           var j = pi[i - 1]
@@ -59,7 +59,7 @@ final class SelectionsTests: XCTestCase {
       x == 0 ? nil : prefix.count + x
     }
     for n in 0...6 {
-      for input in [0, 1].repeatedPermutations(ofCount: n) {
+      for input in repeatElement([0, 1], count: n).cartesianProduct() {
         let expected = input.reduce([Int?]()) { prefix, x in prefix + [next(prefix, x)] }
         XCTAssertEqual(input.selections(next), expected)
         XCTAssertEqual(Array(input.lazy.selections(next)), expected)
