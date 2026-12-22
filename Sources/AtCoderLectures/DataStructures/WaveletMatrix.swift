@@ -51,29 +51,40 @@ public struct WaveletMatrix: ~Copyable {
   /// 値はすべて 0 以上であること。
   @inlinable
   public init(_ values: [Int]) {
-    precondition(values.allSatisfy { $0 >= 0 })
+    assert(values.allSatisfy { $0 >= 0 })
     count = values.count
-    height = Int.bitWidth - (values.max() ?? 0).leadingZeroBitCount
-    blocksPerLevel = count >> 6 + 1
-    blocks = .allocate(capacity: height * blocksPerLevel)
-    blocks.initialize(repeating: Block(word: 0, rankBefore: 0), count: height * blocksPerLevel)
+    height = Int.bitWidth &- (values.max() ?? 0).leadingZeroBitCount
+    blocksPerLevel = (count >> 6) &+ 1
+    blocks = .allocate(capacity: height &* blocksPerLevel)
     c0 = .allocate(capacity: height)
     // (claude) 高さ h + 1 の列 A から高さ h の列を作る（講座 §5.4 の構築と同じ順）。A は構築中だけ使う
     var a = values
-    for h in stride(from: height - 1, through: 0, by: -1) {
-      // (claude) dir[i] = A[i] >> h & 1 を 0/1 列として書き込む
-      let level = blocks + h * blocksPerLevel
-      for (i, x) in a.enumerated() where x >> h & 1 == 1 {
-        level[i >> 6].word |= 1 << UInt64(i & 63)
-      }
+    var b = values
+    for h in (0..<height).reversed() {
+      let level = blocks + h &* blocksPerLevel
+      // (astra) 64 個ごとにビット列を組み立て、直前までの 1 の個数と一緒に格納する。
       var ones = 0
       for j in 0..<blocksPerLevel {
-        level[j].rankBefore = ones
-        ones += level[j].word.nonzeroBitCount
+        var word: UInt64 = 0
+        let start = j &* 64
+        for i in start..<min(start &+ 64, count) {
+          word |= UInt64((a[i] >> h) & 1) << (i &- start)
+        }
+        (level + j).initialize(to: Block(word: word, rankBefore: ones))
+        ones &+= word.nonzeroBitCount
       }
-      (c0 + h).initialize(to: count - ones)
+      (c0 + h).initialize(to: count &- ones)
+      if h == 0 { break }
       // (claude) 0 の要素を前、1 の要素を後ろへ。どちらも元の順序を保つ
-      a = a.filter { $0 >> h & 1 == 0 } + a.filter { $0 >> h & 1 == 1 }
+      var left = 0
+      var right = count &- ones
+      for x in a {
+        let bit = (x >> h) & 1
+        b[bit == 0 ? left : right] = x
+        left &+= 1 &- bit
+        right &+= bit
+      }
+      swap(&a, &b)
     }
   }
 
@@ -85,9 +96,9 @@ public struct WaveletMatrix: ~Copyable {
   /// 高さ h の段の rank(i)。[0, i) の 1 の個数（講座 §6）。
   @inlinable
   func rank(_ h: Int, _ i: Int) -> Int {
-    let block = blocks[h * blocksPerLevel + i >> 6]
+    let block = blocks[h &* blocksPerLevel &+ (i >> 6)]
     let mask: UInt64 = (1 << UInt64(i & 63)) &- 1
-    return block.rankBefore + (block.word & mask).nonzeroBitCount
+    return block.rankBefore &+ (block.word & mask).nonzeroBitCount
   }
 
   /// 区間 [L, R) を昇順に並べたときの k 番目（0 始まり）の値。0 <= k < R - L であること。
@@ -98,17 +109,17 @@ public struct WaveletMatrix: ~Copyable {
     precondition(0 <= l && l <= r && r <= count && 0 <= k && k < r - l)
     var (l, r, k) = (l, r, k)
     var value = 0
-    for h in stride(from: height - 1, through: 0, by: -1) {
+    for h in stride(from: height &- 1, through: 0, by: -1) {
       let (a1, b1) = (rank(h, l), rank(h, r))
-      let (a0, b0) = (l - a1, r - b1)
-      if k < b0 - a0 {
+      let (a0, b0) = (l &- a1, r &- b1)
+      if k < b0 &- a0 {
         // (claude) 左の子（このビットが 0）に k 番目がある
         (l, r) = (a0, b0)
       } else {
         // (claude) 右の子（このビットが 1）。左の子の個数だけ k を減らす
-        k -= b0 - a0
+        k &-= b0 &- a0
         value |= 1 << h
-        (l, r) = (c0[h] + a1, c0[h] + b1)
+        (l, r) = (c0[h] &+ a1, c0[h] &+ b1)
       }
     }
     return value
@@ -121,15 +132,16 @@ public struct WaveletMatrix: ~Copyable {
   public func countLess(_ l: Int, _ r: Int, than upper: Int) -> Int {
     precondition(0 <= l && l <= r && r <= count)
     if upper <= 0 { return 0 }
-    if upper >> height != 0 { return r - l }
+    if upper >> height != 0 { return r &- l }
     var (l, r) = (l, r)
     var result = 0
-    for h in stride(from: height - 1, through: 0, by: -1) {
+    for h in stride(from: height &- 1, through: 0, by: -1) {
+      if l == r { break }
       let (a1, b1) = (rank(h, l), rank(h, r))
-      let (a0, b0) = (l - a1, r - b1)
+      let (a0, b0) = (l &- a1, r &- b1)
       if upper >> h & 1 == 1 {
-        result += b0 - a0
-        (l, r) = (c0[h] + a1, c0[h] + b1)
+        result &+= b0 &- a0
+        (l, r) = (c0[h] &+ a1, c0[h] &+ b1)
       } else {
         (l, r) = (a0, b0)
       }

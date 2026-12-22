@@ -23,17 +23,17 @@ extension WaveletMatrix {
     var (l, r, k) = (l, r, k)
     // (claude) x の 2^H 以上のビットは、どの A_i ⊕ x でも同じ
     var value = (x >> height) << height
-    for h in stride(from: height - 1, through: 0, by: -1) {
+    for h in stride(from: height &- 1, through: 0, by: -1) {
       let (a1, b1) = (rank(h, l), rank(h, r))
-      let (a0, b0) = (l - a1, r - b1)
+      let (a0, b0) = (l &- a1, r &- b1)
       let left = (a0, b0)
-      let right = (c0[h] + a1, c0[h] + b1)
+      let right = (c0[h] &+ a1, c0[h] &+ b1)
       // (claude) A_i ⊕ x のこのビットが 0 になる側（小さい側）と 1 になる側
       let (zero, one) = x >> h & 1 == 0 ? (left, right) : (right, left)
-      if k < zero.1 - zero.0 {
+      if k < zero.1 &- zero.0 {
         (l, r) = zero
       } else {
-        k -= zero.1 - zero.0
+        k &-= zero.1 &- zero.0
         value |= 1 << h
         (l, r) = one
       }
