@@ -6,9 +6,14 @@ import AtCoderAdditionals
 // ceil・floor・mod は AtCoderAdditionals、gcd・lcm は AcFoundation、pow_mod は ACL にある。
 
 public extension Sequence where Element: AdditiveArithmetic {
-  /// 総和。標準の reduce に初期値 0 と + を渡す。空なら 0。
+  /// 数列の総和
   ///
-  ///     [3, 1, 4].reduce(0, +)  // 8
+  /// 各項をすべて足した値を総和といい、記号 Σ で表す。
+  /// 例として、1 から 4 までの総和は 1 + 2 + 3 + 4 = 10 となる。空列の総和は 0 とする。
+  ///
+  /// ```swift
+  /// [1, 2, 3, 4].reduce(0, +)  // 10
+  /// ```
   @available(*, deprecated, message: "reduce(0, +)")
   func 総和() -> Element {
     reduce(.zero, +)
@@ -17,10 +22,14 @@ public extension Sequence where Element: AdditiveArithmetic {
 
 // (claude) AcFoundation の IOReader にも Numeric プロトコルがあるので、標準のものは Swift.Numeric と書く。
 public extension Sequence where Element: Swift.Numeric {
-  /// 総積。標準の reduce に初期値 1 と * を渡す。空なら 1。
-  /// 2 つの列の直積は関数の `product(_:_:)`（`直積`）。
+  /// 数列の総積
   ///
-  ///     [3, 1, 4].reduce(1, *)  // 12
+  /// 各項をすべて掛けた値を総積といい、記号 Π で表す。
+  /// 1 から n までの総積を階乗 n! という。空列の総積は 1 であり、0! = 1 となる。
+  ///
+  /// ```swift
+  /// [1, 2, 3, 4].reduce(1, *)  // 24
+  /// ```
   @available(*, deprecated, message: "reduce(1, *)")
   func 総積() -> Element {
     reduce(1, *)
@@ -28,51 +37,86 @@ public extension Sequence where Element: Swift.Numeric {
 }
 
 public extension BinaryInteger {
-  /// 切り上げ除算。正の整数で割り、商を正の無限大側に丸める。
+  /// 商の切り上げ
   ///
-  ///     7.切り上げ除算(2)     // 4
-  ///     (-7).切り上げ除算(2)  // -3
+  /// 正の整数 d に対し、⌈n/d⌉ は n/d 以上の最小の整数を表す。
+  /// 7 個を 2 個ずつ箱に入れるには、3 箱では 1 個余るため 4 箱を要する。
+  /// 負の数でも数直線上で右へ丸めるため、⌈−3.5⌉ = −3 となる。
+  ///
+  /// ```swift
+  /// 7.ceil(2)     // 4
+  /// (-7).ceil(2)  // -3
+  /// ```
   @available(*, deprecated, renamed: "ceil(_:)")
   func 切り上げ除算(_ d: Self) -> Self {
     self.ceil(d)
   }
 
-  /// 切り捨て除算。正の整数で割り、商を負の無限大側に丸める。
+  /// 商の切り捨て
   ///
-  ///     (-7).切り捨て除算(2)  // -4（-7 / 2 は -3）
+  /// 正の整数 d に対し、⌊n/d⌋ は n/d 以下の最大の整数を表す。
+  /// −4 ≤ −3.5 < −3 より、⌊−7/2⌋ = −4 となる。
+  /// Swift の整数除算は 0 に向けて丸めるため、−7 / 2 は −3 となる。
+  ///
+  /// ```swift
+  /// (-7).floor(2)  // -4
+  /// ```
   @available(*, deprecated, renamed: "floor(_:)")
   func 切り捨て除算(_ d: Self) -> Self {
     self.floor(d)
   }
 
-  /// 正の整数 d で割った余りを 0..<d の範囲で返す。
+  /// 整数の除法における非負の余り
   ///
-  ///     (-7).非負の剰余(3)  // 2（-7 % 3 は -1）
+  /// 整数 n と正の整数 d に対し、n = dq + r、0 ≤ r < d を満たす整数 q と r は一意に定まる。
+  /// このとき q は ⌊n/d⌋、r は余りである。−7 = 3 × (−3) + 2 より、余りは 2 となる。
+  /// Swift の % では商を 0 に向けて丸めるため、−7 % 3 は −1 となる。
+  ///
+  /// ```swift
+  /// (-7).mod(3)  // 2
+  /// ```
   @available(*, deprecated, renamed: "mod(_:)")
   func 非負の剰余(_ d: Self) -> Self {
     self.mod(d)
   }
 }
 
-/// 最大公約数。AcFoundation の gcd(_:_:)。
+/// 最大公約数（GCD）
 ///
-///     gcd(12, 18)  // 6
+/// 二つの正整数をともに割り切る正整数を公約数という。そのうち最大のものが最大公約数である。
+/// 12 と 18 の公約数は 1、2、3、6 であるため、最大公約数は 6 となる。
+///
+/// ```swift
+/// gcd(12, 18)  // 6
+/// ```
 @available(*, deprecated, renamed: "gcd(_:_:)")
 public func 最大公約数(_ a: Int, _ b: Int) -> Int {
   gcd(a, b)
 }
 
-/// 最小公倍数。AcFoundation の lcm(_:_:)。積がオーバーフローしない範囲で使う。
+/// 最小公倍数（LCM）
 ///
-///     lcm(4, 6)  // 12
+/// 二つの正整数に共通する正の倍数のうち、最小のものを最小公倍数という。
+/// 4 と 6 の正の公倍数は 12、24、36、… である。
+/// 正整数 a、b について、最大公約数と最小公倍数の積は ab に等しい。積の桁あふれに注意する。
+///
+/// ```swift
+/// lcm(4, 6)  // 12
+/// ```
 @available(*, deprecated, renamed: "lcm(_:_:)")
 public func 最小公倍数(_ a: Int, _ b: Int) -> Int {
   lcm(a, b)
 }
 
-/// 繰り返し二乗法。x の n 乗を m で割った余り。ACL の pow_mod(_:_:_:)。
+/// 繰り返し二乗法による累乗の剰余
 ///
-///     pow_mod(2, 10, 1000)  // 24
+/// 指数を 2 の累乗の和に分けると、同じ数を何度も掛ける手間を省ける。
+/// 例えば 13 = 8 + 4 + 1 より、x¹³ = x⁸ × x⁴ × x となる。x²、x⁴、x⁸ は順に二乗して求める。
+/// 積を求めるたびに法 m で割った余りに置き換えても、最後の余りは変わらない。
+///
+/// ```swift
+/// pow_mod(2, 10, 1000)  // 24
+/// ```
 @available(*, deprecated, renamed: "pow_mod(_:_:_:)")
 public func 繰り返し二乗法(_ x: Int, _ n: Int, _ m: Int) -> Int {
   pow_mod(x, n, m)
@@ -80,9 +124,10 @@ public func 繰り返し二乗法(_ x: Int, _ n: Int, _ m: Int) -> Int {
 
 public extension BinaryInteger {
   /// 約数列挙。i * i <= n の範囲で i と n / i を組にして集め、昇順で返す。O(√n)。
-  /// AtCoderKit には無いので、提出では関数ごと写す。
   ///
-  ///     12.divisors()  // [1, 2, 3, 4, 6, 12]
+  /// ```swift
+  /// 12.divisors()  // [1, 2, 3, 4, 6, 12]
+  /// ```
   func divisors() -> [Self] {
     precondition(self > 0)
     var small: [Self] = []
@@ -98,16 +143,25 @@ public extension BinaryInteger {
     return small + large.reversed()
   }
 
-  /// 約数列挙。使い方は `divisors()` を参照。
+  /// 正の約数の昇順列挙
+  ///
+  /// 正整数 n を割り切る正整数 d を n の約数という。d が約数なら n/d も約数である。
+  /// 36 の約数は 1 と 36、2 と 18、3 と 12、4 と 9、6 と 6 の組になる。
+  /// 各組の小さい方は √36 以下であり、同じ数が対になる 6 は一度だけ数える。
+  ///
+  /// ```swift
+  /// 36.divisors()  // [1, 2, 3, 4, 6, 9, 12, 18, 36]
+  /// ```
   @available(*, deprecated, renamed: "divisors()")
   func 約数列挙() -> [Self] {
     divisors()
   }
 
   /// 素因数分解。素因数と指数の組を昇順で返す。試し割りで O(√n)。
-  /// AtCoderKit には無いので、提出では関数ごと写す。
   ///
-  ///     360.primeFactors()  // [(2, 3), (3, 2), (5, 1)]
+  /// ```swift
+  /// 360.primeFactors()  // [(2, 3), (3, 2), (5, 1)]
+  /// ```
   func primeFactors() -> [(prime: Self, exponent: Int)] {
     precondition(self > 0)
     var n = self
@@ -126,7 +180,15 @@ public extension BinaryInteger {
     return result
   }
 
-  /// 素因数分解。使い方は `primeFactors()` を参照。
+  /// 素因数と指数の組
+  ///
+  /// 2 以上の整数は、順序を除いてただ一通りに素数の積で表せる。
+  /// 360 = 2³ × 3² × 5 では、素因数 2、3、5 の指数はそれぞれ 3、2、1 である。
+  /// 約数は各指数を 0 から元の指数まで選んで作るため、全部で 4 × 3 × 2 = 24 個ある。
+  ///
+  /// ```swift
+  /// 360.primeFactors()  // [(2, 3), (3, 2), (5, 1)]
+  /// ```
   @available(*, deprecated, renamed: "primeFactors()")
   func 素因数分解() -> [(prime: Self, exponent: Int)] {
     primeFactors()
@@ -135,7 +197,9 @@ public extension BinaryInteger {
   /// 桁和。0 以上の整数の 10 進表記の各桁を足す。
   /// 文字列から求めるなら `s.compactMap(\.wholeNumberValue).reduce(0, +)`。
   ///
-  ///     1234.digitSum()  // 10
+  /// ```swift
+  /// 1234.digitSum()  // 10
+  /// ```
   func digitSum() -> Self {
     precondition(self >= 0)
     var n = self
@@ -147,7 +211,15 @@ public extension BinaryInteger {
     return total
   }
 
-  /// 桁和。使い方は `digitSum()` を参照。
+  /// 十進表記の桁和
+  ///
+  /// 各桁の数字を足した値を桁和という。123 の桁和は 1 + 2 + 3 = 6 である。
+  /// 10 を 9 で割った余りは 1 なので、10 の各累乗も 9 で割ると 1 余る。
+  /// したがって、元の数と桁和は 9 で割った余りが等しい。3 についても同様である。
+  ///
+  /// ```swift
+  /// 123.digitSum()  // 6
+  /// ```
   @available(*, deprecated, renamed: "digitSum()")
   func 桁和() -> Self {
     digitSum()
@@ -158,8 +230,10 @@ public extension FixedWidthInteger {
   /// 整数平方根。非負の n に対し、x² ≤ n を満たす最大の整数 x を返す。
   /// x² があふれないよう、x と n / x を比較して二分探索する。
   ///
-  ///     15.integerSquareRoot()  // 3
-  ///     16.integerSquareRoot()  // 4
+  /// ```swift
+  /// 15.integerSquareRoot()  // 3
+  /// 16.integerSquareRoot()  // 4
+  /// ```
   func integerSquareRoot() -> Self {
     precondition(self >= 0)
     guard self > 1 else { return self }
@@ -176,7 +250,14 @@ public extension FixedWidthInteger {
     return low
   }
 
-  /// 整数平方根。使い方は `integerSquareRoot()` を参照。
+  /// 平方根の整数部分
+  ///
+  /// 非負整数 n に対し、r² ≤ n < (r + 1)² を満たす非負整数 r を求める。
+  /// 3² ≤ 15 < 4² より、√15 の整数部分は 3 である。16 ではちょうど 4 となる。
+  ///
+  /// ```swift
+  /// 15.integerSquareRoot()  // 3
+  /// ```
   @available(*, deprecated, renamed: "integerSquareRoot()")
   func 整数平方根() -> Self {
     integerSquareRoot()
@@ -184,9 +265,14 @@ public extension FixedWidthInteger {
 }
 
 public extension Int {
-  /// 素数なら true を返す。負の数、0、1 は false。
+  /// 素数の判定
   ///
-  ///     97.素数判定  // true
+  /// 2 以上の整数のうち、正の約数が 1 とその数自身の二つだけであるものを素数という。
+  /// 1 の正の約数は一つしかないため、1 は素数に含めない。
+  ///
+  /// ```swift
+  /// 97.isPrime  // true
+  /// ```
   @available(*, deprecated, renamed: "isPrime")
   var 素数判定: Bool { isPrime }
 }
@@ -194,7 +280,9 @@ public extension Int {
 /// 素数列挙。エラトステネスの篩で n 以下の素数を昇順に返す。
 /// p より小さい素因数の倍数は消してあるので、p² から消す。
 ///
-///     primes(upTo: 11)  // [2, 3, 5, 7, 11]
+/// ```swift
+/// primes(upTo: 11)  // [2, 3, 5, 7, 11]
+/// ```
 public func primes(upTo n: Int) -> [Int] {
   guard n >= 2 else { return [] }
   var prime = Array(repeating: true, count: n + 1)
@@ -206,7 +294,14 @@ public func primes(upTo n: Int) -> [Int] {
   return (2...n).filter { prime[$0] }
 }
 
-/// 素数列挙。上限を含む。使い方は `primes(upTo:)` を参照。
+/// エラトステネスの篩による素数列挙
+///
+/// 2 から上限 n までの整数を並べ、小さい素数から順に、その素数自身を除く倍数を消す。
+/// 合成数は必ず √n 以下の素因数をもつため、√n 以下の素数について処理すれば十分である。
+///
+/// ```swift
+/// primes(upTo: 11)  // [2, 3, 5, 7, 11]
+/// ```
 @available(*, deprecated, renamed: "primes(upTo:)")
 public func 素数列挙(upTo n: Int) -> [Int] {
   primes(upTo: n)
@@ -220,12 +315,21 @@ public extension BinaryInteger {
 
   /// 非負の整数を上の桁から並べる。先頭の 0 は付けず、0 は [0] とする。
   ///
-  ///     10.binaryDigits()  // [1, 0, 1, 0]
+  /// ```swift
+  /// 10.binaryDigits()  // [1, 0, 1, 0]
+  /// ```
   func binaryDigits() -> [Int] {
     digits(radix: 2)
   }
 
-  /// 二進数の桁列。使い方は `binaryDigits()` を参照。
+  /// 二進数の桁列
+  ///
+  /// 右端から順に 1、2、4、8、… の位を表す。
+  /// 10 = 1 × 8 + 0 × 4 + 1 × 2 + 0 × 1 なので、二進表記は 1010 となる。
+  ///
+  /// ```swift
+  /// 10.binaryDigits()  // [1, 0, 1, 0]
+  /// ```
   @available(*, deprecated, renamed: "binaryDigits()")
   func 二進数の桁列() -> [Int] {
     binaryDigits()
@@ -233,12 +337,21 @@ public extension BinaryInteger {
 
   /// 非負の整数を上の桁から並べる。入力の先頭の 0 も必要なら文字列のまま扱う。
   ///
-  ///     305.decimalDigits()  // [3, 0, 5]
+  /// ```swift
+  /// 305.decimalDigits()  // [3, 0, 5]
+  /// ```
   func decimalDigits() -> [Int] {
     digits(radix: 10)
   }
 
-  /// 十進数の桁列。使い方は `decimalDigits()` を参照。
+  /// 十進数の桁列
+  ///
+  /// 右端から順に一、十、百、… の位を表す。
+  /// 305 = 3 × 100 + 0 × 10 + 5 であり、十の位の 0 も一つの桁として残す。
+  ///
+  /// ```swift
+  /// 305.decimalDigits()  // [3, 0, 5]
+  /// ```
   @available(*, deprecated, renamed: "decimalDigits()")
   func 十進数の桁列() -> [Int] {
     decimalDigits()
@@ -246,13 +359,22 @@ public extension BinaryInteger {
 
   /// 正の整数を 2 で割れるだけ割る。末尾の 0 ビットの個数だけ右にシフトする。
   ///
-  ///     40.oddPart()  // 5
+  /// ```swift
+  /// 40.oddPart()  // 5
+  /// ```
   func oddPart() -> Self {
     precondition(self > 0)
     return self >> trailingZeroBitCount
   }
 
-  /// 2 で割れるだけ割る。使い方は `oddPart()` を参照。
+  /// 正整数の奇数部分
+  ///
+  /// 正整数は 2ᵏ × m の形に一意に表せる。ただし k は非負整数、m は奇数とする。
+  /// 40 = 2³ × 5 の奇数部分は 5 である。二進表記 101000 の末尾の 0 の個数が指数 3 に等しい。
+  ///
+  /// ```swift
+  /// 40.oddPart()  // 5
+  /// ```
   @available(*, deprecated, renamed: "oddPart()")
   func 二で割れるだけ割る() -> Self {
     oddPart()
@@ -263,7 +385,9 @@ public extension BinaryInteger {
 ///
 /// Index zero is unused and contains zero.
 ///
-///     divisorCounts(upTo: 6)  // [0, 1, 2, 2, 3, 2, 4]
+/// ```swift
+/// divisorCounts(upTo: 6)  // [0, 1, 2, 2, 3, 2, 4]
+/// ```
 ///
 /// - Complexity: O(n log n) time and O(n) space.
 public func divisorCounts(upTo n: Int) -> [Int] {
@@ -277,7 +401,15 @@ public func divisorCounts(upTo n: Int) -> [Int] {
   return counts
 }
 
-/// 1 から n までの正の約数の個数を添字順に並べた表。添字 0 の値は 0。
+/// 1 から n までの正の約数の個数表
+///
+/// d が m の約数であることと、m が d の倍数であることは同値である。
+/// 各 d について d、2d、3d、… の個数欄に 1 を加えると、6 の欄には 1、2、3、6 から合計 4 回加算される。
+/// 添字 0 は未使用で、値は 0 とする。
+///
+/// ```swift
+/// divisorCounts(upTo: 6)  // [0, 1, 2, 2, 3, 2, 4]
+/// ```
 @available(*, deprecated, renamed: "divisorCounts(upTo:)")
 public func 約数個数表(upTo n: Int) -> [Int] {
   divisorCounts(upTo: n)
@@ -286,7 +418,9 @@ public func 約数個数表(upTo n: Int) -> [Int] {
 public extension BinaryInteger {
   /// Divides a positive integer by its largest square divisor.
   ///
-  ///     72.squareFreePart()  // 2
+  /// ```swift
+  /// 72.squareFreePart()  // 2
+  /// ```
   ///
   /// Two positive integers have a square product exactly when their
   /// square-free parts are equal.
@@ -296,7 +430,15 @@ public extension BinaryInteger {
     }
   }
 
-  /// 正整数を最大の平方因子で割った値
+  /// 正整数から最大の平方因子を除いた値
+  ///
+  /// 平方数の素因数分解では、すべての指数が偶数になる。
+  /// 72 = 2³ × 3² = 6² × 2 では、各指数から偶数部分を除くと 2 だけが残る。
+  /// 二つの正整数の積が平方数となるのは、この残りが等しい場合に限る。例えば 72 × 8 = 24² となる。
+  ///
+  /// ```swift
+  /// 72.squareFreePart()  // 2
+  /// ```
   @available(*, deprecated, renamed: "squareFreePart()")
   func 平方因子除去() -> Self {
     squareFreePart()
@@ -311,7 +453,14 @@ public extension FixedWidthInteger {
     return root * root == self
   }
 
-  /// 平方数なら true。0 を含み、負数を除く。
+  /// 平方数の判定
+  ///
+  /// ある整数の二乗で表せる整数を平方数という。0 も 0² であるため平方数に含める。
+  /// 非負整数 n の平方根の整数部分を r とすると、r² = n のときに限り n は平方数である。
+  ///
+  /// ```swift
+  /// 16.isPerfectSquare  // true
+  /// ```
   @available(*, deprecated, renamed: "isPerfectSquare")
   var 平方数判定: Bool { isPerfectSquare }
 }
@@ -319,7 +468,9 @@ public extension FixedWidthInteger {
 public extension FixedWidthInteger {
   /// Returns the largest integer whose cube does not exceed this nonnegative value.
   ///
-  ///     26.integerCubeRoot()  // 2
+  /// ```swift
+  /// 26.integerCubeRoot()  // 2
+  /// ```
   ///
   /// Runs in O(log n) time and avoids overflow when testing a candidate.
   @inlinable
@@ -340,6 +491,13 @@ public extension FixedWidthInteger {
   }
 
   /// 非負整数の立方根の整数部分
+  ///
+  /// r³ ≤ n < (r + 1)³ を満たす非負整数 r を求める。
+  /// 2³ ≤ 26 < 3³ より、26 の立方根の整数部分は 2 となる。
+  ///
+  /// ```swift
+  /// 26.integerCubeRoot()  // 2
+  /// ```
   @available(*, deprecated, renamed: "integerCubeRoot()")
   func 整数立方根() -> Self {
     integerCubeRoot()
