@@ -2,7 +2,7 @@
 
 [AlgorithmsExtra](AlgorithmsExtra.md) は列の選び方と集計を扱う。AlgorithmsAdvance は探索中にどの情報を残すかを扱う。たとえば、同じ合計になる選び方を数えるときと、そのうち一つを復元するときでは、必要な情報が違う。
 
-このパッケージ内で使うには、利用側のターゲットの依存に `AlgorithmsExtra` と `AlgorithmsAdvance` を追加する。`import AtCoderKit` で使えるのはこのうち `AlgorithmsExtra` のみ。
+このパッケージ内で使うには、利用側のターゲットの依存に `AlgorithmsExtra` と `AlgorithmsAdvance` を追加する。それぞれ `import AlgorithmsExtra` と `import AlgorithmsAdvance` で読み込む。
 
 順列・組合せ・直積を列挙せずに順位から取り出すには、`AlgorithmsAdvance` の [rankedPermutations、rankedCombinations、rankedProduct](AlgorithmsExtra+Search.md) を使う。これらが返す `RankedPaths` も同じモジュールにある。
 

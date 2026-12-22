@@ -142,7 +142,7 @@ scores.maybeCollect { Int($0) }  // nil
 
 [検算例](../Tests/AlgorithmsExtraTests/Collect/CollectLawsTests.swift)では同じ入力から得た結果と、各操作がどこまで入力を読むかを別々に確かめている。
 
-以下の例は冒頭に `import AtCoderKit` を書くと使える。2引数の `product` は Swift Algorithms の実装が優先される。可変長引数の [product](../Sources/AlgorithmsExtra/Enumeration/Product.swift) と [cartesianProduct()](../Sources/AlgorithmsExtra/Enumeration/CartesianProduct.swift) は AlgorithmsExtra が提供する。
+以下の例は冒頭に `import Algorithms` と `import AlgorithmsExtra` を書くと使える。2引数の `product` は Swift Algorithms の実装が優先される。可変長引数の [product](../Sources/AlgorithmsExtra/Enumeration/Product.swift) と [cartesianProduct()](../Sources/AlgorithmsExtra/Enumeration/CartesianProduct.swift) は AlgorithmsExtra が提供する。
 
 ## product — 三重ループを1つのループで書く
 

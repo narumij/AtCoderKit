@@ -1,4 +1,5 @@
-import AtCoderKit
+import Algorithms
+import AlgorithmsExtra
 import XCTest
 
 final class PermutationReduceTests: XCTestCase {

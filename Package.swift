@@ -40,7 +40,10 @@ let package = Package(
     ),
     .testTarget(
       name: "AlgorithmsExtraTests",
-      dependencies: ["AtCoderKit"],
+      dependencies: [
+        "AlgorithmsExtra",
+        .product(name: "Algorithms", package: "swift-algorithms"),
+      ],
       exclude: ["README.md"]
     ),
     .target(
@@ -127,7 +130,6 @@ let package = Package(
       dependencies: [
         "IOExtra",
         "SwiftExtra",
-        "AlgorithmsExtra",
         "AtCoderAdditionals",
         .product(name: "AcFoundation", package: "swift-ac-foundation"),
         .product(name: "AcCollections", package: "swift-ac-collections"),

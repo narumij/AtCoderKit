@@ -1,4 +1,4 @@
-import AtCoderKit
+import AlgorithmsExtra
 import XCTest
 
 final class RepeatedCombinationsTests: XCTestCase {

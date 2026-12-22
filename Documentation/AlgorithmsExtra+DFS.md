@@ -55,8 +55,6 @@ func lazyVisit(_ node: Int, _ depth: Int) -> AnySequence<Int> {
 
 枝ごとに配列を持つ集合分割では、配列を直接更新して戻す再帰版のほうが速かった。[性能メモ](Performance.md) に入力と測定条件を示す。
 
-各例は冒頭に `import AtCoderKit` を書いて使う。
-
 ## 同じ木を二通りに読む
 
 1 から始めて、3 未満の数 n からは 2n と 2n + 1 に進めるとする。

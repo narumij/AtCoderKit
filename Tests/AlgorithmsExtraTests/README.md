@@ -14,7 +14,7 @@
 | [ABC383 B](https://atcoder.jp/contests/abc383/tasks/abc383_b) | `pairs` | 同じ | 加湿器を置く2マスの取り出し |
 | [ABC392 D](https://atcoder.jp/contests/abc392/tasks/abc392_d) | `indices.pairs()` | 同じ | サイコロの番号を取り出す添字 |
 
-`import AtCoderKit` だけで、Swift Algorithms の2引数版と AlgorithmsExtra の直積を両方使える。
+`import Algorithms` と `import AlgorithmsExtra` で、Swift Algorithms の2引数版と AlgorithmsExtra の直積を両方使える。
 
 ## ABC367 C — 位置ごとに選べる値が違う
 
