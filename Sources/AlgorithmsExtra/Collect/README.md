@@ -4,6 +4,7 @@ Collect は Haskell の [`traverse`](https://hackage.haskell.org/package/base-4.
 
 | Haskell | 変換しながら集める | 結果 |
 |---|---|---|
+| `Identity` | [`collect(f)`](Collect.swift)（標準の `map(f)` の別名） | 各入力を一つの値に変換し、入力順に並べる |
 | `Maybe` | [`maybeCollect(f)`](MaybeCollect.swift) | 全要素の値を配列にまとめる。一つでも `nil` なら全体が `nil` |
 | `Either e` | [`resultCollect(f)`](ResultCollect.swift) | 全要素の成功値を配列にまとめる。失敗したら最初のエラーを返す |
 | リスト `[]` | [`flatCollect(f)`](FlatCollect.swift) | 各位置の候補から一つずつ選んだ列をすべて返す |
