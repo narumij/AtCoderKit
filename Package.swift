@@ -121,6 +121,7 @@ let package = Package(
       dependencies: [
         "IOExtra",
         "SwiftExtra",
+        "AlgorithmsExtra",
         "AtCoderAdditionals",
         .product(name: "AcFoundation", package: "swift-ac-foundation"),
         .product(name: "AcCollections", package: "swift-ac-collections"),
