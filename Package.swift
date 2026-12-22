@@ -139,7 +139,7 @@ let package = Package(
     ),
     .target(
       name: "CheatCoder",
-      dependencies: ["AtCoderKit", "AtCoderAdditionals", "AtCoderLectures", "SwiftExtra", "SwiftGrid", "SwiftGraph"],
+      dependencies: ["AtCoderKit", "AlgorithmsAdvance", "AtCoderAdditionals", "AtCoderLectures", "SwiftExtra", "SwiftGrid", "SwiftGraph"],
       exclude: ["Math/README.md"]
     ),
     .target(

@@ -1,5 +1,5 @@
 import Algorithms
-import AlgorithmsExtra
+import AlgorithmsAdvance
 import XCTest
 
 final class PermutationReduceTests: XCTestCase {
