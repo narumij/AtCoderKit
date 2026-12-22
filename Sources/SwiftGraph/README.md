@@ -24,98 +24,6 @@ print(next.cycleVertices().count)  // 2
 
 頂点番号、行、列は 0 始まりです。入力が 1 始まりなら読み取り時に 1 を引きます。根の親は `nil` です。`[[Int]]` は隣接行列にも使えるため注意してください。`distances(from:)` は各行の整数を行き先の頂点番号として読みます。
 
-## AtCoder 2025 で SCC の再帰クラッシュを避ける
-
-**提出用に SwiftGraph のコードを貼るときは、下のブロックも同じファイルのトップレベルに一度だけ貼ります。** `import AtCoder` は残します。提出ファイルで定義した `SCCGraph` が優先されるので、`sccGraph().scc()` などの呼び出しはそのまま使えます。
-
-搭載版の Swift 版 ACL（`release/AtCoder/2025`、`528c893`）では、強連結成分分解の DFS が再帰で実装されています。長い一本道や大きな閉路では呼び出しスタックがあふれることがあります。最大流の `MFGraph.flow` はすでに明示スタックを使っているので、差し替えは不要です。
-
-| 貼るファイル | この対策が必要になる操作 |
-|---|---|
-| AdjacencyList.swift | `g.sccGraph().scc()` |
-| EdgeList.swift | `edges.sccGraph(vertexCount: n).scc()` |
-| SuccessorArray.swift | `next.sccGraph().scc()` と、内部で SCC を使う `cycleVertices()`、`cycles()`、`reachableCounts()` |
-
-次の実装は Kosaraju 法の往路と復路をともにループで処理します。時間・補助空間は O(V + E) です。成分は縮約後のトポロジカル順、成分内の頂点は番号順です。互いに到達できない成分の順序は ACL と異なる場合があります。
-
-```swift
-public struct SCCGraph {
-  private var graph: [[Int]]
-  private var reverse: [[Int]]
-
-  public init(_ n: Int = 0) {
-    graph = Array(repeating: [], count: n)
-    reverse = Array(repeating: [], count: n)
-  }
-
-  public mutating func add_edge(_ from: Int, _ to: Int) {
-    graph[from].append(to)
-    reverse[to].append(from)
-  }
-
-  public func scc() -> [[Int]] {
-    // 元のグラフで、各頂点の探索を終えた順に記録する。
-    var seen = [Bool](repeating: false, count: graph.count)
-    var order = [Int]()
-    for root in graph.indices where !seen[root] {
-      seen[root] = true
-      var stack = [(root, 0)]
-      while let (v, i) = stack.popLast() {
-        if i == graph[v].count {
-          order.append(v)
-          continue
-        }
-        stack.append((v, i + 1))
-        let u = graph[v][i]
-        if !seen[u] {
-          seen[u] = true
-          stack.append((u, 0))
-        }
-      }
-    }
-
-    // 終了順を逆にたどり、逆辺で到達できる未確定の頂点をまとめる。
-    var id = [Int](repeating: -1, count: graph.count)
-    var count = 0
-    for root in order.reversed() where id[root] == -1 {
-      id[root] = count
-      var stack = [root]
-      while let v = stack.popLast() {
-        for u in reverse[v] where id[u] == -1 {
-          id[u] = count
-          stack.append(u)
-        }
-      }
-      count += 1
-    }
-    var groups = [[Int]](repeating: [], count: count)
-    for v in graph.indices { groups[id[v]].append(v) }
-    return groups
-  }
-}
-```
-
-この差し替えが効くのは、提出コード内で修飾なしの `SCCGraph` を使う箇所です。`AtCoder.SCCGraph` と明記した箇所や、コンパイル済みのライブラリ内部の呼び出しには効きません。
-
-## 設計方針
-
-- グラフの種類を先に決めなくても使えるように、データの表現ごとに操作をまとめます。各ファイルの冒頭に入力の約束、`// MARK: -` に対象のグラフと操作を書きます。
-- 入力から答えまでを一つの関数にまとめず、問題ごとに変わる条件や集計を呼び出し側に残します。例えば木の部分木サイズは DFS の訪問区間の長さから求められます。
-- 必要な部分を貼りやすくするため、ファイル間の依存を避けます。ACL の機能は手元の配列から使えるように変換します。
-
-### 例　辺の列から木の部分木サイズを求める
-
-[EdgeList.swift](EdgeList.swift) と [AdjacencyList.swift](AdjacencyList.swift) を組み合わせます。無向辺は一組ずつ渡すと、両方向の隣接先が登録されます。
-
-```swift
-let edges = [(0, 1), (0, 2), (1, 3)]
-let tree = edges.adjacencyList(vertexCount: 4, directed: false)
-let (_, ranges) = tree.depthFirstOrder(from: 0)
-print(ranges.map { $0!.count })  // [4, 2, 1, 1]
-```
-
-この例では木が連結なので全頂点を訪問します。一般のグラフでは始点から到達できない頂点の区間は `nil` です。
-
 ## ABC での出現率
 
 ABC001〜488 のうち、問題一覧に含まれなかった ABC316 を除く 487 大会を調べました。公式解説からグラフを使う問題を抽出した調査に基づきます。抽出漏れがあるため、以下は目安です。
@@ -215,3 +123,60 @@ SwiftGraph を解法の主要な処理に使える 327 問について、調査�
 | 全体 | 472 | 52 | 275 | 8 | 24 | 113 | 91.1% |
 
 対象外も含めると、抽出した 472 問のうち 327 問（69.3%）で主要な処理に使えます。問題別の使用例は [SwiftGraphTests](../../Tests/SwiftGraphTests/) にあります。
+
+## 設計方針
+
+- グラフの種類を先に決めなくても使えるように、データの表現ごとに操作をまとめます。各ファイルの冒頭に入力の約束、`// MARK: -` に対象のグラフと操作を書きます。
+- 入力から答えまでを一つの関数にまとめず、問題ごとに変わる条件や集計を呼び出し側に残します。例えば木の部分木サイズは DFS の訪問区間の長さから求められます。
+- 必要な部分を貼りやすくするため、ファイル間の依存を避けます。ACL の機能は手元の配列から使えるように変換します。
+
+### 例　辺の列から木の部分木サイズを求める
+
+[EdgeList.swift](EdgeList.swift) と [AdjacencyList.swift](AdjacencyList.swift) を組み合わせます。無向辺は一組ずつ渡すと、両方向の隣接先が登録されます。
+
+```swift
+let edges = [(0, 1), (0, 2), (1, 3)]
+let tree = edges.adjacencyList(vertexCount: 4, directed: false)
+let (_, ranges) = tree.depthFirstOrder(from: 0)
+print(ranges.map { $0!.count })  // [4, 2, 1, 1]
+```
+
+この例では木が連結なので全頂点を訪問します。一般のグラフでは始点から到達できない頂点の区間は `nil` です。
+
+## AtCoder 2025 で SCC の再帰クラッシュを避ける
+
+搭載版の Swift 版 ACL（`release/AtCoder/2025`、`528c893`）の `SCCGraph.scc()` は再帰 DFS を使います。長い鎖や大きな閉路でスタックがあふれる場合は、**スタックサイズを 64 MiB に設定したスレッドで解法を実行します。** ACL や SwiftGraph の実装はそのまま使えます。
+
+入力から出力までを `main()` に入れ、末尾の `main()` の直接呼び出しを下の `let done` 以降に置き換えます。次の例はそのまま実行できます。
+
+```swift
+import AtCoder
+import Dispatch
+import Foundation
+
+func main() {
+  // ここを入力・解法・出力に置き換える。
+  var graph = SCCGraph(3)
+  graph.add_edge(0, 1)
+  graph.add_edge(1, 2)
+  graph.add_edge(2, 1)
+  print(graph.scc().count)  // 2
+}
+
+let done = DispatchSemaphore(value: 0)
+let worker = Thread {
+  main()
+  done.signal()
+}
+worker.stackSize = 64 * 1024 * 1024
+worker.start()
+done.wait()
+```
+
+`worker.start()` の前に `stackSize` を指定します。`main()` が戻ると `done.signal()` で完了が通知されます。元のスレッドは `done.wait()` で待つので、出力前にプログラムが終了するのを防げます。
+
+ABC489 D でこの起動方法を使いました。手元では ACL と提出コードの両方を `-O` でコンパイルすると、64 MiB で 20 万頂点の鎖と閉路を処理できました。ACL を最適化せずに同じテストを実行すると異常終了しました。必要なスタックサイズは実行環境や再帰の深さによって変わります。
+
+- 隣接リストや辺リストから作った `SCCGraph` にも同じ方法が使えます。
+- 後続配列の `cycleVertices()`、`cycles()`、`reachableCounts()` も内部で `scc()` を呼びます。
+- 同じ搭載版の `MFGraph.flow` は明示スタックを使うため、最大流だけならこの対策は不要です。
