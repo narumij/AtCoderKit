@@ -48,3 +48,19 @@ extension AdjacencyMatrixTests {
     XCTAssertEqual(steps * unit - cost + value[0], 18)
   }
 }
+
+extension AdjacencyMatrixTests {
+  func test_distanceStagesMatchCallbackAndPreserveEarlierMatrices() {
+    let inf = Int.max
+    let graph = [[inf, 2, 8, inf], [inf, inf, -1, inf], [inf, inf, inf, 4], [inf, inf, inf, inf]]
+    let initial = [[0, 2, 8, inf], [inf, 0, -1, inf], [inf, inf, 0, 4], [inf, inf, inf, 0]]
+    var expected = [initial]
+    let final = graph.allPairsDistances(infinity: inf) { _, d in expected.append(d) }
+    let stages = Array(graph.allPairsDistanceStages(infinity: inf))
+    XCTAssertEqual(stages, expected)
+    XCTAssertEqual(stages.last, final)
+    XCTAssertEqual(stages[2][0][2], 1)
+    XCTAssertEqual(final[0][3], 5)
+    XCTAssertEqual(Array([[Int]]().allPairsDistanceStages(infinity: inf)), [[]])
+  }
+}

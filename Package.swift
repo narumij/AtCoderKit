@@ -132,7 +132,7 @@ let package = Package(
     ),
     .target(
       name: "CheatCoder",
-      dependencies: ["AtCoderKit", "AtCoderAdditionals", "AtCoderLectures", "SwiftExtra", "SwiftGrid"],
+      dependencies: ["AtCoderKit", "AtCoderAdditionals", "AtCoderLectures", "SwiftExtra", "SwiftGrid", "SwiftGraph"],
       exclude: ["Math/README.md"]
     ),
     .target(
@@ -205,7 +205,7 @@ let package = Package(
     ),
     .testTarget(
       name: "CheatCoderTests",
-      dependencies: ["CheatCoder", "AtCoderLectures", "SwiftGrid"],
+      dependencies: ["CheatCoder", "AtCoderLectures", "SwiftGrid", "SwiftGraph"],
       exclude: ["README.md"]
     ),
   ]

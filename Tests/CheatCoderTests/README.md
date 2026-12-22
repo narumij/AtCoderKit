@@ -61,7 +61,82 @@ let path = graph.shortestPath(from: start, to: goal)
 | [壁以外を歩く最短距離](../../Sources/AtCoderLectures/GraphTheory/GraphTypes/GridGraph.swift) | `GridGraph(grid.masked("#").inverted()).distance(from: start, to: goal)` |
 | [重みなしグラフの最短経路を復元](../../Sources/AtCoderLectures/GraphTheory/GraphAlgorithms/SearchResults.swift) | `g.bfs(from: s).path(to: t)` |
 
-## 重み付きグラフ
+## SwiftGraph の配列操作
+
+`CheatCoder` と `SwiftGraph` をインポートする。重み付き隣接リストには、各辺をラベルなしの組 `(行き先, 重み)` で持つ配列を使う。
+
+```swift
+import CheatCoder
+import SwiftGraph
+
+let edges = [(0, 1, 4), (0, 2, 1), (2, 1, 2)]
+let g = edges.重み付き隣接リスト(vertexCount: 3, directed: true)
+let result = g.ダイクストラ法(from: 0)
+let path = result.path(to: 1)  // [0, 2, 1]
+```
+
+### 隣接リスト
+
+| 日本語名 | 英語名 | 用途 |
+| --- | --- | --- |
+| `g.最短距離(from: 0)` | `g.distances(from: 0)` | 各頂点までの最小辺数。未到達は nil |
+| `g.最短距離(fromAnyOf: [0, 1])` | `g.distances(fromAnyOf: [0, 1])` | いずれかの始点からの最小辺数 |
+| `g.幅優先探索(from: 0, maxDepth: 2)` | `g.breadthFirstOrder(from: 0, maxDepth: 2)` | 指定した深さまでの訪問順 |
+| `g.幅優先探索の親(from: 0)` | `g.breadthFirstParents(from: 0)` | 始点と未到達の頂点の親は nil |
+| `g.最短経路数(from: 0, modulus: 1009)` | `g.shortestPathCounts(from: 0, modulus: 1009)` | 多重辺を区別した経路数を正の法で割った余り |
+| `g.深さ優先探索(from: 0)` | `g.depthFirstOrder(from: 0)` | 訪問順と各部分木の範囲 |
+| `g.二部グラフ判定()` | `g.bipartitions()` | 無向グラフの成分ごとの二色分け。できなければ nil |
+| `g.奇閉路()` | `g.oddCycle()` | 無向グラフの奇閉路を一つ。なければ nil |
+| `g.トポロジカルソート()` | `g.topologicalOrder()` | 有向辺に沿う頂点順。閉路があれば nil |
+| `g.辞書順最小トポロジカルソート()` | `g.lexicographicallyFirstTopologicalOrder()` | 辞書順最小の頂点順。閉路があれば nil |
+| `g.強連結成分分解()` | `g.stronglyConnectedComponents()` | 有向グラフの強連結成分を ACL で求める |
+
+### 辺リスト
+
+| 日本語名 | 英語名 | 用途 |
+| --- | --- | --- |
+| `edges.隣接リスト(vertexCount: 3, directed: false)` | `edges.adjacencyList(vertexCount: 3, directed: false)` | 辺の入力順を保った隣接リスト |
+| `edges.連結成分分解(vertexCount: 3)` | `edges.connectedComponents(vertexCount: 3)` | 無向グラフの連結成分。孤立点も含む |
+| `edges.閉路判定(vertexCount: 3)` | `edges.hasUndirectedCycle(vertexCount: 3)` | 無向グラフに閉路があるか |
+| `edges.橋と関節点(vertexCount: 3)` | `edges.lowlink(vertexCount: 3)` | 橋の辺番号、関節点、各頂点を除いた後の連結成分数 |
+| `weightedEdges.重み付き隣接リスト(vertexCount: 3, directed: false)` | `weightedEdges.adjacencyList(vertexCount: 3, directed: false)` | 行き先と重みの組を並べた隣接リスト |
+| `weightedEdges.クラスカル法(vertexCount: 3)` | `weightedEdges.minimumSpanningTree(vertexCount: 3)` | 無向グラフの最小全域木の総重みと辺番号。非連結なら nil |
+| `weightedEdges.ベルマンフォード法(vertexCount: 3, from: 0)` | `weightedEdges.bellmanFord(vertexCount: 3, from: 0)` | 負辺を許す最短距離。下限がない頂点は unbounded が true |
+
+### 重み付き隣接リスト
+
+| 日本語名 | 英語名 | 用途 |
+| --- | --- | --- |
+| `weighted.ダイクストラ法(from: 0)` | `weighted.shortestPaths(from: 0)` | 非負の重みでの最短距離と経路復元 |
+| `weighted.最短距離(from: 0)` | `weighted.distances(from: 0)` | 非負の重みでの距離のみ。未到達は nil |
+
+### 隣接行列
+
+| 日本語名 | 英語名 | 用途 |
+| --- | --- | --- |
+| `matrix.ワーシャルフロイド法(infinity: Int.max)` | `matrix.allPairsDistances(infinity: Int.max)` | 負閉路のないグラフの全点対最短距離 |
+| `matrix.ワーシャルフロイド法の各段階(infinity: Int.max)` | `matrix.allPairsDistanceStages(infinity: Int.max)` | 初期行列を含めて遅延列挙 |
+
+### 後続配列
+
+| 日本語名 | 英語名 | 用途 |
+| --- | --- | --- |
+| `next.閉路上の頂点()` | `next.cycleVertices()` | 閉路上の頂点を番号順に列挙 |
+| `next.閉路列挙()` | `next.cycles()` | 各閉路を最小番号の頂点から遷移順に列挙 |
+| `next.遷移先(of: 0, steps: 2)` | `next.successor(of: 0, steps: 2)` | 指定回数だけ進んだ頂点 |
+| `next.到達可能頂点数()` | `next.reachableCounts()` | 各頂点から自身を含めて到達できる頂点数 |
+| `next.軌道(from: 0)` | `next.orbit(from: 0)` | 閉路に入る前の列と閉路の一周分 |
+
+### 親配列
+
+| 日本語名 | 英語名 | 用途 |
+| --- | --- | --- |
+| `parents.子一覧()` | `parents.children()` | 各頂点の子を番号順に列挙 |
+| `parents.根までの経路(from: 0)` | `parents.pathToRoot(from: 0)` | 指定した頂点から根までの経路 |
+| `parents.深さ()` | `parents.depths()` | 根の深さを 0 とした各頂点の深さ |
+| `parents.祖先クエリ()` | `parents.ancestorQueries()` | 祖先、最小共通祖先、頂点間距離の問い合わせを準備 |
+
+## AtCoderLectures の重み付きグラフ
 
 [日本語の別名](../../Sources/CheatCoder/Graph/WeightedGraph.swift)は AtCoderLectures のグラフに付けている。
 

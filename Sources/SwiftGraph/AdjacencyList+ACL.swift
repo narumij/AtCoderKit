@@ -14,6 +14,11 @@ extension Array where Element == [Int] {
     }
     return graph
   }
+
+  /// 有向グラフを強連結成分に分け、縮約後のトポロジカル順に返す。時間 O(V + E)。
+  public func stronglyConnectedComponents() -> [[Int]] {
+    sccGraph().scc()
+  }
 }
 
 // MARK: - 無向グラフから ACL の DSU へ

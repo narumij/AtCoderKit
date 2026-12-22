@@ -18,20 +18,45 @@ extension Array {
   public func allPairsDistances<Weight: AdditiveArithmetic & Comparable>(
     infinity: Weight, afterEach: (Int, [[Weight]]) -> Void
   ) -> [[Weight]] where Element == [Weight] {
-    var d = self
-    for i in indices { d[i][i] = Swift.min(.zero, d[i][i]) }
+    var d = initialDistances()
     for k in indices {
-      let row = d[k]
-      for i in indices where i != k && d[i][k] != infinity {
-        let toK = d[i][k]
-        for j in indices where row[j] != infinity {
-          let candidate = toK + row[j]
-          if candidate < d[i][j] { d[i][j] = candidate }
-        }
-      }
+      d.allowIntermediate(k, infinity: infinity)
       afterEach(k, d)
     }
     return d
+  }
+
+  /// 対角を 0 にした初期行列と、頂点を順に経由可能にした各段階の距離行列を遅延列挙する。
+  /// 負閉路がないこと。全段階で時間 O(V³)。全行列を保存すると空間 O(V³)。
+  public func allPairsDistanceStages<Weight: AdditiveArithmetic & Comparable>(
+    infinity: Weight
+  ) -> some Sequence<[[Weight]]> where Element == [Weight] {
+    sequence(state: (next: -1, matrix: initialDistances())) { state -> [[Weight]]? in
+      guard state.next < state.matrix.count else { return nil }
+      if state.next >= 0 { state.matrix.allowIntermediate(state.next, infinity: infinity) }
+      state.next += 1
+      return state.matrix
+    }
+  }
+
+  private func initialDistances<Weight: AdditiveArithmetic & Comparable>() -> Self
+  where Element == [Weight] {
+    var d = self
+    for i in indices { d[i][i] = Swift.min(.zero, d[i][i]) }
+    return d
+  }
+
+  private mutating func allowIntermediate<Weight: AdditiveArithmetic & Comparable>(
+    _ k: Int, infinity: Weight
+  ) where Element == [Weight] {
+    let row = self[k]
+    for i in indices where i != k && self[i][k] != infinity {
+      let toK = self[i][k]
+      for j in indices where row[j] != infinity {
+        let candidate = toK + row[j]
+        if candidate < self[i][j] { self[i][j] = candidate }
+      }
+    }
   }
 }
 

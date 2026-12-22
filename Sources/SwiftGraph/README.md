@@ -22,13 +22,28 @@ print(next.cycleVertices().count)  // 2
 | 辺の重みの表 `[[Weight]]` | [AdjacencyMatrix.swift](AdjacencyMatrix.swift) | 全点対最短距離、辺追加後の更新 |
 | 各頂点の親 `[Int?]` | [ParentArray.swift](ParentArray.swift) | 根までの経路、深さ、K 代祖先、最小共通祖先 |
 
+### 最短経路の復元と途中経過
+
+非負の重み付き隣接リストで距離だけが必要なら `g.distances(from: 0)` を使います。経路も必要なら、探索結果を保存すると複数の終点に使えます。
+
+```swift
+let g: [[(Int, Int)]] = [[(1, 4), (2, 1)], [], [(1, 2)]]
+let search = g.shortestPaths(from: 0)
+let distance = search.distances[1]  // 3
+let path = search.path(to: 1)       // [0, 2, 1]
+```
+
+到達できない頂点では距離も経路も `nil` です。
+
+隣接行列の `allPairsDistanceStages(infinity:)` は初期状態と、経由できる頂点を一つずつ増やした各段階の距離行列を順に返します。初期状態を除いて各段階を処理するには `allPairsDistances(infinity:afterEach:)` も使えます。
+
 ### ACL を使う場合
 
 次のファイルはそれぞれ単独で貼れます。提出先で Swift 版 AtCoder Library（`import AtCoder`）が必要です。
 
 | ファイル | できること |
 |---|---|
-| [AdjacencyList+ACL.swift](AdjacencyList+ACL.swift) | 隣接リストから SCCGraph・DSU を作る |
+| [AdjacencyList+ACL.swift](AdjacencyList+ACL.swift) | 強連結成分の列挙、SCCGraph・DSU への変換 |
 | [EdgeList+ACL.swift](EdgeList+ACL.swift) | 連結成分、無向閉路判定、最小全域木、DSU・SCCGraph・最大流・最小費用流への変換 |
 | [SuccessorArray+ACL.swift](SuccessorArray+ACL.swift) | 後続配列から SCCGraph を作る、強連結成分から閉路と到達可能な頂点数を求める |
 

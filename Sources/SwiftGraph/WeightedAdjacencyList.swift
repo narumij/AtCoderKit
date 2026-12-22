@@ -12,6 +12,36 @@ extension Array {
   }
 }
 
+/// ダイクストラ法で求めた始点からの距離と最短経路木
+public struct WeightedShortestPaths<Weight> {
+  /// 始点からの最短距離。到達不能なら nil。
+  public let distances: [Weight?]
+  /// 最短経路上の直前の頂点。始点と未到達の頂点は nil。
+  public let parents: [Int?]
+
+  /// 始点と終点を含む最短経路の一つ。到達不能なら nil。時間 O(経路長)。
+  public func path(to goal: Int) -> [Int]? {
+    guard distances[goal] != nil else { return nil }
+    var path = [goal]
+    while let parent = parents[path.last!] { path.append(parent) }
+    return path.reversed()
+  }
+}
+
+extension Array {
+  /// 非負の重みのグラフで始点からの最短距離と親を求める。時間 O(V + E log(E + 2))。
+  /// 距離だけが必要な場合は distances(from:) で親配列の確保を省ける。
+  public func shortestPaths<Weight: AdditiveArithmetic & Comparable>(
+    from start: Int
+  ) -> WeightedShortestPaths<Weight> where Element == [(Int, Weight)] {
+    var parents = [Int?](repeating: nil, count: count)
+    let distances = distances(fromAnyOf: [(start, Weight.zero)], arrival: +) { v, u in
+      parents[u] = v
+    }
+    return WeightedShortestPaths(distances: distances, parents: parents)
+  }
+}
+
 // MARK: - 時刻依存グラフの最早到着時刻
 
 extension Array {
@@ -39,6 +69,13 @@ extension Array {
   /// 始点数を S とすると時間 O(V + (E + S) log(E + S + 2))。
   public func distances<Edge, Cost: Comparable>(
     fromAnyOf starts: some Sequence<(Int, Cost)>, arrival: (Cost, Edge) -> Cost
+  ) -> [Cost?] where Element == [(Int, Edge)] {
+    distances(fromAnyOf: starts, arrival: arrival, onRelax: { _, _ in })
+  }
+
+  private func distances<Edge, Cost: Comparable>(
+    fromAnyOf starts: some Sequence<(Int, Cost)>, arrival: (Cost, Edge) -> Cost,
+    onRelax: (Int, Int) -> Void
   ) -> [Cost?] where Element == [(Int, Edge)] {
     var distance = [Cost?](repeating: nil, count: count)
     var heap = [(Int, Cost)]()
@@ -80,6 +117,7 @@ extension Array {
         let candidate = arrival(cost, weight)
         if let old = distance[u], old <= candidate { continue }
         distance[u] = candidate
+        onRelax(v, u)
         push(u, candidate)
       }
     }

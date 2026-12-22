@@ -86,3 +86,16 @@ extension WeightedAdjacencyListTests {
     XCTAssertEqual(g.distances(fromAnyOf: starts, arrival: max)[4], 3)
   }
 }
+
+extension WeightedAdjacencyListTests {
+  func test_shortestPathsUpdateParentsOnlyOnImprovement() {
+    let g = [[(1, 9), (2, 2)], [(3, 0)], [(1, 1), (1, 5)], [(1, 0)], []]
+    let paths = g.shortestPaths(from: 0)
+    XCTAssertEqual(paths.distances, g.distances(from: 0))
+    XCTAssertEqual(paths.parents, [nil, 2, 0, 1, nil])
+    XCTAssertEqual(paths.path(to: 3), [0, 2, 1, 3])
+    XCTAssertEqual(paths.path(to: 0), [0])
+    XCTAssertNil(paths.path(to: 4))
+    XCTAssertEqual([[(1, 1.5)], []].shortestPaths(from: 0).distances, [0, 1.5])
+  }
+}

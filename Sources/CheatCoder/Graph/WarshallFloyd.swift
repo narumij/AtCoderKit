@@ -1,17 +1,4 @@
-import Algorithms
-
-// (astra) 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
-
-private func allowingIntermediate<Distance: AdditiveArithmetic & Comparable>(
-  _ k: Int, in dist: [[Distance]], infinity: Distance
-) -> [[Distance]] {
-  dist.map { row in
-    let toK = row[k]
-    guard toK != infinity else { return row }
-    let via = dist[k].lazy.map { $0 == infinity ? infinity : toK + $0 }
-    return zip(row, via).map(min)
-  }
-}
+import SwiftGraph
 
 /// ワーシャルフロイド法。距離行列から全頂点間の最短距離を O(N³) で求める。
 /// 正方行列の対角を 0、辺のない箇所を infinity とする。負閉路がないこと。
@@ -23,9 +10,7 @@ private func allowingIntermediate<Distance: AdditiveArithmetic & Comparable>(
 public func warshallFloyd<Distance: AdditiveArithmetic & Comparable>(
   _ dist: [[Distance]], infinity: Distance
 ) -> [[Distance]] {
-  dist.indices.reduce(dist) { prev, k in
-    allowingIntermediate(k, in: prev, infinity: infinity)
-  }
+  dist.allPairsDistances(infinity: infinity)
 }
 
 /// ワーシャルフロイド法。使い方は `warshallFloyd(_:infinity:)` を参照。
@@ -44,9 +29,7 @@ public func ワーシャルフロイド法<Distance: AdditiveArithmetic & Compar
 public func warshallFloydStages<Distance: AdditiveArithmetic & Comparable>(
   _ dist: [[Distance]], infinity: Distance
 ) -> some Sequence<[[Distance]]> {
-  dist.indices.lazy.reductions(dist) { prev, k in
-    allowingIntermediate(k, in: prev, infinity: infinity)
-  }
+  dist.allPairsDistanceStages(infinity: infinity)
 }
 
 /// ワーシャルフロイド法の各段階。使い方は `warshallFloydStages(_:infinity:)` を参照。

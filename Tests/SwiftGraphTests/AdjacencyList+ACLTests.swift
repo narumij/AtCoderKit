@@ -13,3 +13,11 @@ final class AdjacencyListACLTests: XCTestCase {
     XCTAssertEqual(graph.scc().map(\.count).sorted(), [1, 3])
   }
 }
+
+final class AdjacencyListSCCTests: XCTestCase {
+  func test_stronglyConnectedComponentsIncludeIsolatedVertices() {
+    let g = [[1], [0, 2], [2], []]
+    XCTAssertEqual(g.stronglyConnectedComponents().map { $0.sorted() }.sorted { $0[0] < $1[0] },
+                   [[0, 1], [2], [3]])
+  }
+}
