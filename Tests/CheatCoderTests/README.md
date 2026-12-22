@@ -14,7 +14,7 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 
 ## 盤面とグラフ
 
-[GridAndGraph.swift](../../Sources/CheatCoder/GridAndGraph.swift) · [八近傍](../../Sources/CheatCoder/Enumeration.swift)
+[Grid.swift](../../Sources/CheatCoder/Grid/Grid.swift) · [Graph.swift](../../Sources/CheatCoder/Graph/Graph.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -47,7 +47,7 @@ let path = graph.shortestPath(from: start, to: goal)
 
 ## 重み付きグラフ
 
-[日本語の別名](../../Sources/CheatCoder/WeightedGraph.swift)は AtCoderLectures のグラフに付けている。
+[日本語の別名](../../Sources/CheatCoder/Graph/WeightedGraph.swift)は AtCoderLectures のグラフに付けている。
 
 ```swift
 import AtCoderLectures
@@ -68,7 +68,7 @@ let tree = g.クラスカル法()  // 重み3、辺番号 [2, 1]
 
 ## 全点対最短路
 
-[WarshallFloyd.swift](../../Sources/CheatCoder/WarshallFloyd.swift)
+[WarshallFloyd.swift](../../Sources/CheatCoder/Graph/WarshallFloyd.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -77,7 +77,7 @@ let tree = g.クラスカル法()  // 重み3、辺番号 [2, 1]
 
 ## 全探索と順列
 
-[Enumeration.swift](../../Sources/CheatCoder/Enumeration.swift) · [EnumerationReduce.swift](../../Sources/CheatCoder/EnumerationReduce.swift) · [Subsets.swift](../../Sources/CheatCoder/Subsets.swift) · [RepeatedPermutations.swift](../../Sources/CheatCoder/RepeatedPermutations.swift) · [Pairs.swift](../../Sources/CheatCoder/Pairs.swift)
+[Enumeration.swift](../../Sources/CheatCoder/Enumeration/Enumeration.swift) · [EnumerationReduce.swift](../../Sources/CheatCoder/Enumeration/EnumerationReduce.swift) · [Subsets.swift](../../Sources/CheatCoder/Enumeration/Subsets.swift) · [RepeatedPermutations.swift](../../Sources/CheatCoder/Enumeration/RepeatedPermutations.swift) · [Pairs.swift](../../Sources/CheatCoder/Enumeration/Pairs.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -97,11 +97,10 @@ let tree = g.クラスカル法()  // 重み3、辺番号 [2, 1]
 | `a.重複を除いた順列()` | `a.uniquePermutations()` | 同じ並びを一度だけ返す |
 | `p.逆順列()` | `p.inversePermutation()` | 0始まりの順列の逆写像 |
 | `a.円環の隣接ペア()` | `a.circularAdjacentPairs()` | 末尾と先頭も組にする |
-| `a.包除原理(intersectionSize)` | `a.inclusionExclusion(intersectionSize)` | 共通部分の個数から和集合の個数を求める |
 
 ## 個数と判定
 
-[Counting.swift](../../Sources/CheatCoder/Counting.swift)
+[Counting.swift](../../Sources/CheatCoder/Collections/Counting.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -112,7 +111,7 @@ let tree = g.クラスカル法()  // 重み3、辺番号 [2, 1]
 
 ## 連続する値
 
-[RunLengthEncoding.swift](../../Sources/CheatCoder/RunLengthEncoding.swift)
+[RunLengthEncoding.swift](../../Sources/CheatCoder/Collections/RunLengthEncoding.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -120,7 +119,7 @@ let tree = g.クラスカル法()  // 重み3、辺番号 [2, 1]
 
 ## 位置と順序
 
-[Positions.swift](../../Sources/CheatCoder/Positions.swift)
+[Positions.swift](../../Sources/CheatCoder/Collections/Positions.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -135,7 +134,7 @@ let tree = g.クラスカル法()  // 重み3、辺番号 [2, 1]
 
 ## 列の操作
 
-[CollectionOperations.swift](../../Sources/CheatCoder/CollectionOperations.swift)
+[CollectionOperations.swift](../../Sources/CheatCoder/Collections/CollectionOperations.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -159,7 +158,7 @@ let tree = g.クラスカル法()  // 重み3、辺番号 [2, 1]
 
 ## 累積と差分
 
-[PrefixReductions.swift](../../Sources/CheatCoder/PrefixReductions.swift)
+[PrefixReductions.swift](../../Sources/CheatCoder/RangeQuery/PrefixReductions.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -174,7 +173,7 @@ let tree = g.クラスカル法()  // 重み3、辺番号 [2, 1]
 
 ## 区間の更新と集計
 
-[RangeQueries.swift](../../Sources/CheatCoder/RangeQueries.swift)
+[RangeQueries.swift](../../Sources/CheatCoder/RangeQuery/RangeQueries.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -184,30 +183,30 @@ let tree = g.クラスカル法()  // 重み3、辺番号 [2, 1]
 | `二次元いもす法(updates, height: h, width: w)` | `imos(updates, height: h, width: w)` | `(行範囲, 列範囲, 加算値)` を渡す |
 | `a.区間外の最大値()` | `a.maximumOutsideRange()` | 範囲を渡すと外側の最大値を返す関数を作る |
 
-## 二分探索と最長増加部分列
+## 二分探索
 
-[Search.swift](../../Sources/CheatCoder/Search.swift)
+[Search.swift](../../Sources/CheatCoder/Search/Search.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
 | `a.下限境界(x)` | `a.bisectLeft(x)` | 昇順で最初にx以上になる位置 |
 | `a.上限境界(x)` | `a.bisectRight(x)` | 昇順で最初にxを超える位置 |
 | `a.答えで二分探索(where: ok)` | `a.partitioningIndex(where: ok)` | 偽から真に切り替わる最初の位置 |
-| `a.最長増加部分列長()` | `a.lisLength()` | 狭義単調増加のLIS長 |
 
-## 2列の動的計画法
+## 列の動的計画法
 
-[SequenceDP.swift](../../Sources/CheatCoder/SequenceDP.swift)
+[SequenceDP.swift](../../Sources/CheatCoder/DynamicProgramming/SequenceDP.swift) · [OneEdit.swift](../../Sources/CheatCoder/String/OneEdit.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
+| `a.最長増加部分列長()` | `a.lisLength()` | 狭義単調増加のLIS長 |
 | `a.最長共通部分列の長さ(b)` | `a.lcsLength(b)` | 順序を保って両方から選べる最大の長さ |
 | `a.編集距離(to: b)` | `a.editDistance(to: b)` | 挿入・削除・置換を各1回と数える |
 | `a.編集距離1以下(to: b)` | `a.isWithinOneEdit(of: b)` | 挿入・削除・置換の1回以内で一致するかを線形時間で調べる |
 
 ## ゲーム
 
-[Grundy.swift](../../Sources/CheatCoder/Grundy.swift)
+[Grundy.swift](../../Sources/CheatCoder/GameTheory/Grundy.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -216,10 +215,11 @@ let tree = g.クラスカル法()  // 重み3、辺番号 [2, 1]
 
 ## 整数と集計
 
-[Arithmetic.swift](../../Sources/CheatCoder/Math/Arithmetic.swift)
+[Arithmetic.swift](../../Sources/CheatCoder/Math/Arithmetic.swift) · [包除原理](../../Sources/CheatCoder/Math/InclusionExclusion.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
+| `a.包除原理(intersectionSize)` | `a.inclusionExclusion(intersectionSize)` | 共通部分の個数から和集合の個数を求める |
 | `a.総和()` | `a.reduce(0, +)` | 空なら0 |
 | `a.総積()` | `a.reduce(1, *)` | 空なら1 |
 | `n.切り上げ除算(d)` | `n.ceil(d)` | 商を正の無限大側に丸める |
@@ -289,6 +289,6 @@ let sum = arithmeticSum(first: d, difference: d, count: count)
 
 次の3件は `#if false` で無効にしています。
 
-- [グループごとの最小最大値](../../Sources/CheatCoder/CollectionOperations.swift)
-- [しゃくとり法](../../Sources/CheatCoder/PrefixReductions.swift)
-- [二次元累積最大値](../../Sources/CheatCoder/PrefixReductions.swift)
+- [グループごとの最小最大値](../../Sources/CheatCoder/Collections/CollectionOperations.swift)
+- [しゃくとり法](../../Sources/CheatCoder/RangeQuery/PrefixReductions.swift)
+- [二次元累積最大値](../../Sources/CheatCoder/RangeQuery/PrefixReductions.swift)

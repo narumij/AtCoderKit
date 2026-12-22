@@ -44,4 +44,14 @@ final class PrefixReductionsTests: XCTestCase {
     XCTAssertEqual([[Int]]().suffixMaxima2D(), [])
   }
   #endif
+
+  @available(*, deprecated)
+  func testPrefixSumAliases() {
+    let a = [1, 2, 3]
+    let grid = [[1, 2], [3, 4]]
+    let volume = [grid, grid]
+    XCTAssertEqual(a.累積和(), a.prefixSum())
+    XCTAssertEqual(二次元累積和(grid), grid.prefixSum())
+    XCTAssertEqual(三次元累積和(volume), volume.prefixSum())
+  }
 }

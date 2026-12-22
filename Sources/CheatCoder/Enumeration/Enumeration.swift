@@ -93,60 +93,6 @@ public func 直積<A: Sequence, B: Collection>(_ a: A, _ b: B) -> Product2Sequen
   product(a, b)
 }
 
-/// 8 近傍の相対座標。product で作った 3 × 3 の位置から中心を除く。
-///
-///     for (dy, dx) in eightNeighborOffsets() { print(y + dy, x + dx) }
-public func eightNeighborOffsets() -> [(Int, Int)] {
-  product(-1...1, -1...1).filter { $0 != (0, 0) }
-}
-
-/// 8 近傍。使い方は `eightNeighborOffsets()` を参照。
-@available(*, deprecated, renamed: "eightNeighborOffsets()")
-public func 八近傍() -> [(Int, Int)] {
-  eightNeighborOffsets()
-}
-
-/// 4 近傍の相対座標。上下左右の順。8 近傍は `eightNeighborOffsets()`。
-///
-///     for (dy, dx) in fourNeighborOffsets() where grid.indices.contains(y + dy) { … }
-public func fourNeighborOffsets() -> [(Int, Int)] {
-  [(-1, 0), (1, 0), (0, -1), (0, 1)]
-}
-
-/// 4 近傍。使い方は `fourNeighborOffsets()` を参照。
-@available(*, deprecated, renamed: "fourNeighborOffsets()")
-public func 四近傍() -> [(Int, Int)] {
-  fourNeighborOffsets()
-}
-
-public func diagonalNeighborOffsets() -> [(Int, Int)] {
-  [(-1, -1), (-1, 1), (1, -1), (1, 1)]
-}
-
-@available(*, deprecated, renamed: "diagonalNeighborOffsets()")
-public func 斜め四近傍() -> [(Int, Int)] {
-  diagonalNeighborOffsets()
-}
-
-public extension Collection {
-  /// 包除原理で和集合の大きさを求める。各組の共通部分の大きさを渡す。
-  /// combinations で空集合を除き、奇数個なら加算、偶数個なら減算する。
-  ///
-  ///     [2, 3].inclusionExclusion { 6 / $0.reduce(1, *) }  // 1...6 の 2 または 3 の倍数は 4 個
-  func inclusionExclusion(_ intersectionSize: ([Element]) -> Int) -> Int {
-    combinations(ofCount: 1...).reduce(0) { total, subset in
-      let size = intersectionSize(subset)
-      return subset.count.isMultiple(of: 2) ? total - size : total + size
-    }
-  }
-
-  /// 包除原理。使い方は `inclusionExclusion(_:)` を参照。
-  @available(*, deprecated, renamed: "inclusionExclusion(_:)")
-  func 包除原理(_ intersectionSize: ([Element]) -> Int) -> Int {
-    inclusionExclusion(intersectionSize)
-  }
-}
-
 public extension Collection where Element == Int {
   /// 逆順列。0..<count の順列 p から、各値が先頭から何番目にあるかを求める。
   /// 1 始まりの入力は、各値から 1 を引いてから渡す。

@@ -27,4 +27,13 @@ final class CollectionOperationsTests: XCTestCase {
     XCTAssertEqual(a.adjacentPairs().map { [$0, $1] }, [[3, 1], [1, 4]])
     XCTAssertEqual(a.sorted(by: >), [4, 3, 1])
   }
+
+  func test_enumeratedRestartsAtZeroAndIndexedPreservesSliceIndices() {
+    let s = [10, 20, 30, 40, 50][2...]
+    XCTAssertEqual(s.enumerated().map { $0.0 }, [0, 1, 2])
+    XCTAssertEqual(s.indexed().map { $0.0 }, [2, 3, 4])
+    for (i, element) in s.indexed() {
+      XCTAssertEqual(s[i], element)
+    }
+  }
 }

@@ -10,7 +10,7 @@
 | [鉄則 A04](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_d) | [String](../../Sources/CheatCoder/Math/Digits.swift) | 2 → 1 | 先頭に足すゼロの個数の計算 |
 | [ABC324 D](https://atcoder.jp/contests/abc324/tasks/abc324_d) | `[Character]` | 3 → 2 | 平方数のゼロ埋めと比較用の文字列への変換 |
 | [ABC357 C](https://atcoder.jp/contests/abc357/tasks/abc357_c) | `[Int]` | 7 → 2 | 行と列を同時に3で割るループ。別途1行で桁列を用意する |
-| [ABC362 B](https://atcoder.jp/contests/abc362/tasks/abc362_b)・[数学とアルゴリズム 032](https://atcoder.jp/contests/math-and-algorithm/tasks/math_and_algorithm_af) | [pairs](../../Sources/CheatCoder/Pairs.swift) | 同じ | 2点を配列から取り出す添字 |
+| [ABC362 B](https://atcoder.jp/contests/abc362/tasks/abc362_b)・[数学とアルゴリズム 032](https://atcoder.jp/contests/math-and-algorithm/tasks/math_and_algorithm_af) | [pairs](../../Sources/CheatCoder/Enumeration/Pairs.swift) | 同じ | 2点を配列から取り出す添字 |
 | [ABC383 B](https://atcoder.jp/contests/abc383/tasks/abc383_b) | `pairs` | 同じ | 加湿器を置く2マスの取り出し |
 | [ABC392 D](https://atcoder.jp/contests/abc392/tasks/abc392_d) | `indices.pairs()` | 同じ | サイコロの番号を取り出す添字 |
 

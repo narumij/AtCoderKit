@@ -1,3 +1,4 @@
+import Algorithms
 import SwiftExtra
 
 // (astra) 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
@@ -10,25 +11,6 @@ public extension Sequence where Element: Sequence {
   func 転置() -> [[Element.Element]] {
     transposed()
   }
-}
-
-/// 隣接リスト。頂点 0..<count と辺の組から、頂点ごとの隣接頂点を作る。
-/// 入力が 1 始まりなら、渡す前に 1 を引く。無向グラフなら directed: false で両向きに張る。
-///
-///     adjacencyList(count: 3, edges: [(0, 1), (1, 2)], directed: false)  // [[1], [0, 2], [1]]
-public func adjacencyList(count: Int, edges: some Sequence<(Int, Int)>, directed: Bool) -> [[Int]] {
-  var graph = Array(repeating: [Int](), count: count)
-  for (u, v) in edges {
-    graph[u].append(v)
-    if !directed { graph[v].append(u) }
-  }
-  return graph
-}
-
-/// 隣接リスト。使い方は `adjacencyList(count:edges:directed:)` を参照。
-@available(*, deprecated, renamed: "adjacencyList(count:edges:directed:)")
-public func 隣接リスト(count: Int, edges: some Sequence<(Int, Int)>, directed: Bool) -> [[Int]] {
-  adjacencyList(count: count, edges: edges, directed: directed)
 }
 
 public extension Collection where Element: Collection {
@@ -63,26 +45,6 @@ public extension Collection where Element: Collection {
   }
 }
 
-/// Builds a zero-based adjacency list in input order. Undirected edges add both arcs.
-public func adjacencyList<Weight>(
-  count: Int, weightedEdges: some Sequence<(Int, Int, Weight)>, directed: Bool
-) -> [[(to: Int, weight: Weight)]] {
-  var graph = Array(repeating: [(to: Int, weight: Weight)](), count: count)
-  for (u, v, weight) in weightedEdges {
-    graph[u].append((v, weight))
-    if !directed { graph[v].append((u, weight)) }
-  }
-  return graph
-}
-
-/// 頂点は0始まり。無向辺では逆向きにも同じ重みを付ける。多重辺も入力順に残す。
-@available(*, deprecated, renamed: "adjacencyList(count:weightedEdges:directed:)")
-public func 重み付き隣接リスト<W>(
-  count: Int, weightedEdges: some Sequence<(Int, Int, W)>, directed: Bool
-) -> [[(to: Int, weight: W)]] {
-  adjacencyList(count: count, weightedEdges: weightedEdges, directed: directed)
-}
-
 public extension Collection where Element: Collection {
   /// Returns matching (row, column) offsets in row-major order, starting at zero.
   func coordinates(where matches: (Element.Element) throws -> Bool) rethrows -> [SIMD2<Int>] {
@@ -100,4 +62,39 @@ public extension Collection where Element: Collection {
   func 座標列挙(where matches: (Element.Element) throws -> Bool) rethrows -> [SIMD2<Int>] {
     try coordinates(where: matches)
   }
+}
+
+/// 8 近傍の相対座標。product で作った 3 × 3 の位置から中心を除く。
+///
+///     for (dy, dx) in eightNeighborOffsets() { print(y + dy, x + dx) }
+public func eightNeighborOffsets() -> [(Int, Int)] {
+  product(-1...1, -1...1).filter { $0 != (0, 0) }
+}
+
+/// 8 近傍。使い方は `eightNeighborOffsets()` を参照。
+@available(*, deprecated, renamed: "eightNeighborOffsets()")
+public func 八近傍() -> [(Int, Int)] {
+  eightNeighborOffsets()
+}
+
+/// 4 近傍の相対座標。上下左右の順。8 近傍は `eightNeighborOffsets()`。
+///
+///     for (dy, dx) in fourNeighborOffsets() where grid.indices.contains(y + dy) { … }
+public func fourNeighborOffsets() -> [(Int, Int)] {
+  [(-1, 0), (1, 0), (0, -1), (0, 1)]
+}
+
+/// 4 近傍。使い方は `fourNeighborOffsets()` を参照。
+@available(*, deprecated, renamed: "fourNeighborOffsets()")
+public func 四近傍() -> [(Int, Int)] {
+  fourNeighborOffsets()
+}
+
+public func diagonalNeighborOffsets() -> [(Int, Int)] {
+  [(-1, -1), (-1, 1), (1, -1), (1, 1)]
+}
+
+@available(*, deprecated, renamed: "diagonalNeighborOffsets()")
+public func 斜め四近傍() -> [(Int, Int)] {
+  diagonalNeighborOffsets()
 }

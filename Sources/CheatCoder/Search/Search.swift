@@ -29,28 +29,3 @@ public extension Collection {
     partitioningIndex(where: ok)
   }
 }
-
-public extension Sequence where Element: Comparable {
-  // (astra) AlgorithmsExtra への移管候補。
-  /// 狭義の最長増加部分列の長さ。partitioningIndex で x 以上の最初の末尾候補を置き換える。
-  ///
-  ///     [3, 1, 2, 2, 4].lisLength()  // 3
-  func lisLength() -> Int {
-    var tails: [Element] = []
-    for x in self {
-      let i = tails.partitioningIndex { $0 >= x }
-      if i == tails.endIndex {
-        tails.append(x)
-      } else {
-        tails[i] = x
-      }
-    }
-    return tails.count
-  }
-
-  /// 最長増加部分列長。使い方は `lisLength()` を参照。
-  @available(*, deprecated, renamed: "lisLength()")
-  func 最長増加部分列長() -> Int {
-    lisLength()
-  }
-}

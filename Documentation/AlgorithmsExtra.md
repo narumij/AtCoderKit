@@ -105,7 +105,7 @@ let depths = [-1, 0, 0, 1, 3, 2].selections { (prefix: [Int], parent) in
 
 ### 次の値を決めるのに、過去のどこまで読むか
 
-[Grundy 数](../Sources/CheatCoder/Grundy.swift)では、石が i 個のときに移れる状態を `next(i)` で列挙する。移動先がすべて i 未満なら、直前までに出力した配列がそのまま DP 表になる。
+[Grundy 数](../Sources/CheatCoder/GameTheory/Grundy.swift)では、石が i 個のときに移れる状態を `next(i)` で列挙する。移動先がすべて i 未満なら、直前までに出力した配列がそのまま DP 表になる。
 
 ```swift
 let g = (0...6).selections { (g: [Int], i) in
