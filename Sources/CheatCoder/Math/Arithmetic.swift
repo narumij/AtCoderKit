@@ -113,7 +113,7 @@ public extension BinaryInteger {
     var n = self
     var result: [(prime: Self, exponent: Int)] = []
     var p: Self = 2
-    while p * p <= n {
+    while p <= n / p {
       var e = 0
       while n % p == 0 {
         n /= p
@@ -256,5 +256,92 @@ public extension BinaryInteger {
   @available(*, deprecated, renamed: "oddPart()")
   func 二で割れるだけ割る() -> Self {
     oddPart()
+  }
+}
+
+/// Counts positive divisors of each integer from 1 through n.
+///
+/// Index zero is unused and contains zero.
+///
+///     divisorCounts(upTo: 6)  // [0, 1, 2, 2, 3, 2, 4]
+///
+/// - Complexity: O(n log n) time and O(n) space.
+public func divisorCounts(upTo n: Int) -> [Int] {
+  precondition(n >= 0)
+  var counts = Array(repeating: 0, count: n + 1)
+  for divisor in 1..<counts.count {
+    for multiple in stride(from: divisor, through: n, by: divisor) {
+      counts[multiple] += 1
+    }
+  }
+  return counts
+}
+
+/// 1 から n までの正の約数の個数を添字順に並べた表。添字 0 の値は 0。
+@available(*, deprecated, renamed: "divisorCounts(upTo:)")
+public func 約数個数表(upTo n: Int) -> [Int] {
+  divisorCounts(upTo: n)
+}
+
+public extension BinaryInteger {
+  /// Divides a positive integer by its largest square divisor.
+  ///
+  ///     72.squareFreePart()  // 2
+  ///
+  /// Two positive integers have a square product exactly when their
+  /// square-free parts are equal.
+  func squareFreePart() -> Self {
+    primeFactors().reduce(1) { product, factor in
+      factor.exponent.isMultiple(of: 2) ? product : product * factor.prime
+    }
+  }
+
+  /// 正整数を最大の平方因子で割った値
+  @available(*, deprecated, renamed: "squareFreePart()")
+  func 平方因子除去() -> Self {
+    squareFreePart()
+  }
+}
+
+public extension FixedWidthInteger {
+  /// Whether the value is the square of an integer, including zero.
+  var isPerfectSquare: Bool {
+    guard self >= 0 else { return false }
+    let root = integerSquareRoot()
+    return root * root == self
+  }
+
+  /// 平方数なら true。0 を含み、負数を除く。
+  @available(*, deprecated, renamed: "isPerfectSquare")
+  var 平方数判定: Bool { isPerfectSquare }
+}
+
+public extension FixedWidthInteger {
+  /// Returns the largest integer whose cube does not exceed this nonnegative value.
+  ///
+  ///     26.integerCubeRoot()  // 2
+  ///
+  /// Runs in O(log n) time and avoids overflow when testing a candidate.
+  @inlinable
+  func integerCubeRoot() -> Self {
+    precondition(self >= 0)
+    guard self > 1 else { return self }
+    var low: Self = 1
+    var high = self
+    while high - low > 1 {
+      let mid = low + (high - low) / 2
+      if mid <= self / mid / mid {
+        low = mid
+      } else {
+        high = mid
+      }
+    }
+    return low
+  }
+
+  /// 非負整数の立方根の整数部分
+  @available(*, deprecated, renamed: "integerCubeRoot()")
+  func 整数立方根() -> Self {
+    integerCubeRoot()
   }
 }

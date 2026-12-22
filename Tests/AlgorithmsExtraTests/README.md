@@ -7,7 +7,7 @@
 |---|---|---:|---|
 | [ABC367 C](https://atcoder.jp/contests/abc367/tasks/abc367_c) | [cartesianProduct](../../Sources/AlgorithmsExtra/Enumeration/CartesianProduct.swift) | 13 → 4 | 再帰と配列の追加・取り消し |
 | [ABC404 D](https://atcoder.jp/contests/abc404/tasks/abc404_d) | [repeatedPermutations](../../Sources/AlgorithmsExtra/Enumeration/RepeatedPermutations.swift) | 8 → 1 | 列の総数の計算と三進数への変換 |
-| [鉄則 A04](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_d) | [String](../../Sources/CheatCoder/Digits.swift) | 2 → 1 | 先頭に足すゼロの個数の計算 |
+| [鉄則 A04](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_d) | [String](../../Sources/CheatCoder/Math/Digits.swift) | 2 → 1 | 先頭に足すゼロの個数の計算 |
 | [ABC324 D](https://atcoder.jp/contests/abc324/tasks/abc324_d) | `[Character]` | 3 → 2 | 平方数のゼロ埋めと比較用の文字列への変換 |
 | [ABC357 C](https://atcoder.jp/contests/abc357/tasks/abc357_c) | `[Int]` | 7 → 2 | 行と列を同時に3で割るループ。別途1行で桁列を用意する |
 | [ABC362 B](https://atcoder.jp/contests/abc362/tasks/abc362_b)・[数学とアルゴリズム 032](https://atcoder.jp/contests/math-and-algorithm/tasks/math_and_algorithm_af) | [pairs](../../Sources/CheatCoder/Pairs.swift) | 同じ | 2点を配列から取り出す添字 |
@@ -133,7 +133,7 @@ print(String(Int(readLine()!)!, radix: 2, minimumWidth: 10))
 
 `minimumWidth` は最小桁数を指定する。桁が多いときは切り捨てない。
 
-[桁列のイニシャライザ](../../Sources/CheatCoder/Digits.swift) は、次の処理に合わせて型を選べる。
+[桁列のイニシャライザ](../../Sources/CheatCoder/Math/Digits.swift) は、次の処理に合わせて型を選べる。
 
 | 用途 | 呼び出し | 結果 |
 |---|---|---|

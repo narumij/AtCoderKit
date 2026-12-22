@@ -216,7 +216,7 @@ let tree = g.クラスカル法()  // 重み3、辺番号 [2, 1]
 
 ## 整数と集計
 
-[Arithmetic.swift](../../Sources/CheatCoder/Arithmetic.swift)
+[Arithmetic.swift](../../Sources/CheatCoder/Math/Arithmetic.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
@@ -229,6 +229,9 @@ let tree = g.クラスカル法()  // 重み3、辺番号 [2, 1]
 | `最小公倍数(a, b)` | `lcm(a, b)` | 2数のLCM |
 | `繰り返し二乗法(x, n, m)` | `pow_mod(x, n, m)` | xのn乗をmで割った余り |
 | `n.約数列挙()` | `n.divisors()` | 約数を昇順で返す |
+| `約数個数表(upTo: n)` | `divisorCounts(upTo: n)` | 1〜nの正の約数の個数。添字0は0 |
+| `n.平方因子除去()` | `n.squareFreePart()` | 正整数から最大の平方因子を除く |
+| `n.平方数判定` | `n.isPerfectSquare` | 0を含む平方数の判定 |
 | `n.素因数分解()` | `n.primeFactors()` | 素因数と指数の組 |
 | `n.素数判定` | `n.isPrime` | [素数かを判定する](../../Sources/AtCoderAdditionals/Primes.swift)。1以下は false |
 | `素数列挙(upTo: n)` | `primes(upTo: n)` | n以下の素数を列挙する |
@@ -243,9 +246,40 @@ let tree = g.クラスカル法()  // 重み3、辺番号 [2, 1]
 | `Int(桁列: a, 基数: b)` | `Int(digits: a, radix: b)` | 上位桁から整数に戻す。下位桁が先なら `a.reversed()` を渡す |
 | `n.二で割れるだけ割る()` | `n.oddPart()` | 2の因子を取り除く |
 
+## 数学と整数演算
+
+[整数区間](../../Sources/CheatCoder/Math/IntegerIntervals.swift)・[等差数列](../../Sources/CheatCoder/Math/ArithmeticProgression.swift)・[組合せと階乗](../../Sources/CheatCoder/Math/Combinatorics.swift)・[整数根](../../Sources/CheatCoder/Math/Arithmetic.swift)
+
+| 日本語で書く | 英語で書く | 使い分け |
+|---|---|---|
+| `(l...r).倍数の個数(d)` | `(l...r).countMultiples(of: d)` | 正の d の倍数を数える。区間内の 0 も含む |
+| `(l...r).合同な整数の個数(a, 法: d)` | `(l...r).countCongruent(to: a, modulo: d)` | a + kd が閉区間に入る整数 k を数える。d は正 |
+| `(l...r).平方数の個数()` | `(l...r).countPerfectSquares()` | 平方数を列挙せずに数える。0 も平方数 |
+| `n.整数立方根()` | `n.integerCubeRoot()` | 非負の n に対して x³ ≤ n となる最大の整数 x |
+| `等差数列の和(初項: a, 公差: d, 項数: n)` | `arithmeticSum(first: a, difference: d, count: n)` | 公差は負でもよい。空の和は 0 |
+| `n.組合せ数(k)` | `n.choose(k)` | n は非負。k が 0...n の外なら 0。法付きの二項係数は次節を参照 |
+| `n.階乗の素因数指数(p)` | `n.factorialExponent(ofPrime: p)` | n! に含まれる素数 p の指数。素数判定は呼び出し側で済ませる |
+
+### 問題での使い分け
+
+- ABC334B で基準点 a から間隔 m で並ぶ木は `(l...r).countCongruent(to: a, modulo: m)` 本。負の座標でも同じ式を使える。
+- ABC428D では連結する数の桁数を固定し、連結後の各区間に `countPerfectSquares()` を使う。連結時点で Int を超える場合は、掛け算の前に Int128 に変換する。
+- ABC397D では差の候補を `1...n.integerCubeRoot()` に絞れる。各候補が方程式を満たすかは別に判定する。
+- ABC442C では著者を除いた候補者から利害関係者を引き、`(n - 1 - degree).choose(3)` で査読者の組数を求める。
+- ABC280D では K の素因数ごとに `n.factorialExponent(ofPrime: p) >= exponent` を確認し、全てを満たす最小の n を二分探索する。
+
+ABC253D で 1 から n までの d の倍数の和を求める場合、項数を求めてから等差数列の和を使える。n と d は正とする。
+
+```swift
+let count = (1...n).countMultiples(of: d)
+let sum = arithmeticSum(first: d, difference: d, count: count)
+```
+
+この例では項数を `n / d` と書いてもよい。下限が 1 以外の場合にも同じ数え方を使えるが、初項は区間内の最初の倍数に合わせる。
+
 ## 実験先への案内（外部には非公開）
 
-[Experimental.swift](../../Sources/CheatCoder/Experimental.swift) の次の名前は、補完から実装先を見つけるための目印です。呼び出すと `fatalError` で停止します。
+[Experimental.swift](../../Sources/CheatCoder/Math/Experimental.swift) の次の名前は、補完から実装先を見つけるための目印です。呼び出すと `fatalError` で停止します。
 
 | 補完名 | 実装先 |
 |---|---|

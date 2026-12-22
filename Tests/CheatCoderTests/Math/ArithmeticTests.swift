@@ -84,4 +84,41 @@ final class ArithmeticTests: XCTestCase {
     XCTAssertEqual(7.oddPart(), 7)
     XCTAssertEqual((UInt64(1) << 63).oddPart(), 1)
   }
+
+  func test_divisorCounts() {
+    XCTAssertEqual(divisorCounts(upTo: 0), [0])
+    XCTAssertEqual(divisorCounts(upTo: 100), [0] + (1...100).map { $0.divisors().count })
+  }
+
+  func test_squareFreePart() {
+    XCTAssertEqual(1.squareFreePart(), 1)
+    XCTAssertEqual(72.squareFreePart(), 2)
+    XCTAssertEqual(UInt8(251).squareFreePart(), 251)
+    for n in 1...256 {
+      let square = (1...16).map { $0 * $0 }.last { n % $0 == 0 }!
+      XCTAssertEqual(n.squareFreePart(), n / square)
+    }
+  }
+
+  func test_isPerfectSquare() {
+    XCTAssertFalse(Int.min.isPerfectSquare)
+    XCTAssertTrue(0.isPerfectSquare)
+    XCTAssertTrue(1.isPerfectSquare)
+    XCTAssertTrue(UInt8(225).isPerfectSquare)
+    XCTAssertFalse(UInt64.max.isPerfectSquare)
+    let square = UInt64(UInt32.max) * UInt64(UInt32.max)
+    XCTAssertFalse((square - 1).isPerfectSquare)
+    XCTAssertTrue(square.isPerfectSquare)
+    XCTAssertFalse((square + 1).isPerfectSquare)
+  }
+
+  func test_integerCubeRoot() {
+    for n in UInt8.min...UInt8.max {
+      let r = Int(n.integerCubeRoot())
+      XCTAssertLessThanOrEqual(r * r * r, Int(n))
+      XCTAssertGreaterThan((r + 1) * (r + 1) * (r + 1), Int(n))
+    }
+    XCTAssertEqual(Int.max.integerCubeRoot(), (1 << 21) - 1)
+    XCTAssertEqual(1_000_000_000_000_000_000.integerCubeRoot(), 1_000_000)
+  }
 }
