@@ -24,6 +24,39 @@ print(next.cycleVertices().count)  // 2
 
 頂点番号、行、列は 0 始まりです。入力が 1 始まりなら読み取り時に 1 を引きます。根の親は `nil` です。`[[Int]]` は隣接行列にも使えるため注意してください。`distances(from:)` は各行の整数を行き先の頂点番号として読みます。
 
+## 提出先の ACL と深い再帰
+
+長い一本道では、再帰 DFS の呼び出しが頂点数に比例して重なり、スタックがあふれて実行時エラーになることがあります。SwiftGraph のファイルを貼っても、`import AtCoder` で呼ぶ処理には提出先の Swift 版 ACL が使われます。
+
+| 操作 | Swift 版 ACL での対策 | 手元の 2025 互換版 |
+|---|---|---|
+| 強連結成分分解 `SCCGraph.scc()` | [0.2.0 で DFS の復帰位置を明示スタックに保存](https://github.com/narumij/swift-ac-library/commit/a47a143a743a327bee13c546ba8e1b0b13f9bc5e) | [再帰版](https://github.com/narumij/swift-ac-library/blob/46f6ee31942db6e1e43aed5ea4711df8aaf5ff92/Sources/AtCoder/internal_scc.swift) |
+| 最大流 `MFGraph.flow` | [0.1.26 で DFS を明示スタックに変更](https://github.com/narumij/swift-ac-library/commit/04036f7af5bf56e86c889b9f583513f189ed774d) | [対策済み](https://github.com/narumij/swift-ac-library/blob/46f6ee31942db6e1e43aed5ea4711df8aaf5ff92/Sources/AtCoder/maxflow.swift) |
+
+互換版は `compatible/AtCoder/2025` の `46f6ee3` で確認しました。ジャッジに搭載された版は未確認です。ACL の SCC 修正時には、10 万頂点の鎖と、その両端をつないだ閉路のテストが追加されました。
+
+### 関数グラフで閉路上の頂点を数える場合
+
+[SuccessorArray.swift](SuccessorArray.swift) の `cycleVertices()`、`cycles()`、`reachableCounts()` は内部で `scc()` を呼びます。再帰版の ACL を使う環境で冒頭の例と同じ個数を求めるなら、入次数が 0 の頂点を順に取り除く方法でも時間 O(N) で求められます。
+
+```swift
+func cycleVertexCount(_ next: [Int]) -> Int {
+  var indegree = [Int](repeating: 0, count: next.count)
+  for v in next { indegree[v] += 1 }
+  var stack = next.indices.filter { indegree[$0] == 0 }
+  var count = next.count
+  while let v = stack.popLast() {
+    count -= 1
+    let u = next[v]
+    indegree[u] -= 1
+    if indegree[u] == 0 { stack.append(u) }
+  }
+  return count
+}
+```
+
+各頂点の行き先が一つなので、最後に残る頂点はすべて閉路上にあります。一般の有向グラフでは閉路から外へ伸びる経路も残り得るため、この方法で強連結成分分解を置き換えることはできません。
+
 ## 設計方針
 
 - グラフの種類を先に決めなくても使えるように、データの表現ごとに操作をまとめます。各ファイルの冒頭に入力の約束、`// MARK: -` に対象のグラフと操作を書きます。
