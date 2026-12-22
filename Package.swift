@@ -7,16 +7,7 @@ let package = Package(
   platforms: [.macOS(.v15)],
   products: [
     .library(name: "AtCoderKit", targets: ["AtCoderKit"]),
-    .library(name: "IOUtilExtra", targets: ["IOUtilExtra"]),
-    .library(name: "AtCoderLectures", targets: ["AtCoderLectures"]),
-    .library(name: "SwiftGeometry", targets: ["SwiftGeometry"]),
-    .library(name: "SwiftGraph", targets: ["SwiftGraph"]),
-    .library(name: "SwiftGrid", targets: ["SwiftGrid"]),
-    .library(name: "SwiftHeuristic", targets: ["SwiftHeuristic"]),
-    .library(name: "AlgorithmsAdvance", targets: ["AlgorithmsAdvance"]),
-    .library(name: "AlgorithmsExtra", targets: ["AlgorithmsExtra"]),
-    .library(name: "AtCoderAdditionals", targets: ["AtCoderAdditionals"]),
-    .library(name: "CheatCoder", targets: ["CheatCoder"])
+    .library(name: "CheatCoderKit", targets: ["CheatCoderKit"])
   ],
   dependencies: [
     .package(url: "https://github.com/narumij/swift-ac-foundation", branch: "main"),
