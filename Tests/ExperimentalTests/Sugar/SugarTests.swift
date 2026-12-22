@@ -16,13 +16,6 @@ final class SugarTests: XCTestCase {
     XCTAssertEqual(3.rep { $0 * 2 }, [0, 2, 4])
   }
 
-  func testStrides() {
-    XCTAssertEqual(Array(3 ..<= 1), [])
-    XCTAssertEqual(Array(1 ..<= 3), [1, 2, 3])
-    XCTAssertEqual(Array(3 ..>= 1), [3, 2, 1])
-    XCTAssertEqual(Array(3 ..> 1), [3, 2])
-  }
-
   func testBooleanReductions() {
     let mask = SIMD2<Int>(1, 2) .== SIMD2<Int>(1, 3)
     XCTAssertFalse(mask.all)

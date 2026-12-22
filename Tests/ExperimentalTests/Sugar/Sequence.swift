@@ -37,13 +37,6 @@ extension Sequence where Element: BinaryInteger {
 
 extension Sequence {
 
-  /// 条件に合致する数を数えます
-  @inlinable
-  @inline(__always)
-  public func count(where f: (Element) -> Bool) -> Int {
-    reduce(0) { $0 + (f($1) ? 1 : 0) }
-  }
-
   /// 要素と同じものの数を数えます
   @inlinable
   @inline(__always)
