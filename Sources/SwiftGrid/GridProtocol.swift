@@ -99,14 +99,3 @@ public protocol GridProtocol {
   /// 選んだマスを隣接関係でつながった領域ごとに分けて返す。
   func connectedComponents() -> [Self]
 }
-
-public enum GridOrientation {
-  case up
-  case down
-  case left
-  case right
-  case upMirrored
-  case downMirrored
-  case leftMirrored
-  case rightMirrored
-}

@@ -4,14 +4,13 @@ import XCTest
 
 final class GridShapeTests: XCTestCase {
   private typealias Shape = Set<GridPosition<Int>>
-  private let turns: [GridOrientation] = [.up, .right, .down, .left]
   private func grid(_ rows: String...) -> Grid { Grid(cells: rows.map { Array($0) }) }
 
   func testABC218C() {
     func congruent(_ a: Grid, _ b: Grid) -> Bool {
       let target = b.trimmed().layer("#").coordinates()
       let shape = a.trimmed()
-      return turns.contains { shape.oriented($0).layer("#").coordinates() == target }
+      return GridOrientation.directions.contains { shape.oriented($0).layer("#").coordinates() == target }
     }
     XCTAssertTrue(
       congruent(
@@ -27,7 +26,7 @@ final class GridShapeTests: XCTestCase {
     let a = grid("###.", "..#.", "..#.", "..#.")
     let b = grid("...#", "...#", "###.", "....")
     let target = Shape(b.layer("#").coordinates())
-    let costs = turns.enumerated().map { steps, turn in
+    let costs = GridOrientation.directions.enumerated().map { steps, turn in
       steps + target.symmetricDifference(a.oriented(turn).layer("#").coordinates()).count
     }
     XCTAssertEqual(costs.min(), 2)
@@ -56,7 +55,7 @@ final class GridShapeTests: XCTestCase {
     func tiles(_ pieces: [Grid]) -> Bool {
       guard pieces.map({ $0.layer("#").count }).reduce(0, +) == 16 else { return false }
       let choices = pieces.map { piece in
-        turns.flatMap { piece.oriented($0).layer("#").placements(height: 4, width: 4) }
+        GridOrientation.directions.flatMap { piece.oriented($0).layer("#").placements(height: 4, width: 4) }
       }
       let complete = choices.lazy.flatReduce(Shape()) { occupied, placements in
         placements.lazy.filter { occupied.isDisjoint(with: $0) }.map { occupied.union($0) }

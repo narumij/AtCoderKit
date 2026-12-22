@@ -56,6 +56,8 @@ final class SwiftGridTests: XCTestCase {
       (.upMirrored, grid("cba", "fed")), (.downMirrored, grid("def", "abc")),
       (.leftMirrored, grid("ad", "be", "cf")), (.rightMirrored, grid("fc", "eb", "da")),
     ]
+    XCTAssertEqual(Set(GridOrientation.allCases), Set(expected.map(\.0)))
+    XCTAssertEqual(GridOrientation.directions, [.up, .right, .down, .left])
     for (orientation, result) in expected {
       let actual = g.oriented(orientation)
       XCTAssertEqual(actual.height, result.height)

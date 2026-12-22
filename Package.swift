@@ -92,7 +92,8 @@ let package = Package(
       dependencies: [
         "AtCoderLectures",
         .product(name: "AcFoundation", package: "swift-ac-foundation"),
-      ]
+      ],
+      exclude: ["README.md"]
     ),
     .target(name: "SwiftCheat"),
     .target(
