@@ -53,6 +53,29 @@ final class FlatReduceTests: XCTestCase {
     XCTAssertEqual(Array(IteratorSequence(b)), [2, 1, 3])
   }
 
+  func testSplittingAtEveryBoundary() {
+    func step(_ state: Int, _ x: Int) -> [Int] {
+      if x < 0 { return state == 0 ? [] : [state - 1] }
+      return [state, state + x]
+    }
+
+    for length in 0...5 {
+      for input in repeatElement([-1, 0, 1], count: length).cartesianProduct() {
+        let whole = input.flatReduce(0, step)
+        XCTAssertEqual(Array(input.lazy.flatReduce(0, step)), whole, "input: \(input)")
+
+        for cut in 0...length {
+          let xs = input.prefix(cut)
+          let ys = input.dropFirst(cut)
+          let split = xs.flatReduce(0, step).flatMap { ys.flatReduce($0, step) }
+          let lazySplit = xs.lazy.flatReduce(0, step).lazy.flatMap { ys.lazy.flatReduce($0, step) }
+          XCTAssertEqual(split, whole, "input: \(input), cut: \(cut)")
+          XCTAssertEqual(Array(lazySplit), whole, "input: \(input), cut: \(cut)")
+        }
+      }
+    }
+  }
+
   func testSingleChoiceMatchesReduce() {
     let xs = [1, 2, 3]
     XCTAssertEqual(Array(xs.lazy.flatReduce(0) { [$0 + $1] }), [xs.reduce(0, +)])
