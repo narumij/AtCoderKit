@@ -82,6 +82,15 @@ final class SwiftGridTests: XCTestCase {
     XCTAssertTrue(grid().rotatedClockwise().coordinates().isEmpty)
   }
 
+  func testGridFillCharacters() {
+    let g = grid(".a")
+    XCTAssertEqual(g.padded(by: 1).cells, grid("....", "..a.", "....").cells)
+    XCTAssertEqual(g.padded(by: 1, with: "#").trimmed(of: "#").cells, g.cells)
+    XCTAssertTrue(grid("##").trimmed(of: "#").cells.isEmpty)
+    XCTAssertEqual(g.translated(by: .right, fillingWith: "#").cells, grid("#.").cells)
+    XCTAssertEqual(g.transformed(by: .left, fillingWith: "#").cells, grid("a#").cells)
+  }
+
   func testPlacementsIgnoreMarginsAndKeepOrientation() {
     let g = grid("....", ".##.", ".#..", "....")
     let shape = g.layer("#")
