@@ -1,37 +1,59 @@
-// (claude) 双対セグメント木
-//
-// (claude) 遅延セグ木から値のモノイド（op, e）を除き、作用素だけを持たせたもの。
-// (claude) できるのは区間への作用と 1 点の取得で、区間積は取れない。
-//
-// (claude) - 各ノードは作用素を 1 つ持つ。葉は元の値も持つ。
-// (claude) - apply(l, r, f): 区間を覆うノードの作用素に f を合成する。合成が非可換でも正しくなるよう、
-// (claude)   先に l と r の境界の祖先から作用素を子へ押し下げる（ACL lazy_segtree の push と同じ）。
-// (claude)   可換な作用素でもこのまま使える。押し下げの分だけ定数倍が増えるが計算量は変わらない。
-// (claude) - get(p): 押し下げにより、あるノードに作用素が載った時点でその祖先はすべて恒等になっている。
-// (claude)   よって祖先に残る作用素ほど新しく、葉から根へ composition(祖先, ここまで) と合成すればよい。
-// (claude)   木を書き換えないので get は非 mutating。
-//
-// (claude) composition(f, g) は「g の後に f」を表す（ACL と同じ約束）。
-
+/// The rules for applying and composing updates in a dual segment tree.
 public protocol DualSegTreeOperator {
+
+  /// The value stored at each index.
   associatedtype S
+
+  /// An update that can be applied to a range.
   associatedtype F
 
+  /// Returns the value of `x` after applying `f`.
   static func mapping(_ f: F, _ x: S) -> S
+
+  /// Returns the update that applies `g` first and then `f`.
+  ///
+  /// Composition must be associative.
   static func composition(_ f: F, _ g: F) -> F
+
+  /// The identity update, which leaves every value unchanged.
   static var id: F { get }
 }
 
+/// A segment tree for range updates and point queries.
+///
+/// Updates compose in the order you apply them, even when they do not
+/// commute. Reading one element leaves the tree unchanged. The tree
+/// stores no range products.
+///
+/// ```swift
+/// enum Add: DualSegTreeOperator {
+///   typealias S = Int
+///   typealias F = Int
+///   static var id: F { 0 }
+///   static func mapping(_ f: F, _ x: S) -> S { x + f }
+///   static func composition(_ f: F, _ g: F) -> F { f + g }
+/// }
+///
+/// var tree = DualSegTree<Add>([1, 2, 3])
+/// tree.apply(0, 2, 5)
+/// let value = tree[1]  // 7
+/// ```
 public struct DualSegTree<O: DualSegTreeOperator> {
+
+  /// The value stored at each index.
   public typealias S = O.S
+
+  /// The type of an update.
   public typealias F = O.F
 
-  @usableFromInline let n: Int
-  @usableFromInline let size: Int
-  @usableFromInline let log: Int
-  @usableFromInline var values: [S]
-  @usableFromInline var lazy: [F]
+  /// The number of elements in the tree.
+  public var count: Int { n }
 
+  // MARK: - Initializers
+
+  /// Creates a tree from the given values in index order.
+  ///
+  /// - Complexity: O(n) time for n elements.
   public init(_ values: [S]) {
     n = values.count
     var log = 0
@@ -42,13 +64,69 @@ public struct DualSegTree<O: DualSegTreeOperator> {
     lazy = [F](repeating: O.id, count: 2 * size)
   }
 
+  /// Creates a tree with `count` copies of `initial`.
+  ///
+  /// - Precondition: `count >= 0`.
+  /// - Complexity: O(count) time.
   public init(count: Int, initial: S) {
     self.init([S](repeating: initial, count: count))
   }
 
-  public var count: Int { n }
+  // MARK: - Operations
 
-  /// [l, r) の各要素に f を作用させる。
+  /// Replaces the value at index `p` with `x`.
+  ///
+  /// - Precondition: `0 <= p < count`.
+  /// - Complexity: O(log n) time.
+  @inlinable
+  public mutating func set(_ p: Int, _ x: S) {
+    precondition(0 <= p && p < n)
+    let k = p + size
+    for i in stride(from: log, through: 1, by: -1) { push(k >> i) }
+    lazy[k] = O.id
+    values[p] = x
+  }
+
+  /// Returns the current value at index `p`.
+  ///
+  /// - Precondition: `0 <= p < count`.
+  /// - Complexity: O(log n) time.
+  @inlinable
+  public func get(_ p: Int) -> S {
+    precondition(0 <= p && p < n)
+    var k = p + size
+    var f = lazy[k]
+    k >>= 1
+    while k > 0 {
+      f = O.composition(lazy[k], f)
+      k >>= 1
+    }
+    return O.mapping(f, values[p])
+  }
+
+  /// Accesses the value at index `p`.
+  ///
+  /// - Precondition: `0 <= p < count`.
+  /// - Complexity: O(log n) time.
+  @inlinable
+  public subscript(p: Int) -> S {
+    get { get(p) }
+    set { set(p, newValue) }
+  }
+
+  /// Applies `f` to the element at index `p`.
+  ///
+  /// - Precondition: `0 <= p < count`.
+  /// - Complexity: O(log n) time.
+  @inlinable
+  public mutating func apply(_ p: Int, _ f: F) {
+    apply(p, p + 1, f)
+  }
+
+  /// Applies `f` to every element in `l..<r`.
+  ///
+  /// - Precondition: `0 <= l <= r <= count`.
+  /// - Complexity: O(log n) time.
   @inlinable
   public mutating func apply(_ l: Int, _ r: Int, _ f: F) {
     precondition(0 <= l && l <= r && r <= n)
@@ -74,48 +152,24 @@ public struct DualSegTree<O: DualSegTreeOperator> {
     }
   }
 
-  /// p 番目の要素に f を作用させる。
-  @inlinable
-  public mutating func apply(_ p: Int, _ f: F) {
-    apply(p, p + 1, f)
-  }
-
-  /// p 番目の要素。
-  @inlinable
-  public func get(_ p: Int) -> S {
-    precondition(0 <= p && p < n)
-    var k = p + size
-    var f = lazy[k]
-    k >>= 1
-    while k > 0 {
-      f = O.composition(lazy[k], f)
-      k >>= 1
-    }
-    return O.mapping(f, values[p])
-  }
-
-  /// p 番目の要素を x に置き換える。
-  @inlinable
-  public mutating func set(_ p: Int, _ x: S) {
-    precondition(0 <= p && p < n)
-    let k = p + size
-    for i in stride(from: log, through: 1, by: -1) { push(k >> i) }
-    lazy[k] = O.id
-    values[p] = x
-  }
-
-  @inlinable
-  public subscript(p: Int) -> S {
-    get { get(p) }
-    set { set(p, newValue) }
-  }
-
-  /// すべての要素。作用素をすべて葉まで押し下げるので O(N)。
+  /// Returns all current values in index order.
+  ///
+  /// Propagates pending updates to the leaves before reading them.
+  ///
+  /// - Complexity: O(n) time.
   @inlinable
   public mutating func all() -> [S] {
     for k in 1..<size { push(k) }
     return (0..<n).map { O.mapping(lazy[size + $0], values[$0]) }
   }
+
+  // MARK: - Internals
+
+  @usableFromInline let n: Int
+  @usableFromInline let size: Int
+  @usableFromInline let log: Int
+  @usableFromInline var values: [S]
+  @usableFromInline var lazy: [F]
 
   @inlinable
   mutating func compose(_ k: Int, _ f: F) {

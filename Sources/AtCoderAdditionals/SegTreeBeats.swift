@@ -1,44 +1,88 @@
-// (claude) Segment Tree Beats
-//
-// (claude) hitonanode「atcoder::lazy_segtree に1行書き足すだけの抽象化 Segment Tree Beats」に合わせ、
-// (claude) ACL の lazy_segtree に「mapping の失敗」を足したもの。
-//
-// (claude) - mapping(f, x) が f と x だけから計算できないとき nil を返す（失敗）。
-// (claude) - 失敗したノードでは f を作用素に合成して子へ押し下げ、子から op で値を作り直す。
-// (claude)   元記事の all_apply に足す 1 行 `if (d[k].fail) push(k), update(k);` に当たる。
-// (claude)   失敗フラグを S に持たせる代わりに Optional で返す。
-// (claude) - 速さは失敗の回数で決まる。失敗のたびに減るポテンシャルを Operator 側で設計すること。
-//
-// (claude) Operator への要請:
-// (claude) - 葉（1 要素）では mapping は失敗しないこと。失敗すると precondition で止まる。
-// (claude) - mapping(f, e) は失敗せず e のままであること。長さを 2 の冪に揃えた余りの葉にも作用が届くため。
-//
-// (claude) composition(f, g) は「g の後に f」を表す（ACL と同じ約束）。
-//
-// TODO: ACL lazy_segtree の maxRight / minLeft を移す。
-
+/// The aggregation and update rules for a Segment Tree Beats operator.
 public protocol SegTreeBeatsOperator {
+
+  /// The summary of a range, including a single element.
   associatedtype S
+
+  /// An update that can be applied to a range.
   associatedtype F
 
+  /// Combines adjacent summaries in left-to-right order. This operation must be associative.
   static func op(_ a: S, _ b: S) -> S
+
+  /// The summary of an empty range and the identity for `op`.
   static var e: S { get }
-  /// f を x に作用させた値。f と x だけから計算できなければ nil。
+
+  /// Returns the updated summary, or `nil` if the update requires more detail.
+  ///
+  /// The result must be non-nil for every leaf. For the empty summary,
+  /// `mapping(f, e)` must return `e`.
   static func mapping(_ f: F, _ x: S) -> S?
+
+  /// Returns the update that applies `g` first and then `f`.
+  ///
+  /// Composition must be associative.
   static func composition(_ f: F, _ g: F) -> F
+
+  /// The identity update, which leaves every value unchanged.
   static var id: F { get }
 }
 
+/// A segment tree that can split an update when a range summary is insufficient.
+///
+/// If `mapping` returns `nil`, the tree applies the update to both children
+/// and recomputes the parent. A single update can visit every leaf.
+/// Amortized bounds depend on how often the operator requires a split.
+///
+/// This example caps values at a given limit and tracks their sum.
+/// The maximum tells us when a range can be skipped. Otherwise this
+/// simple operator descends to individual elements.
+///
+/// ```swift
+/// enum Cap: SegTreeBeatsOperator {
+///   typealias S = (sum: Int, maximum: Int, count: Int)
+///   typealias F = Int
+///   static var e: S { (0, .min, 0) }
+///   static var id: F { .max }
+///   static func op(_ a: S, _ b: S) -> S {
+///     (a.sum + b.sum, max(a.maximum, b.maximum), a.count + b.count)
+///   }
+///   static func composition(_ f: F, _ g: F) -> F { min(f, g) }
+///   static func mapping(_ limit: F, _ x: S) -> S? {
+///     if x.maximum <= limit { return x }
+///     guard x.count == 1 else { return nil }
+///     return (limit, limit, 1)
+///   }
+/// }
+///
+/// var tree = SegTreeBeats<Cap>([2, 8, 5].map { ($0, $0, 1) })
+/// tree.apply(0, 2, 4)
+/// let sum = tree.allProd.sum  // 11
+/// ```
+///
+/// - Reference: hitonanode’s adaptation of ACL’s `lazy_segtree` for Segment Tree Beats.
 public struct SegTreeBeats<O: SegTreeBeatsOperator> {
+
+  /// The summary of a range, including a single element.
   public typealias S = O.S
+
+  /// The type of an update.
   public typealias F = O.F
 
-  @usableFromInline let n: Int
-  @usableFromInline let size: Int
-  @usableFromInline let log: Int
-  @usableFromInline var d: [S]
-  @usableFromInline var lz: [F]
+  /// The number of elements in the tree.
+  public var count: Int { n }
 
+  /// The product of all elements, or `O.e` for an empty tree.
+  ///
+  /// - Complexity: O(1) time.
+  @inlinable
+  public var allProd: S { d[1] }
+
+  // MARK: - Initializers
+
+  /// Creates a tree from the given values in index order.
+  ///
+  /// - Complexity: O(n) time for n elements.
   public init(_ values: [S]) {
     n = values.count
     var log = 0
@@ -51,12 +95,21 @@ public struct SegTreeBeats<O: SegTreeBeatsOperator> {
     for k in stride(from: size - 1, through: 1, by: -1) { update(k) }
   }
 
+  /// Creates a tree with `count` copies of `O.e`.
+  ///
+  /// - Precondition: `count >= 0`.
+  /// - Complexity: O(count) time.
   public init(count: Int) {
     self.init([S](repeating: O.e, count: count))
   }
 
-  public var count: Int { n }
+  // MARK: - Operations
 
+  /// Replaces the value at index `p` with `x`.
+  ///
+  /// - Precondition: `0 <= p < count`.
+  /// - Complexity: O(log n + k) time, where k is the number of failed
+  ///   mappings during this operation.
   @inlinable
   public mutating func set(_ p: Int, _ x: S) {
     precondition(0 <= p && p < n)
@@ -66,6 +119,11 @@ public struct SegTreeBeats<O: SegTreeBeatsOperator> {
     for i in stride(from: 1, through: log, by: 1) { update(k >> i) }
   }
 
+  /// Returns the current value at index `p`.
+  ///
+  /// - Precondition: `0 <= p < count`.
+  /// - Complexity: O(log n + k) time, where k is the number of failed
+  ///   mappings during this operation.
   @inlinable
   public mutating func get(_ p: Int) -> S {
     precondition(0 <= p && p < n)
@@ -74,7 +132,11 @@ public struct SegTreeBeats<O: SegTreeBeatsOperator> {
     return d[k]
   }
 
-  /// [l, r) の総積。
+  /// Returns the left-to-right product over `l..<r`, or `O.e` for an empty range.
+  ///
+  /// - Precondition: `0 <= l <= r <= count`.
+  /// - Complexity: O(log n + k) time, where k is the number of failed
+  ///   mappings during this operation.
   @inlinable
   public mutating func prod(_ l: Int, _ r: Int) -> S {
     precondition(0 <= l && l <= r && r <= n)
@@ -102,16 +164,21 @@ public struct SegTreeBeats<O: SegTreeBeatsOperator> {
     return O.op(sml, smr)
   }
 
-  @inlinable
-  public var allProd: S { d[1] }
-
-  /// p 番目の要素に f を作用させる。
+  /// Applies `f` to the element at index `p`.
+  ///
+  /// - Precondition: `0 <= p < count`.
+  /// - Complexity: O(log n + k) time, where k is the number of failed
+  ///   mappings during this operation.
   @inlinable
   public mutating func apply(_ p: Int, _ f: F) {
     apply(p, p + 1, f)
   }
 
-  /// [l, r) の各要素に f を作用させる。
+  /// Applies `f` to every element in `l..<r`.
+  ///
+  /// - Precondition: `0 <= l <= r <= count`.
+  /// - Complexity: O(log n + k) time, where k is the number of failed
+  ///   mappings during this operation.
   @inlinable
   public mutating func apply(_ l: Int, _ r: Int, _ f: F) {
     precondition(0 <= l && l <= r && r <= n)
@@ -141,6 +208,14 @@ public struct SegTreeBeats<O: SegTreeBeatsOperator> {
       if (r0 >> i) << i != r0 { update((r0 - 1) >> i) }
     }
   }
+
+  // MARK: - Internals
+
+  @usableFromInline let n: Int
+  @usableFromInline let size: Int
+  @usableFromInline let log: Int
+  @usableFromInline var d: [S]
+  @usableFromInline var lz: [F]
 
   @inlinable
   mutating func update(_ k: Int) {
