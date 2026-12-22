@@ -26,11 +26,13 @@ extension Collection {
   }
 }
 
-extension LazyCollectionProtocol {
+extension LazySequenceProtocol {
   /// Lazily yields complete state histories in depth-first candidate order.
   ///
   /// Each history includes the initial state. Empty input yields one history
   /// containing only that state. Pruned branches yield no history.
+  ///
+  /// Each iterator reads the input once and reuses cached elements across branches.
   ///
   /// - Parameters:
   ///   - initial: The first state of every history.

@@ -23,7 +23,7 @@ extension Collection {
   }
 }
 
-extension LazyCollectionProtocol {
+extension LazySequenceProtocol {
   /// Lazily enumerates complete paths, retaining a final accumulator and one output
   /// per input element on each path.
   ///
@@ -36,6 +36,8 @@ extension LazyCollectionProtocol {
   ///       [(sum, false), (sum + x, true)]
   ///     }
   ///     // Accumulators: 0, 2, 1, 3. Outputs record which elements were taken.
+  ///
+  /// Each iterator reads the input once and reuses cached elements across branches.
   ///
   /// - Parameters:
   ///   - initial: The accumulator before making any choices.
@@ -56,27 +58,35 @@ extension LazyCollectionProtocol {
       }
     }
     #else
-    typealias Frame = (next: Index, choices: Choices.Iterator)
-    let start = (started: false, stack: [Frame](), prefix: [Output]())
+    typealias Frame = (element: Element, choices: Choices.Iterator?)
+    let start = (started: false, input: Iterator?.none, frames: [Frame](), prefix: [Output]())
     return sequence(state: start) { search in
       if !search.started {
         search.started = true
-        guard !isEmpty else { return (accumulator: initial, outputs: []) }
-        let first = step(initial, self[startIndex])
-        search.stack.append((index(after: startIndex), first.makeIterator()))
+        search.input = self.makeIterator()
+        guard let element = search.input?.next() else { return (accumulator: initial, outputs: []) }
+        let first = step(initial, element)
+        search.frames.append((element, first.makeIterator()))
       }
-      // (astra) Each non-root frame owns one value in the shared output prefix.
-      while let top = search.stack.indices.last {
-        guard let (accumulator, output) = search.stack[top].choices.next() else {
-          search.stack.removeLast()
-          if top > 0 { search.prefix.removeLast() }
+      while !search.frames.isEmpty {
+        let depth = search.prefix.count
+        guard let (accumulator, output) = search.frames[depth].choices?.next() else {
+          search.frames[depth].choices = nil
+          guard depth > 0 else { return nil }
+          search.prefix.removeLast()
           continue
         }
-        let i = search.stack[top].next
-        if i == endIndex { return (accumulator: accumulator, outputs: search.prefix + [output]) }
+        let next = depth + 1
+        if next == search.frames.count {
+          guard let element = search.input?.next() else {
+            search.input = nil
+            return (accumulator: accumulator, outputs: search.prefix + [output])
+          }
+          search.frames.append((element, nil))
+        }
         search.prefix.append(output)
-        let children = step(accumulator, self[i])
-        search.stack.append((index(after: i), children.makeIterator()))
+        let children = step(accumulator, search.frames[next].element)
+        search.frames[next].choices = children.makeIterator()
       }
       return nil
     }

@@ -27,13 +27,13 @@ extension Sequence {
   }
 }
 
-extension LazyCollectionProtocol {
+extension LazySequenceProtocol {
 
   /// Lazily returns the final states of a reduction that can branch at each step.
   ///
   /// Where `reduce` returns one next state, `step` returns a sequence of
   /// possible next states. An empty sequence ends that branch. Each result
-  /// represents a path that consumed the entire collection.
+  /// represents a path that consumed the entire input.
   ///
   /// For example, choose one digit from each row to form a number:
   ///
@@ -54,6 +54,9 @@ extension LazyCollectionProtocol {
   /// unexplored. An infinite branch of choices can prevent later results
   /// from being reached.
   ///
+  /// Each iterator reads the input once. It caches each element when a path
+  /// first reaches its depth and reuses it when exploring sibling branches.
+  ///
   /// - Parameters:
   ///   - initial: The state before consuming the first element.
   ///   - step: Returns the possible next states for a state and an element.
@@ -61,7 +64,7 @@ extension LazyCollectionProtocol {
   /// - Returns: A lazy sequence of final states, preserving duplicates.
   ///   An empty input yields only `initial`.
   /// - Complexity: O(1) to create the sequence. Iteration stores at most
-  ///   one index and one candidate iterator per input element, plus any
+  ///   one input element and one candidate iterator per depth reached, plus any
   ///   storage retained by those iterators. Work depends on the number of
   ///   branches visited and the cost of generating their candidates.
   @inlinable
@@ -69,26 +72,37 @@ extension LazyCollectionProtocol {
     _ initial: Result,
     _ step: @escaping (Result, Element) -> Choices
   ) -> some Sequence<Result> where Choices.Element == Result {
-    let start = (started: false, stack: [(next: Index, choices: Choices.Iterator)]())
+    typealias Frame = (element: Element, choices: Choices.Iterator?)
+    let start = (input: Iterator?.none, frames: [Frame](), depth: 0, root: Result?.some(initial))
     return sequence(state: start) { search -> Result? in
-      if !search.started {
-        search.started = true
-        guard !isEmpty else { return .some(initial) }
-        let choices = step(initial, self[startIndex])
-        search.stack.append((index(after: startIndex), choices.makeIterator()))
-      }
-
-      while let top = search.stack.indices.last {
-        guard let value = search.stack[top].choices.next() else {
-          search.stack.removeLast()
-          continue
+      while true {
+        let value: Result
+        if let root = search.root.take() {
+          search.input = self.makeIterator()
+          value = root
+        } else {
+          guard search.depth > 0 else { return nil }
+          let parent = search.depth - 1
+          guard let choice = search.frames[parent].choices?.next() else {
+            search.frames[parent].choices = nil
+            search.depth = parent
+            continue
+          }
+          value = choice
         }
-        let i = search.stack[top].next
-        if i == endIndex { return .some(value) }
-        let choices = step(value, self[i])
-        search.stack.append((index(after: i), choices.makeIterator()))
+
+        let depth = search.depth
+        if depth == search.frames.count {
+          guard let element = search.input?.next() else {
+            search.input = nil
+            return .some(value)
+          }
+          search.frames.append((element, nil))
+        }
+        let choices = step(value, search.frames[depth].element)
+        search.frames[depth].choices = choices.makeIterator()
+        search.depth += 1
       }
-      return nil
     }
   }
 }

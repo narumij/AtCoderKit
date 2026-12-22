@@ -24,6 +24,35 @@ final class FlatReduceTests: XCTestCase {
     XCTAssertEqual(input.next(), 3)
   }
 
+  func testLazySinglePassReusesInputAcrossBranches() {
+    let input = AnyIterator([1, 2, 3].makeIterator())
+    var reads = [Int]()
+    let rows = input.lazy.map { reads.append($0); return $0 }.flatReduce(0) { s, x in
+      [s * 10, s * 10 + x]
+    }
+    XCTAssertEqual(reads, [])
+    XCTAssertEqual(Array(rows), [0, 3, 20, 23, 100, 103, 120, 123])
+    XCTAssertEqual(reads, [1, 2, 3])
+  }
+
+  func testLazyPruningDoesNotReadAhead() {
+    let input = AnyIterator([1, 2, 3].makeIterator())
+    let rows = input.lazy.flatReduce(0) { s, x in x == 2 ? [] : [s, s + x] }
+    XCTAssertEqual(Array(rows), [])
+    XCTAssertEqual(input.next(), 3)
+  }
+
+  func testLazyIteratorsHaveIndependentDepthAndInput() {
+    let rows = AnySequence([1, 2]).lazy.flatReduce(0) { s, x in [s, s + x] }
+    var a = rows.makeIterator()
+    var b = rows.makeIterator()
+    XCTAssertEqual(a.next(), 0)
+    XCTAssertEqual(a.next(), 2)
+    XCTAssertEqual(b.next(), 0)
+    XCTAssertEqual(Array(IteratorSequence(a)), [1, 3])
+    XCTAssertEqual(Array(IteratorSequence(b)), [2, 1, 3])
+  }
+
   func testSingleChoiceMatchesReduce() {
     let xs = [1, 2, 3]
     XCTAssertEqual(Array(xs.lazy.flatReduce(0) { [$0 + $1] }), [xs.reduce(0, +)])
