@@ -114,7 +114,7 @@ let ranks = pairs.rank([1, 2])   // 3..<4
 | 問い | 操作 | 前提 |
 |---|---|---|
 | 順列・組合せ・直積の順位を相互変換したい | [rankedPermutations、rankedCombinations、rankedProduct](../Sources/AlgorithmsAdvance/Ranking/RankedEnumeration.swift)（AlgorithmsAdvance） | 総数が `Int` に収まる |
-| 存在しないキーの挿入位置や接頭辞の範囲を知りたい | [bisectLeft、bisectRight、prefixRange](../Sources/AlgorithmsAdvance/RankedPaths/SortedRankedPaths.swift)（AlgorithmsAdvance） | 兄弟のキーが昇順で、親で終わる解が子孫より先 |
+| 存在しないキーの挿入位置や接頭辞の範囲を知りたい | [bisectLeft、bisectRight、prefixRange](../Tests/ExperimentalTests/SortedRankedPaths.swift)（実験用） | 兄弟のキーが昇順で、親で終わる解が子孫より先 |
 | 総数が巨大でも第 K 解だけ欲しい | [CappedPaths](../Sources/AlgorithmsAdvance/RankedPaths/CappedPaths.swift)（AlgorithmsAdvance） | 枝の件数を残り順位 + 1 まで求められる |
 | 直積や順列で各段の枝が同じ件数を持つ | [unrankProduct、unrankPermutation](../Sources/AlgorithmsAdvance/Ranking/DirectUnrank.swift)（AlgorithmsAdvance） | 末尾の軸から幅で割った余りが選択位置になる |
 | 組合せの総数が巨大でも第 K 解だけ欲しい | [unrankCombination](../Sources/AlgorithmsAdvance/Ranking/DirectUnrank.swift)（AlgorithmsAdvance） | 飛ばす枝の件数だけ正確に求める |

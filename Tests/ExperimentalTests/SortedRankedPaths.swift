@@ -1,3 +1,4 @@
+@testable import AlgorithmsAdvance
 import AlgorithmsExtra
 
 /// 同じ親の枝をキーの狭義昇順で返す場合の順位検索。

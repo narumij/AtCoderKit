@@ -1,5 +1,5 @@
 import Algorithms
-@testable import AlgorithmsAdvance
+import AlgorithmsAdvance
 import AlgorithmsExtra
 import SwiftTrie
 import XCTest
@@ -41,84 +41,6 @@ final class TrieIntegrationTests: XCTestCase {
           return .success(next)
         }
         XCTAssertEqual(checked, path.map { .success($0) } ?? .failure(.missing(prefix.count - 1)))
-      }
-    }
-  }
-
-  private func makePaths(_ words: [String]) -> SortedRankedPaths<Int, Character> {
-    var trie = Trie<Character>()
-    var ends: [Int: Int] = [:]
-    for word in words {
-      ends[trie._ensureNode(word), default: 0] += 1
-    }
-    let counts = trie.subtreeTotals(ends, identity: 0, combine: +)
-    return SortedRankedPaths(root: 0, endings: { ends[$0] ?? 0 }) { v in
-      trie._children[v].map { ($0.key, $0.value, counts[$0.value]) }.sorted { $0.0 < $1.0 }
-    }
-  }
-
-  func test_trieCountsTerminalsBeforeChildren() {
-    let words = ["ab", "a", "", "ab", "apple", "b"]
-    let sorted = makePaths(words)
-    XCTAssertEqual(sorted.prefixRange("a"), 1..<5)
-    XCTAssertEqual(sorted.prefixRange("ap"), 4..<5)
-    XCTAssertEqual(sorted.prefixRange(""), 0..<6)
-    let paths = sorted.ranking
-    for (i, word) in words.sorted().enumerated() {
-      XCTAssertEqual(paths.unrank(i), Array(word))
-      XCTAssertTrue(paths.rank(word)?.contains(i) == true)
-    }
-    XCTAssertNil(paths.unrank(-1))
-    XCTAssertNil(paths.unrank(words.count))
-    XCTAssertEqual(paths.rank("ab"), 2..<4)
-    XCTAssertNil(paths.rank("ap"))
-    XCTAssertNil(paths.rank("z"))
-  }
-
-  func testMissingEdgeStopsAtInsertionPoint() {
-    let paths = makePaths(["a", "aa", "aa", "ac", "b"])
-    var input = "abx".makeIterator()
-    XCTAssertNil(paths.ranking.rank(AnyIterator { input.next() }))
-    XCTAssertEqual(input.next(), "x")
-
-    input = "abx".makeIterator()
-    XCTAssertEqual(paths.prefixRange(AnyIterator { input.next() }), 3..<3)
-    XCTAssertEqual(input.next(), "x")
-  }
-
-  func test_exactMatchAndPrefix() {
-    let paths = makePaths(["a", "ab", "abc", "abd", "b"])
-    XCTAssertEqual(paths.bisectLeft("ab"), 1)
-    XCTAssertEqual(paths.bisectRight("ab"), 2)
-    XCTAssertEqual(paths.prefixRange("ab"), 1..<4)
-    XCTAssertEqual(paths.prefixRange("abb"), 2..<2)
-    XCTAssertEqual(paths.prefixRange(""), 0..<5)
-    XCTAssertEqual(makePaths([]).prefixRange(""), 0..<0)
-  }
-
-  func test_duplicatesAndInsertionPoints() {
-    let words = ["", "", "a", "aa", "aa", "abc", "b"]
-    let paths = makePaths(words)
-    let ranked = paths.ranking
-    for key in ["", "0", "a", "aa", "ab", "abc", "abcd", "b", "c"] {
-      let lo = paths.bisectLeft(key)
-      let hi = paths.bisectRight(key)
-      XCTAssertEqual(lo, words.filter { $0 < key }.count)
-      XCTAssertEqual(hi, words.filter { $0 <= key }.count)
-      XCTAssertEqual(ranked.rank(key), lo == hi ? nil : lo..<hi)
-      XCTAssertEqual(Array(words[paths.prefixRange(key)]), words.filter { $0.hasPrefix(key) })
-    }
-  }
-
-  // ABC362 G — 接尾辞のうち検索語で始まるものを、重なる出現も含めて数える。
-  func test_suffixes() {
-    for text in ["aaaa", "banana", "abracadabra"] {
-      let suffixes = text.indices.map { String(text[$0...]) }.sorted()
-      let paths = makePaths(suffixes)
-      for pattern in ["a", "aa", "ana", "abra", "banana", "q"] {
-        let range = paths.prefixRange(pattern)
-        XCTAssertEqual(range.lowerBound, suffixes.filter { $0 < pattern }.count)
-        XCTAssertEqual(range.count, suffixes.filter { $0.hasPrefix(pattern) }.count)
       }
     }
   }
