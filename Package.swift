@@ -128,7 +128,6 @@ let package = Package(
         "IOExtra",
         "SwiftExtra",
         "AlgorithmsExtra",
-        .product(name: "Miscellaneous", package: "swift-ac-miscellaneous"),
         .product(name: "AcFoundation", package: "swift-ac-foundation"),
         .product(name: "AcCollections", package: "swift-ac-collections"),
         .product(name: "AtCoder", package: "swift-ac-library"),
@@ -145,7 +144,10 @@ let package = Package(
     ),
     .target(
       name: "CheatCoderKit",
-      dependencies: ["AtCoderKit", "CheatCoder", "SwiftCheat"]
+      dependencies: [
+        "AtCoderKit", "CheatCoder", "SwiftCheat",
+        .product(name: "Miscellaneous", package: "swift-ac-miscellaneous"),
+      ]
     ),
     .testTarget(
       name: "AtCoderKitTests",
