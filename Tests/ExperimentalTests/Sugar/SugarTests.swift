@@ -1,6 +1,7 @@
 import XCTest
 
 final class SugarTests: XCTestCase {
+  
   func testBitSubscript() {
     var bits: UInt8 = 1
     bits[7] = true
