@@ -19,13 +19,17 @@ final class LexicographicRecoveryTests: XCTestCase {
   // ARC032 C。仕事番号は 0 始まり。開始が遅い順に、採用・不採用を比較する。
   private func schedule(_ jobs: [Range<Int>]) -> [Int] {
     let order = jobs.indices.sorted { jobs[$0].lowerBound > jobs[$1].lowerBound }
-    let answers = order.selections { (solved: [Answer], id) in
+    let answers = order.reduce(into: [Answer]()) { solved, id in
       let count = order.partitioningIndex { jobs[$0].lowerBound < jobs[id].upperBound }
       let tail = count == 0 ? nil : count - 1
       let take = Answer(length: 1 + (tail.map { solved[$0].length } ?? 0), head: id, tail: tail)
-      guard let skip = solved.last else { return take }
-      if skip.length == take.length { return skip.head < id ? skip : take }
-      return skip.length > take.length ? skip : take
+      if let skip = solved.last,
+        skip.length > take.length || (skip.length == take.length && skip.head < id)
+      {
+        solved.append(skip)
+      } else {
+        solved.append(take)
+      }
     }
     return restore(answers)
   }
@@ -50,7 +54,7 @@ final class LexicographicRecoveryTests: XCTestCase {
   // ARC081 E。後ろから長さ i の接尾辞を作り、各文字の最初の出現の後に残る長さを記録。
   private func missing(_ input: [Int], alphabet: Int) -> [Int] {
     var after = [Int?](repeating: nil, count: alphabet)
-    let answers = (0...input.count).selections { (solved: [Answer], i) in
+    let answers = (0...input.count).reduce(into: [Answer]()) { solved, i in
       if i > 0 { after[input[input.count - i]] = i - 1 }
       var best: Answer?
       for c in after.indices {
@@ -59,7 +63,7 @@ final class LexicographicRecoveryTests: XCTestCase {
           best = Answer(length: length, head: c, tail: after[c])
         }
       }
-      return best!
+      solved.append(best!)
     }
     return restore(answers)
   }

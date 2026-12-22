@@ -103,7 +103,7 @@ let paths = steps.lazy.flatReductions(1, children)
 print(Array(paths))  // [[1, 2, 4], [1, 2, 5]]
 ```
 
-頂点 3 では 2 歩目に進めないため、経路 `[1, 3]` は結果に含まれない。頂点 3 自体も訪問順に受け取るには `steps.lazy.flatten(tree: 1, children)` を使う。次の候補を決めるときに経路全体を参照したい場合は [flatSelections](../Sources/AlgorithmsExtra/Selections/FlatSelections.swift) を使う。
+頂点 3 では 2 歩目に進めないため、経路 `[1, 3]` は結果に含まれない。頂点 3 自体も訪問順に受け取るには `steps.lazy.flatten(tree: 1, children)` を使う。次の候補を決めるときに経路全体を参照したい場合は、経路全体を `flatReduce` の累積値にする。
 
 各経路の末尾を取ると、`flatReduce` と同じ順で 4 と 5 が得られる。
 

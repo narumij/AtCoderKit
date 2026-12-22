@@ -20,8 +20,6 @@ final class SinglePassTests: XCTestCase {
     check(xs) { $0.maybeCollect { $0 } }
     check(xs) { $0.maybeReduce(0, +) }
     check(xs) { $0.maybeReductions(0, +) }
-    check(xs) { $0.selections { _, x in x } }
-    check(xs) { $0.maybeSelections { _, x in x } }
     check(xs) { $0.transduce(0) { ($0 + $1, $1) } }
     check(xs) { $0.maybeTransduce(0) { ($0 + $1, $1) } }
     check(xs) { $0.subsetReduce(0, +) }
@@ -30,7 +28,6 @@ final class SinglePassTests: XCTestCase {
     check(xs) { $0.resultCollect(success) }
     check(xs) { $0.resultReduce(0) { success($0 + $1) } }
     check(xs) { $0.resultReductions(0) { success($0 + $1) } }
-    check(xs) { $0.resultSelections { _, x in success(x) } }
     check(xs) { $0.resultTransduce(0) { Result<(Int, Int), Never>.success(($0 + $1, $1)) } }
     check(xs.map(success)) { $0.resultCollect { $0 } }
     check(xs.map(Optional.some)) { $0.maybeCollect { $0 } }
@@ -44,16 +41,12 @@ final class SinglePassTests: XCTestCase {
   func testLazyBranchesReuseSinglePassInputs() {
     let xs = [1, 2, 3]
     func input() -> AnyIterator<Int> { AnyIterator(xs.makeIterator()) }
-    func choices(_ prefix: [Int], _ x: Int) -> [Int] {
-      prefix.last == 0 && x == 2 ? [] : [0, x]
-    }
     func step(_ state: Int, _ x: Int) -> [Int] {
       state == 0 && x == 2 ? [] : [state, state + x]
     }
     func emit(_ state: Int, _ x: Int) -> [(Int, Bool)] {
       step(state, x).map { ($0, $0 != state) }
     }
-    XCTAssertEqual(Array(input().lazy.flatSelections(choices)), xs.flatSelections(choices))
     XCTAssertEqual(Array(input().lazy.flatReductions(0, step)), xs.flatReductions(0, step))
     let paths = Array(input().lazy.flatTransduce(0, emit))
     let expected = xs.flatTransduce(0, emit)
@@ -62,13 +55,10 @@ final class SinglePassTests: XCTestCase {
   }
 
   func testLazyPruningLeavesRemainingInputUnread() {
-    let a = AnyIterator([1, 2].makeIterator())
     let b = AnyIterator([1, 2].makeIterator())
     let c = AnyIterator([1, 2].makeIterator())
-    XCTAssertTrue(Array(a.lazy.flatSelections { _, _ in [Int]() }).isEmpty)
     XCTAssertTrue(Array(b.lazy.flatReductions(0) { _, _ in [Int]() }).isEmpty)
     XCTAssertTrue(Array(c.lazy.flatTransduce(0) { _, _ in [(Int, Bool)]() }).isEmpty)
-    XCTAssertEqual(a.next(), 2)
     XCTAssertEqual(b.next(), 2)
     XCTAssertEqual(c.next(), 2)
   }

@@ -3,13 +3,12 @@ import AlgorithmsExtra
 import XCTest
 
 final class SelectionHistoryTests: XCTestCase {
-  // 根を除いた経路を flatSelections で作り、初期値を先頭に戻す。
   private func paths(
     _ depth: Int, _ step: @escaping (Int, Int) -> [Int]
   ) -> [[Int]] {
-    (0..<depth).lazy.flatSelections { (prefix: [Int], level) in
-      step(prefix.last ?? 0, level)
-    }.map { [0] + $0 }
+    (0..<depth).flatReduce([0]) { prefix, level in
+      step(prefix.last!, level).map { prefix + [$0] }
+    }
   }
 
   func testEqualPreorderAndLeavesDoNotDeterminePaths() {

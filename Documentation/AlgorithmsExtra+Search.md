@@ -9,7 +9,7 @@
 | 各列から一つずつ選んだ組 | [product、cartesianProduct](AlgorithmsExtra.md) | AlgorithmsExtra |
 | 初期値から完走までの状態の列 | [flatReductions](../Sources/AlgorithmsExtra/Reductions/FlatReductions.swift) | AlgorithmsExtra |
 | 状態と別に残す出力列（平行辺の番号など） | [flatTransduce](../Sources/AlgorithmsExtra/Transduce/FlatTransduce.swift) | AlgorithmsExtra |
-| それまでの選択に応じて候補が変わる組 | [flatSelections](../Sources/AlgorithmsExtra/Selections/FlatSelections.swift) | AlgorithmsExtra |
+| それまでの選択に応じて候補が変わる組 | `flatReduce` の累積値に選択列を保持 | AlgorithmsExtra |
 | 組の名前を区別しない集合分割 | [partitionLabels](../Sources/AlgorithmsAdvance/Enumeration/PartitionLabels.swift) | AlgorithmsAdvance |
 | 各部分集合の合計など | [subsetReduce](../Sources/AlgorithmsExtra/EnumerationReduce/SubsetReduce.swift) | AlgorithmsExtra |
 | 入力を最後まで使った状態 | [flatReduce](AlgorithmsExtra+DFS.md) | AlgorithmsExtra |
@@ -134,7 +134,7 @@ let ranks = pairs.rank([1, 2])   // 3..<4
 | --- | --- | --- |
 | 直積 | 残りの商 | 末尾から割り、余りを対応する位置に書く |
 | 順列 | 使用済みの位置を昇順に並べた配列 | `map` の外に置いた使用済みの位置を更新し、選んだ順に出力する |
-| 組合せ | 直前に選んだ位置と残りの順位 | `maybeSelections` で出力の末尾を参照し、候補が尽きたら nil を返す |
+| 組合せ | 直前に選んだ位置と残りの順位 | `maybeTransduce` で次の候補位置と残りの順位を更新し、候補が尽きたら nil を返す |
 
 順列で 3、1 の順に選ぶと、出力は `[3, 1]`、使用済みの位置は `[1, 3]` になる。未使用の位置を小さい順に数えるときに後者を使う。組合せで `[1, 3]` まで選んだら、次は 4 から探せばよい。どちらも 0 から n 未満の全候補を配列にする必要はない。
 

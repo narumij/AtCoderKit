@@ -12,8 +12,8 @@ extension Sequence {
   public func resultReductions<Success, Failure: Error>(
     _ initial: Success, _ step: (Success, Element) -> Result<Success, Failure>
   ) -> Result<[Success], Failure> {
-    resultSelections { (prefix: [Success], element) in
-      step(prefix.last ?? initial, element)
-    }.map { [initial] + $0 }
+    resultTransduce(initial) { state, element in
+      step(state, element).map { ($0, $0) }
+    }.map { [initial] + $0.outputs }
   }
 }

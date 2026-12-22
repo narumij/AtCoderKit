@@ -7,8 +7,8 @@ final class SelectionAndFrontierTests: XCTestCase {
   // ABC274 C。分裂 i の子は 2i と 2i + 1。
   func testAmeba() {
     let parents = [1, 2, 3, 5]
-    let depths = (1...(2 * parents.count + 1)).selections { (prefix: [Int], id) in
-      id == 1 ? 0 : prefix[parents[id / 2 - 1] - 1] + 1
+    let depths = (1...(2 * parents.count + 1)).reduce(into: [Int]()) { prefix, id in
+      prefix.append(id == 1 ? 0 : prefix[parents[id / 2 - 1] - 1] + 1)
     }
     XCTAssertEqual(depths, [0, 1, 1, 2, 2, 2, 2, 3, 3])
   }
@@ -20,9 +20,9 @@ final class SelectionAndFrontierTests: XCTestCase {
     for (x, y) in [(1, 1), (1, 2), (4, 3)] {
       own[x - 1] = max(own[x - 1], y)
     }
-    let remaining = parent.indices.selections { (prefix: [Int], i) in
+    let remaining = parent.indices.reduce(into: [Int]()) { prefix, i in
       let inherited = i == 0 ? -1 : prefix[parent[i] - 1] - 1
-      return max(own[i], inherited)
+      prefix.append(max(own[i], inherited))
     }
     XCTAssertEqual(remaining, [2, 1, 0, 3, -1, -1, -1])
     XCTAssertEqual(remaining.count { $0 >= 0 }, 4)

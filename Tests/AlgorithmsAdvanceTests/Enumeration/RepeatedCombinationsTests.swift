@@ -3,11 +3,11 @@ import AlgorithmsExtra
 import XCTest
 
 final class RepeatedCombinationsTests: XCTestCase {
-  func testMatchesFlatSelections() {
+  func testMatchesFlatReduce() {
     for input in [[Int](), [9, 7, 7]] {
       for k in 0...4 {
-        let expected = (0..<k).lazy.flatSelections { (prefix: [Int], _) in
-          input.indices[(prefix.last ?? input.startIndex)...]
+        let expected = (0..<k).lazy.flatReduce([Int]()) { prefix, _ in
+          (input.indices[(prefix.last ?? input.startIndex)...]).map { prefix + [$0] }
         }.lazy.map { positions in positions.map { input[$0] } }
         XCTAssertEqual(Array(input.repeatedCombinations(ofCount: k)), Array(expected))
       }

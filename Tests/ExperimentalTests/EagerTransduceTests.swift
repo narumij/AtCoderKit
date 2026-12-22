@@ -41,7 +41,7 @@ private extension Array {
     }
   }
 
-  // 3. Selections では出力列そのものが状態。状態と出力列を二重に持たずに済む。
+  // 3. ここでは出力列そのものが状態。状態と出力列を二重に持たずに済む。
   func plainPrefix<V>(_ next: ([V], Element) -> V) -> [V] {
     reduce([V]()) { prefix, x in prefix + [next(prefix, x)] }
   }
@@ -103,9 +103,6 @@ final class EagerTransduceTests: XCTestCase {
         func check(_ p: [Int], _ x: Int) -> Result<Int, Failure> {
           valid(p, x).map { .success($0) } ?? .failure(.rejected)
         }
-        XCTAssertEqual(xs.plainPrefix(choose), xs.selections(choose))
-        XCTAssertEqual(xs.maybePrefix(valid), xs.maybeSelections(valid))
-        XCTAssertEqual(xs.resultPrefix(check), xs.resultSelections(check))
         XCTAssertEqual(xs.plainPrefix { _, x in x }, xs.map { $0 })
         XCTAssertEqual(xs.maybePrefix { _, x in valid([], x) }, xs.maybeCollect { valid([], $0) })
         XCTAssertEqual(xs.resultPrefix { _, x in check([], x) }, xs.resultCollect { check([], $0) })
@@ -123,10 +120,10 @@ final class EagerTransduceTests: XCTestCase {
         func pair(_ s: Int, _ axis: [Int]) -> [(Int, Int)] { step(s, axis).map { ($0, $0 - s) } }
         func next(_ p: [Int], _ axis: [Int]) -> [Int] { step(p.last ?? 0, axis) }
         XCTAssertEqual(axes.flatReduce(0, step), axes.eagerFlatReduce(0, step))
-        XCTAssertEqual(axes.flatSelections(next), axes.flatPrefixes(next))
+        XCTAssertEqual(axes.flatReductions(0, step), axes.flatPrefixes(next).map { [0] + $0 })
         XCTAssertEqual(axes.flatCollect { $0 }, axes.eagerFlatCollect { $0 })
         XCTAssertEqual(axes.eagerFlatReduce(0, step), Array(axes.lazy.flatReduce(0, step)))
-        XCTAssertEqual(axes.flatPrefixes(next), Array(axes.lazy.flatSelections(next)))
+        XCTAssertEqual(axes.flatPrefixes(next).map { [0] + $0 }, Array(axes.lazy.flatReductions(0, step)))
         XCTAssertEqual(axes.eagerFlatCollect { $0 }, Array(axes.lazy.flatCollect { $0 }))
         XCTAssertEqual(axes.recursivePreorder(0, step), Array(axes.lazy.flatten(tree: 0, step)))
         let eager = axes.flatPaths(0, pair)
@@ -160,7 +157,7 @@ final class EagerTransduceTests: XCTestCase {
       return [0, 1]
     }
     calls = []
-    let rows = xs.flatSelections { _, x in axis(x) }
+    let rows = xs.flatReduce([Int]()) { prefix, x in axis(x).map { prefix + [$0] } }
     XCTAssertEqual(calls, [0, 1, 1, 2, 2, 2, 2])
     calls = []
     XCTAssertEqual(xs.flatCollect(axis), rows)

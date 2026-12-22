@@ -35,13 +35,13 @@ final class PartitionLabelsTests: XCTestCase {
     XCTAssertEqual(teams.count, 4)
 
     // 同じ条件で、組数と相性を選択中に調べる場合。
-    let pruned = (0..<4).lazy.flatSelections { (labels: [Int], _) in
+    let pruned = (0..<4).lazy.flatReduce([Int]()) { labels, _ in
       let used = (labels.max() ?? -1) + 1
       let remaining = 4 - labels.count
-      if used + remaining == 2 { return [used] }
+      if used + remaining == 2 { return [labels + [used]] }
       return (0...min(used, 1)).filter { group in
         labels.count != 1 || labels[0] != group
-      }
+      }.map { labels + [$0] }
     }
     XCTAssertEqual(Array(pruned), teams)
   }

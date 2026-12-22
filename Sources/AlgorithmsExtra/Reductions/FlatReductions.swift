@@ -20,9 +20,9 @@ extension Collection {
   public func flatReductions<Result, Choices: Sequence>(
     _ initial: Result, _ step: (Result, Element) -> Choices
   ) -> [[Result]] where Choices.Element == Result {
-    flatSelections { (prefix: [Result], element) in
-      step(prefix.last ?? initial, element)
-    }.map { [initial] + $0 }
+    flatTransduce(initial) { state, element in
+      step(state, element).lazy.map { ($0, $0) }
+    }.map { [initial] + $0.outputs }
   }
 }
 
@@ -44,8 +44,8 @@ extension LazySequenceProtocol {
   public func flatReductions<Result, Choices: Sequence>(
     _ initial: Result, _ step: @escaping (Result, Element) -> Choices
   ) -> some Sequence<[Result]> where Choices.Element == Result {
-    flatSelections { (prefix: [Result], element) in
-      step(prefix.last ?? initial, element)
-    }.lazy.map { [initial] + $0 }
+    flatTransduce(initial) { state, element in
+      step(state, element).lazy.map { ($0, $0) }
+    }.lazy.map { [initial] + $0.outputs }
   }
 }

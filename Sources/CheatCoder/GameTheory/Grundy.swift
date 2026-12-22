@@ -38,8 +38,8 @@ public extension Sequence where Element == Int {
 ///   constant time per call to `next` plus constant time per move generated.
 public func grundy<Moves: Sequence<Int>>(upTo n: Int, _ next: (Int) -> Moves) -> [Int] {
   precondition(n >= 0)
-  return (0...n).selections { (g: [Int], i) in
-    next(i).lazy.map { g[$0] }.mex()
+  return (0...n).reduce(into: [Int]()) { g, i in
+    g.append(next(i).map { g[$0] }.mex())
   }
 }
 

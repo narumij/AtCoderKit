@@ -36,7 +36,6 @@ final class CollectLawsTests: XCTestCase {
         }
         XCTAssertEqual(axes.flatCollect { $0 }, expected)
         XCTAssertEqual(Array(axes.lazy.flatCollect { $0 }), expected)
-        XCTAssertEqual(Array(axes.lazy.flatSelections { _, axis in axis }), expected)
         XCTAssertEqual(Array(axes.lazy.flatReduce([Int]()) { prefix, axis in
           axis.map { prefix + [$0] }
         }), expected)

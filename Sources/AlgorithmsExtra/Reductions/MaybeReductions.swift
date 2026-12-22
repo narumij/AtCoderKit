@@ -12,8 +12,8 @@ extension Sequence {
   public func maybeReductions<Wrapped>(
     _ initial: Wrapped, _ step: (Wrapped, Element) throws -> Wrapped?
   ) rethrows -> [Wrapped]? {
-    try maybeSelections { (prefix: [Wrapped], element) in
-      try step(prefix.last ?? initial, element)
-    }.map { [initial] + $0 }
+    try maybeTransduce(initial) { state, element in
+      try step(state, element).map { ($0, $0) }
+    }.map { [initial] + $0.outputs }
   }
 }

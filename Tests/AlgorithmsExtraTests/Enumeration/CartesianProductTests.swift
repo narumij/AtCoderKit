@@ -2,10 +2,11 @@ import AlgorithmsExtra
 import XCTest
 
 final class EnumerationTests: XCTestCase {
-  func testMatchesFlatSelections() {
+  func testMatchesFlatReduce() {
     for axes in [[], [[]], [[1], []], [[1, 2], [3, 3, 4]]] as [[[Int]]] {
-      let empty = axes.contains(where: \.isEmpty)
-      let expected = axes.lazy.flatSelections { _, axis in empty ? axis.prefix(0) : axis[...] }
+      let expected = axes.flatReduce([Int]()) { prefix, axis in
+        axis.map { prefix + [$0] }
+      }
       XCTAssertEqual(Array(axes.cartesianProduct()), Array(expected))
     }
   }

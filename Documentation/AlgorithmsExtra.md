@@ -27,16 +27,14 @@
 | Reduce | `reduce` | [maybeReduce](../Sources/AlgorithmsExtra/Reduce/MaybeReduce.swift) | [flatReduce](../Sources/AlgorithmsExtra/Reduce/FlatReduce.swift) | [resultReduce](../Sources/AlgorithmsExtra/Reduce/ResultReduce.swift) |
 | Reductions | `reductions` | [maybeReductions](../Sources/AlgorithmsExtra/Reductions/MaybeReductions.swift) | [flatReductions](../Sources/AlgorithmsExtra/Reductions/FlatReductions.swift) | [resultReductions](../Sources/AlgorithmsExtra/Reductions/ResultReductions.swift) |
 | Transduce | [transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) | [maybeTransduce](../Sources/AlgorithmsExtra/Transduce/MaybeTransduce.swift) | [flatTransduce](../Sources/AlgorithmsExtra/Transduce/FlatTransduce.swift) | [resultTransduce](../Sources/AlgorithmsExtra/Transduce/ResultTransduce.swift) |
-| Selections | [selections](../Sources/AlgorithmsExtra/Selections/Selections.swift) | [maybeSelections](../Sources/AlgorithmsExtra/Selections/MaybeSelections.swift) | [flatSelections](../Sources/AlgorithmsExtra/Selections/FlatSelections.swift) | [resultSelections](../Sources/AlgorithmsExtra/Selections/ResultSelections.swift) |
 
 - Reduce は最後の状態を返す。
 - Reductions は初期状態からの履歴を返す。分岐版は途中で途切れた枝を除き、同じ履歴が複数あればそのまま残す。
 - Transduce は次へ渡す状態と、各段で出力する値を分ける。分岐版では候補ごとに次の状態と出力を組にする。
-- Selections はこれまでに出力した列をそのまま次の計算に使う。
 
 通常の `reduce` は Swift 標準、`reductions` は Swift Algorithms が提供する。Optional と Result は最初の失敗で全体を打ち切る。分岐版で候補が空になると、その枝だけが止まる。
 
-`maybeCollect`、`maybeReduce`、`maybeReductions`、`maybeTransduce`、`maybeSelections` は、クロージャが nil を返すと全体の結果を nil にする。エラーを投げるとそのまま呼び出し元に伝える。どちらも次の入力を読まない。
+`maybeCollect`、`maybeReduce`、`maybeReductions`、`maybeTransduce` は、クロージャが nil を返すと全体の結果を nil にする。エラーを投げるとそのまま呼び出し元に伝える。どちらも次の入力を読まない。
 
 ### flat 系の即時評価と遅延評価
 
@@ -47,76 +45,51 @@
 | 各経路の最終状態 | `xs.flatReduce(s, step)` | `xs.lazy.flatReduce(s, step)` |
 | 各経路の状態履歴 | `xs.flatReductions(s, step)` | `xs.lazy.flatReductions(s, step)` |
 | 最終状態と出力列 | `xs.flatTransduce(s, step)` | `xs.lazy.flatTransduce(s, step)` |
-| 履歴に応じた選択 | `xs.flatSelections(next)` | `xs.lazy.flatSelections(next)` |
 | 独立した選択の直積 | `xs.flatCollect(f)` | `xs.lazy.flatCollect(f)` |
 
 入力と探索が有限で、候補が引数だけで決まるとき、両版は重複を含めて同じ順に結果を返す。[比較テスト](../Tests/ExperimentalTests/EagerTransduceTests.swift)では、枝が途中で消える場合と空入力も調べている。
 
-- `flatReduce`、`flatReductions`、`flatTransduce`、`flatSelections` の即時版は同じ深さの枝をまとめて進める。遅延版は一つの枝を深くたどる。クロージャが呼ばれる順番は異なる。
+- `flatReduce`、`flatReductions`、`flatTransduce` の即時版は同じ深さの枝をまとめて進める。遅延版は一つの枝を深くたどる。クロージャが呼ばれる順番は異なる。
 - AlgorithmsAdvance の `xs.lazy.flatten(tree: s, step)` は深さ優先の行きがけ順で、途中で途切れた枝の状態も残す。終わりが決まっていない探索で先頭だけを使うなら `(0...).lazy.flatten(tree:_:)` を使う。
 - `flatCollect` は両版とも各入力を先に一度ずつ変換する。遅延版は組み合わせを要求された分だけ作る。
 
-### selections と transduce を reduce で書く
+### transduce を reduce で書く
 
-[selections](../Sources/AlgorithmsExtra/Selections/Selections.swift) の即時版・遅延版と [transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) の即時版では、`#if false` 側に畳み込みの見本を、`#else` 側に使用中の実装を置いている。
+[transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) の即時版では、`#if false` 側に畳み込みの見本を、`#else` 側に使用中の実装を置いている。
 
 | 操作 | 畳み込む値 | 即時版で返すもの | 遅延版で一つずつ返すもの |
 |---|---|---|---|
-| `selections` | それまでの選択列 | 完成した選択列 | 追加した選択値 |
 | `transduce` | 累積値とそれまでの出力列 | 最後の累積値と完成した出力列 | 追加した出力値 |
 
 見本では毎回 `+ [value]` で配列を作る。`#else` 側では配列のコピーを減らす。遅延版の `transduce` は過去の出力を次の計算に使わないので、直近の出力だけを保持する。
 
-### selections と flatSelections
+### 計算済みの配列を参照する
 
-`lazy.selections` は [遅延 reduce](../Sources/AlgorithmsExtra/Reduce/Reduce.swift) で選択値を一つずつ返す。
-各ステップで確定するのは、選択列の末尾に追加した一つの値。
-
-```swift
-let sums = (1...).lazy.selections { (prefix: [Int], x) in
-  (prefix.last ?? 0) + x
-}
-print(Array(sums.prefix(4)))  // [1, 3, 6, 10]
-```
-
-**旧版の `selections` で候補を列挙していた箇所は従来の遅延評価を保つために `lazy.flatSelections` に変更する。** 配列を返すクロージャは、旧名のままでもコンパイルが通って別の結果になる場合がある。
+親が子より先に現れる木では、親番号を添字にして計算済みの深さを引ける。−1 は根を表す。
 
 ```swift
-let values = (0..<2).selections { _, _ in [1, 2] }
-let rows = (0..<2).lazy.flatSelections { _, _ in [1, 2] }
-// values      == [[1, 2], [1, 2]]
-// Array(rows) == [[1, 1], [1, 2], [2, 1], [2, 2]]
-```
-
-通常版は各段で一つの値を末尾に加える。親が子より先に現れる木では、親番号を添字にして計算済みの深さを引ける。−1 は根を表す。
-
-```swift
-let depths = [-1, 0, 0, 1, 3, 2].selections { (prefix: [Int], parent) in
-  parent == -1 ? 0 : prefix[parent] + 1
+let depths = [-1, 0, 0, 1, 3, 2].reduce(into: [Int]()) { prefix, parent in
+  prefix.append(parent == -1 ? 0 : prefix[parent] + 1)
 }
 // [0, 1, 1, 2, 3, 2]
 ```
 
 [ABC274 C](https://atcoder.jp/contests/abc274/tasks/abc274_c) では子の番号から分裂の番号を求め、親の深さを参照する。[ABC309 E](https://atcoder.jp/contests/abc309/tasks/abc309_e) では親の保険があと何世代続くかを参照する。どちらも親が先に現れるので、隣接リストや探索用のキューを作らずに済む。[検算例](../Tests/ExperimentalTests/SelectionAndFrontierTests.swift)
 
-`lazy.flatSelections` と `lazy.flatTransduce` は、探索中に出力を一つずつ追加し、枝を戻るときに取り除く。長さ n の一本道なら、候補の生成と取得が定数時間で、途中の配列を保持しない場合、時間は O(n)。`lazy.flatSelections` の候補列が過去の配列を保持すると、配列のコピーに合計 O(n²) 時間かかる場合がある。
-
-親番号が不正なら計算を打ち切る場合は `maybeSelections`、失敗した位置も返す場合は `resultSelections` が使える。
-
 ### 次の値を決めるのに、過去のどこまで読むか
 
 [Grundy 数](../Sources/CheatCoder/GameTheory/Grundy.swift)では、石が i 個のときに移れる状態を `next(i)` で列挙する。移動先がすべて i 未満なら、直前までに出力した配列がそのまま DP 表になる。
 
 ```swift
-let g = (0...6).selections { (g: [Int], i) in
+let g = (0...6).reduce(into: [Int]()) { g, i in
   let moves = [i - 1, i - 2].filter { $0 >= 0 }
   let seen = Set(moves.map { g[$0] })
-  return (0...).first { !seen.contains($0) }!
+  g.append((0...).first { !seen.contains($0) }!)
 }
 // [0, 1, 2, 0, 1, 2, 0]
 ```
 
-たとえば石が 4 個なら、3 個と 2 個のときの値は 0 と 2。どちらにも現れない最小の非負整数は 1 になる。CheatCoder ではこの計算を `next(i).lazy.map { g[$0] }.mex()` と書ける。移動先の総数を M とすると、各移動先を定数時間で生成できる場合の時間計算量は平均 O(n + 1 + M)。
+たとえば石が 4 個なら、3 個と 2 個のときの値は 0 と 2。どちらにも現れない最小の非負整数は 1 になる。CheatCoder ではこの計算を `next(i).map { g[$0] }.mex()` と書ける。移動先の総数を M とすると、各移動先を定数時間で生成できる場合の時間計算量は平均 O(n + 1 + M)。
 
 一方、[全方位木 DP](../Tests/AtCoderLecturesTests/GraphTheory/Candidates/TreeMessages.swift) で各隣接点の左側をまとめるときは、直前の集計値だけで次の値が決まる。`values.reductions(identity, merge)` の添字 j には j 番目の手前までの集計値が入る。右側は後ろから走査し、`merge(values[j], suffix)` の順で更新すると、文字列連結のように左右を交換できない演算でも元の並びを保てる。
 
