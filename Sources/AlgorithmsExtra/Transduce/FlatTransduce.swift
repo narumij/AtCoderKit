@@ -48,7 +48,14 @@ extension LazyCollectionProtocol {
   public func flatTransduce<Accumulator, Output, Choices: Sequence>(
     _ initial: Accumulator, _ step: @escaping (Accumulator, Element) -> Choices
   ) -> some Sequence<(accumulator: Accumulator, outputs: [Output])> where Choices.Element == (Accumulator, Output) {
-    #if true
+    #if false
+    typealias Path = (accumulator: Accumulator, outputs: [Output])
+    return self.flatReduce(Path(initial, [])) { path, element in
+      step(path.accumulator, element).lazy.map { next, output in
+        Path(next, path.outputs + [output])
+      }
+    }
+    #else
     typealias Frame = (next: Index, choices: Choices.Iterator)
     let start = (started: false, stack: [Frame](), prefix: [Output]())
     return sequence(state: start) { search in
@@ -72,13 +79,6 @@ extension LazyCollectionProtocol {
         search.stack.append((index(after: i), children.makeIterator()))
       }
       return nil
-    }
-    #else
-    typealias Path = (accumulator: Accumulator, outputs: [Output])
-    return self.flatReduce(Path(initial, [])) { path, element in
-      step(path.accumulator, element).lazy.map { next, output in
-        Path(next, path.outputs + [output])
-      }
     }
     #endif
   }

@@ -26,7 +26,13 @@ extension Sequence {
   public func transduce<Accumulator, Output>(
     _ initial: Accumulator, _ step: (Accumulator, Element) throws -> (Accumulator, Output)
   ) rethrows -> (accumulator: Accumulator, outputs: [Output]) {
-    #if true
+    #if false
+    typealias Path = (accumulator: Accumulator, outputs: [Output])
+    return try reduce(Path(initial, [])) { path, element in
+      let (next, output) = try step(path.accumulator, element)
+      return Path(next, path.outputs + [output])
+    }
+    #else
     var outputs = [Output]()
     let accumulator = try reduce(initial) { accumulator, element in
       let (next, output) = try step(accumulator, element)
@@ -34,12 +40,6 @@ extension Sequence {
       return next
     }
     return (accumulator, outputs)
-    #else
-    typealias Path = (accumulator: Accumulator, outputs: [Output])
-    return try reduce(Path(initial, [])) { path, element in
-      let (next, output) = try step(path.accumulator, element)
-      return Path(next, path.outputs + [output])
-    }
     #endif
   }
 }

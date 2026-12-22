@@ -8,15 +8,15 @@ extension Sequence {
   /// - Complexity: O(n) time for a constant-time transform.
   @inlinable
   public func maybeCollect<Wrapped>(_ transform: (Element) throws -> Wrapped?) rethrows -> [Wrapped]? {
-    #if true
+    #if false
+    try maybeSelections { _, element in try transform(element) }
+    #else
     var values = [Wrapped]()
     for element in self {
       guard let value = try transform(element) else { return nil }
       values.append(value)
     }
     return values
-    #else
-    try maybeSelections { _, element in try transform(element) }
     #endif
   }
 

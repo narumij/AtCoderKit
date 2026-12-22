@@ -14,7 +14,14 @@ extension Sequence {
   public func maybeTransduce<Accumulator, Output>(
     _ initial: Accumulator, _ step: (Accumulator, Element) throws -> (Accumulator, Output)?
   ) rethrows -> (accumulator: Accumulator, outputs: [Output])? {
-    #if true
+    #if false
+    typealias Path = (accumulator: Accumulator, outputs: [Output])
+    return try maybeReduce(Path(initial, [])) { path, element in
+      try step(path.accumulator, element).map { next, output in
+        Path(next, path.outputs + [output])
+      }
+    }
+    #else
     var outputs = [Output]()
     let accumulator = try maybeReduce(initial) { accumulator, element in
       try step(accumulator, element).map { next, output in
@@ -23,13 +30,6 @@ extension Sequence {
       }
     }
     return accumulator.map { ($0, outputs) }
-    #else
-    typealias Path = (accumulator: Accumulator, outputs: [Output])
-    return try maybeReduce(Path(initial, [])) { path, element in
-      try step(path.accumulator, element).map { next, output in
-        Path(next, path.outputs + [output])
-      }
-    }
     #endif
   }
 }

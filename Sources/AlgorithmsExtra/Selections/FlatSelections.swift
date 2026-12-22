@@ -46,7 +46,11 @@ extension LazyCollectionProtocol {
   public func flatSelections<Choices: Sequence>(
     _ choices: @escaping ([Choices.Element], Element) -> Choices
   ) -> some Sequence<[Choices.Element]> {
-    #if true
+    #if false
+    self.flatReduce([Choices.Element]()) { prefix, element in
+      choices(prefix, element).lazy.map { prefix + [$0] }
+    }
+    #else
     typealias Frame = (next: Index, choices: Choices.Iterator)
     let start = (started: false, stack: [Frame](), prefix: [Choices.Element]())
     return sequence(state: start) { search in
@@ -70,10 +74,6 @@ extension LazyCollectionProtocol {
         search.stack.append((index(after: i), children.makeIterator()))
       }
       return nil
-    }
-    #else
-    self.flatReduce([Choices.Element]()) { prefix, element in
-      choices(prefix, element).lazy.map { prefix + [$0] }
     }
     #endif
   }

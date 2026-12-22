@@ -58,14 +58,14 @@
 
 ### selections と transduce を reduce で書く
 
-[selections](../Sources/AlgorithmsExtra/Selections/Selections.swift) の即時版・遅延版と [transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) の即時版では、`#if true` 側に使用中の実装を、`#else` 側に畳み込みの見本を置いている。
+[selections](../Sources/AlgorithmsExtra/Selections/Selections.swift) の即時版・遅延版と [transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) の即時版では、`#if false` 側に畳み込みの見本を、`#else` 側に使用中の実装を置いている。
 
 | 操作 | 畳み込む値 | 即時版で返すもの | 遅延版で一つずつ返すもの |
 |---|---|---|---|
 | `selections` | それまでの選択列 | 完成した選択列 | 追加した選択値 |
 | `transduce` | 累積値とそれまでの出力列 | 最後の累積値と完成した出力列 | 追加した出力値 |
 
-見本では毎回 `+ [value]` で配列を作る。`#if true` 側では配列のコピーを減らす。遅延版の `transduce` は過去の出力を次の計算に使わないので、直近の出力だけを保持する。
+見本では毎回 `+ [value]` で配列を作る。`#else` 側では配列のコピーを減らす。遅延版の `transduce` は過去の出力を次の計算に使わないので、直近の出力だけを保持する。
 
 ### selections と flatSelections
 

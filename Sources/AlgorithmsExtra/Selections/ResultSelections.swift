@@ -12,7 +12,11 @@ extension Sequence {
   public func resultSelections<Selection, Failure: Error>(
     _ next: ([Selection], Element) -> Result<Selection, Failure>
   ) -> Result<[Selection], Failure> {
-    #if true
+    #if false
+    resultReduce([Selection]()) { prefix, element in
+      next(prefix, element).map { prefix + [$0] }
+    }
+    #else
     var prefix = [Selection]()
     for x in self {
       switch next(prefix, x) {
@@ -21,10 +25,6 @@ extension Sequence {
       }
     }
     return .success(prefix)
-    #else
-    resultReduce([Selection]()) { prefix, element in
-      next(prefix, element).map { prefix + [$0] }
-    }
     #endif
   }
 }

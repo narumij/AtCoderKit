@@ -21,18 +21,18 @@ extension Sequence {
   ///   quadratic copying.
   @inlinable
   public func selections<Selection>(_ next: ([Selection], Element) throws -> Selection) rethrows -> [Selection] {
-    #if true
+    #if false
+    try reduce([Selection]()) { prefix, element in
+      let value = try next(prefix, element)
+      return prefix + [value]
+    }
+    #else
     var prefix = [Selection]()
     for x in self {
       let value = try next(prefix, x)
       prefix.append(value)
     }
     return prefix
-    #else
-    try reduce([Selection]()) { prefix, element in
-      let value = try next(prefix, element)
-      return prefix + [value]
-    }
     #endif
   }
 }
@@ -49,17 +49,17 @@ extension LazySequenceProtocol {
   public func selections<Selection>(
     _ next: @escaping ([Selection], Element) -> Selection
   ) -> some Sequence<Selection> {
-    #if true
+    #if false
+    _reduce(initial: [Selection]()) { prefix, element in
+      let value = next(prefix, element)
+      return prefix + [value]
+    }.lazy.map { $0.last! }
+    #else
     _reduce(initial: [Selection]()) { (prefix: consuming [Selection], element: Element) in
       let value = next(prefix, element)
       var result = consume prefix
       result.append(value)
       return result
-    }.lazy.map { $0.last! }
-    #else
-    _reduce(initial: [Selection]()) { prefix, element in
-      let value = next(prefix, element)
-      return prefix + [value]
     }.lazy.map { $0.last! }
     #endif
   }

@@ -11,17 +11,17 @@ extension Sequence {
   ///   quadratic copying.
   @inlinable
   public func maybeSelections<Selection>(_ next: ([Selection], Element) throws -> Selection?) rethrows -> [Selection]? {
-    #if true
+    #if false
+    try maybeReduce([Selection]()) { prefix, element in
+      try next(prefix, element).map { prefix + [$0] }
+    }
+    #else
     var prefix = [Selection]()
     for x in self {
       guard let value = try next(prefix, x) else { return nil }
       prefix.append(value)
     }
     return prefix
-    #else
-    try maybeReduce([Selection]()) { prefix, element in
-      try next(prefix, element).map { prefix + [$0] }
-    }
     #endif
   }
 }

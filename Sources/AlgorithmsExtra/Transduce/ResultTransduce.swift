@@ -13,7 +13,14 @@ extension Sequence {
   public func resultTransduce<Accumulator, Output, Failure: Error>(
     _ initial: Accumulator, _ step: (Accumulator, Element) -> Result<(Accumulator, Output), Failure>
   ) -> Result<(accumulator: Accumulator, outputs: [Output]), Failure> {
-    #if true
+    #if false
+    typealias Path = (accumulator: Accumulator, outputs: [Output])
+    return resultReduce(Path(initial, [])) { path, element in
+      step(path.accumulator, element).map { next, output in
+        Path(next, path.outputs + [output])
+      }
+    }
+    #else
     var outputs = [Output]()
     let accumulator = resultReduce(initial) { accumulator, element in
       step(accumulator, element).map { next, output in
@@ -22,13 +29,6 @@ extension Sequence {
       }
     }
     return accumulator.map { ($0, outputs) }
-    #else
-    typealias Path = (accumulator: Accumulator, outputs: [Output])
-    return resultReduce(Path(initial, [])) { path, element in
-      step(path.accumulator, element).map { next, output in
-        Path(next, path.outputs + [output])
-      }
-    }
     #endif
   }
 }
