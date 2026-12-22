@@ -14,8 +14,7 @@ let package = Package(
     .library(name: "AlgorithmsAdvance", targets: ["AlgorithmsAdvance"]),
     .library(name: "AlgorithmsExtra", targets: ["AlgorithmsExtra"]),
     .library(name: "AtCoderAdditionals", targets: ["AtCoderAdditionals"]),
-    .library(name: "CheatCoder", targets: ["CheatCoder"]),
-    .library(name: "CheatCoderKit", targets: ["CheatCoderKit"])
+    .library(name: "CheatCoder", targets: ["CheatCoder"])
   ],
   dependencies: [
     .package(url: "https://github.com/narumij/swift-ac-foundation", branch: "main"),
@@ -79,6 +78,7 @@ let package = Package(
     .target(
       name: "SwiftExtra",
       dependencies: [
+        "AlgorithmsExtra",
         .product(name: "Algorithms", package: "swift-algorithms"),
       ]
     ),
@@ -132,11 +132,11 @@ let package = Package(
     ),
     .target(
       name: "CheatCoder",
-      dependencies: ["AtCoderKit", "AtCoderAdditionals", "AtCoderLectures"]
+      dependencies: ["AtCoderKit", "AtCoderAdditionals", "AtCoderLectures", "SwiftExtra"]
     ),
     .target(
       name: "CheatCoderKit",
-      dependencies: ["AtCoderKit", "CheatCoder", "SwiftCheat", "AtCoderLectures", "SwiftGrid", "AlgorithmsAdvance", "AtCoderAdditionals"]
+      dependencies: ["AtCoderKit", "CheatCoder", "SwiftCheat"]
     ),
     .testTarget(
       name: "AtCoderKitTests",
@@ -147,7 +147,7 @@ let package = Package(
     ),
     .testTarget(
       name: "CheatCoderKitTests",
-      dependencies: ["CheatCoderKit"]
+      dependencies: ["CheatCoderKit", "AtCoderLectures", "SwiftGrid", "AlgorithmsAdvance"]
     ),
     .testTarget(
       name: "AtCoderAdditionalsTests",
@@ -157,7 +157,6 @@ let package = Package(
         "AtCoderAdditionals",
         .product(name: "AtCoder", package: "swift-ac-library"),
         .product(name: "BigNum", package: "swift-bignum"),
-        .product(name: "Miscellaneous", package: "swift-ac-miscellaneous"),
       ]
     ),
     .testTarget(

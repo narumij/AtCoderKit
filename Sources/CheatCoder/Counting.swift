@@ -1,10 +1,9 @@
-import Sugar
+import SwiftExtra
 
 // 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
-// count(where:)・count(_:) は Miscellaneous にある。
 
 public extension Sequence {
-  /// 条件を満たす個数。filter で配列を作らずに数える。Miscellaneous の count(where:)。
+  /// 条件を満たす個数。filter で配列を作らずに数える。
   ///
   ///     [3, 1, 4, 1, 5].count { $0 > 2 }  // 3
   @available(*, deprecated, renamed: "count(where:)")
@@ -14,7 +13,7 @@ public extension Sequence {
 }
 
 public extension Sequence where Element: Equatable {
-  /// 指定した値の出現回数。Miscellaneous の count(_:)。全種類まとめて数えるなら `frequencies()`。
+  /// 指定した値の出現回数。全種類まとめて数えるなら `frequencies()`。
   ///
   ///     [3, 1, 4, 1, 5].count(1)  // 2
   @available(*, deprecated, renamed: "count(_:)")

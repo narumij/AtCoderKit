@@ -53,7 +53,7 @@ public func grundy<Moves: Sequence<Int>>(upTo n: Int, _ next: (Int) -> Moves) ->
 ///       [i - 2, i - 3].filter { $0 >= 0 }  // 2 個か 3 個取る
 ///     }
 ///     // g は [0, 0, 1, 1, 2, 0]
-///     [2, 3].map { g[$0] }.xor()  // 1 ^ 1 = 0 なので後手勝ち
+///     [2, 3].map { g[$0] }.reduce(0, ^)  // 1 ^ 1 = 0 なので後手勝ち
 @available(*, deprecated, renamed: "grundy(upTo:_:)")
 public func グランディ数<Moves: Sequence<Int>>(upTo n: Int, _ next: (Int) -> Moves) -> [Int] {
   grundy(upTo: n, next)

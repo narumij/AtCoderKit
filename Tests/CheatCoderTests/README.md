@@ -9,7 +9,7 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 
 日本語名は補完で探せます。非推奨の警告に表示される英語名へは、Fix-it がある場合はそのまま置換できます。表には式を書き換える例も含めました。
 
-外部パッケージでは製品 `CheatCoderKit` を依存先に追加し、`import CheatCoderKit` で使います。日本語名の定義は Sources/CheatCoder にあります。提出するときは各節のリンクから実装と依存先を確認してください。
+日本語名の定義は Sources/CheatCoder にあります。提出するときは各節のリンクから実装と依存先を確認してください。
 
 
 ## 盤面とグラフ
@@ -36,7 +36,7 @@ let graph = GridGraph(cells, wall: "#")
 let path = graph.shortestPath(from: start, to: goal)
 ```
 
-以下の例は `import CheatCoderKit` で使える。個別に使う場合は、グラフには AtCoderLectures、盤面とレイヤーには SwiftGrid を追加する。
+グラフには AtCoderLectures、盤面とレイヤーには SwiftGrid を追加する。
 
 | 操作 | 書き方 |
 |---|---|
@@ -50,7 +50,8 @@ let path = graph.shortestPath(from: start, to: goal)
 [日本語の別名](../../Sources/CheatCoder/WeightedGraph.swift)は AtCoderLectures のグラフに付けている。
 
 ```swift
-import CheatCoderKit
+import AtCoderLectures
+import CheatCoder
 
 let g = WeightedGraph(vertexCount: 3, undirectedEdges: [(0, 2, 9), (0, 1, 2), (1, 2, 1)])
 let search = g.ダイクストラ法(from: 2)

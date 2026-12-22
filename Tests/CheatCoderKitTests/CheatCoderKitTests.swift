@@ -1,8 +1,11 @@
+import AlgorithmsAdvance
+import AtCoderLectures
 import CheatCoderKit
+import SwiftGrid
 import XCTest
 
 final class CheatCoderKitTests: XCTestCase {
-  func testGraphFromKitImport() {
+  func testWeightedGraph() {
     let g = WeightedGraph(vertexCount: 3, undirectedEdges: [(0, 1, 3), (1, 2, 2)])
     XCTAssertEqual(g.dijkstra(from: 0).path(to: 2), [0, 1, 2])
     XCTAssertEqual(g.minimumSpanningTree()?.weight, 5)
@@ -12,7 +15,7 @@ final class CheatCoderKitTests: XCTestCase {
     XCTAssertEqual([".#"].coordinates { $0 == "#" }, [[0, 1]])
   }
 
-  func testGridAndGraphFromKitImport() {
+  func testGridAndGraph() {
     let grid = Grid(cells: [Array("S#"), Array(".G")])
     let graph = GridGraph(grid.layer("#").inverted())
     XCTAssertEqual(graph.distance(from: [0, 0], to: [1, 1]), 2)

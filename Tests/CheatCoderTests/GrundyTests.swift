@@ -35,8 +35,8 @@ final class GrundyTests: XCTestCase {
       [i - x, i - y].filter { $0 >= 0 }
     }
     XCTAssertEqual(g, [0, 1, 2, 0, 1, 2, 0])
-    XCTAssertEqual([1, 4, 6].map { g[$0] }.xor(), 0)
-    XCTAssertNotEqual([1, 5, 6].map { g[$0] }.xor(), 0)
+    XCTAssertEqual([1, 4, 6].map { g[$0] }.reduce(0, ^), 0)
+    XCTAssertNotEqual([1, 5, 6].map { g[$0] }.reduce(0, ^), 0)
   }
 
   func test_B34_repeatsEveryFiveStones() {

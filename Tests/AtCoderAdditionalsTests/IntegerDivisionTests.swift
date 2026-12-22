@@ -1,15 +1,15 @@
 import AtCoderAdditionals
-import Recipes
 import XCTest
 
 final class IntegerDivisionTests: XCTestCase {
 
-  func test_matchesRecipesForPositiveDivisors() {
+  func test_roundingForPositiveDivisors() {
     for d in 1...128 {
       for n in -1000...1000 {
-        XCTAssertEqual(n.floor(d), Recipes.floor(n, d), "n = \(n), d = \(d)")
-        XCTAssertEqual(n.ceil(d), Recipes.ceil(n, d), "n = \(n), d = \(d)")
-        XCTAssertEqual(n.mod(d), Recipes.mod(n, d), "n = \(n), d = \(d)")
+        let quotient = Double(n) / Double(d)
+        XCTAssertEqual(n.floor(d), Int(quotient.rounded(.down)), "n = \(n), d = \(d)")
+        XCTAssertEqual(n.ceil(d), Int(quotient.rounded(.up)), "n = \(n), d = \(d)")
+        XCTAssertEqual(n.mod(d), (n % d + d) % d, "n = \(n), d = \(d)")
       }
     }
   }

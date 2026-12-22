@@ -1,3 +1,4 @@
+import SwiftExtra
 import XCTest
 
 final class TransposedTests: XCTestCase {

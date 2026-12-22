@@ -1,10 +1,9 @@
-import Sugar
+import SwiftExtra
 
 // 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
-// transposed() は Miscellaneous にある。
 
 public extension Sequence where Element: Sequence {
-  /// 転置。行と列を入れ替える。行の長さが違うときは最短の行に合わせる。Miscellaneous の transposed()。
+  /// 転置。行と列を入れ替える。行の長さが違うときは最短の行に合わせる。
   ///
   ///     [[1, 2, 3], [4, 5, 6]].transposed()  // [[1, 4], [2, 5], [3, 6]]
   @available(*, deprecated, renamed: "transposed()")

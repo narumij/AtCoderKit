@@ -7,7 +7,6 @@ import AtCoderAdditionals
 
 public extension Sequence where Element: AdditiveArithmetic {
   /// 総和。標準の reduce に初期値 0 と + を渡す。空なら 0。
-  /// Miscellaneous の sum() も同じ処理だが、標準の書き方で案内する。
   ///
   ///     [3, 1, 4].reduce(0, +)  // 8
   @available(*, deprecated, message: "reduce(0, +)")
@@ -19,7 +18,6 @@ public extension Sequence where Element: AdditiveArithmetic {
 // AcFoundation の IOReader にも Numeric プロトコルがあるので、標準のものは Swift.Numeric と書く。
 public extension Sequence where Element: Swift.Numeric {
   /// 総積。標準の reduce に初期値 1 と * を渡す。空なら 1。
-  /// Miscellaneous の product() も同じ処理だが、標準の書き方で案内する。
   /// 2 つの列の直積は関数の `product(_:_:)`（`直積`）。
   ///
   ///     [3, 1, 4].reduce(1, *)  // 12

@@ -101,7 +101,6 @@ final class PrimesTests: XCTestCase {
 }
 
 // BigNum の `FixedWidthInteger.isPrime: Bool?` と並んだときにどちらが選ばれるか
-// AtCoderKit ごと import すると Miscellaneous の SIMD 拡張がこのターゲットの試作とぶつかるので BigNum だけ
 import BigNum
 
 final class PrimesOverloadTests: XCTestCase {
