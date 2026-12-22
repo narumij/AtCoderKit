@@ -1,3 +1,4 @@
+import Algorithms
 import AlgorithmsExtra
 import XCTest
 
@@ -19,5 +20,15 @@ final class MaybeReductionsTests: XCTestCase {
   func testThrownError() {
     enum Failure: Error { case invalid }
     XCTAssertThrowsError(try [1].maybeReductions(0) { _, _ in throw Failure.invalid })
+  }
+
+  func testWithoutInitialValue() {
+    for xs in [[], [10], [10, 3, 2]] {
+      let expected = xs.reductions(-)
+      XCTAssertEqual(xs.maybeReductions(-), expected)
+    }
+    let input = AnyIterator([1, 0, 3].makeIterator())
+    XCTAssertNil(input.maybeReductions { _, _ in nil })
+    XCTAssertEqual(input.next(), 3)
   }
 }

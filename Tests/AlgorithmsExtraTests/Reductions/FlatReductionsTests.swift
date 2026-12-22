@@ -1,3 +1,4 @@
+import Algorithms
 import AlgorithmsExtra
 import XCTest
 
@@ -38,5 +39,25 @@ final class FlatReductionsTests: XCTestCase {
     XCTAssertEqual(visited, [])
     XCTAssertEqual(Array(paths.prefix(1)), [[0, 1, 2]])
     XCTAssertEqual(visited, [0, 1])
+  }
+
+  func testWithoutInitialValue() {
+    for xs in [[], [10], [10, 3, 2]] {
+      let expected = xs.reductions(-)
+      XCTAssertEqual(xs.flatReductions { [$0 - $1] }, [expected])
+      XCTAssertEqual(Array(xs.lazy.flatReductions { [$0 - $1] }), [expected])
+    }
+  }
+
+  func testBranchesWithoutInitialValue() {
+    let xs = [1, 2, 3]
+    func step(_ s: Int, _ x: Int) -> [Int] { s == 3 ? [] : [s, s + x, s] }
+    let expected = [[1, 1, 1], [1, 1, 4], [1, 1, 1]] + [[1, 1, 1], [1, 1, 4], [1, 1, 1]]
+    XCTAssertEqual(xs.flatReductions(step), expected)
+    XCTAssertEqual(Array(AnyIterator(xs.makeIterator()).lazy.flatReductions(step)), expected)
+    let input = AnyIterator(xs.makeIterator())
+    let paths = input.lazy.flatReductions { _, _ in [Int]() }
+    XCTAssertTrue(Array(paths).isEmpty)
+    XCTAssertEqual(input.next(), 3)
   }
 }

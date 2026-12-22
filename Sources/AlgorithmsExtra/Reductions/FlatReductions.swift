@@ -24,6 +24,21 @@ extension Collection {
       step(state, element).lazy.map { ($0, $0) }
     }.map { [initial] + $0.outputs }
   }
+
+  /// Returns complete branch histories starting with the first element.
+  ///
+  /// Empty input yields one empty history. A single element forms a history
+  /// without calling `step`. A step with no candidates prunes only that branch.
+  ///
+  /// - Complexity: Each branch extension takes time linear in the history length,
+  ///   excluding candidate generation.
+  @inlinable
+  public func flatReductions<Choices: Sequence>(
+    _ step: (Element, Element) -> Choices
+  ) -> [[Element]] where Choices.Element == Element {
+    guard let initial = first else { return [[]] }
+    return dropFirst().flatReductions(initial, step)
+  }
 }
 
 extension LazySequenceProtocol {
@@ -47,5 +62,23 @@ extension LazySequenceProtocol {
     flatTransduce(initial) { state, element in
       step(state, element).lazy.map { ($0, $0) }
     }.lazy.map { [initial] + $0.outputs }
+  }
+
+  /// Lazily yields complete histories starting with the first element.
+  ///
+  /// Empty input yields one empty history. The first element seeds every
+  /// branch without calling `step`. Subsequent elements are read on demand.
+  ///
+  /// - Complexity: O(1) to create. Traversal has the same cost as
+  ///   `flatReductions(_:_:)` on the remaining elements.
+  @inlinable
+  public func flatReductions<Choices: Sequence>(
+    _ step: @escaping (Element, Element) -> Choices
+  ) -> some Sequence<[Element]> where Choices.Element == Element {
+    CollectionOfOne(()).lazy.flatMap { _ -> AnySequence<[Element]> in
+      var iterator = self.makeIterator()
+      guard let initial = iterator.next() else { return AnySequence([[]]) }
+      return AnySequence(IteratorSequence(iterator).lazy.flatReductions(initial, step))
+    }
   }
 }
