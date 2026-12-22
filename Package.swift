@@ -9,6 +9,7 @@ let package = Package(
     .library(name: "AtCoderKit", targets: ["AtCoderKit"]),
     .library(name: "IOUtilExtra", targets: ["IOUtilExtra"]),
     .library(name: "AtCoderLectures", targets: ["AtCoderLectures"]),
+    .library(name: "SwiftGeometry", targets: ["SwiftGeometry"]),
     .library(name: "SwiftGraph", targets: ["SwiftGraph"]),
     .library(name: "SwiftGrid", targets: ["SwiftGrid"]),
     .library(name: "AlgorithmsAdvance", targets: ["AlgorithmsAdvance"]),
@@ -81,6 +82,9 @@ let package = Package(
         "AlgorithmsExtra",
         .product(name: "Algorithms", package: "swift-algorithms"),
       ]
+    ),
+    .target(
+      name: "SwiftGeometry"
     ),
     .target(
       name: "SwiftGraph",
@@ -163,6 +167,10 @@ let package = Package(
     .testTarget(
       name: "SwiftExtraTests",
       dependencies: ["SwiftExtra"]
+    ),
+    .testTarget(
+      name: "SwiftGeometryTests",
+      dependencies: ["SwiftGeometry"]
     ),
     .testTarget(
       name: "SwiftGraphTests",
