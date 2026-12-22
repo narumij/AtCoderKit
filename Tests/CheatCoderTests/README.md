@@ -211,7 +211,7 @@ let tree = g.クラスカル法()  // 重み3、辺番号 [2, 1]
 
 ## 列の動的計画法
 
-[SequenceDP.swift](../../Sources/CheatCoder/DynamicProgramming/SequenceDP.swift) · [OneEdit.swift](../../Sources/CheatCoder/String/OneEdit.swift)
+[SequenceDP.swift](../../Sources/CheatCoder/DP/SequenceDP.swift) · [OneEdit.swift](../../Sources/CheatCoder/String/OneEdit.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
