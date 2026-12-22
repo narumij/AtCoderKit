@@ -12,6 +12,7 @@ let package = Package(
     .library(name: "SwiftGeometry", targets: ["SwiftGeometry"]),
     .library(name: "SwiftGraph", targets: ["SwiftGraph"]),
     .library(name: "SwiftGrid", targets: ["SwiftGrid"]),
+    .library(name: "SwiftHeuristic", targets: ["SwiftHeuristic"]),
     .library(name: "AlgorithmsAdvance", targets: ["AlgorithmsAdvance"]),
     .library(name: "AlgorithmsExtra", targets: ["AlgorithmsExtra"]),
     .library(name: "AtCoderAdditionals", targets: ["AtCoderAdditionals"]),
@@ -99,6 +100,9 @@ let package = Package(
       ],
       exclude: ["README.md"]
     ),
+    .target(
+      name: "SwiftHeuristic"
+    ),
     .target(name: "SwiftCheat"),
     .target(
       name: "AtCoderAdditionals",
@@ -185,6 +189,10 @@ let package = Package(
         "AtCoderLectures",
         .product(name: "TestingUtil", package: "swift-ac-foundation"),
       ]
+    ),
+    .testTarget(
+      name: "SwiftHeuristicTests",
+      dependencies: ["SwiftHeuristic"]
     ),
     .testTarget(
       name: "IOUtilExtraTests",
