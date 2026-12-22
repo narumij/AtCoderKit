@@ -1,8 +1,20 @@
-// (codex) https://atcoder.jp/contests/abc328/submissions/76866930
-
-/// 重み付き素集合データ構造
+/// A disjoint-set union that tracks integer potential differences.
 ///
-/// 各頂点のポテンシャルの差を管理する。差とその計算途中の値は Int の範囲内とする。
+/// Each element starts in its own set. Joining two sets establishes a
+/// difference between their potentials. Differences along a path add up.
+///
+/// ```swift
+/// var dsu = WeightedDSU(3)
+/// dsu.merge(0, 1, 7)
+/// dsu.merge(1, 2, -4)
+/// let (connected, difference) = dsu.same(0, 2)  // (true, 3)
+/// let reverse = dsu.same(2, 0)                  // (true, -3)
+/// ```
+///
+/// All element indices must be in `0..<n`. Potential differences and
+/// intermediate arithmetic results must fit in `Int`.
+///
+/// - Reference: [AtCoder submission 76866930](https://atcoder.jp/contests/abc328/submissions/76866930).
 @frozen
 public struct WeightedDSU: ~Copyable {
 
@@ -18,25 +30,21 @@ public struct WeightedDSU: ~Copyable {
   }
 }
 
-extension WeightedDSU {
+extension WeightedDSU: @unchecked Sendable {}
 
-  @inlinable
-  var parent_or_size: UnsafeMutableBufferPointer<Int> {
-    .init(start: parent_or_size_payload, count: _n)
-  }
-
-  @inlinable
-  var v: UnsafeMutableBufferPointer<Int> {
-    .init(start: v_payload, count: _n)
-  }
-}
+// MARK: - Initializers
 
 extension WeightedDSU {
 
+  /// Creates an empty disjoint-set union.
   public init() {
     self.init(0)
   }
 
+  /// Creates `n` singleton sets with elements numbered from zero.
+  ///
+  /// - Precondition: `n >= 0`.
+  /// - Complexity: O(n) time.
   public init(_ n: Int) {
     _n = n
     parent_or_size_payload = .allocate(capacity: n)
@@ -46,11 +54,17 @@ extension WeightedDSU {
   }
 }
 
+// MARK: - Operations
+
 extension WeightedDSU {
 
-  /// 差が potential[b] - potential[a] = d となるように併合し、代表元を返す
+  /// Joins the sets containing `a` and `b` and returns the resulting leader.
   ///
-  /// すでに同じ集合に属する場合は d を無視する。
+  /// If the sets are distinct, the merge establishes
+  /// `potential[b] - potential[a] == d`. If the elements already belong
+  /// to the same set, the method ignores `d` without checking consistency.
+  ///
+  /// - Complexity: O(α(n)) amortized time.
   @discardableResult
   @inlinable
   public mutating func merge(_ a: Int, _ b: Int, _ d: Int) -> Int {
@@ -69,7 +83,12 @@ extension WeightedDSU {
     return x
   }
 
-  /// 同じ集合に属するかどうかと、同じ場合の差 potential[b] - potential[a]
+  /// Returns whether two elements belong to the same set and their potential difference.
+  ///
+  /// When the first value is `true`, the second is `potential[b] - potential[a]`.
+  /// When it is `false`, the second value has no meaning.
+  ///
+  /// - Complexity: O(α(n)) amortized time.
   @inlinable
   public mutating func same(_ a: Int, _ b: Int) -> (Bool, Int) {
     assert(0 <= a && a < _n)
@@ -78,19 +97,30 @@ extension WeightedDSU {
     return (x == y, db - da)
   }
 
-  /// 代表元と、代表元を基準とした a のポテンシャル
+  /// Returns the leader of the set containing `a` and the potential of `a` relative to it.
+  ///
+  /// For a leader `r`, the result is `(r, potential[a] - potential[r])`.
+  /// A subsequent merge can change the leader.
+  ///
+  /// - Complexity: O(α(n)) amortized time.
   @inlinable
   public mutating func leader(_ a: Int) -> (Int, Int) {
     assert(0 <= a && a < _n)
     return _leader(a)
   }
 
+  /// Returns the number of elements in the set containing `a`.
+  ///
+  /// - Complexity: O(α(n)) amortized time.
   @inlinable
   public mutating func size(_ a: Int) -> Int {
     assert(0 <= a && a < _n)
     return -parent_or_size[leader(a).0]
   }
 
+  /// Returns all sets, with the elements of each set in ascending order.
+  ///
+  /// - Complexity: O(n) time.
   @inlinable
   public mutating func groups() -> [[Int]] {
     var leader_buf = [Int](repeating: -1, count: _n)
@@ -109,6 +139,34 @@ extension WeightedDSU {
     result.removeAll { $0.isEmpty }
     return result
   }
+}
+
+// MARK: - Cloning
+
+extension WeightedDSU {
+
+  /// Returns a copy with independent storage.
+  ///
+  /// - Complexity: O(n) time.
+  @inlinable
+  public func clone() -> Self {
+    return .init(other: self)
+  }
+}
+
+// MARK: - Internals
+
+extension WeightedDSU {
+
+  @inlinable
+  var parent_or_size: UnsafeMutableBufferPointer<Int> {
+    .init(start: parent_or_size_payload, count: _n)
+  }
+
+  @inlinable
+  var v: UnsafeMutableBufferPointer<Int> {
+    .init(start: v_payload, count: _n)
+  }
 
   @inlinable
   mutating func _leader(_ a: Int) -> (Int, Int) {
@@ -119,9 +177,6 @@ extension WeightedDSU {
     v[a] = v[a] + d
     return (parent_or_size[a], v[a])
   }
-}
-
-extension WeightedDSU {
 
   @inlinable
   internal init(other: borrowing Self) {
@@ -131,11 +186,4 @@ extension WeightedDSU {
     v_payload.initialize(from: other.v_payload, count: other._n)
     _n = other._n
   }
-
-  @inlinable
-  public func clone() -> Self {
-    return .init(other: self)
-  }
 }
-
-extension WeightedDSU: @unchecked Sendable {}

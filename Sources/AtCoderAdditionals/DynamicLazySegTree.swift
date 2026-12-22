@@ -27,7 +27,7 @@ where _S_op_e_F_mapping_composition_id_: LazySegTreeOperator {
 
   @usableFromInline let lo: Int
   @usableFromInline let hi: Int
-  /// The initial aggregate for an untouched interval of a given length, or nil to use the identity.
+  // (codex) The initial aggregate for an untouched interval of a given length, or nil to use the identity.
   @usableFromInline let fill: ((Int) -> S)?
 
   @usableFromInline var root: NodePtr?
@@ -35,7 +35,7 @@ where _S_op_e_F_mapping_composition_id_: LazySegTreeOperator {
   @usableFromInline var tail: BucketPtr?
   @usableFromInline var count: Int
   @usableFromInline let stack: UnsafeMutablePointer<NodePtr>
-  /// Bounds of subtrees deferred during a boundary search.
+  // (codex) Bounds of subtrees deferred during a boundary search.
   @usableFromInline let stackL: UnsafeMutablePointer<Int>
   @usableFromInline let stackR: UnsafeMutablePointer<Int>
 
@@ -419,7 +419,7 @@ extension DynamicLazySegTree {
     }
   }
 
-  /// The bucket header, followed by aligned storage for `capacity` nodes.
+  // (codex) The bucket header, followed by aligned storage for `capacity` nodes.
   @frozen
   @usableFromInline
   struct Bucket: ~Copyable {
@@ -435,7 +435,7 @@ extension DynamicLazySegTree {
     }
   }
 
-  /// Space for the shared path and both boundary paths of a range update.
+  // (codex) Space for the shared path and both boundary paths of a range update.
   @usableFromInline static var stackCapacity: Int { 130 }
 }
 

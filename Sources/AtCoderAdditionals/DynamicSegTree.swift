@@ -403,7 +403,7 @@ extension DynamicSegTree {
     }
   }
 
-  /// The bucket header, followed by aligned storage for `capacity` nodes.
+  // (codex) The bucket header, followed by aligned storage for `capacity` nodes.
   @frozen
   @usableFromInline
   struct Bucket: ~Copyable {

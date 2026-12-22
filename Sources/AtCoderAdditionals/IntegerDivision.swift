@@ -1,6 +1,12 @@
 extension BinaryInteger {
 
-  /// self / d を負の無限大方向に丸めた商。d は正の整数。
+  /// Returns the quotient of `self` divided by `d`, rounded toward negative infinity.
+  ///
+  /// ```swift
+  /// (-7).floor(3)  // -3
+  /// ```
+  ///
+  /// - Precondition: `d` must be positive.
   @inlinable
   public func floor(_ d: Self) -> Self {
     precondition(d > 0)
@@ -8,7 +14,13 @@ extension BinaryInteger {
     return r < 0 ? q - 1 : q
   }
 
-  /// self / d を正の無限大方向に丸めた商。d は正の整数。
+  /// Returns the quotient of `self` divided by `d`, rounded toward positive infinity.
+  ///
+  /// ```swift
+  /// (-7).ceil(3)  // -2
+  /// ```
+  ///
+  /// - Precondition: `d` must be positive.
   @inlinable
   public func ceil(_ d: Self) -> Self {
     precondition(d > 0)
@@ -16,7 +28,15 @@ extension BinaryInteger {
     return r > 0 ? q + 1 : q
   }
 
-  /// 0 以上 d 未満のユークリッド剰余。d は正の整数。
+  /// Returns the nonnegative remainder of `self` divided by `d`.
+  ///
+  /// The result is in `0..<d`, even when `self` is negative.
+  ///
+  /// ```swift
+  /// (-7).mod(3)  // 2
+  /// ```
+  ///
+  /// - Precondition: `d` must be positive.
   @inlinable
   public func mod(_ d: Self) -> Self {
     precondition(d > 0)

@@ -1,57 +1,19 @@
-// (claude) 注意: `Int.isPrime` は BigNum と名前が重なる
-//
-// (claude) BigNum は `FixedWidthInteger` に `isPrime: Bool?` を生やしている（BigInt に変換して BPSW 判定するので遅い）。
-// (claude) このファイルの `Int.isPrime: Bool` は Int 自身の拡張なので、プロトコル拡張の BigNum 版より優先される。
-// (claude) - 型注釈なしの `n.isPrime` や `if n.isPrime` では、こちら（Bool）が選ばれる。
-// (claude) - `let r: Bool? = n.isPrime` のように Bool? を書いた場合にどちらが選ばれるかは確認していない。
-// (claude) - Int 以外の整数型（UInt64 など）の `.isPrime` は BigNum 版になる。速い判定は `Primes.isPrime(_:)` を使う。
-// (claude) 両方を import した状態で確認するテストは PrimesTests.swift の PrimesOverloadTests。
-//
-// (claude) 課題: `multiply`（a × b mod n）をモンゴメリ乗算に置き換える
-//
-// (claude) 今は UInt128 の % で余りを取っていて、128 ÷ 64 ビットの割り算がライブラリ呼び出しになり遅い。
-// (claude) 速さはまだ測っていない。置き換える前後で測ること。
-// (claude) 方針（R = 2^64、n は奇数。偶数は先に 2 で割るので問題ない）:
-// (claude) - 値を a·R mod n（モンゴメリ表現）で持つ。割り算は n ごとの前計算だけ。
-// (claude) - 前計算: n⁻¹ mod 2^64 はニュートン法 `inv &*= 2 &- n &* inv` を 5 回（3→6→12→24→48→96 ビット）。
-// (claude)   R² mod n は UInt128 の % で 1 回だけ求める。
-// (claude) - 積: (hi, lo) = a.multipliedFullWidth(by: b)、m = lo &* n⁻¹、
-// (claude)   結果 = hi − (m × n の上位 64 ビット)。負なら n を足す。
-// (claude)   m × n の下位 64 ビットが lo と一致するので、引くと下位がちょうど 0 になり、上位の差が ÷R の答えになる。
-// (claude)   a, b < n なら結果は (−n, n) に収まるので、n が 2^63 を超えても補正は 1 回で足りる。
-// (claude) - ミラーラビン法では、底と比較相手の 1、n − 1 をモンゴメリ表現にしておけば、表現のまま比較できる。
-// (claude) - ρ 法の f(x) = x² + c も表現のまま回せる。gcd に渡す差は表現のままでも n との公約数は変わらない
-// (claude)   （R と n が互いに素なので）。
-
 import Algorithms
 
-/// 64 ビット整数の素数判定と素因数分解。
-///
-/// 2^16 未満は表を引くだけで済ませ、それ以上はミラーラビン法と Pollard の ρ 法を使う。
+/// Primality tests and prime factorization for unsigned 64-bit integers.
 public enum Primes {
-  // (claude) 表の大きさ
-  // (claude) 2^16 未満の素数は 6542 個。UInt16 で持つと約 13KB。
-  // (claude) 2^16 未満の合成数の最小素因数は √65535 未満、つまり 251 以下なので UInt8 に収まる。
-  // (claude) 最小素因数表は 64KB。素数（と 0、1）には 0 を入れる。
-  static let tableLimit = 1 << 16
 
-  /// n < 2^16 の最小素因数。素数と 0、1 は 0。
-  static let smallestFactors: [UInt8] = {
-    var table = [UInt8](repeating: 0, count: tableLimit)
-    for p in 2..<256 where table[p] == 0 {
-      for multiple in stride(from: p * p, to: tableLimit, by: p) where table[multiple] == 0 {
-        table[multiple] = UInt8(p)
-      }
-    }
-    return table
-  }()
-
-  /// 2^16 未満の素数を昇順に並べたもの。
+  /// All 6,542 primes representable by `UInt16`, in ascending order.
   public static let belowUInt16: [UInt16] = (2..<tableLimit)
     .filter { smallestFactors[$0] == 0 }
     .map { UInt16($0) }
 
-  /// n が素数かどうか。
+  /// Returns whether `n` is prime.
+  ///
+  /// ```swift
+  /// Primes.isPrime(97)  // true
+  /// Primes.isPrime(1)   // false
+  /// ```
   public static func isPrime(_ n: UInt64) -> Bool {
     if n < tableLimit { return n >= 2 && smallestFactors[Int(n)] == 0 }
     // (claude) 小さい素数で割り切れるものは先に弾く
@@ -64,13 +26,75 @@ public enum Primes {
     return millerRabin(n, bases: [2, 325, 9375, 28178, 450775, 9780504, 1795265022])
   }
 
-  /// n の素因数分解。素因数の昇順に (素数, 指数) を並べる。n = 1 なら空。
+  /// Returns the distinct prime factors of `n` and their exponents.
+  ///
+  /// The factors are ordered by increasing prime. The result is empty for 1.
+  ///
+  /// ```swift
+  /// let factors = Primes.factorize(360)
+  /// // [(prime: 2, exponent: 3), (prime: 3, exponent: 2), (prime: 5, exponent: 1)]
+  /// ```
+  ///
+  /// - Precondition: `n` must be positive.
   public static func factorize(_ n: UInt64) -> [(prime: UInt64, exponent: Int)] {
     precondition(n >= 1)
     var primes: [UInt64] = []
     collectPrimeFactors(n, into: &primes)
     return primes.sorted().chunked(on: { $0 }).map { ($0.0, $0.1.count) }
   }
+}
+
+// MARK: - Int
+
+extension Int {
+
+  /// A Boolean value indicating whether this integer is prime.
+  ///
+  /// Values less than 2, including negative integers, return `false`.
+  ///
+  /// ```swift
+  /// let prime: Bool = 97.isPrime  // true
+  /// ```
+  ///
+  /// - Note: BigNum also defines `isPrime` on `FixedWidthInteger` with
+  ///   an optional result. This property on `Int` returns `Bool`.
+  public var isPrime: Bool {
+    self >= 2 && Primes.isPrime(UInt64(self))
+  }
+
+  /// Returns this integer’s prime factors and exponents in ascending prime order.
+  ///
+  /// ```swift
+  /// let factors = 12.primeFactorization()
+  /// // [(prime: 2, exponent: 2), (prime: 3, exponent: 1)]
+  /// ```
+  ///
+  /// - Precondition: The integer must be positive.
+  public func primeFactorization() -> [(prime: Int, exponent: Int)] {
+    precondition(self >= 1)
+    return Primes.factorize(UInt64(self)).map { (Int($0.prime), $0.exponent) }
+  }
+}
+
+// MARK: - Internals
+
+extension Primes {
+
+  // (claude) 表の大きさ
+  // (claude) 2^16 未満の素数は 6542 個。UInt16 で持つと約 13KB。
+  // (claude) 2^16 未満の合成数の最小素因数は √65535 未満、つまり 251 以下なので UInt8 に収まる。
+  // (claude) 最小素因数表は 64KB。素数（と 0、1）には 0 を入れる。
+  static let tableLimit = 1 << 16
+
+  static let smallestFactors: [UInt8] = {
+    var table = [UInt8](repeating: 0, count: tableLimit)
+    for p in 2..<256 where table[p] == 0 {
+      for multiple in stride(from: p * p, to: tableLimit, by: p) where table[multiple] == 0 {
+        table[multiple] = UInt8(p)
+      }
+    }
+    return table
+  }()
 
   private static func collectPrimeFactors(_ n: UInt64, into primes: inout [UInt64]) {
     var n = n
@@ -93,7 +117,7 @@ public enum Primes {
     collectPrimeFactors(n / d, into: &primes)
   }
 
-  // MARK: - ミラーラビン法
+  // MARK: - Miller–Rabin primality test
 
   private static func millerRabin(_ n: UInt64, bases: [UInt64]) -> Bool {
     let s = (n - 1).trailingZeroBitCount
@@ -116,9 +140,8 @@ public enum Primes {
     return true
   }
 
-  // MARK: - Pollard の ρ 法（Brent の改良）
+  // MARK: - Pollard’s rho algorithm (Brent’s variant)
 
-  /// 合成数 n の 1 でも n でもない約数を 1 つ返す。
   private static func pollardRho(_ n: UInt64) -> UInt64 {
     if n % 2 == 0 { return 2 }
     // (claude) gcd を毎回取らず、差の積をまとめてから 1 回だけ取る
@@ -159,7 +182,7 @@ public enum Primes {
     }
   }
 
-  // MARK: - 剰余演算
+  // MARK: - Modular arithmetic
 
   // (claude) a × b mod n
   // (claude) ミラーラビン法と ρ 法の計算時間はほぼこの関数で決まる。
@@ -193,20 +216,5 @@ public enum Primes {
     var (a, b) = (a, b)
     while b != 0 { (a, b) = (b, a % b) }
     return a
-  }
-}
-
-extension Int {
-
-  /// 素数かどうか。負の数は false。
-  /// BigNum の `FixedWidthInteger.isPrime: Bool?` と同名。ファイル先頭の注意を参照。
-  public var isPrime: Bool {
-    self >= 2 && Primes.isPrime(UInt64(self))
-  }
-
-  /// 素因数分解。素因数の昇順に (素数, 指数) を並べる。1 なら空。
-  public func primeFactorization() -> [(prime: Int, exponent: Int)] {
-    precondition(self >= 1)
-    return Primes.factorize(UInt64(self)).map { (Int($0.prime), $0.exponent) }
   }
 }
