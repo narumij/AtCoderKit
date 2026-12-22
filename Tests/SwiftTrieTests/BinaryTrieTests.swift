@@ -1,5 +1,6 @@
-import AlgorithmsExtra
 import AtCoderAdditionals
+import AlgorithmsExtra
+import SwiftTrie
 import XCTest
 
 final class BinaryTrieTests: XCTestCase {

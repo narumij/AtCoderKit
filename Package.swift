@@ -6,8 +6,7 @@ let package = Package(
   name: "AtCoderKit",
   platforms: [.macOS(.v15)],
   products: [
-    .library(name: "AtCoderKit", targets: ["AtCoderKit"]),
-    .library(name: "CheatCoderKit", targets: ["CheatCoderKit"])
+    .library(name: "AtCoderKit", targets: ["AtCoderKit", "CheatCoderKit", "SwiftTrie"]),
   ],
   dependencies: [
     .package(url: "https://github.com/narumij/swift-ac-foundation", branch: "main"),
@@ -23,6 +22,7 @@ let package = Package(
     .testTarget(
       name: "ExperimentalTests",
       dependencies: [
+        "SwiftTrie",
         "AlgorithmsAdvance",
         "AlgorithmsExtra",
         .product(name: "Algorithms", package: "swift-algorithms"),
@@ -46,7 +46,6 @@ let package = Package(
     .testTarget(
       name: "AlgorithmsAdvanceTests",
       dependencies: [
-        "AtCoderAdditionals",
         "AlgorithmsAdvance",
         "AlgorithmsExtra",
         .product(name: "Algorithms", package: "swift-algorithms"),
@@ -99,9 +98,15 @@ let package = Package(
     ),
     .target(name: "SwiftCheat"),
     .target(
-      name: "AtCoderAdditionals",
+      name: "SwiftTrie",
       dependencies: [
         "AlgorithmsExtra",
+        .product(name: "Algorithms", package: "swift-algorithms"),
+      ]
+    ),
+    .target(
+      name: "AtCoderAdditionals",
+      dependencies: [
         .product(name: "Algorithms", package: "swift-algorithms"),
         .product(name: "AtCoder", package: "swift-ac-library"),
       ]
@@ -156,9 +161,17 @@ let package = Package(
       dependencies: ["CheatCoderKit", "AtCoderLectures", "SwiftGrid", "AlgorithmsAdvance"]
     ),
     .testTarget(
+      name: "SwiftTrieTests",
+      dependencies: [
+        "SwiftTrie",
+        "AtCoderAdditionals",
+        "AlgorithmsExtra",
+        .product(name: "Algorithms", package: "swift-algorithms"),
+      ]
+    ),
+    .testTarget(
       name: "AtCoderAdditionalsTests",
       dependencies: [
-        "AlgorithmsExtra",
         .product(name: "Algorithms", package: "swift-algorithms"),
         "AtCoderAdditionals",
         .product(name: "AtCoder", package: "swift-ac-library"),

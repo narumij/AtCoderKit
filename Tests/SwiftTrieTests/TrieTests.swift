@@ -1,4 +1,5 @@
 import AtCoderAdditionals
+import SwiftTrie
 import Algorithms
 import AlgorithmsExtra
 import XCTest

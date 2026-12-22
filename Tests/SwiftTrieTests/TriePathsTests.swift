@@ -1,4 +1,4 @@
-@testable import AtCoderAdditionals
+@testable import SwiftTrie
 import XCTest
 
 final class TriePathsTests: XCTestCase {
