@@ -12,7 +12,6 @@ import AcFoundation
 ///     p.moved(.up)  // [1, 3]
 public struct GridPosition<Scalar: SIMDScalar>: SIMD {
 
-  /// SIMD の比較マスクの格納型
   public typealias MaskStorage = SIMD2<Scalar>.MaskStorage
 
   private var storage = SIMD2<Scalar>()
@@ -25,7 +24,6 @@ public struct GridPosition<Scalar: SIMDScalar>: SIMD {
     storage = SIMD2(row, column)
   }
 
-  /// 座標の成分数（常に 2）
   public var scalarCount: Int { 2 }
 
   /// 座標の成分
@@ -202,7 +200,7 @@ public struct Grid {
   /// - Precondition: すべての行の文字数が等しいこと。
   public init(cells: [[Character]]) {
     let width = cells.first?.count ?? 0
-    precondition(cells.allSatisfy { $0.count == width })
+    assert(cells.allSatisfy { $0.count == width })
     self.cells = cells
   }
 }
@@ -378,7 +376,7 @@ extension Grid {
     cropped(rows: rect.rows, columns: rect.columns)
   }
 
-  /// 盤面の四辺への余白の追加
+  /// 盤面の四辺に余白を追加
   ///
   /// 各辺に `amount` マスずつ追加し、指定した文字で埋めます。幅は 0 以上で指定します。
   public func padded(by amount: Int, with character: Character) -> Self {
@@ -447,7 +445,7 @@ extension GridLayer {
   /// 元の盤面の列数
   public var width: Int { grid.width }
 
-  /// 指定した行と列の選択状態
+  /// 行と列で指定したマスの選択状態
   ///
   /// 盤面内の位置を指定してください。選択したマスなら `true` です。
   public subscript(_ row: Int, _ column: Int) -> Bool {
@@ -605,7 +603,7 @@ extension GridLayer {
     return selecting(component(from: position, visited: &visited))
   }
 
-  /// 四近傍の連結成分への分割
+  /// 四近傍による連結成分への分割
   ///
   /// 左上から行ごとに調べ、新しい成分を見つけた順に返します。斜めに接するだけのマスはつながりません。
   public func connectedComponents() -> [Self] {
