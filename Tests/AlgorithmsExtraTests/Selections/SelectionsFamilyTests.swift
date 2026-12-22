@@ -39,7 +39,7 @@ final class SelectionsFamilyTests: XCTestCase {
     let rows = parents.lazy.flatSelections { (prefix: [Int], options) in
       options.map { parent in parent == -1 ? 0 : prefix[parent] + 1 }
     }
-    let direct = parents.lazy.flatCollect().map { choices in
+    let direct = parents.lazy.flatCollect { $0 }.map { choices in
       choices.selections { (prefix: [Int], parent) in
         parent == -1 ? 0 : prefix[parent] + 1
       }

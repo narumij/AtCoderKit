@@ -42,7 +42,7 @@ let package = Package(
       dependencies: [
         .product(name: "Algorithms", package: "swift-algorithms"),
       ],
-      exclude: ["Reduce/README.md"]
+      exclude: ["Collect/README.md", "Reduce/README.md"]
     ),
     .testTarget(
       name: "AlgorithmsAdvanceTests",

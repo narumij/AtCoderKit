@@ -8,7 +8,9 @@ extension Sequence {
     _ transform: (Element) -> Result<Success, Failure>
   ) -> Result<[Success], Failure> {
     #if false
-    resultSelections { _, element in transform(element) }
+    resultReduce([Success]()) { values, element in
+      transform(element).map { values + [$0] }
+    }
     #else
     var values = [Success]()
     for element in self {
@@ -19,15 +21,5 @@ extension Sequence {
     }
     return .success(values)
     #endif
-  }
-
-  /// Collects success values in order, returning the first failure unchanged.
-  /// An empty sequence succeeds with an empty array.
-  ///
-  /// - Complexity: O(n) time.
-  @inlinable
-  public func resultCollect<Success, Failure: Error>() -> Result<[Success], Failure>
-  where Element == Result<Success, Failure> {
-    resultCollect { $0 }
   }
 }

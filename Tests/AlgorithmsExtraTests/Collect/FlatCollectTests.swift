@@ -14,8 +14,7 @@ final class FlatCollectTests: XCTestCase {
 
   func testIdentityAndEmptyInput() {
     let axes = [[1, 2], [3, 4]]
-    XCTAssertEqual(Array(axes.lazy.flatCollect()), Array(axes.lazy.flatCollect { $0 }))
-    XCTAssertEqual(Array(axes.lazy.flatCollect()), Array(axes.cartesianProduct()))
+    XCTAssertEqual(Array(axes.lazy.flatCollect { $0 }), Array(axes.cartesianProduct()))
     XCTAssertEqual(Array([Int]().lazy.flatCollect { [$0] }), [[]])
   }
 }

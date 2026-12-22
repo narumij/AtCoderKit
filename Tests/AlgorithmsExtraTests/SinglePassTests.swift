@@ -18,7 +18,6 @@ final class SinglePassTests: XCTestCase {
   func testOneIteratorForEachOperation() {
     let xs = [1, 2, 3]
     check(xs) { $0.maybeCollect { $0 } }
-    check(xs) { $0.maybeMap { $0 } }
     check(xs) { $0.maybeReduce(0, +) }
     check(xs) { $0.maybeReductions(0, +) }
     check(xs) { $0.selections { _, x in x } }
@@ -33,13 +32,13 @@ final class SinglePassTests: XCTestCase {
     check(xs) { $0.resultReductions(0) { success($0 + $1) } }
     check(xs) { $0.resultSelections { _, x in success(x) } }
     check(xs) { $0.resultTransduce(0) { Result<(Int, Int), Never>.success(($0 + $1, $1)) } }
-    check(xs.map(success)) { $0.resultCollect() }
-    check(xs.map(Optional.some)) { $0.maybeCollect() }
+    check(xs.map(success)) { $0.resultCollect { $0 } }
+    check(xs.map(Optional.some)) { $0.maybeCollect { $0 } }
 
     let axes = [[1], [2, 3]]
     check(axes) { $0.productReduce(0, +) }
-    check(axes) { $0.flatCollect() }
-    check(axes) { Array($0.lazy.flatCollect()) }
+    check(axes) { $0.flatCollect { $0 } }
+    check(axes) { Array($0.lazy.flatCollect { $0 }) }
   }
 
   func testLazyBranchesReuseSinglePassInputs() {

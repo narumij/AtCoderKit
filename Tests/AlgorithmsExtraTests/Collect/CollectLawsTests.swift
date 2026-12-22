@@ -16,7 +16,7 @@ final class CollectLawsTests: XCTestCase {
       for xs in repeatElement(["1", "2", "x"], count: n).cartesianProduct() {
         let axes = xs.map { choices(parse($0)) }
         XCTAssertEqual(xs.compactMap(parse), axes.flatMap { $0 })
-        XCTAssertEqual(choices(xs.maybeCollect(parse)), Array(axes.lazy.flatCollect()))
+        XCTAssertEqual(choices(xs.maybeCollect(parse)), Array(axes.lazy.flatCollect { $0 }))
         let checked = xs.enumerated().resultCollect { i, x -> Checked in
           guard let value = parse(x) else { return .failure(.invalid(i)) }
           return .success(value)
@@ -34,7 +34,8 @@ final class CollectLawsTests: XCTestCase {
         let expected = axes.reduce([[]] as [[Int]]) { prefixes, axis in
           prefixes.flatMap { prefix in axis.map { prefix + [$0] } }
         }
-        XCTAssertEqual(Array(axes.lazy.flatCollect()), expected)
+        XCTAssertEqual(axes.flatCollect { $0 }, expected)
+        XCTAssertEqual(Array(axes.lazy.flatCollect { $0 }), expected)
         XCTAssertEqual(Array(axes.lazy.flatSelections { _, axis in axis }), expected)
         XCTAssertEqual(Array(axes.lazy.flatReduce([Int]()) { prefix, axis in
           axis.map { prefix + [$0] }
@@ -69,12 +70,12 @@ final class CollectLawsTests: XCTestCase {
     let direct = AnyIterator(["1", "x", "3"].makeIterator())
     let mapped = AnyIterator(["1", "x", "3"].makeIterator())
     let parse: (String) -> Int? = { Int($0) }
-    XCTAssertEqual(direct.maybeCollect(parse), mapped.map(parse).maybeCollect())
+    XCTAssertEqual(direct.maybeCollect(parse), mapped.map(parse).maybeCollect { $0 })
     XCTAssertEqual(direct.next(), "3")
     XCTAssertNil(mapped.next())
 
     let axes = AnyIterator([[1], [], [3]].makeIterator())
-    let product = axes.lazy.flatCollect()
+    let product = axes.lazy.flatCollect { $0 }
     XCTAssertNil(axes.next())
     XCTAssertTrue(Array(product).isEmpty)
   }

@@ -57,7 +57,7 @@ final class CollectSurveyTests: XCTestCase {
     for bags in [[1, 2, 2], [2, 3], [3, 4]].repeatedPermutations(ofCount: 3) {
       let products = bags.productReduce(1, *)
       for target in 1...24 {
-        let rows = bags.lazy.flatCollect().filter { row in
+        let rows = bags.lazy.flatCollect { $0 }.filter { row in
           row.maybeReduce(target) { rest, x in rest % x == 0 ? rest / x : nil } == 1
         }
         let leaves = bags.lazy.flatReduce(target) { rest, bag in

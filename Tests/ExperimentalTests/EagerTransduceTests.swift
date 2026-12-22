@@ -124,10 +124,10 @@ final class EagerTransduceTests: XCTestCase {
         func next(_ p: [Int], _ axis: [Int]) -> [Int] { step(p.last ?? 0, axis) }
         XCTAssertEqual(axes.flatReduce(0, step), axes.eagerFlatReduce(0, step))
         XCTAssertEqual(axes.flatSelections(next), axes.flatPrefixes(next))
-        XCTAssertEqual(axes.flatCollect(), axes.eagerFlatCollect { $0 })
+        XCTAssertEqual(axes.flatCollect { $0 }, axes.eagerFlatCollect { $0 })
         XCTAssertEqual(axes.eagerFlatReduce(0, step), Array(axes.lazy.flatReduce(0, step)))
         XCTAssertEqual(axes.flatPrefixes(next), Array(axes.lazy.flatSelections(next)))
-        XCTAssertEqual(axes.eagerFlatCollect { $0 }, Array(axes.lazy.flatCollect()))
+        XCTAssertEqual(axes.eagerFlatCollect { $0 }, Array(axes.lazy.flatCollect { $0 }))
         XCTAssertEqual(axes.recursivePreorder(0, step), Array(axes.lazy.flatten(tree: 0, step)))
         let eager = axes.flatPaths(0, pair)
         let paths = axes.flatTransduce(0, pair)

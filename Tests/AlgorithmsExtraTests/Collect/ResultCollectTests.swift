@@ -21,9 +21,9 @@ final class ResultCollectTests: XCTestCase {
 
   func testIdentity() {
     let values: [Number] = [.success(1), .success(2)]
-    XCTAssertEqual(values.resultCollect(), values.resultCollect { $0 })
-    XCTAssertEqual([Number]().resultCollect(), .success([]))
-    XCTAssertEqual([Number.failure(.invalid), .failure(.overflow)].resultCollect(),
+    XCTAssertEqual(values.resultCollect { $0 }, .success([1, 2]))
+    XCTAssertEqual([Number]().resultCollect { $0 }, .success([]))
+    XCTAssertEqual([Number.failure(.invalid), .failure(.overflow)].resultCollect { $0 },
                    .failure(.invalid))
     XCTAssertEqual([1, 2].resultCollect { Number.success(2 * $0) }, .success([2, 4]))
   }

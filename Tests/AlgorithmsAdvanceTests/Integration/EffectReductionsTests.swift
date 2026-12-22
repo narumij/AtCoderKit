@@ -26,7 +26,7 @@ final class EffectReductionsTests: XCTestCase {
     let states = composed.lazy.reductions(Optional(0)) { state, x in
       state.flatMap { step($0, x) }
     }
-    XCTAssertNil(states.maybeCollect())
+    XCTAssertNil(states.maybeCollect { $0 })
     XCTAssertEqual(composed.next(), 8)
   }
 

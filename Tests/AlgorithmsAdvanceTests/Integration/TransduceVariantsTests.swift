@@ -10,7 +10,7 @@ final class TransduceVariantsTests: XCTestCase {
     for n in 0...4 {
       for axes in [[], [1], [2, 1], [1, 1]].repeatedPermutations(ofCount: n) {
         let paths = Array(axes.lazy.flatTransduce(0) { sum, axis in axis.map { (sum + $0, $0) } })
-        XCTAssertEqual(paths.map { $0.outputs }, Array(axes.lazy.flatCollect()))
+        XCTAssertEqual(paths.map { $0.outputs }, Array(axes.lazy.flatCollect { $0 }))
         let sums = axes.lazy.flatReduce(0) { sum, axis in axis.map { sum + $0 } }
         XCTAssertEqual(paths.map { $0.accumulator }, Array(sums))
       }

@@ -10,7 +10,7 @@
 
 候補列を各要素から作る場合は、`xs.lazy.flatCollect { [$0, -$0] }` と書ける。これは `xs.map { [$0, -$0] }.cartesianProduct()` と同じ順で列挙する。候補列は先に作り、組み合わせは必要な分だけ取り出す。
 
-各メソッド名から実装を開ける。Collect は引数なしで変換済みの値を集め、クロージャを渡すと各要素を変換して集める。
+各メソッド名から実装を開ける。Collect は各要素を変換して集める。変換済みの値には `{ $0 }` を渡す。
 
 | 変換結果 | 集める | 最終状態 | 途中の状態 |
 |---|---|---|---|
@@ -124,7 +124,7 @@ let g = (0...6).selections { (g: [Int], i) in
 
 各入力から候補が出るとき、`flatMap` は候補を順に連結し、`flatCollect` は各位置から一つずつ選んで列を作る。各位置の候補数を並べると、出力件数はそれぞれ**和と積**になる。重複した候補も別々に数える。
 
-| 入力 | `flatMap { $0 }` | `Array(入力.lazy.flatCollect())` |
+| 入力 | `flatMap { $0 }` | `Array(入力.lazy.flatCollect { $0 })` |
 |---|---|---|
 | `[[1, 2], [3]]` | `[1, 2, 3]` | `[[1, 3], [2, 3]]` |
 | `[[1], [], [3]]` | `[1, 3]` | `[]` |
@@ -138,7 +138,7 @@ scores.compactMap { Int($0) }      // [80, 90]
 scores.maybeCollect { Int($0) }  // nil
 ```
 
-`maybeMap(_:)` は `maybeCollect(_:)` の別名。`maybeCollect` は「欠席」で止まり、"90" を読まない。`scores.map { Int($0) }.maybeCollect()` も結果は nil だが、先に全員分を変換する。`flatCollect` は空の軸があっても、外側の入力を最後まで読む。
+`maybeCollect` は「欠席」で止まり、"90" を読まない。`scores.map { Int($0) }.maybeCollect { $0 }` も結果は nil だが、先に全員分を変換する。`flatCollect` は空の軸があっても、外側の入力を最後まで読む。
 
 [検算例](../Tests/AlgorithmsExtraTests/Collect/CollectLawsTests.swift)では同じ入力から得た結果と、各操作がどこまで入力を読むかを別々に確かめている。
 
