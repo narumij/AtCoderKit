@@ -1,8 +1,8 @@
-import AtCoderAdditionals
+import AlgorithmsExtra
 import func AtCoder.suffix_array
 import XCTest
 
-// AcFoundation の一括エクスポートから Bisect を外し、左右の境界探索は AtCoderAdditionals で提供する。
+// AcFoundation の一括エクスポートから Bisect を外し、左右の境界探索は AlgorithmsExtra で提供する。
 // Swift Algorithms の partitioningIndex を使い、swift-ac-foundation には依存を追加しない。
 // insortLeft・insortRight はそれぞれの境界に挿入する。
 final class BisectPartitioningIndexTests: XCTestCase {
