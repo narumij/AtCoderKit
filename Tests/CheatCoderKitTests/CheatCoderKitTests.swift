@@ -17,7 +17,7 @@ final class CheatCoderKitTests: XCTestCase {
 
   func testGridAndGraph() {
     let grid = Grid(cells: [Array("S#"), Array(".G")])
-    let graph = GridGraph(grid.layer("#").inverted())
+    let graph = GridGraph(grid.masked("#").inverted())
     XCTAssertEqual(graph.distance(from: [0, 0], to: [1, 1]), 2)
     let g = UndirectedGraph(vertexCount: 3, edges: [(0, 1), (1, 2)])
     XCTAssertEqual(g.bfs(from: 0).path(to: 2), [0, 1, 2])

@@ -178,12 +178,14 @@ private func gridPositions(height: Int, width: Int) -> some Sequence<GridPositio
 /// 各マスの文字は添字で読み書きできる。
 /// 回転や切り出しは新しい盤面を返す
 ///
-/// `layer(_:)` で指定した文字のマスを選択する
+/// `masked(_:)` で指定した文字のマスを選択する
 ///
 ///     let grid = Grid(cells: [Array("S."), Array("#G")])
 ///     grid[1, 0]  // "#"
-///     grid.layer("G").coordinates()  // [[1, 1]]
+///     grid.masked("G").coordinates()  // [[1, 1]]
 public struct Grid {
+  public typealias Position = GridPosition<Int>
+
   /// 行ごとの文字配列
   public internal(set) var cells: [[Character]]
 
@@ -217,9 +219,11 @@ extension Grid {
 }
 
 extension Grid {
-  /// 指定した文字のレイヤー
-  public func layer(_ c: Character) -> GridLayer {
-    GridLayer(character: c, grid: self)
+  /// 指定した文字のマスク
+  ///
+  /// 作成時のグリッドを保持し、参照時に文字が `c` と一致するマスを `true` とする
+  public func masked(_ c: Character) -> GridMask {
+    GridMask(character: c, grid: self)
   }
 }
 
@@ -231,7 +235,7 @@ public extension Grid {
   }
 
   /// マスの文字
-  subscript(_ position: GridPosition<Int>) -> Character {
+  subscript(_ position: Position) -> Character {
     get { self[position.row, position.column] }
     set { self[position.row, position.column] = newValue }
   }
@@ -244,7 +248,7 @@ public extension Grid {
   var width: Int { cells.first?.count ?? 0 }
 
   /// 盤面内の判定
-  func contains(_ position: GridPosition<Int>) -> Bool {
+  func contains(_ position: Position) -> Bool {
     cells.indices.contains(position.row) && (0..<width).contains(position.column)
   }
 
@@ -254,14 +258,14 @@ public extension Grid {
   /// 指定した列
   func column(_ index: Int) -> [Character] { cells.map { $0[index] } }
 
-  fileprivate var positions: some Sequence<GridPosition<Int>> {
+  fileprivate var positions: some Sequence<Position> {
     gridPositions(height: height, width: width)
   }
 
   /// 全マスの座標
   ///
   /// 左上から行ごとに左から右へ列挙する
-  func coordinates() -> [GridPosition<Int>] {
+  func coordinates() -> [Position] {
     Array(positions)
   }
 }
@@ -311,7 +315,7 @@ extension Grid {
   ///
   /// 盤面の大きさを保ち、盤面外に移るマスを除き、空いたマスを `character` で埋める。
   /// `[1, -2]` は下に 1 マス、左に 2 マスの移動を表す
-  public func translated(by offset: GridPosition<Int>, fillingWith character: Character = ".") -> Self {
+  public func translated(by offset: Position, fillingWith character: Character = ".") -> Self {
     var result = Array(repeating: [Character](repeating: character, count: width), count: height)
     if offset.row.magnitude < height && offset.column.magnitude < width {
       for r in cells.indices where cells.indices.contains(r + offset.row) {
@@ -326,7 +330,7 @@ extension Grid {
   /// 盤面の平行移動
   ///
   /// `translated(by:fillingWith:)` と同じ操作
-  public func transformed(by offset: GridPosition<Int>, fillingWith character: Character = ".") -> Self {
+  public func transformed(by offset: Position, fillingWith character: Character = ".") -> Self {
     translated(by: offset, fillingWith: character)
   }
 
@@ -367,54 +371,42 @@ extension Grid {
   /// `character` 以外のマスをすべて含む最小の長方形を切り出す。
   /// すべて `character` なら空の盤面を返す
   public func trimmed(of character: Character = ".") -> Self {
-    guard let rect = layer(character).inverted().boundingBox() else { return Self(cells: []) }
+    guard let rect = masked(character).inverted().boundingBox() else { return Self(cells: []) }
     return cropped(to: rect)
   }
 }
 
-// MARK: - GridLayer
+// MARK: - GridMask
 
-/// 盤面上のマスの選択
+/// グリッドのマスク
 ///
-/// 壁や通路など、同じ盤面上の特定のマスを選択した状態を表す。
-/// 盤面の大きさと座標は元の盤面と等しい。
-/// 添字による参照は選択したマスに限り `true` を返す
-///
-///     let grid = Grid(cells: [Array("S#"), Array(".G")])
-///     let walls = grid.layer("#")
-///     let passable = walls.inverted()
-///     walls[0, 1]  // true
-///     passable.count  // 3
-///
-/// `grid.layer("#")` は作成時の盤面を保持し、マスの参照時に文字の一致を判定する。
-/// レイヤーの近傍には、盤面内の選択したマスだけを含める
-///
-///     let start: GridPosition<Int> = [0, 0]
-///     passable.fourNeighbors(of: start)  // [[1, 0]]
-public struct GridLayer {
+/// 元の Grid と同じ寸法・座標系を持ち、各マスを Bool で表す
+public struct GridMask {
+  public typealias Position = GridPosition<Int>
+
   let character: Character
   let grid: Grid
   private(set) var isInverted = false
   // (astra) 文字による選択は遅延評価する。文字だけで表せない領域には選択座標を保持する。
-  private let region: Set<GridPosition<Int>>?
+  private let region: Set<Position>?
 
-  init(character: Character, grid: Grid, region: Set<GridPosition<Int>>? = nil) {
+  init(character: Character, grid: Grid, region: Set<Position>? = nil) {
     self.character = character
     self.grid = grid
     self.region = region
   }
 
-  private func selecting(_ positions: Set<GridPosition<Int>>) -> Self {
+  private func selecting(_ positions: Set<Position>) -> Self {
     Self(character: character, grid: grid, region: positions)
   }
 
-  /// マスの選択状態
-  public subscript(_ position: GridPosition<Int>) -> Bool {
+  /// マスクの値
+  public subscript(_ position: Position) -> Bool {
     let selected = region?.contains(position) ?? (grid[position] == character)
     return isInverted ? !selected : selected
   }
 
-  /// 選択の反転
+  /// マスクの反転
   public func inverted() -> Self {
     var result = self
     result.isInverted.toggle()
@@ -422,20 +414,20 @@ public struct GridLayer {
   }
 }
 
-extension GridLayer {
+extension GridMask {
   /// 元の盤面の行数
   public var height: Int { grid.height }
   /// 元の盤面の列数
   public var width: Int { grid.width }
 
-  /// マスの選択状態
+  /// マスクの値
   public subscript(_ row: Int, _ column: Int) -> Bool {
-    self[GridPosition(row: row, column: column)]
+    self[Position(row: row, column: column)]
   }
 }
 
-extension GridLayer {
-  private var positions: some Sequence<GridPosition<Int>> {
+extension GridMask {
+  private var positions: some Sequence<Position> {
     grid.positions.lazy.filter { self[$0] }
   }
 
@@ -444,33 +436,33 @@ extension GridLayer {
     return isInverted ? height * width - region.count : region.count
   }
 
-  /// 選択したマスの数
+  /// `true` のマスの数
   ///
-  /// 文字で選択したレイヤーでは、参照のたびに盤面全体を走査する
+  /// 文字を指定して作成したマスクでは、参照のたびに盤面全体を走査する
   public var count: Int {
     storedCount ?? positions.reduce(0) { n, _ in n + 1 }
   }
 
-  /// 選択したマスがないかどうか
+  /// `true` のマスがないかどうか
   ///
-  /// 文字で選択したレイヤーでは、最初の一致で探索を終える
+  /// 文字を指定して作成したマスクでは、最初の一致で探索を終える
   public var isEmpty: Bool {
     if let storedCount { return storedCount == 0 }
     var iterator = positions.makeIterator()
     return iterator.next() == nil
   }
 
-  /// 選択したマスの座標
+  /// `true` のマスの座標
   ///
   /// 元の盤面の左上から行ごとに左から右へ列挙する
-  public func coordinates() -> [GridPosition<Int>] { Array(positions) }
+  public func coordinates() -> [Position] { Array(positions) }
 
-  /// 選択範囲の外接矩形
+  /// マスクの外接矩形
   ///
-  /// 選択したマスをすべて囲む最小の長方形を、行と列の半開区間で返す。
-  /// 選択が空の場合は `nil` を返す
+  /// `true` のマスをすべて囲む最小の長方形を、行と列の半開区間で返す。
+  /// マスクが空の場合は `nil` を返す
   ///
-  ///     if let box = grid.layer("#").boundingBox() {
+  ///     if let box = grid.masked("#").boundingBox() {
   ///       let piece = grid.cropped(to: box)
   ///     }
   public func boundingBox() -> (rows: Range<Int>, columns: Range<Int>)? {
@@ -479,7 +471,7 @@ extension GridLayer {
     return bounds(of: positions)
   }
 
-  private func bounds(of points: some Sequence<GridPosition<Int>>) -> (rows: Range<Int>, columns: Range<Int>)? {
+  private func bounds(of points: some Sequence<Position>) -> (rows: Range<Int>, columns: Range<Int>)? {
     var top = height
     var bottom = -1
     var left = width
@@ -497,49 +489,49 @@ extension GridLayer {
   /// 平行移動だけで収まる全配置
   ///
   /// 外接矩形の左上を、配置先の左上から行ごとに左から右へ移動する。
-  /// 各配置は選択したマスの座標の集合。
+  /// 各配置は`true` のマスの座標の集合。
   /// 元の余白は除き、向きは保持する。
-  /// 選択が空の場合や外接矩形が収まらない場合は空配列を返す
+  /// マスクが空の場合や外接矩形が収まらない場合は空配列を返す
   ///
   ///     let placements = GridOrientation.directions.flatMap { direction in
-  ///       grid.oriented(direction).layer("#").placements(height: 4, width: 4)
+  ///       grid.oriented(direction).masked("#").placements(height: 4, width: 4)
   ///     }
-  public func placements(height: Int, width: Int) -> [Set<GridPosition<Int>>] {
+  public func placements(height: Int, width: Int) -> [Set<Position>] {
     guard let box = boundingBox(), box.rows.count <= height, box.columns.count <= width else {
       return []
     }
-    let origin = GridPosition(row: box.rows.lowerBound, column: box.columns.lowerBound)
+    let origin = Position(row: box.rows.lowerBound, column: box.columns.lowerBound)
     let shape = positions.map { $0 &- origin }
     let origins = gridPositions(
       height: height - box.rows.count + 1, width: width - box.columns.count + 1)
     return origins.map { offset in Set(shape.lazy.map { $0 &+ offset }) }
   }
 
-  private func isSelected(_ position: GridPosition<Int>) -> Bool {
+  private func isSelected(_ position: Position) -> Bool {
     grid.contains(position) && self[position]
   }
 
-  /// 選択したマスに限った四近傍
-  public func fourNeighbors(of position: GridPosition<Int>) -> [GridPosition<Int>] {
+  /// マスク内の四近傍
+  public func fourNeighbors(of position: Position) -> [Position] {
     position.fourNeighbors.filter(isSelected)
   }
 
-  /// 選択したマスに限った八近傍
-  public func eightNeighbors(of position: GridPosition<Int>) -> [GridPosition<Int>] {
+  /// マスク内の八近傍
+  public func eightNeighbors(of position: Position) -> [Position] {
     position.eightNeighbors.filter(isSelected)
   }
 
-  /// 選択したマスに限った斜め四近傍
-  public func diagonalNeighbors(of position: GridPosition<Int>) -> [GridPosition<Int>] {
+  /// マスク内の斜め四近傍
+  public func diagonalNeighbors(of position: Position) -> [Position] {
     position.diagonalNeighbors.filter(isSelected)
   }
 
-  /// 選択領域の膨張
+  /// マスクの膨張
   ///
-  /// 選択したマスを残し、上下左右に隣接する盤面内のマスを加える
+  /// `true` のマスを残し、上下左右に隣接する盤面内のマスを加える
   public func dilated() -> Self {
     let outside = inverted()
-    var result = Set<GridPosition<Int>>()
+    var result = Set<Position>()
     for p in positions {
       result.insert(p)
       result.formUnion(outside.fourNeighbors(of: p))
@@ -547,10 +539,10 @@ extension GridLayer {
     return selecting(result)
   }
 
-  /// 選択領域の収縮
+  /// マスクの収縮
   ///
-  /// 選択したマスのうち、上下左右の 4 マスもすべて選択されているものだけを残す。
-  /// 盤面外は未選択とする
+  /// `true` のマスのうち、上下左右の 4 マスもすべて `true` のものだけを残す。
+  /// 盤面外は`false`とする
   public func eroded() -> Self {
     return selecting(Set(positions.filter { fourNeighbors(of: $0).count == 4 }))
   }
@@ -558,9 +550,9 @@ extension GridLayer {
   // MARK: - 四近傍の連結成分
 
   private func component(
-    from start: GridPosition<Int>, visited: inout Set<GridPosition<Int>>
-  ) -> Set<GridPosition<Int>> {
-    var cells: Set<GridPosition<Int>> = [start]
+    from start: Position, visited: inout Set<Position>
+  ) -> Set<Position> {
+    var cells: Set<Position> = [start]
     var stack = [start]
     visited.insert(start)
     while let p = stack.popLast() {
@@ -574,11 +566,11 @@ extension GridLayer {
 
   /// 始点を含む連結成分
   ///
-  /// 選択したマスを上下左右にたどる。
-  /// 始点が盤面外または未選択の場合は空のレイヤーを返す
-  public func floodFill(from position: GridPosition<Int>) -> Self {
+  /// `true` のマスを上下左右にたどる。
+  /// 始点が盤面外または`false`の場合は空のマスクを返す
+  public func floodFill(from position: Position) -> Self {
     guard isSelected(position) else { return selecting([]) }
-    var visited = Set<GridPosition<Int>>()
+    var visited = Set<Position>()
     return selecting(component(from: position, visited: &visited))
   }
 
@@ -586,7 +578,7 @@ extension GridLayer {
   ///
   /// 上下左右につながるマスを一つの成分とし、左上から行ごとに見つけた順に返す
   public func connectedComponents() -> [Self] {
-    var visited = Set<GridPosition<Int>>()
+    var visited = Set<Position>()
     var result = [Self]()
     for p in positions where !visited.contains(p) {
       result.append(selecting(component(from: p, visited: &visited)))

@@ -12,10 +12,10 @@ final class GridStateTests: XCTestCase {
     func reachable(_ board: Grid) -> Bool {
       let next: [Character: Character] = ["s": "n", "n": "u", "u": "k", "k": "e", "e": "s"]
       guard board[0, 0] == "s" else { return false }
-      let layers = next.mapValues { board.layer($0) }
+      let gridMasks = next.mapValues { board.masked($0) }
       let goal = Cell(row: board.height - 1, column: board.width - 1)
       return breadthFirst(from: [Cell.zero]) { p in
-        layers[board[p]]!.fourNeighbors(of: p)
+        gridMasks[board[p]]!.fourNeighbors(of: p)
       }.contains { $0.vertex == goal }
     }
     XCTAssertTrue(reachable(grid("sns", "euk")))
@@ -30,8 +30,8 @@ final class GridStateTests: XCTestCase {
       let vertical: Bool
     }
     func distance(_ board: Grid) -> Int? {
-      let start = board.layer("S").coordinates()[0]
-      let floor = board.layer("#").inverted()
+      let start = board.masked("S").coordinates()[0]
+      let floor = board.masked("#").inverted()
       let starts = [false, true].map { State(cell: start, vertical: $0) }
       let visits = breadthFirst(from: starts) { s in
         floor.fourNeighbors(of: s.cell).compactMap { p -> State? in
@@ -53,8 +53,8 @@ final class GridStateTests: XCTestCase {
       let toggled: Bool
     }
     func distance(_ board: Grid) -> Int? {
-      let start = State(cell: board.layer("S").coordinates()[0], toggled: false)
-      let floor = board.layer("#").inverted()
+      let start = State(cell: board.masked("S").coordinates()[0], toggled: false)
+      let floor = board.masked("#").inverted()
       let visits = breadthFirst(from: [start]) { s in
         floor.fourNeighbors(of: s.cell).compactMap { p -> State? in
           let tile = board[p]
@@ -77,7 +77,7 @@ final class GridStateTests: XCTestCase {
 
   func testABC341C() {
     let board = grid("#######", "#...#.#", "##...##", "#.#...#", "#...#.#", "#######")
-    let floor = board.layer(".")
+    let floor = board.masked(".")
     let steps = "LULDR".map { moves[$0]! }
     let starts = floor.coordinates().filter { start in
       steps.maybeReduce(start) { p, step in
@@ -94,7 +94,7 @@ final class GridStateTests: XCTestCase {
       let b: Cell
     }
     func distance(_ board: Grid) -> Int? {
-      let players = board.layer("P").coordinates()
+      let players = board.masked("P").coordinates()
       let start = Pair(a: players[0], b: players[1])
       let steps = Array(moves.values)
       func move(_ p: Cell, _ step: Cell) -> Cell {

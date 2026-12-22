@@ -31,15 +31,15 @@ final class SwiftGridTests: XCTestCase {
   }
 
   func testSingleCellPlacementsInRowMajorOrder() {
-    let point = grid("...", "..#").layer("#")
+    let point = grid("...", "..#").masked("#")
     let expected: [GridPosition<Int>] = [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2]]
     XCTAssertEqual(point.placements(height: 2, width: 3), expected.map { Set([$0]) })
     XCTAssertTrue(grid("", "").coordinates().isEmpty)
-    XCTAssertTrue(grid("", "").layer("#").inverted().isEmpty)
+    XCTAssertTrue(grid("", "").masked("#").inverted().isEmpty)
   }
 
   func testInvertedComponentCount() {
-    let full = grid("###", "###").layer("#").floodFill(from: [0, 0])
+    let full = grid("###", "###").masked("#").floodFill(from: [0, 0])
     XCTAssertEqual(full.count, 6)
     XCTAssertFalse(full.isEmpty)
     let empty = full.inverted()
@@ -71,7 +71,7 @@ final class SwiftGridTests: XCTestCase {
     let g = grid("abc", "def")
     XCTAssertEqual(g.translated(by: [1, -1]).row(1), Array("bc."))
     XCTAssertEqual(g.transformed(by: [-1, 1]).row(0), Array(".de"))
-    XCTAssertEqual(g.translated(by: [Int.min, 0]).layer(".").count, 6)
+    XCTAssertEqual(g.translated(by: [Int.min, 0]).masked(".").count, 6)
     XCTAssertEqual(g.cropped(rows: -1..<1, columns: 1..<9).row(0), Array("bc"))
     XCTAssertTrue(g.cropped(rows: 2..<5, columns: 0..<1).coordinates().isEmpty)
     let padded = g.padded(by: 2, with: ".")
@@ -93,7 +93,7 @@ final class SwiftGridTests: XCTestCase {
 
   func testPlacementsIgnoreMarginsAndKeepOrientation() {
     let g = grid("....", ".##.", ".#..", "....")
-    let shape = g.layer("#")
+    let shape = g.masked("#")
     XCTAssertEqual(shape.boundingBox()?.rows, 1..<3)
     XCTAssertEqual(shape.boundingBox()?.columns, 1..<3)
     let placements = shape.placements(height: 3, width: 4)
@@ -101,40 +101,40 @@ final class SwiftGridTests: XCTestCase {
     XCTAssertEqual(placements.first, Set([[0, 0], [0, 1], [1, 0]]))
     XCTAssertEqual(placements.last, Set([[1, 2], [1, 3], [2, 2]]))
     XCTAssertTrue(shape.placements(height: 1, width: 4).isEmpty)
-    XCTAssertTrue(g.layer("x").placements(height: 4, width: 4).isEmpty)
-    XCTAssertNil(g.layer("x").boundingBox())
+    XCTAssertTrue(g.masked("x").placements(height: 4, width: 4).isEmpty)
+    XCTAssertNil(g.masked("x").boundingBox())
     XCTAssertEqual(
-      g.rotatedClockwise().layer("#").placements(height: 2, width: 2),
+      g.rotatedClockwise().masked("#").placements(height: 2, width: 2),
       [Set([[0, 0], [0, 1], [1, 1]])])
   }
 
   func testFourNeighborRegions() {
-    let layer = grid("S.#", "##.", "..G").layer("#").inverted()
-    XCTAssertEqual(layer.coordinates(), [[0, 0], [0, 1], [1, 2], [2, 0], [2, 1], [2, 2]])
-    XCTAssertEqual(layer.diagonalNeighbors(of: [0, 1]), [[1, 2]])
-    XCTAssertEqual(layer.fourNeighbors(of: [0, 1]), [[0, 0]])
-    XCTAssertEqual(layer.eightNeighbors(of: [0, 1]), [[0, 0], [1, 2]])
-    let parts = layer.connectedComponents()
+    let gridMask = grid("S.#", "##.", "..G").masked("#").inverted()
+    XCTAssertEqual(gridMask.coordinates(), [[0, 0], [0, 1], [1, 2], [2, 0], [2, 1], [2, 2]])
+    XCTAssertEqual(gridMask.diagonalNeighbors(of: [0, 1]), [[1, 2]])
+    XCTAssertEqual(gridMask.fourNeighbors(of: [0, 1]), [[0, 0]])
+    XCTAssertEqual(gridMask.eightNeighbors(of: [0, 1]), [[0, 0], [1, 2]])
+    let parts = gridMask.connectedComponents()
     XCTAssertEqual(parts.map(\.count), [2, 4])
-    XCTAssertEqual(layer.floodFill(from: [2, 2]).coordinates(), parts.last?.coordinates())
-    XCTAssertTrue(layer.floodFill(from: [-1, 0]).isEmpty)
-    XCTAssertTrue(layer.floodFill(from: [1, 1]).isEmpty)
-    XCTAssertEqual(layer.floodFill(from: [0, 0]).inverted().count, 7)
+    XCTAssertEqual(gridMask.floodFill(from: [2, 2]).coordinates(), parts.last?.coordinates())
+    XCTAssertTrue(gridMask.floodFill(from: [-1, 0]).isEmpty)
+    XCTAssertTrue(gridMask.floodFill(from: [1, 1]).isEmpty)
+    XCTAssertEqual(gridMask.floodFill(from: [0, 0]).inverted().count, 7)
   }
 
   func testDilationAndErosion() {
-    let point = grid("...", ".#.", "...").layer("#")
+    let point = grid("...", ".#.", "...").masked("#")
     let cross = point.dilated()
     XCTAssertEqual(cross.coordinates(), [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]])
     XCTAssertEqual(cross.eroded().coordinates(), [[1, 1]])
     XCTAssertTrue(point.eroded().isEmpty)
-    XCTAssertEqual(grid("#.", "..").layer("#").dilated().count, 3)
-    XCTAssertTrue(grid().layer(".").inverted().dilated().isEmpty)
+    XCTAssertEqual(grid("#.", "..").masked("#").dilated().count, 3)
+    XCTAssertTrue(grid().masked(".").inverted().dilated().isEmpty)
   }
 }
 
 extension SwiftGridTests {
-  func testAllThreeByThreeLayers() {
+  func testAllThreeByThreeMasks() {
     typealias Cell = GridPosition<Int>
     let cells = grid("...", "...", "...").coordinates()
     func adjacent(_ p: Cell, _ q: Cell) -> Bool {
@@ -144,11 +144,11 @@ extension SwiftGridTests {
     for (mask, chosen) in selections.enumerated() {
       var g = grid("...", "...", "...")
       for p in chosen { g[p] = "#" }
-      let layer = g.layer(".").inverted()
+      let gridMask = g.masked(".").inverted()
       let grown = cells.filter { p in chosen.contains(p) || chosen.contains { adjacent(p, $0) } }
       let shrunk = cells.filter { p in chosen.contains(p) && chosen.count { adjacent(p, $0) } == 4 }
-      XCTAssertEqual(layer.dilated().coordinates(), grown, "mask=\(mask)")
-      XCTAssertEqual(layer.eroded().coordinates(), shrunk, "mask=\(mask)")
+      XCTAssertEqual(gridMask.dilated().coordinates(), grown, "mask=\(mask)")
+      XCTAssertEqual(gridMask.eroded().coordinates(), shrunk, "mask=\(mask)")
 
       var remaining = chosen
       var expected = [Set<Cell>]()
@@ -159,9 +159,9 @@ extension SwiftGridTests {
         }) { group.insert(next) }
         remaining.subtract(group)
         expected.append(group)
-        XCTAssertEqual(Set(layer.floodFill(from: start).coordinates()), group)
+        XCTAssertEqual(Set(gridMask.floodFill(from: start).coordinates()), group)
       }
-      XCTAssertEqual(layer.connectedComponents().map { Set($0.coordinates()) }, expected)
+      XCTAssertEqual(gridMask.connectedComponents().map { Set($0.coordinates()) }, expected)
     }
   }
 }

@@ -36,13 +36,13 @@ let graph = GridGraph(cells, wall: "#")
 let path = graph.shortestPath(from: start, to: goal)
 ```
 
-グラフには AtCoderLectures、盤面とレイヤーには SwiftGrid を追加する。
+グラフには AtCoderLectures、盤面とマスクには SwiftGrid を追加する。
 
 | 操作 | 書き方 |
 |---|---|
-| [SwiftGrid で選択したマスの外接矩形](../../Sources/SwiftGrid/GridLayer.swift) | `grid.layer("#").boundingBox()` |
-| [上下左右でつながる領域](../SwiftGridTests/GridGraphTests.swift) | `GridGraph(grid.layer("#")).connectedComponents()` |
-| [壁以外を歩く最短距離](../../Sources/AtCoderLectures/GraphTheory/GraphTypes/GridGraph.swift) | `GridGraph(grid.layer("#").inverted()).distance(from: start, to: goal)` |
+| [SwiftGrid で選択したマスの外接矩形](../../Sources/SwiftGrid/SwiftGrid.swift) | `grid.masked("#").boundingBox()` |
+| [上下左右でつながる領域](../SwiftGridTests/GridGraphTests.swift) | `GridGraph(grid.masked("#")).connectedComponents()` |
+| [壁以外を歩く最短距離](../../Sources/AtCoderLectures/GraphTheory/GraphTypes/GridGraph.swift) | `GridGraph(grid.masked("#").inverted()).distance(from: start, to: goal)` |
 | [重みなしグラフの最短経路を復元](../../Sources/AtCoderLectures/GraphTheory/GraphAlgorithms/SearchResults.swift) | `g.bfs(from: s).path(to: t)` |
 
 ## 重み付きグラフ

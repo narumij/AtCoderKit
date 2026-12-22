@@ -12,10 +12,10 @@ public protocol GridProtocol {
   /// 盤面の列数を返す。
   var width: Int { get }
 
-  /// レイヤーに含まれるマスの数を返す。
+  /// マスクに含まれるマスの数を返す。
   var count: Int { get }
 
-  /// レイヤーにマスが一つも含まれないかを返す。
+  /// マスクにマスが一つも含まれないかを返す。
   var isEmpty: Bool { get }
 
   // MARK: - 標準入力
@@ -34,10 +34,10 @@ public protocol GridProtocol {
   /// 指定した列の文字を上から順に返す。
   func column(_ index: Int) -> [Character]
 
-  // MARK: - レイヤーの抽出とマスの読み書き
+  // MARK: - マスクの抽出とマスの読み書き
 
-  /// 文字 c のマスだけを選んだレイヤーを返す。
-  func layer(_ c: Character) -> GridLayer
+  /// 文字 c のマスだけを選んだマスクを返す。
+  func masked(_ c: Character) -> GridMask
 
   /// 指定した行と列のマスの文字を読み書きする。
   subscript(_ row: Int, _ column: Int) -> Character { get set }
@@ -47,7 +47,7 @@ public protocol GridProtocol {
 
   // MARK: - 座標と外接矩形
 
-  /// 盤面なら全マス、レイヤーなら選んだマスの座標を行・列の順で列挙する。
+  /// 盤面なら全マス、マスクなら選んだマスの座標を行・列の順で列挙する。
   func coordinates() -> [GridPosition<Int>]
 
   /// 選んだ全マスを囲む最小の長方形を行と列の範囲で返す。空なら nil を返す。

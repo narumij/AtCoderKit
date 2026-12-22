@@ -8,9 +8,9 @@ final class GridShapeTests: XCTestCase {
 
   func testABC218C() {
     func congruent(_ a: Grid, _ b: Grid) -> Bool {
-      let target = b.trimmed().layer("#").coordinates()
+      let target = b.trimmed().masked("#").coordinates()
       let shape = a.trimmed()
-      return GridOrientation.directions.contains { shape.oriented($0).layer("#").coordinates() == target }
+      return GridOrientation.directions.contains { shape.oriented($0).masked("#").coordinates() == target }
     }
     XCTAssertTrue(
       congruent(
@@ -25,9 +25,9 @@ final class GridShapeTests: XCTestCase {
   func testABC404B() {
     let a = grid("###.", "..#.", "..#.", "..#.")
     let b = grid("...#", "...#", "###.", "....")
-    let target = Shape(b.layer("#").coordinates())
+    let target = Shape(b.masked("#").coordinates())
     let costs = GridOrientation.directions.enumerated().map { steps, turn in
-      steps + target.symmetricDifference(a.oriented(turn).layer("#").coordinates()).count
+      steps + target.symmetricDifference(a.oriented(turn).masked("#").coordinates()).count
     }
     XCTAssertEqual(costs.min(), 2)
   }
@@ -35,9 +35,9 @@ final class GridShapeTests: XCTestCase {
   func testABC307C() {
     // 回転不可。黒同士は重なってもよい。
     func covers(_ a: Grid, _ b: Grid, _ target: Grid) -> Bool {
-      let goal = Shape(target.layer("#").coordinates())
+      let goal = Shape(target.masked("#").coordinates())
       let choices = [a, b].map { piece in
-        piece.layer("#").placements(height: target.height, width: target.width)
+        piece.masked("#").placements(height: target.height, width: target.width)
           .filter { $0.isSubset(of: goal) }
       }
       return choices.productReduce(Shape()) { $0.union($1) }.contains(goal)
@@ -53,9 +53,9 @@ final class GridShapeTests: XCTestCase {
   func testABC322D() {
     // 回転可。重なる配置の先は探索しない。
     func tiles(_ pieces: [Grid]) -> Bool {
-      guard pieces.map({ $0.layer("#").count }).reduce(0, +) == 16 else { return false }
+      guard pieces.map({ $0.masked("#").count }).reduce(0, +) == 16 else { return false }
       let choices = pieces.map { piece in
-        GridOrientation.directions.flatMap { piece.oriented($0).layer("#").placements(height: 4, width: 4) }
+        GridOrientation.directions.flatMap { piece.oriented($0).masked("#").placements(height: 4, width: 4) }
       }
       let complete = choices.lazy.flatReduce(Shape()) { occupied, placements in
         placements.lazy.filter { occupied.isDisjoint(with: $0) }.map { occupied.union($0) }

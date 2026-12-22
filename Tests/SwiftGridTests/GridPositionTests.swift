@@ -25,14 +25,14 @@ extension GridPositionTests {
     ])
   }
 
-  func testNeighborsMatchLayerOrder() {
+  func testNeighborsMatchMaskOrder() {
     let grid = Grid(cells: [Array(".#."), Array("...")])
-    let layer = grid.layer(".")
+    let gridMask = grid.masked(".")
     for p in grid.coordinates() {
-      let selected = { (q: GridPosition<Int>) in grid.contains(q) && layer[q] }
-      XCTAssertEqual(p.fourNeighbors.filter(selected), layer.fourNeighbors(of: p))
-      XCTAssertEqual(p.eightNeighbors.filter(selected), layer.eightNeighbors(of: p))
-      XCTAssertEqual(p.diagonalNeighbors.filter(selected), layer.diagonalNeighbors(of: p))
+      let selected = { (q: GridPosition<Int>) in grid.contains(q) && gridMask[q] }
+      XCTAssertEqual(p.fourNeighbors.filter(selected), gridMask.fourNeighbors(of: p))
+      XCTAssertEqual(p.eightNeighbors.filter(selected), gridMask.eightNeighbors(of: p))
+      XCTAssertEqual(p.diagonalNeighbors.filter(selected), gridMask.diagonalNeighbors(of: p))
     }
   }
 }

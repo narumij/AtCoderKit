@@ -9,7 +9,7 @@ final class GridSearchTests: XCTestCase {
   }
 
   func testDiagonalContact() {
-    let black = grid("#.", ".#").layer("#")
+    let black = grid("#.", ".#").masked("#")
     let cells = black.coordinates()
     XCTAssertEqual(components(cells, black.fourNeighbors).count, 2)
     XCTAssertEqual(components(cells, black.eightNeighbors).count, 1)
@@ -20,25 +20,25 @@ final class GridSearchTests: XCTestCase {
   }
 
   func testABC325C() {
-    let sensors = grid(".##...", "...#..", "....##", "#.#...", "..#...").layer("#")
+    let sensors = grid(".##...", "...#..", "....##", "#.#...", "..#...").masked("#")
     let groups = components(sensors.coordinates(), sensors.eightNeighbors)
     XCTAssertEqual(groups.map(\.count).sorted(), [1, 2, 5])
   }
 
   func testABC383C() {
     let board = grid("H...", "#..H", ".#.#")
-    let floor = board.layer("#").inverted()
+    let floor = board.masked("#").inverted()
     let humid = breadthFirst(
-      from: board.layer("H").coordinates(), through: 1, neighbors: floor.fourNeighbors)
+      from: board.masked("H").coordinates(), through: 1, neighbors: floor.fourNeighbors)
     XCTAssertEqual(humid.count(where: { _ in true }), 5)
   }
 
   func testABC472D() {
     let board = grid("#..", "...", "..#")
-    let bombs = board.layer("#").coordinates()
+    let bombs = board.masked("#").coordinates()
     let rows = Set(bombs.map(\.row))
     let columns = Set(bombs.map(\.column))
-    let floor = board.layer(".")
+    let floor = board.masked(".")
     let safe = floor.coordinates().filter { !rows.contains($0.row) && !columns.contains($0.column) }
     let reachable = breadthFirst(from: safe, through: 1, neighbors: floor.fourNeighbors)
     XCTAssertEqual(reachable.count(where: { _ in true }), 5)
@@ -46,8 +46,8 @@ final class GridSearchTests: XCTestCase {
 
   func testABC405D() {
     let board = grid("...E", ".#..", "....")
-    let exits = board.layer("E").coordinates()
-    let floor = board.layer("#").inverted()
+    let exits = board.masked("E").coordinates()
+    let floor = board.masked("#").inverted()
     let arrows: [GridPosition<Int>: Character] = [
       GridPosition(row: -1, column: 0): "^", GridPosition(row: 1, column: 0): "v", GridPosition(row: 0, column: -1): "<", GridPosition(row: 0, column: 1): ">",
     ]
@@ -75,8 +75,8 @@ extension GridSearchTests {
   func testABC276E() {
     // S を除いても、異なる二つの出口がつながっていれば一周できる。
     func hasCycle(_ board: Grid) -> Bool {
-      let start = board.layer("S").coordinates()[0]
-      let road = board.layer(".")
+      let start = board.masked("S").coordinates()[0]
+      let road = board.masked(".")
       let exits = Set(road.fourNeighbors(of: start))
       return components(road.coordinates(), road.fourNeighbors).contains {
         exits.intersection($0).count >= 2
@@ -89,7 +89,7 @@ extension GridSearchTests {
   func testABC351D() {
     // 磁石の隣は到達数に含めるが、そこから別の領域へは進めない。
     func freedom(_ board: Grid) -> Int {
-      let magnets = board.layer("#")
+      let magnets = board.masked("#")
       let floor = magnets.inverted()
       let safe = Set(floor.coordinates().filter { magnets.fourNeighbors(of: $0).isEmpty })
       let regions = components(safe) { floor.fourNeighbors(of: $0).filter(safe.contains) }

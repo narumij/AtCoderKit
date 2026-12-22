@@ -7,42 +7,42 @@ final class GridGraphTests: XCTestCase {
   func testConsecutiveGrids() throws {
     try SolverRunner {
       let grid = Grid.stdin(rows: 2, columns: 3)
-      let graph = GridGraph(grid.layer("."))
+      let graph = GridGraph(grid.masked("."))
       XCTAssertEqual(graph.distance(from: [0, 0], to: [1, 2]), 3)
       let second = Grid.stdin(rows: 2)
-      XCTAssertEqual(GridGraph(second.layer("#")).connectedComponents().count, 2)
+      XCTAssertEqual(GridGraph(second.masked("#")).connectedComponents().count, 2)
     }.inputOnly("..#\n#..\n#..\n..#")
   }
 
   func testSelectedCharacterDefinesPassability() {
     let cells = [Array("..S"), Array("#..")]
     var grid = Grid(cells: cells)
-    let graph = GridGraph(grid.layer("."))
+    let graph = GridGraph(grid.masked("."))
     XCTAssertEqual(graph.height, 2)
     XCTAssertEqual(graph.width, 3)
     XCTAssertEqual(graph.distance(from: [0, 0], to: [1, 2]), 3)
     XCTAssertNil(graph.distance(from: [0, 0], to: [0, 2]))
     XCTAssertEqual(graph.connectedComponents(), GridGraph(cells) { $0 == "." }.connectedComponents())
-    XCTAssertEqual(GridGraph(grid.layer("S")).connectedComponents(), [[[0, 2]]])
+    XCTAssertEqual(GridGraph(grid.masked("S")).connectedComponents(), [[[0, 2]]])
     grid[0, 1] = "#"
     XCTAssertEqual(graph.distance(from: [0, 0], to: [1, 2]), 3)
-    XCTAssertNil(GridGraph(grid.layer(".")).distance(from: [0, 0], to: [1, 2]))
+    XCTAssertNil(GridGraph(grid.masked(".")).distance(from: [0, 0], to: [1, 2]))
   }
 
-  func testInvertedWallLayer() {
+  func testInvertedWallMask() {
     let cells = [Array("S#G"), Array("...")]
-    let walls = Grid(cells: cells).layer("#")
+    let walls = Grid(cells: cells).masked("#")
     let graph = GridGraph(walls.inverted())
     XCTAssertEqual(graph.distance(from: [0, 0], to: [0, 2]), 4)
     XCTAssertEqual(graph.connectedComponents(), GridGraph(cells, wall: "#").connectedComponents())
     XCTAssertTrue(walls[0, 1])
     XCTAssertFalse(walls[0, 0])
     XCTAssertEqual(GridGraph(walls.inverted().inverted()).connectedComponents(), [[[0, 1]]])
-    XCTAssertTrue(GridGraph(Grid(cells: []).layer("#").inverted()).connectedComponents().isEmpty)
+    XCTAssertTrue(GridGraph(Grid(cells: []).masked("#").inverted()).connectedComponents().isEmpty)
   }
 
-  func testEmptyLayer() {
-    let graph = GridGraph(Grid(cells: []).layer("."))
+  func testEmptyMask() {
+    let graph = GridGraph(Grid(cells: []).masked("."))
     XCTAssertTrue(graph.connectedComponents().isEmpty)
     XCTAssertNil(graph.distance(from: [0, 0], to: [0, 0]))
   }
