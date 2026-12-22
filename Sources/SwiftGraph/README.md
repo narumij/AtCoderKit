@@ -24,38 +24,78 @@ print(next.cycleVertices().count)  // 2
 
 頂点番号、行、列は 0 始まりです。入力が 1 始まりなら読み取り時に 1 を引きます。根の親は `nil` です。`[[Int]]` は隣接行列にも使えるため注意してください。`distances(from:)` は各行の整数を行き先の頂点番号として読みます。
 
-## 提出先の ACL と深い再帰
+## AtCoder 2025 で SCC の再帰クラッシュを避ける
 
-長い一本道では、再帰 DFS の呼び出しが頂点数に比例して重なり、スタックがあふれて実行時エラーになることがあります。SwiftGraph のファイルを貼っても、`import AtCoder` で呼ぶ処理には提出先の Swift 版 ACL が使われます。
+**提出用に SwiftGraph のコードを貼るときは、下のブロックも同じファイルのトップレベルに一度だけ貼ります。** `import AtCoder` は残します。提出ファイルで定義した `SCCGraph` が優先されるので、`sccGraph().scc()` などの呼び出しはそのまま使えます。
 
-| 操作 | Swift 版 ACL での対策 | 手元の 2025 互換版 |
-|---|---|---|
-| 強連結成分分解 `SCCGraph.scc()` | [0.2.0 で DFS の復帰位置を明示スタックに保存](https://github.com/narumij/swift-ac-library/commit/a47a143a743a327bee13c546ba8e1b0b13f9bc5e) | [再帰版](https://github.com/narumij/swift-ac-library/blob/46f6ee31942db6e1e43aed5ea4711df8aaf5ff92/Sources/AtCoder/internal_scc.swift) |
-| 最大流 `MFGraph.flow` | [0.1.26 で DFS を明示スタックに変更](https://github.com/narumij/swift-ac-library/commit/04036f7af5bf56e86c889b9f583513f189ed774d) | [対策済み](https://github.com/narumij/swift-ac-library/blob/46f6ee31942db6e1e43aed5ea4711df8aaf5ff92/Sources/AtCoder/maxflow.swift) |
+搭載版の Swift 版 ACL（`release/AtCoder/2025`、`528c893`）では、強連結成分分解の DFS が再帰で実装されています。長い一本道や大きな閉路では呼び出しスタックがあふれることがあります。最大流の `MFGraph.flow` はすでに明示スタックを使っているので、差し替えは不要です。
 
-互換版は `compatible/AtCoder/2025` の `46f6ee3` で確認しました。ジャッジに搭載された版は未確認です。ACL の SCC 修正時には、10 万頂点の鎖と、その両端をつないだ閉路のテストが追加されました。
+| 貼るファイル | この対策が必要になる操作 |
+|---|---|
+| AdjacencyList.swift | `g.sccGraph().scc()` |
+| EdgeList.swift | `edges.sccGraph(vertexCount: n).scc()` |
+| SuccessorArray.swift | `next.sccGraph().scc()` と、内部で SCC を使う `cycleVertices()`、`cycles()`、`reachableCounts()` |
 
-### 関数グラフで閉路上の頂点を数える場合
-
-[SuccessorArray.swift](SuccessorArray.swift) の `cycleVertices()`、`cycles()`、`reachableCounts()` は内部で `scc()` を呼びます。再帰版の ACL を使う環境で冒頭の例と同じ個数を求めるなら、入次数が 0 の頂点を順に取り除く方法でも時間 O(N) で求められます。
+次の実装は Kosaraju 法の往路と復路をともにループで処理します。時間・補助空間は O(V + E) です。成分は縮約後のトポロジカル順、成分内の頂点は番号順です。互いに到達できない成分の順序は ACL と異なる場合があります。
 
 ```swift
-func cycleVertexCount(_ next: [Int]) -> Int {
-  var indegree = [Int](repeating: 0, count: next.count)
-  for v in next { indegree[v] += 1 }
-  var stack = next.indices.filter { indegree[$0] == 0 }
-  var count = next.count
-  while let v = stack.popLast() {
-    count -= 1
-    let u = next[v]
-    indegree[u] -= 1
-    if indegree[u] == 0 { stack.append(u) }
+public struct SCCGraph {
+  private var graph: [[Int]]
+  private var reverse: [[Int]]
+
+  public init(_ n: Int = 0) {
+    graph = Array(repeating: [], count: n)
+    reverse = Array(repeating: [], count: n)
   }
-  return count
+
+  public mutating func add_edge(_ from: Int, _ to: Int) {
+    graph[from].append(to)
+    reverse[to].append(from)
+  }
+
+  public func scc() -> [[Int]] {
+    // 元のグラフで、各頂点の探索を終えた順に記録する。
+    var seen = [Bool](repeating: false, count: graph.count)
+    var order = [Int]()
+    for root in graph.indices where !seen[root] {
+      seen[root] = true
+      var stack = [(root, 0)]
+      while let (v, i) = stack.popLast() {
+        if i == graph[v].count {
+          order.append(v)
+          continue
+        }
+        stack.append((v, i + 1))
+        let u = graph[v][i]
+        if !seen[u] {
+          seen[u] = true
+          stack.append((u, 0))
+        }
+      }
+    }
+
+    // 終了順を逆にたどり、逆辺で到達できる未確定の頂点をまとめる。
+    var id = [Int](repeating: -1, count: graph.count)
+    var count = 0
+    for root in order.reversed() where id[root] == -1 {
+      id[root] = count
+      var stack = [root]
+      while let v = stack.popLast() {
+        for u in reverse[v] where id[u] == -1 {
+          id[u] = count
+          stack.append(u)
+        }
+      }
+      count += 1
+    }
+    var groups = [[Int]](repeating: [], count: count)
+    for v in graph.indices { groups[id[v]].append(v) }
+    return groups
+  }
 }
 ```
 
-各頂点の行き先が一つなので、最後に残る頂点はすべて閉路上にあります。一般の有向グラフでは閉路から外へ伸びる経路も残り得るため、この方法で強連結成分分解を置き換えることはできません。
+この差し替えが効くのは、提出コード内で修飾なしの `SCCGraph` を使う箇所です。`AtCoder.SCCGraph` と明記した箇所や、コンパイル済みのライブラリ内部の呼び出しには効きません。
 
 ## 設計方針
 
