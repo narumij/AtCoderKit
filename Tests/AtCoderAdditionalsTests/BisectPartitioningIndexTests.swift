@@ -2,11 +2,9 @@ import AtCoderAdditionals
 import func AtCoder.suffix_array
 import XCTest
 
-// Bisect の提供経路を差し替える案（未採用）
-// swift-ac-foundation の Bisect はそのまま残し、AcFoundation の一括エクスポートから外す。
-// AtCoderKit はすでに Swift Algorithms に依存しているので、partitioningIndex を使って
-// bisectLeft・bisectRight を実装し、insortLeft・insortRight とともに従来の呼び方で提供する。
-// これなら swift-ac-foundation に依存を追加せず、二分探索の実装を自前で保守せずに済む。
+// AcFoundation の一括エクスポートから Bisect を外し、左右の境界探索は AtCoderAdditionals で提供する。
+// Swift Algorithms の partitioningIndex を使い、swift-ac-foundation には依存を追加しない。
+// 当初の移管案に含めた insortLeft・insortRight は未移管。
 final class BisectPartitioningIndexTests: XCTestCase {
 
   func test_boundariesMatchLinearSearchOnEverySlice() {

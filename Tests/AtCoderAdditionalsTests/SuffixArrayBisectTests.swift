@@ -1,4 +1,5 @@
-import AtCoderKit
+import AtCoderAdditionals
+import func AtCoder.suffix_array
 import XCTest
 
 final class SuffixArrayBisectTests: XCTestCase {
