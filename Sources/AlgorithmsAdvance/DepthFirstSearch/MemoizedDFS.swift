@@ -34,7 +34,7 @@ public func memoizedDFS<State: Hashable, Context, Value>(
   var memo: [State: Value] = [:]
   var active: Set<State> = []
 
-  // 帰りがけにも使う子の列をそのまま走査し、訪問イベントの配列を別に作らない。
+  // (astra) 帰りがけにも使う子の列をそのまま走査し、訪問イベントの配列を別に作らない。
   func visits(_ children: [State], followedBy tail: [Event]) -> some Sequence<Event> {
     chain(children.lazy.map(Event.enter), tail)
   }

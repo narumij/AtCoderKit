@@ -1,6 +1,6 @@
 import AtCoderKit
 
-// 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
+// (astra) 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 
 public extension Sequence where Element == Int {
   /// 列に含まれない最小の非負整数。重複や負数は結果に影響しない。

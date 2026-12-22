@@ -1,5 +1,5 @@
-// 終端から逆順に行を登録する。子の行が確定しているので、候補番号と
-// その先の行が順に一致すれば、復元できる番号列も順位も同じになる。
+// (astra) 終端から逆順に行を登録する。子の行が確定しているので、候補番号と
+// (astra) その先の行が順に一致すれば、復元できる番号列も順位も同じになる。
 struct ChoiceTable {
   typealias Branch = CappedPaths<Int, Int>.Branch
   private struct Row: Hashable {
@@ -35,8 +35,8 @@ struct ChoiceTable {
 
   consuming func paths(from root: Int) -> CappedPaths<Int, Int> {
     ids.removeAll()
-    // 親で選ばれなかった枝の先は、別の親から使われるときだけ残す。
-    // 子の行番号は親より小さいので、逆順の一走査で到達の有無が決まる。
+    // (astra) 親で選ばれなかった枝の先は、別の親から使われるときだけ残す。
+    // (astra) 子の行番号は親より小さいので、逆順の一走査で到達の有無が決まる。
     var reachable = Array(repeating: false, count: rows.count)
     reachable[root] = true
     for id in rows.indices.reversed() {

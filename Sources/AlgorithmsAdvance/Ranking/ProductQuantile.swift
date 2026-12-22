@@ -14,7 +14,7 @@ public func productQuantile(
   }?.outputs
 }
 
-// carry は 1...q。区切りに一致した場合は左の枝の最後を選ぶ。
+// (astra) carry は 1...q。区切りに一致した場合は左の枝の最後を選ぶ。
 private func quantileDigit(_ carry: Int, width: Int, denominator q: Int) -> (Int, Int) {
   let scaled = Int128(carry) * Int128(width) - 1
   let (digit, remainder) = scaled.quotientAndRemainder(dividingBy: Int128(q))

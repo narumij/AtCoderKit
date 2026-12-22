@@ -39,9 +39,9 @@ public struct ShortestPaths<Vertex: Hashable> {
       levels.append(next)
     }
 
-    // 終点を発見した段を最後まで処理してから、終点に届く枝だけを残す。
+    // (astra) 終点を発見した段を最後まで処理してから、終点に届く枝だけを残す。
     let limit = UInt(Int.max) + 1
-    // 辺は必ず次の層に進む。件数は隣の層だけを参照し、復元に使う分は辺に残す。
+    // (astra) 辺は必ず次の層に進む。件数は隣の層だけを参照し、復元に使う分は辺に残す。
     levels[levels.count - 1] = [goal]
     var ways: [Vertex: UInt] = [goal: 1]
     for i in levels.indices.dropLast().reversed() {

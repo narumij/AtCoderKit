@@ -23,7 +23,7 @@ extension Collection where Index: Hashable {
     try rankedChoices(initial, step, through: Int.max, accepting: accepts)
   }
 
-  // 各段で残りの順位は増えない。指定順位までの解が揃えば、それ以降の枝は復元に使わない。
+  // (astra) 各段で残りの順位は増えない。指定順位までの解が揃えば、それ以降の枝は復元に使わない。
   internal func rankedChoices<State: Hashable, Next: Sequence>(
     _ initial: State,
     _ step: @escaping (State, Element) -> Next,
@@ -35,7 +35,7 @@ extension Collection where Index: Hashable {
     let root: (id: Int, count: UInt) = try foldSuffixes(initial, step, finish: { state in
       (ChoiceTable.terminal, accepts(state) ? 1 : 0)
     }) { children in
-      // 候補番号は元の列で付けてから、解を持たない枝を除く。
+      // (astra) 候補番号は元の列で付けてから、解を持たない枝を除く。
       var outgoing: [ChoiceTable.Branch] = []
       var count: UInt = 0
       for (i, child) in children.enumerated() where child.count > 0 {

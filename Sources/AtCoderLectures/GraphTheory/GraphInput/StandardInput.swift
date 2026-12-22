@@ -1,7 +1,7 @@
 import AcFoundation
 
-// 入力は既定で 1 始まり。0 始まりなら indexBase: 0 を指定する。
-// n, m と探索の始点・終点は呼び出し側で扱う。
+// (astra) 入力は既定で 1 始まり。0 始まりなら indexBase: 0 を指定する。
+// (astra) n, m と探索の始点・終点は呼び出し側で扱う。
 private func readEdges(_ n: Int, _ m: Int, _ base: Int) -> EdgeList {
   EdgeList(vertexCount: n, edges: (0..<m).map { _ in (Int.stdin - base, Int.stdin - base) })
 }

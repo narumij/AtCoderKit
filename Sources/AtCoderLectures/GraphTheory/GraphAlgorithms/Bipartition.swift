@@ -16,7 +16,7 @@ extension UndirectedGraphProtocol where Self: NeighborEnumeration<Int> {
   public func oddCycle() -> [Int]? {
     var parent = [Int](repeating: -1, count: vertexCount)
     guard let (v, u) = twoColor(onTreeEdge: { parent[$1] = $0 }).conflict else { return nil }
-    // 無向辺の両端が同色なら BFS の深さは同じ。共通祖先まで同時に戻る。
+    // (astra) 無向辺の両端が同色なら BFS の深さは同じ。共通祖先まで同時に戻る。
     var a = [v], b = [u]
     while a.last! != b.last! {
       a.append(parent[a.last!])

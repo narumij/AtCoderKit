@@ -1,7 +1,7 @@
 import Algorithms
 import Bisect
 
-// 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
+// (astra) 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 
 public extension Collection where Index == Int, Element: Comparable {
   /// 昇順の列で x 以上の最初の位置。見つからなければ endIndex。
@@ -32,7 +32,7 @@ public extension Collection {
 }
 
 public extension Sequence where Element: Comparable {
-  // AlgorithmsExtra への移管候補。
+  // (astra) AlgorithmsExtra への移管候補。
   /// 狭義の最長増加部分列の長さ。partitioningIndex で x 以上の最初の末尾候補を置き換える。
   ///
   ///     [3, 1, 2, 2, 4].lisLength()  // 3

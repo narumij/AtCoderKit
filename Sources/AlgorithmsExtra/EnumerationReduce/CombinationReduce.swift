@@ -34,7 +34,7 @@ extension Collection {
 
         let next = index(after: node.next)
         let remaining = node.remaining - 1
-        // 戻ってきたらこの要素を飛ばす。先に、この要素を選んだ続きを調べる。
+        // (astra) 戻ってきたらこの要素を飛ばす。先に、この要素を選んだ続きを調べる。
         stack.append((next, remaining, node.value))
         stack.append((next, remaining, combine(node.value, self[node.next])))
       }

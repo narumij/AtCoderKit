@@ -31,7 +31,7 @@ extension FunctionalGraph {
   /// 出次数が 1 でない頂点があれば nil を返す。
   public init?(from edges: EdgeList) {
     guard edges.edges.count == edges.vertexCount else { return nil }
-    // 辺数が頂点数と等しいので、出発点に重複がなければ全頂点が一度ずつ現れる。
+    // (astra) 辺数が頂点数と等しいので、出発点に重複がなければ全頂点が一度ずつ現れる。
     var next = Array(repeating: -1, count: edges.vertexCount)
     for (v, u) in edges.edges {
       guard next[v] == -1 else { return nil }

@@ -22,14 +22,14 @@ public func unrankPermutation(of n: Int, taking k: Int, at index: Int) -> [Int]?
   guard n >= 0, (0...n).contains(k),
     var positions = mixedRadixDigits(of: index, widths: (0..<k).lazy.map { n - $0 })
   else { return nil }
-  // 先頭の 0 は順に 0, 1, ... を選ぶ。残りの桁だけで使用済み位置を管理する。
-  // 残りが m 桁なら順位は (m - 1)! 以上。64 ビットの Int では m <= 21。
+  // (astra) 先頭の 0 は順に 0, 1, ... を選ぶ。残りの桁だけで使用済み位置を管理する。
+  // (astra) 残りが m 桁なら順位は (m - 1)! 以上。64 ビットの Int では m <= 21。
   let start = positions.firstIndex { $0 != 0 } ?? k
   for i in 0..<start { positions[i] = i }
   var used = [Int]()
   for j in start..<k {
     let position = start + positions[j]
-    // used[i] より小さい未使用の値は used[i] - start - i 個。
+    // (astra) used[i] より小さい未使用の値は used[i] - start - i 個。
     let i = used.indices.partitioningIndex { used[$0] - $0 > position }
     let value = position + i
     used.insert(value, at: i)
@@ -45,28 +45,28 @@ public func unrankCombination(of n: Int, taking k: Int, at index: Int) -> [Int]?
   typealias Cursor = (start: Int, remaining: Int)
   return (0..<k).reversed().maybeTransduce(Cursor(0, index)) { cursor, left -> (Cursor, Int)? in
     let (start, remaining) = cursor
-    // 最後の一段では各候補がちょうど 1 通り。
+    // (astra) 最後の一段では各候補がちょうど 1 通り。
     if left == 0 {
       guard remaining < n - start else { return nil }
       let x = start + remaining
       return ((x + 1, 0), x)
     }
-    // 選ばない位置が一つ以上あれば、先頭の枝は C(n-start-1, left) >= n-start-1。
+    // (astra) 選ばない位置が一つ以上あれば、先頭の枝は C(n-start-1, left) >= n-start-1。
     if start < n - left - 1 && remaining < n - start - 1 {
       return ((start + 1, remaining), start)
     }
     let k = left + 1
-    // 先頭の枝だけで残り順位を覆うなら、総数を計算せずに進める。
+    // (astra) 先頭の枝だけで残り順位を覆うなら、総数を計算せずに進める。
     guard let (first, total) = combinationCounts(n - start, taking: k, firstAtMost: remaining) else {
       return ((start + 1, remaining), start)
     }
     guard UInt128(remaining) < total else { return nil }
-    // 後ろに残す件数が初めて目標を下回る候補を選ぶ。
-    // 候補を進めると先頭の枝は増えないので、以下の二項係数は必ず求まる。
+    // (astra) 後ろに残す件数が初めて目標を下回る候補を選ぶ。
+    // (astra) 候補を進めると先頭の枝は増えないので、以下の二項係数は必ず求まる。
     let target = total - UInt128(remaining)
-    // 最大でも各枝 first 件なので、少なくとも remaining / first 本は飛ばせる。
+    // (astra) 最大でも各枝 first 件なので、少なくとも remaining / first 本は飛ばせる。
     let lower = start + remaining / first
-    // 先頭を除いた枝にも、件数の平均から求めた上限を適用できる。
+    // (astra) 先頭を除いた枝にも、件数の平均から求めた上限を適用できる。
     let afterFirst = remaining - first
     let width = n - left - start - 1
     let upper = start + 1 + Int(UInt128(afterFirst) * UInt128(width) / (total - UInt128(first)))

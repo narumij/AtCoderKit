@@ -1,4 +1,4 @@
-// §8 木の用語
+// (astra) §8 木の用語
 extension UndirectedGraph {
   /// 木の頂点を一つ選び、その頂点を根とする。
   public func rooted(at vertex: Int) -> RootedTree { Tree(self)!.rooted(at: vertex) }

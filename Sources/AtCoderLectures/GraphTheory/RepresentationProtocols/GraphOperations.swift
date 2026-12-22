@@ -1,7 +1,7 @@
 import AlgorithmsAdvance
 import AlgorithmsExtra
 
-// 表現を変えずに使える操作の候補。辺の向きが必要な場合は呼び出し側で指定する。
+// (astra) 表現を変えずに使える操作の候補。辺の向きが必要な場合は呼び出し側で指定する。
 
 extension EdgeEnumeration {
   /// 各辺を無向辺として数えた次数を頂点ごとに返す。ループは二度数える。
@@ -76,7 +76,7 @@ extension NeighborEnumeration where Self: GraphRepresentation, Vertex == Int {
   public func bfs(from start: Int) -> BFSResult { breadthFirst(self, start).result }
 }
 
-// 向きをまだ決めていない入力は、各行を出辺として読むこともできる。
+// (astra) 向きをまだ決めていない入力は、各行を出辺として読むこともできる。
 extension AdjacencyList: OutgoingAdjacency {}
 extension AdjacencyMatrix: OutgoingAdjacency {}
 

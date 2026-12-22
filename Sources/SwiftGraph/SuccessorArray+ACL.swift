@@ -1,5 +1,5 @@
-// 全頂点の出次数が 1 の有向グラフ（関数グラフ）に対応する。自己ループも扱える。
-// a[v] は頂点 v の唯一の遷移先。頂点番号は 0 始まり。
+// (astra) 全頂点の出次数が 1 の有向グラフ（関数グラフ）に対応する。自己ループも扱える。
+// (astra) a[v] は頂点 v の唯一の遷移先。頂点番号は 0 始まり。
 
 import AtCoder
 
@@ -53,7 +53,7 @@ extension Array where Element == Int {
   /// 各頂点から到達可能な頂点数を、自身を含めて返す。時間 O(N)。
   public func reachableCountsUsingSCC() -> [Int] {
     var counts = [Int](repeating: 0, count: count)
-    // 閉路では成分の大きさ、閉路の手前では遷移先の答えに自分を足す。
+    // (astra) 閉路では成分の大きさ、閉路の手前では遷移先の答えに自分を足す。
     for group in componentsInTopologicalOrder().reversed() {
       for v in group {
         counts[v] = (group.count > 1 || self[v] == v) ? group.count : 1 + counts[self[v]]

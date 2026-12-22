@@ -1,7 +1,7 @@
 import Algorithms
 import AtCoder
 
-// 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
+// (astra) 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 
 public extension Collection where Element: Hashable {
   /// 出現位置表。indices.grouped で値ごとに元の添字を出現順に集める。
@@ -45,7 +45,7 @@ public extension Collection where Element: Hashable {
 }
 
 public extension Collection where Element: Comparable & Hashable {
-  // AlgorithmsExtra への移管候補。
+  // (astra) AlgorithmsExtra への移管候補。
   /// Returns the zero-based rank of each element in the original order.
   ///
   /// Each rank counts the distinct values smaller than that element.

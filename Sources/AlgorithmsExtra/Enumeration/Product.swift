@@ -34,8 +34,8 @@
 ///   collections, both setup and each tuple can take O(m + n) time, where
 ///   n is the sum of the collection counts. The sequence retains its inputs
 ///   and uses O(m) additional storage.
-// Swift 6.4.4 crashes in GenericSpecializer for the mixed-axis Release test
-// when this parameter-pack overload is marked @inlinable.
+// (astra) Swift 6.4.4 crashes in GenericSpecializer for the mixed-axis Release test
+// (astra) when this parameter-pack overload is marked @inlinable.
 @_disfavoredOverload
 public func product<each C: Collection>(
   _ axes: repeat each C

@@ -36,7 +36,7 @@ private struct Wave<Vertex: Hashable> {
         }
       }
     }
-    // 既訪問の判定には始点と親の表を使う。合流の判定に必要なのは最新層の件数だけ。
+    // (astra) 既訪問の判定には始点と親の表を使う。合流の判定に必要なのは最新層の件数だけ。
     ways = counts
     layer = next
     depth += 1
@@ -63,7 +63,7 @@ public func bidirectionalBFS<Vertex: Hashable, Out: Sequence, In: Sequence>(
   var left = Wave(start)
   var right = Wave(goal)
   while !left.layer.isEmpty && !right.layer.isEmpty {
-    // 初めて交わる時点では、共通頂点は必ず両側の最新層にある。
+    // (astra) 初めて交わる時点では、共通頂点は必ず両側の最新層にある。
     let smaller = left.layer.count <= right.layer.count ? left.layer : right.layer
     var total: UInt128 = 0
     var meeting: Vertex?

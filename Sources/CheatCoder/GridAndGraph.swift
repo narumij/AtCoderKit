@@ -1,6 +1,6 @@
 import SwiftExtra
 
-// 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
+// (astra) 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 
 public extension Sequence where Element: Sequence {
   /// 転置。行と列を入れ替える。行の長さが違うときは最短の行に合わせる。

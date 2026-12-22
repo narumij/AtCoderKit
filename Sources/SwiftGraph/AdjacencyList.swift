@@ -1,5 +1,5 @@
-// 重みなしの有向・無向グラフに対応する。無向辺は両方向に登録する。
-// g[v] は頂点 v から一歩で進める頂点の列。頂点番号は 0 始まり。
+// (astra) 重みなしの有向・無向グラフに対応する。無向辺は両方向に登録する。
+// (astra) g[v] は頂点 v から一歩で進める頂点の列。頂点番号は 0 始まり。
 
 // MARK: - 有向・無向グラフの幅優先探索
 
@@ -328,7 +328,7 @@ extension Array where Element == [Int] {
       mass[parent[v]!] += mass[v]
       sums[0] += mass[v]
     }
-    // 根を子へ移すと、子の部分木だけ一歩近づき、残りは一歩遠ざかる。
+    // (astra) 根を子へ移すと、子の部分木だけ一歩近づき、残りは一歩遠ざかる。
     for v in order.dropFirst() {
       sums[v] = sums[parent[v]!] + (mass[0] - mass[v]) - mass[v]
     }

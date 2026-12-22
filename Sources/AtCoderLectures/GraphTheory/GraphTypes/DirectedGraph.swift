@@ -1,4 +1,4 @@
-// §3・5・9 有向グラフ
+// (astra) §3・5・9 有向グラフ
 public struct DirectedGraph<Representation: GraphRepresentation> {
   private let incoming: [[Int]]
   private let outgoing: [[Int]]

@@ -79,13 +79,13 @@ extension Collection where Index: Hashable {
           }
         }
         best = score
-        // 同点の枝は指定順位までで足りるが、後続により良い得点がないかは最後まで調べる。
+        // (astra) 同点の枝は指定順位までで足りるが、後続により良い得点がないかは最後まで調べる。
         guard count < limit else { continue }
         winners.append((i, child.id, child.count))
         count += Swift.min(limit - count, child.count)
       }
       guard let best else { return nil }
-      // 親の比較に使う得点は状態ごとに保持し、復元する番号列だけを共有する。
+      // (astra) 親の比較に使う得点は状態ごとに保持し、復元する番号列だけを共有する。
       return Optimum(id: table.register(winners), score: best, count: count)
     }
     guard let root else { return nil }

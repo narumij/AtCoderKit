@@ -36,11 +36,11 @@ public struct SortedRankedPaths<State, Key: Comparable> {
     return offset..<(offset + count)
   }
 
-  // 根だけは親の枝から件数を受け取れない。全件数が必要なときだけ計算する。
+  // (astra) 根だけは親の枝から件数を受け取れない。全件数が必要なときだけ計算する。
   private func locate(_ path: some Sequence<Key>) -> (
     offset: Int, match: (child: State, count: Int?)?
   ) {
-    // 一致しない場合も、飛ばした件数がそのまま挿入位置になる。
+    // (astra) 一致しない場合も、飛ばした件数がそのまま挿入位置になる。
     var offset = 0
     let match = path.maybeReduce((child: ranking.root, count: Int?.none)) { position, key in
       offset += ranking.endings(position.child)

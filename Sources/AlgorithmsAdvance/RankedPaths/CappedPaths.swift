@@ -23,7 +23,7 @@ public struct CappedPaths<State, Key> {
     unrank(index, startingWith: []) { $0.key }
   }
 
-  // 順位で枝を選んだ時点で、呼び出し側が必要とする値を記録する。
+  // (astra) 順位で枝を選んだ時点で、呼び出し側が必要とする値を記録する。
   func unrank<Value>(
     _ index: Int, startingWith prefix: [Value], recording value: (Branch) -> Value
   ) -> [Value]? {

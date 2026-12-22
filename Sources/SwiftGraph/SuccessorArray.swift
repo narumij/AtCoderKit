@@ -1,10 +1,10 @@
-// 全頂点の出次数が 1 の有向グラフ（関数グラフ）に対応する。自己ループも扱える。
-// a[v] は頂点 v の唯一の遷移先。頂点番号は 0 始まり。
+// (astra) 全頂点の出次数が 1 の有向グラフ（関数グラフ）に対応する。自己ループも扱える。
+// (astra) a[v] は頂点 v の唯一の遷移先。頂点番号は 0 始まり。
 
 // MARK: - 関数グラフの閉路
 
 extension Array where Element == Int {
-  // 入次数が 0 の頂点を順に除く。残った頂点は閉路上にある。
+  // (astra) 入次数が 0 の頂点を順に除く。残った頂点は閉路上にある。
   private func peel() -> (order: [Int], indegree: [Int]) {
     var indegree = [Int](repeating: 0, count: count)
     for u in self { indegree[u] += 1 }
@@ -79,7 +79,7 @@ extension Array where Element == Int {
         v = self[v]
       } while v != start
     }
-    // 除去順を逆にたどると、遷移先の答えが先に確定する。
+    // (astra) 除去順を逆にたどると、遷移先の答えが先に確定する。
     for v in order.reversed() { counts[v] = counts[self[v]] + 1 }
     return counts
   }

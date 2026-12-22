@@ -5,7 +5,7 @@ extension Collection {
   public func frontierReductions<State: Hashable, Count: AdditiveArithmetic, Next: Sequence>(
     _ initial: State, unit: Count, _ step: @escaping (State, Element) -> Next
   ) -> some Sequence<[State: Count]> where Next.Element == State {
-    // 初期値付き lazy.reductions の先読みで、停止した層の先を展開しないようにする。
+    // (astra) 初期値付き lazy.reductions の先読みで、停止した層の先を展開しないようにする。
     let start = (first: true, index: startIndex, layer: [initial: unit])
     return sequence(state: start) { cursor in
       if cursor.first {

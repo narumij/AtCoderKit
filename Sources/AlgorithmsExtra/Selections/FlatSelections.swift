@@ -56,7 +56,7 @@ extension LazyCollectionProtocol {
         let first = choices([], self[startIndex])
         search.stack.append((index(after: startIndex), first.makeIterator()))
       }
-      // Each non-root frame owns one value in the shared output prefix.
+      // (astra) Each non-root frame owns one value in the shared output prefix.
       while let top = search.stack.indices.last {
         guard let output = search.stack[top].choices.next() else {
           search.stack.removeLast()

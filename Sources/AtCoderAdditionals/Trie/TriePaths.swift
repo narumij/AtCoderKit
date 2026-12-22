@@ -8,13 +8,13 @@ public struct TriePaths<Key: Comparable> {
   let branches: [[Branch]]
   private let ranges: [Range<Int>]
 
-  // 親の番号は必ず子より小さい。終点を持つ枝だけをキーの昇順で受け取る。
+  // (astra) 親の番号は必ず子より小さい。終点を持つ枝だけをキーの昇順で受け取る。
   init(counts: [Int], children: (Int) -> [Branch]) {
     var ranges = Array(repeating: 0..<0, count: counts.count)
     ranges[0] = 0..<counts[0]
     branches = counts.indices.map { v in
       let edges = children(v)
-      // 後ろから詰めると、先頭にこのノード自身で終わる列の分が残る。
+      // (astra) 後ろから詰めると、先頭にこのノード自身で終わる列の分が残る。
       var end = ranges[v].upperBound
       for (_, child) in edges.reversed() {
         ranges[child] = (end - counts[child])..<end

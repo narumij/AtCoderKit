@@ -21,7 +21,7 @@ extension AdjacencyList {
   public func directedEdges() -> EdgeList {
     EdgeList(vertexCount: vertexCount, edges: rows.indices.flatMap { v in rows[v].map { (v, $0) } })
   }
-  // 両端から見た同一の辺に共通の番号を振り、行内の順序を保つ。
+  // (astra) 両端から見た同一の辺に共通の番号を振り、行内の順序を保つ。
   func undirectedIndex() -> (edges: [(Int, Int)], incident: [[Int]]) {
     var edges: [(Int, Int)] = []
     var incident = [[Int]](repeating: [], count: vertexCount)

@@ -43,7 +43,7 @@ public func allDistances<W: Comparable & AdditiveArithmetic>(_ rows: [[(Int, W)]
     for (v, w) in rows[u] where d[u][v] == nil || w < d[u][v]! { d[u][v] = w }
   }
   for k in indices {
-    // 負閉路を経由して距離を繰り返し減らす前に、呼び出し側へ負の対角成分を返す。
+    // (astra) 負閉路を経由して距離を繰り返し減らす前に、呼び出し側へ負の対角成分を返す。
     if d[k][k]! < .zero { return d }
     for u in indices {
       guard let a = d[u][k] else { continue }

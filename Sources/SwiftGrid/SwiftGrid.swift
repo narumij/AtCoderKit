@@ -1,4 +1,4 @@
-// 提出時はこのファイルを貼り付ける。座標は行・列の順で 0 始まり。
+// (astra) 提出時はこのファイルを貼り付ける。座標は行・列の順で 0 始まり。
 import AcFoundation
 
 // MARK: - GridPosition
@@ -279,7 +279,7 @@ public struct GridLayer {
   let character: Character
   let grid: Grid
   private(set) var isInverted = false
-  // 文字による選択は遅延評価する。文字だけで表せない領域には選択座標を保持する。
+  // (astra) 文字による選択は遅延評価する。文字だけで表せない領域には選択座標を保持する。
   private let region: Set<GridPosition<Int>>?
 
   init(character: Character, grid: Grid, region: Set<GridPosition<Int>>? = nil) {
@@ -338,7 +338,7 @@ extension GridLayer {
   public func coordinates() -> [GridPosition<Int>] { Array(positions) }
 
   public func boundingBox() -> (rows: Range<Int>, columns: Range<Int>)? {
-    // 連結成分ごとに盤面全体を走査しない。反転時は領域の外側を調べる。
+    // (astra) 連結成分ごとに盤面全体を走査しない。反転時は領域の外側を調べる。
     if let region, !isInverted { return bounds(of: region) }
     return bounds(of: positions)
   }

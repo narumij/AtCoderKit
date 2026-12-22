@@ -1,7 +1,7 @@
 extension UndirectedGraph {
   /// 一度の深さ優先探索で、橋の辺番号と関節点の頂点番号をそれぞれ昇順で返す。
   public func lowlink() -> (bridges: [Int], cuts: [Int]) {
-    // 親「頂点」でなく親辺だけを飛ばす。並行するもう一本は戻り辺になる。
+    // (astra) 親「頂点」でなく親辺だけを飛ばす。並行するもう一本は戻り辺になる。
     var order = Array(repeating: -1, count: vertexCount)
     var low = order
     var parentEdge = order

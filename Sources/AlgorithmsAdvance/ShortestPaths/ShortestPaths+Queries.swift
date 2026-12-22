@@ -14,7 +14,7 @@ extension ShortestPaths {
     guard var best = try (0..<distance).optimalChoices(start, { v, _ in
       (edges[v] ?? []).lazy.map { ($0.child, score(v, $0.key, $0.child)) }
     }, at: rank, by: better) else { return nil }
-    // 局所番号で辺を選び、枝刈り前の辺番号を出力する。
+    // (astra) 局所番号で辺を選び、枝刈り前の辺番号を出力する。
     var vertices = [start]
     vertices.reserveCapacity(distance + 1)
     for i in best.choices.indices {

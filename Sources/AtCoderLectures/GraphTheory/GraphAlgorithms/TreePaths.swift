@@ -30,7 +30,7 @@ extension TreeProtocol where Self: NeighborEnumeration<Int> {
     let half = vertexCount / 2
     var sizes = [Int](repeating: 1, count: vertexCount)
     var candidate = [Bool](repeating: true, count: vertexCount)
-    // 木では逆順にたどれば、親を処理する前に全ての子の部分木が確定する。
+    // (astra) 木では逆順にたどれば、親を処理する前に全ての子の部分木が確定する。
     for v in order.reversed() {
       if vertexCount - sizes[v] > half { candidate[v] = false }
       if let parent = search.parents[v] {

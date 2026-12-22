@@ -28,7 +28,7 @@ extension OutgoingAdjacency where Self: NeighborEnumeration<Int> {
   @inlinable
   public func forEachSCC(_ visit: (ArraySlice<Int>) -> Void) {
     let n = vertexCount
-    // 未訪問は -1、探索中は発見順、成分が確定した頂点は n とする。
+    // (astra) 未訪問は -1、探索中は発見順、成分が確定した頂点は n とする。
     var order = [Int](repeating: -1, count: n)
     var low = [Int](repeating: 0, count: n)
     var next = 0

@@ -1,7 +1,7 @@
 import Algorithms
 import AlgorithmsExtra
 
-// sizes[d] は末尾 d 段の選び方の総数。空の末尾は 1 通り。
+// (astra) sizes[d] は末尾 d 段の選び方の総数。空の末尾は 1 通り。
 @inlinable
 internal func suffixProducts(_ widths: some BidirectionalCollection<Int>) -> [Int]? {
   widths.reversed().maybeReductions(1) { count, width in
@@ -30,8 +30,8 @@ public func rankedPermutations(of n: Int, taking k: Int) -> RankedPaths<[Int], I
   }
 }
 
-// 0 <= k <= n のとき、上限以下なら正確な件数を、超えたら nil を返す。
-// 各段の値は単調に増える。乗算前の値は Int.max 以下なので積は UInt128 に収まる。
+// (astra) 0 <= k <= n のとき、上限以下なら正確な件数を、超えたら nil を返す。
+// (astra) 各段の値は単調に増える。乗算前の値は Int.max 以下なので積は UInt128 に収まる。
 @inlinable
 internal func combinationCount(_ n: Int, _ k: Int, upTo limit: Int) -> Int? {
   guard limit >= 1 else { return nil }
@@ -47,12 +47,12 @@ internal func combinationCount(_ n: Int, _ k: Int, upTo limit: Int) -> Int? {
 @inlinable
 public func rankedCombinations(of n: Int, taking k: Int) -> RankedPaths<(start: Int, left: Int), Int>? {
   guard n >= 0, (0...n).contains(k) else { return nil }
-  // Choosing i leaves C(n - i - 1, left - 1) completions.
+  // (astra) Choosing i leaves C(n - i - 1, left - 1) completions.
   guard combinationCount(n, k, upTo: Int.max) != nil else { return nil }
   return RankedPaths(root: (start: 0, left: k), endings: { $0.left == 0 ? 1 : 0 }) { state in
     guard state.left > 0 else { return [] }
-    // The last branch has one completion. Moving left raises m by one:
-    // C(m, r) = C(m - 1, r) * m / (m - r).
+    // (astra) The last branch has one completion. Moving left raises m by one:
+    // (astra) C(m, r) = C(m - 1, r) * m / (m - r).
     let r = state.left - 1
     let last = n - state.left
     typealias Branch = RankedPaths<(start: Int, left: Int), Int>.Branch
@@ -85,8 +85,8 @@ public func rankedProduct(_ widths: [Int]) -> RankedPaths<Int, Int>? {
   }
 }
 
-// k >= 1。先頭の枝 C(n-1,k-1) が Int に収まるときだけ C(n,k) を求める。
-// 先に n を掛けても Int.max² 以下。総数そのものは Int.max を超えてよい。
+// (astra) k >= 1。先頭の枝 C(n-1,k-1) が Int に収まるときだけ C(n,k) を求める。
+// (astra) 先に n を掛けても Int.max² 以下。総数そのものは Int.max を超えてよい。
 internal func combinationBlock(_ n: Int, taking k: Int) -> UInt128? {
   combinationCounts(n, taking: k, firstAtMost: Int.max)?.total
 }

@@ -1,7 +1,7 @@
 import Algorithms
 import AlgorithmsExtra
 
-// 直積と順列の順位は、各段で残っている候補数を基数にした混合基数表現。
+// (astra) 直積と順列の順位は、各段で残っている候補数を基数にした混合基数表現。
 private func appendingDigit(_ digit: Int, radix: Int, to rank: Int) -> Int? {
   guard 0 <= digit, digit < radix else { return nil }
   return Int(exactly: Int128(rank) * Int128(radix) + Int128(digit))
@@ -21,7 +21,7 @@ public func rankProduct(_ widths: [Int], positions: [Int]) -> Int? {
 /// 不正な位置・重複・順位の桁あふれなら nil。固定幅の Int では時間 O(k)、追加領域 O(1)。
 public func rankPermutation(of n: Int, positions: [Int]) -> Int? {
   guard positions.count <= n else { return nil }
-  // 0..<start はすでに順に使った。ここまでの順位は 0。
+  // (astra) 0..<start はすでに順に使った。ここまでの順位は 0。
   let start = positions.indices.first { positions[$0] != $0 } ?? positions.count
   var used = [Int]()
   return positions[start...].maybeReduce(0) { rank, x in
@@ -44,7 +44,7 @@ public func rankCombination(of n: Int, positions: [Int]) -> Int? {
     let k = positions.count - i
     guard start <= x, x <= n - k else { return nil }
     if x == start { return rank }
-    // 最初の枝を飛ばせるなら、残る側の先頭の枝もそれ以下。
+    // (astra) 最初の枝を飛ばせるなら、残る側の先頭の枝もそれ以下。
     guard let (first, all) = combinationCounts(n - start, taking: k, firstAtMost: Int.max - rank)
     else { return nil }
     if x == start + 1 { return rank + first }

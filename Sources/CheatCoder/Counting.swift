@@ -1,6 +1,6 @@
 import SwiftExtra
 
-// 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
+// (astra) 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 
 public extension Sequence {
   /// 条件を満たす個数。filter で配列を作らずに数える。
@@ -23,7 +23,7 @@ public extension Sequence where Element: Equatable {
 }
 
 public extension Sequence where Element: Hashable {
-  // AlgorithmsExtra への移管候補。
+  // (astra) AlgorithmsExtra への移管候補。
   /// Returns a dictionary mapping each distinct element to its occurrence count.
   ///
   /// Counts elements in one pass without storing a separate array for each key.

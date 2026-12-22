@@ -1,5 +1,5 @@
-// 有向・無向グラフに対応する。無向辺は一辺につき一組だけ渡す。
-// 辺を (始点, 終点) の組で並べる。頂点番号は 0 始まり。
+// (astra) 有向・無向グラフに対応する。無向辺は一辺につき一組だけ渡す。
+// (astra) 辺を (始点, 終点) の組で並べる。頂点番号は 0 始まり。
 
 // MARK: - 重みなしグラフの隣接リスト変換
 
@@ -48,7 +48,7 @@ extension Array where Element == (Int, Int) {
     var time = 0
     for root in graph.indices where order[root] == -1 {
       components += 1
-      // 根を除くと元の成分が消え、DFS 木の子ごとに一成分が残る。
+      // (astra) 根を除くと元の成分が消え、DFS 木の子ごとに一成分が残る。
       delta[root] = -1
       order[root] = time
       low[root] = time
@@ -104,7 +104,7 @@ extension Array {
       if !changed { return (distance, unbounded) }
     }
 
-    // さらに短縮できる辺の先からは、距離を加算せずに負閉路の影響だけを伝える。
+    // (astra) さらに短縮できる辺の先からは、距離を加算せずに負閉路の影響だけを伝える。
     for (u, v, weight) in self {
       if let d = distance[u], let old = distance[v], d + weight < old {
         unbounded[v] = true

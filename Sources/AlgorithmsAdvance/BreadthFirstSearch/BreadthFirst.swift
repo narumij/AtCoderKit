@@ -7,8 +7,8 @@ public struct BreadthFirstVisit<Vertex> {
   public let distance: Int
 }
 
-// キューは到達順を決める。どの到達を残すかは admit が決める。
-// 既訪問の記録もキューと一緒にイテレータごとに保持する。
+// (astra) キューは到達順を決める。どの到達を残すかは admit が決める。
+// (astra) 既訪問の記録もキューと一緒にイテレータごとに保持する。
 struct BreadthFirstQueue<Vertex, Seen> {
   typealias Visit = BreadthFirstVisit<Vertex>
   private var seen: Seen
@@ -34,7 +34,7 @@ struct BreadthFirstQueue<Vertex, Seen> {
   mutating func next<Neighbors: Sequence>(
     neighbors: (Vertex) -> Neighbors
   ) -> Visit? where Neighbors.Element == Vertex {
-    // 次の要素が要求されて初めて、直前に返した頂点から先を調べる。
+    // (astra) 次の要素が要求されて初めて、直前に返した頂点から先を調べる。
     if let visit = previous, visit.distance < limit {
       for w in neighbors(visit.vertex) where admit(&seen, w, visit.source) {
         queue.append(Visit(vertex: w, source: visit.source, parent: visit.vertex,

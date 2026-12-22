@@ -16,7 +16,7 @@ extension FunctionalGraphProtocol where Self: NeighborEnumeration<Int> {
   public func reachableCounts() -> [Int] {
     var counts = [Int](repeating: 0, count: vertexCount)
     forEachSCC { group in
-      // 閉路なら遷移先も同じ成分にあり、まだ 0。閉路の手前なら遷移先は集計済み。
+      // (astra) 閉路なら遷移先も同じ成分にあり、まだ 0。閉路の手前なら遷移先は集計済み。
       let count = group.count + counts[successor(of: group[group.startIndex])]
       for v in group { counts[v] = count }
     }
@@ -40,7 +40,7 @@ extension SuccessorLookup {
         v = successor(of: v)
       }
 
-      // 今回の探索で訪れた頂点に戻った場合だけ、新しい閉路がある。
+      // (astra) 今回の探索で訪れた頂点に戻った場合だけ、新しい閉路がある。
       guard owner[v] == start else { continue }
       let first = v
       var cycle: [Int] = []

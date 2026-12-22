@@ -1,6 +1,6 @@
 import Algorithms
 
-// 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
+// (astra) 日本語名は競プロ用語から探すための入口。非推奨の警告で英語の呼び出し方を示す。
 
 public extension Collection {
   /// 空集合を含む全部分集合。indices.combinations で同じ値の別の位置を区別する。
