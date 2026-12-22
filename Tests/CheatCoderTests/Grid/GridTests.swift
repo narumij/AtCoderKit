@@ -1,49 +1,47 @@
-import AtCoderKit
 import CheatCoder
+import SwiftGrid
 import XCTest
 
 final class GridTests: XCTestCase {
-  func test_transposeSwapsRowsAndColumns() {
-    XCTAssertEqual([[1, 2, 3], [4, 5, 6]].transposed(), [[1, 4], [2, 5], [3, 6]])
-    XCTAssertEqual([[1, 2, 3], [4, 5]].transposed(), [[1, 4], [2, 5]])
+  @available(*, deprecated)
+  func testGridTransforms() {
+    let grid = Grid(cells: [Array("abc"), Array("def")])
+    XCTAssertEqual(grid.転置().cells, grid.transposed().cells)
+    XCTAssertEqual(grid.右90度回転().cells, grid.rotatedClockwise().cells)
+    XCTAssertEqual(grid.左90度回転().cells, grid.rotatedCounterclockwise().cells)
+    XCTAssertEqual(grid.上下反転().cells, grid.flippedVertically().cells)
+    XCTAssertEqual(grid.左右反転().cells, grid.flippedHorizontally().cells)
+    XCTAssertEqual(grid.右90度回転().cells, ["da", "eb", "fc"].map { Array($0) })
+    XCTAssertEqual(grid.左90度回転().cells, ["cf", "be", "ad"].map { Array($0) })
+    XCTAssertEqual(grid.右90度回転().左90度回転().cells, grid.cells)
+    XCTAssertTrue(Grid(cells: []).右90度回転().cells.isEmpty)
+    XCTAssertEqual(grid.cells, [Array("abc"), Array("def")])
   }
 
-  func test_rotatedClockwise() {
-    XCTAssertEqual([[Int]]().rotatedClockwise(), [])
-    let grid = [[1, 2, 3], [4, 5, 6]]
-    let right = grid.rotatedClockwise()
-    XCTAssertEqual(right, [[4, 1], [5, 2], [6, 3]])
-    XCTAssertEqual(right.rotatedClockwise().rotatedClockwise().rotatedClockwise(), grid)
+  @available(*, deprecated)
+  func testPositionNeighborsPreserveOrderAndIncludeOutsidePositions() {
+    let p: Grid.Position = [0, 0]
+    XCTAssertEqual(p.四近傍, [[-1, 0], [0, -1], [0, 1], [1, 0]])
+    XCTAssertEqual(Set(p.八近傍).count, 8)
+    XCTAssertFalse(p.八近傍.contains(p))
+    XCTAssertEqual(Set(p.四近傍 + p.斜め四近傍), Set(p.八近傍))
+    XCTAssertEqual(p.八近傍, p.eightNeighbors)
+    XCTAssertEqual(p.斜め四近傍, p.diagonalNeighbors)
   }
 
-  func test_rotatedCounterclockwise() {
-    XCTAssertEqual([[Int]]().rotatedCounterclockwise(), [])
-    let grid = [[1, 2, 3], [4, 5, 6]]
-    let left = grid.rotatedCounterclockwise()
-    XCTAssertEqual(left, [[3, 6], [2, 5], [1, 4]])
-    XCTAssertEqual(left.rotatedClockwise(), grid)
-    XCTAssertEqual(grid.rotatedClockwise().rotatedCounterclockwise(), grid)
-  }
-
-  func testMatchingCoordinates() {
-    let grid = ["S.#", "", "#.G"]
-    XCTAssertEqual(grid.座標列挙 { $0 == "#" }, [[0, 2], [2, 0]])
-    XCTAssertEqual(grid.coordinates { $0 != "#" }, [[0, 0], [0, 1], [2, 1], [2, 2]])
-    XCTAssertTrue(grid.coordinates { $0 == "X" }.isEmpty)
-    XCTAssertEqual(grid.dropFirst().coordinates { $0 == "#" }, [[1, 0]])
-  }
-
-  func test_eightNeighborsExcludeTheCenter() {
-    let offsets = eightNeighborOffsets()
-    XCTAssertEqual(offsets.count, 8)
-    XCTAssertEqual(Set(offsets.map { $0 * 3 + $1 }), [-4, -3, -2, -1, 1, 2, 3, 4])
-  }
-
-  func test_fourNeighborsAreTheOrthogonalHalfOfEight() {
-    let four = fourNeighborOffsets()
-    XCTAssertEqual(four.count, 4)
-    XCTAssertTrue(four.allSatisfy { abs($0.0) + abs($0.1) == 1 })
-    let eight = Set(eightNeighborOffsets().map { $0 * 3 + $1 })
-    XCTAssertTrue(Set(four.map { $0 * 3 + $1 }).isSubset(of: eight))
+  @available(*, deprecated)
+  func testMaskOperations() {
+    let grid = Grid(cells: [Array("##."), Array("..#")])
+    let mask = grid.masked("#")
+    XCTAssertEqual(mask.座標列挙(), [[0, 0], [0, 1], [1, 2]])
+    XCTAssertEqual(mask.外接矩形()?.rows, 0..<2)
+    XCTAssertEqual(mask.外接矩形()?.columns, 0..<3)
+    XCTAssertEqual(mask.配置列挙(height: 3, width: 4), mask.placements(height: 3, width: 4))
+    XCTAssertEqual(mask.連結成分分解().map { $0.count }, [2, 1])
+    XCTAssertEqual(mask.塗りつぶし(from: [0, 0]).座標列挙(), [[0, 0], [0, 1]])
+    XCTAssertTrue(mask.塗りつぶし(from: [0, 2]).isEmpty)
+    XCTAssertEqual(mask.inverted().座標列挙(), [[0, 2], [1, 0], [1, 1]])
+    XCTAssertTrue(grid.masked("x").座標列挙().isEmpty)
+    XCTAssertNil(grid.masked("x").外接矩形())
   }
 }

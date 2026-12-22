@@ -14,22 +14,38 @@ let runs = a.ランレングス圧縮()  // [(1, 2), (3, 1), (1, 1)]
 
 ## 盤面とグラフ
 
-[Grid.swift](../../Sources/CheatCoder/Grid/Grid.swift) · [Graph.swift](../../Sources/CheatCoder/Graph/Graph.swift)
+[Graph.swift](../../Sources/CheatCoder/Graph/Graph.swift)
 
 | 日本語で書く | 英語で書く | 使い分け |
 |---|---|---|
-| `g.転置()` | `g.transposed()` | 行と列を入れ替える |
-| `g.右90度回転()` | `g.rotatedClockwise()` | 時計回りに回す |
-| `g.左90度回転()` | `g.rotatedCounterclockwise()` | 反時計回りに回す |
-| `四近傍()` | `fourNeighborOffsets()` | 上下左右の移動量 |
-| `八近傍()` | `eightNeighborOffsets()` | 斜めも含む移動量 |
 | `隣接リスト(count: n, edges: edges, directed: false)` | `adjacencyList(count: n, edges: edges, directed: false)` | 頂点は0始まり。有向ならtrue |
 | `重み付き隣接リスト(count: n, weightedEdges: e, directed: false)` | `adjacencyList(count: n, weightedEdges: e, directed: false)` | (始点, 終点, 重み) から作る。無向なら逆向きも同じ重み |
-| `g.座標列挙 { $0 == "#" }` | `g.coordinates { $0 == "#" }` | 行、列の順で0から数える。空行も1行と数える |
+
+### SwiftGrid の日本語名
+
+`import CheatCoder` と `import SwiftGrid` で[日本語名](../../Sources/CheatCoder/Grid/Grid.swift)を使える。
+以下では `grid` は `Grid`、`p` は `Grid.Position`、`mask` は `grid.masked("#")` とする。
+`p.四近傍` は盤面外も含む移動先の座標を返す。マスク内に限る場合は `mask.fourNeighbors(of: p)` を使う。
+
+| 日本語で書く | 英語で書く | 使い分け |
+|---|---|---|
+| `grid.転置()` | `grid.transposed()` | 行と列の入れ替え |
+| `grid.右90度回転()` | `grid.rotatedClockwise()` | 時計回りに90度回転 |
+| `grid.左90度回転()` | `grid.rotatedCounterclockwise()` | 反時計回りに90度回転 |
+| `grid.上下反転()` | `grid.flippedVertically()` | 行の順序を反転 |
+| `grid.左右反転()` | `grid.flippedHorizontally()` | 列の順序を反転 |
+| `p.四近傍` | `p.fourNeighbors` | 上下左右の座標（上・左・右・下の順） |
+| `p.八近傍` | `p.eightNeighbors` | 上下左右と斜めの座標（左上から行順） |
+| `p.斜め四近傍` | `p.diagonalNeighbors` | 斜めの座標（左上・右上・左下・右下の順） |
+| `mask.座標列挙()` | `mask.coordinates()` | マスクが true の座標を行順に列挙 |
+| `mask.外接矩形()` | `mask.boundingBox()` | マスクが true のマスを囲む最小の長方形。空なら nil。 |
+| `mask.配置列挙(height: 4, width: 4)` | `mask.placements(height: 4, width: 4)` | 向きを保ったまま指定の大きさに収まる全配置 |
+| `mask.連結成分分解()` | `mask.connectedComponents()` | 上下左右につながるマスごとに分けたマスクの配列 |
+| `mask.塗りつぶし(from: p)` | `mask.floodFill(from: p)` | 始点から上下左右にたどれるマスのマスク。始点が範囲外または false なら空。 |
 
 ### 盤面をグラフとして使うとき
 
-配列から座標だけを取り出すなら上の表で足りる。壁以外を歩く場合は、次のように書くと S と G も通れる。
+壁以外を歩く場合は、次のように書くと S と G も通れる。
 
 ```swift
 let graph = GridGraph(cells, wall: "#")
