@@ -3,6 +3,7 @@
 @_exported import Algorithms
 @_exported import AlgorithmsExtra
 @_exported import AtCoder
+@_exported import AtCoderAdditionals
 @_exported import BigNum
 @_exported import Collections
 @_exported import Foundation

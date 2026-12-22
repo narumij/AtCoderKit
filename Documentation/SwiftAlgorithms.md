@@ -322,6 +322,6 @@ let zeros = "1200".suffix(while: { $0 == "0" }).count  // 2
 |---|---|
 | 1 次元累積和 | 既存の `prefixSum` は 1 次元版が非推奨。配列全体なら `reductions(0, +)` を使う |
 | 2 次元・3 次元累積和 | 多次元版の `prefixSum` が使える。上の例のように `reductions` と標準の `zip`・`map` でも書ける |
-| Bisect | `AlgorithmsExtra` の `bisectLeft`・`bisectRight` は、Swift Algorithms の `partitioningIndex` で昇順の列の左右の境界を求める |
+| Bisect | `AtCoderAdditionals` の `bisectLeft`・`bisectRight` は、Swift Algorithms の `partitioningIndex` で昇順の列の左右の境界を求める |
 | 高速順列 | 辞書順に重複を除いて列挙するなら `a.sorted().nextPermutations()` で内部バッファを再利用できる。結果を保持する場合は次に進む前に配列にコピーする |
 | 赤黒木の境界探索 | キーを指定できる場合は木の `lowerBound`・`upperBound` を使う。木を直接降りるので O(log n) で位置を求められる |
