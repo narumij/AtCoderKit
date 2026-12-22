@@ -1,0 +1,78 @@
+{
+  "originHash" : "5619167b28a670b005cdaeecee7d8a235809c8c32f93726c43348d655c5260fd",
+  "pins" : [
+    {
+      "identity" : "swift-ac-collections",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/narumij/swift-ac-collections",
+      "state" : {
+        "branch" : "main",
+        "revision" : "a2b827295c08014900259b7c8a035e1628c257f9"
+      }
+    },
+    {
+      "identity" : "swift-ac-foundation",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/narumij/swift-ac-foundation",
+      "state" : {
+        "branch" : "main",
+        "revision" : "8e946f20ff1cce69d38b686816b0f87dbc692a6f"
+      }
+    },
+    {
+      "identity" : "swift-ac-library",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/narumij/swift-ac-library",
+      "state" : {
+        "branch" : "main",
+        "revision" : "1223b23a204576d719e6bcaf1ad0994771a0b757"
+      }
+    },
+    {
+      "identity" : "swift-ac-miscellaneous",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/narumij/swift-ac-miscellaneous",
+      "state" : {
+        "branch" : "main",
+        "revision" : "885ad5a69b9fb5bbdc8a0e33fec0368d2f86a6a4"
+      }
+    },
+    {
+      "identity" : "swift-algorithms",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-algorithms",
+      "state" : {
+        "revision" : "87e50f483c54e6efd60e885f7f5aa946cee68023",
+        "version" : "1.2.1"
+      }
+    },
+    {
+      "identity" : "swift-bignum",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/narumij/swift-bignum",
+      "state" : {
+        "branch" : "main",
+        "revision" : "7c767b0094680de25f5b4a39db066f6fe5b903fe"
+      }
+    },
+    {
+      "identity" : "swift-collections",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-collections",
+      "state" : {
+        "revision" : "88754449ab766a739610b660e117762115fabc9c",
+        "version" : "1.7.6"
+      }
+    },
+    {
+      "identity" : "swift-numerics",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-numerics",
+      "state" : {
+        "revision" : "0c0290ff6b24942dadb83a929ffaaa1481df04a2",
+        "version" : "1.1.1"
+      }
+    }
+  ],
+  "version" : 3
+}
