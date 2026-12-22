@@ -1,64 +1,33 @@
-// (claude) 試作: 動的遅延セグメント木（コピペ用）
-// (claude) 木の形は seg_lib (MIT OR Apache-2.0) の DynamicLazySegmentTree を参考にした
-// (claude)   https://docs.rs/seg_lib/latest/src/seg_lib/dynamic_lazy.rs.html
-// (claude) - 使い勝手は LazySegTree と同じ（op / e / mapping / composition / id）
-// (claude) - 区間 [lo, hi) を半分ずつに割り、1区間に1ノード。子は遅延を伝播するときに作る
-// (claude) - まだノードのない長さ k の区間の値は fill(k)。既定は e（LazySegTree(n) と同じく全部 e）
-// (claude) - ノードは |Bucket|Node|Node|... の塊に置き、子へのリンクはポインタ
-// (claude) - LazySegTreeOperator / LazySegTreeOperation は AtCoder のものを使う
-
 import AtCoder
 
+/// A sparse segment tree that defers range updates.
+///
+/// Each node represents an interval. Updates to a whole interval can stay
+/// at its root until a later operation needs its children. Even a query can
+/// create nodes when it propagates pending updates.
+///
+/// If your aggregate includes the interval length, use a generator such as
+/// `{ (0, 1) }` for (sum, length) leaves. The size-only initializer uses
+/// the identity, which has length zero in this example.
+///
+/// Products combine elements in increasing index order. Time bounds assume
+/// constant-time operator calls and use n for the number of indices.
+///
+/// - Reference: [seg_lib](https://docs.rs/seg_lib/latest/src/seg_lib/dynamic_lazy.rs.html) (MIT OR Apache-2.0).
 @frozen
 public struct DynamicLazySegTree<_S_op_e_F_mapping_composition_id_>: ~Copyable
 where _S_op_e_F_mapping_composition_id_: LazySegTreeOperator {
 
+  /// The operator that defines how to combine values and apply updates.
   public typealias O = _S_op_e_F_mapping_composition_id_
+  /// The type of a stored value or range product.
   public typealias S = O.S
+  /// The type of an update applied to a value or range.
   public typealias F = O.F
-
-  @usableFromInline typealias NodePtr = UnsafeMutablePointer<Node>
-  @usableFromInline typealias BucketPtr = UnsafeMutablePointer<Bucket>
-
-  @frozen
-  @usableFromInline
-  struct Node: ~Copyable {
-    @usableFromInline var left: NodePtr?
-    @usableFromInline var right: NodePtr?
-    @usableFromInline var value: S
-    @usableFromInline var lazy: F
-
-    @inlinable
-    init(value: S) {
-      self.left = nil
-      self.right = nil
-      self.value = value
-      self.lazy = O.id
-    }
-  }
-
-  /// 塊の先頭に置くヘッダ。直後（アライメント調整後）にノードが capacity 個並ぶ
-  @frozen
-  @usableFromInline
-  struct Bucket: ~Copyable {
-    @usableFromInline var next: BucketPtr?
-    @usableFromInline let capacity: Int
-    @usableFromInline var count: Int
-
-    @inlinable
-    init(capacity: Int) {
-      self.next = nil
-      self.capacity = capacity
-      self.count = 0
-    }
-  }
-
-  /// 区間更新では共通の経路と左右の境界の経路を積むので、深さ（最大 64）の2倍
-  @usableFromInline static var stackCapacity: Int { 130 }
 
   @usableFromInline let lo: Int
   @usableFromInline let hi: Int
-  /// まだノードのない長さ k の区間の値。nil なら e
+  /// The initial aggregate for an untouched interval of a given length, or nil to use the identity.
   @usableFromInline let fill: ((Int) -> S)?
 
   @usableFromInline var root: NodePtr?
@@ -66,7 +35,7 @@ where _S_op_e_F_mapping_composition_id_: LazySegTreeOperator {
   @usableFromInline var tail: BucketPtr?
   @usableFromInline var count: Int
   @usableFromInline let stack: UnsafeMutablePointer<NodePtr>
-  /// max_right / min_left で後回しにした部分木の区間
+  /// Bounds of subtrees deferred during a boundary search.
   @usableFromInline let stackL: UnsafeMutablePointer<Int>
   @usableFromInline let stackR: UnsafeMutablePointer<Int>
 
@@ -82,95 +51,44 @@ where _S_op_e_F_mapping_composition_id_: LazySegTreeOperator {
   }
 }
 
-// MARK: - バケット
+extension DynamicLazySegTree: @unchecked Sendable {}
 
 extension DynamicLazySegTree {
 
+  /// The valid element indices, including positions without a node.
   @inlinable
-  static var nodeOffset: Int {
-    let a = MemoryLayout<Node>.alignment
-    return (MemoryLayout<Bucket>.stride &+ a &- 1) & ~(a &- 1)
-  }
+  public var indices: Range<Int> { lo..<hi }
 
+  /// The number of nodes in the tree.
+  ///
+  /// Queries can increase this count by creating child nodes.
   @inlinable
-  static func nodes(of b: BucketPtr) -> NodePtr {
-    UnsafeMutableRawPointer(b).advanced(by: nodeOffset).assumingMemoryBound(to: Node.self)
-  }
-
-  @inlinable
-  static func createBucket(capacity: Int) -> BucketPtr {
-    let bytes = nodeOffset &+ MemoryLayout<Node>.stride &* capacity
-    let alignment = Swift.max(MemoryLayout<Bucket>.alignment, MemoryLayout<Node>.alignment)
-    let raw = UnsafeMutableRawPointer.allocate(byteCount: bytes, alignment: alignment)
-    let b = raw.bindMemory(to: Bucket.self, capacity: 1)
-    b.initialize(to: Bucket(capacity: capacity))
-    return b
-  }
-
-  @inlinable
-  static func destroyBucket(_ b: BucketPtr) {
-    nodes(of: b).deinitialize(count: b.pointee.count)
-    b.deinitialize(count: 1)
-    UnsafeMutableRawPointer(b).deallocate()
-  }
-
-  /// 塊 b の空きに1ノード置く（空きがあること）
-  @inlinable
-  static func place(_ b: BucketPtr, value: S) -> NodePtr {
-    let p = nodes(of: b) + b.pointee.count
-    p.initialize(to: Node(value: value))
-    b.pointee.count &+= 1
-    return p
-  }
-
-  @inlinable
-  mutating func makeNode(value: S) -> NodePtr {
-    if tail == nil || tail!.pointee.count == tail!.pointee.capacity {
-      let b = Self.createBucket(capacity: Swift.max(16, count))
-      if let t = tail { t.pointee.next = b } else { head = b }
-      tail = b
-    }
-    count &+= 1
-    return Self.place(tail!, value: value)
-  }
+  public var nodeCount: Int { count }
 }
 
-extension DynamicLazySegTree {
-
-  @inlinable @inline(__always)
-  func op(_ l: S, _ r: S) -> S { O.op(l, r) }
-
-  @inlinable @inline(__always)
-  func e() -> S { O.e }
-
-  @inlinable @inline(__always)
-  func mapping(_ f: F, _ x: S) -> S { O.mapping(f, x) }
-
-  @inlinable @inline(__always)
-  func composition(_ f: F, _ g: F) -> F { O.composition(f, g) }
-
-  @inlinable @inline(__always)
-  func id() -> F { O.id }
-
-  @inlinable @inline(__always)
-  func filled(_ k: Int) -> S { fill?(k) ?? O.e }
-}
-
-// MARK: - イニシャライザ（LazySegTreeと共通）
+// MARK: - Initializers shared with LazySegTree
 
 extension DynamicLazySegTree {
 
+  /// Creates an empty tree.
   @inlinable
   public init() {
     self.init(0)
   }
 
+  /// Creates a tree of `n` identity elements without allocating any nodes.
+  ///
+  /// - Precondition: `n >= 0`.
+  /// - Complexity: O(1) time.
   @inlinable
   public init(_ n: Int) {
     assert(n >= 0)
     self.init(indices: 0..<n, fill: nil)
   }
 
+  /// Creates a zero-based tree from the elements of `v`.
+  ///
+  /// - Complexity: O(n) time.
   @inlinable
   public init(_ v: [S]) {
     self.init(_count: v.count)
@@ -179,6 +97,9 @@ extension DynamicLazySegTree {
     }
   }
 
+  /// Creates a zero-based tree from `v` in iteration order.
+  ///
+  /// - Complexity: O(n) time.
   @inlinable
   public init<C>(_ v: C) where C: Collection, C.Element == S {
     self.init(_count: v.count)
@@ -187,6 +108,10 @@ extension DynamicLazySegTree {
     initialize { _ in it.next()! }
   }
 
+  /// Creates a zero-based tree whose values are the elements of `range`.
+  ///
+  /// - Precondition: `range` is a `Range` or `ClosedRange`.
+  /// - Complexity: O(n) time.
   @inlinable
   public init<R>(_ range: __owned R)
   where R: RangeExpression, R: Collection, R.Element == S, S: Comparable {
@@ -196,12 +121,22 @@ extension DynamicLazySegTree {
     initialize { _ in it.next()! }
   }
 
+  /// Creates a tree by calling `f` once for each of `N` elements.
+  ///
+  /// - Precondition: `N >= 0`.
+  /// - Complexity: O(N) time plus the cost of the calls to `f`.
   @inlinable
   public init(_ N: Int, _ f: () -> S) {
     self.init(_count: N)
     initialize { _ in f() }
   }
 
+  /// Creates a tree with value `f(i)` at each index `i`.
+  ///
+  /// Calls `f` once per index in `0..<N`, in ascending order.
+  ///
+  /// - Precondition: `N >= 0`.
+  /// - Complexity: O(N) time plus the cost of the calls to `f`.
   @inlinable
   public init(_ N: Int, _ f: (Int) -> S) {
     self.init(_count: N)
@@ -209,75 +144,23 @@ extension DynamicLazySegTree {
   }
 }
 
-// MARK: - イニシャライザ（動的遅延セグ木固有）
+// MARK: - Operations shared with LazySegTree
 
 extension DynamicLazySegTree {
 
-  /// 添字の範囲を指定する。fill(k) はまだ触っていない長さ k の区間の値
+  /// Replaces the value at index `p` with `x`.
   ///
-  /// 例: 区間加算・区間和で S = (和, 長さ) なら `fill: { (0, $0) }` で全部 0 の列になる
-  @inlinable
-  internal init(indices: Range<Int>, fill: ((Int) -> S)?, reservingCapacity reserve: Int = 0) {
-    lo = indices.lowerBound
-    hi = indices.upperBound
-    self.fill = fill
-    root = nil
-    count = 0
-    // (claude) Swift 6.1 は init 内で mutating メソッドを呼べないため static 関数のみ使う
-    if reserve > 0 {
-      let b = Self.createBucket(capacity: reserve)
-      head = b
-      tail = b
-    } else {
-      head = nil
-      tail = nil
-    }
-    stack = .allocate(capacity: Self.stackCapacity)
-    stackL = .allocate(capacity: Self.stackCapacity)
-    stackR = .allocate(capacity: Self.stackCapacity)
-  }
-
-  @inlinable
-  public var indices: Range<Int> { lo..<hi }
-
-  /// 確保したノード数
-  @inlinable
-  public var nodeCount: Int { count }
-}
-
-// MARK: - 操作（LazySegTreeと共通）
-
-extension DynamicLazySegTree {
-
+  /// - Precondition: `p` is in `indices`.
+  /// - Complexity: O(log n) time.
   @inlinable
   public mutating func set(_ p: Int, _ x: S) {
     updatePoint(p) { $0 = x }
   }
 
-  /// 一点更新のときだけ祖先を記録し、葉の変更後に根まで再集計する。
-  @inlinable
-  mutating func updatePoint(_ p: Int, _ change: (inout S) -> Void) {
-    assert(lo <= p && p < hi)
-    var ptr = rootNode()
-    var (nl, nr) = (lo, hi)
-    var depth = 0
-    while nr &- nl > 1 {
-      let (lc, rc) = push(ptr, nl, nr)
-      stack[depth] = ptr
-      depth &+= 1
-      let mid = nl &+ (nr &- nl) >> 1
-      if p < mid {
-        ptr = lc
-        nr = mid
-      } else {
-        ptr = rc
-        nl = mid
-      }
-    }
-    change(&ptr.pointee.value)
-    updateStack(depth)
-  }
-
+  /// Returns the value at index `p`.
+  ///
+  /// - Precondition: `p` is in `indices`.
+  /// - Complexity: O(log n) time.
   @inlinable
   public mutating func get(_ p: Int) -> S {
     assert(lo <= p && p < hi)
@@ -297,6 +180,10 @@ extension DynamicLazySegTree {
     return ptr.pointee.value
   }
 
+  /// Returns the product over `l..<r`, or the identity if the range is empty.
+  ///
+  /// - Precondition: `l..<r` lies within `indices`.
+  /// - Complexity: O(log n) time.
   @inlinable
   public mutating func prod(_ l: Int, _ r: Int) -> S {
     assert(lo <= l && l <= r && r <= hi)
@@ -320,17 +207,28 @@ extension DynamicLazySegTree {
     }
   }
 
+  /// Returns the product of all elements, or the identity if the tree is empty.
+  ///
+  /// - Complexity: O(1) time.
   @inlinable
   public func all_prod() -> S {
     if let root { return root.pointee.value }
     return lo < hi ? filled(hi &- lo) : e()
   }
 
+  /// Applies `f` to the value at index `p`.
+  ///
+  /// - Precondition: `p` is in `indices`.
+  /// - Complexity: O(log n) time.
   @inlinable
   public mutating func apply(_ p: Int, _ f: F) {
     updatePoint(p) { $0 = O.mapping(f, $0) }
   }
 
+  /// Applies `f` to every element in `l..<r`.
+  ///
+  /// - Precondition: `l..<r` lies within `indices`.
+  /// - Complexity: O(log n) time.
   @inlinable
   public mutating func apply(_ l: Int, _ r: Int, _ f: F) {
     assert(lo <= l && l <= r && r <= hi)
@@ -405,7 +303,12 @@ extension DynamicLazySegTree {
     updateStack(depth)
   }
 
-  /// 添字の昇順に [l, …) を見ていき、g が偽になる最初の位置を返す（なければ hi）
+  /// Returns the largest `r` for which `g(prod(l, r))` is true.
+  ///
+  /// - Precondition: `l` is a valid index or the upper bound of `indices`.
+  ///   `g` must accept the identity, be deterministic, and remain false
+  ///   once it fails as the range extends to the right.
+  /// - Complexity: O(log n) time for a constant-time predicate.
   @inlinable
   public mutating func max_right(_ l: Int, _ g: (S) -> Bool) -> Int {
     assert(lo <= l && l <= hi)
@@ -439,7 +342,12 @@ extension DynamicLazySegTree {
     return hi
   }
 
-  /// 添字の降順に […, r) を見ていき、g が偽になる最初の位置 + 1 を返す（なければ lo）
+  /// Returns the smallest `l` for which `g(prod(l, r))` is true.
+  ///
+  /// - Precondition: `r` is a valid index or the upper bound of `indices`.
+  ///   `g` must accept the identity, be deterministic, and remain false
+  ///   once it fails as the range extends to the left.
+  /// - Complexity: O(log n) time for a constant-time predicate.
   @inlinable
   public mutating func min_left(_ r: Int, _ g: (S) -> Bool) -> Int {
     assert(lo <= r && r <= hi)
@@ -474,9 +382,183 @@ extension DynamicLazySegTree {
   }
 }
 
-// MARK: - 内部
+// MARK: - Cloning
 
 extension DynamicLazySegTree {
+
+  /// Returns a copy with independent node storage.
+  ///
+  /// - Complexity: O(nodeCount) time.
+  @inlinable
+  public func clone() -> Self {
+    return .init(other: self)
+  }
+}
+
+// MARK: - Internals
+
+extension DynamicLazySegTree {
+
+  @usableFromInline typealias NodePtr = UnsafeMutablePointer<Node>
+  @usableFromInline typealias BucketPtr = UnsafeMutablePointer<Bucket>
+
+  @frozen
+  @usableFromInline
+  struct Node: ~Copyable {
+    @usableFromInline var left: NodePtr?
+    @usableFromInline var right: NodePtr?
+    @usableFromInline var value: S
+    @usableFromInline var lazy: F
+
+    @inlinable
+    init(value: S) {
+      self.left = nil
+      self.right = nil
+      self.value = value
+      self.lazy = O.id
+    }
+  }
+
+  /// The bucket header, followed by aligned storage for `capacity` nodes.
+  @frozen
+  @usableFromInline
+  struct Bucket: ~Copyable {
+    @usableFromInline var next: BucketPtr?
+    @usableFromInline let capacity: Int
+    @usableFromInline var count: Int
+
+    @inlinable
+    init(capacity: Int) {
+      self.next = nil
+      self.capacity = capacity
+      self.count = 0
+    }
+  }
+
+  /// Space for the shared path and both boundary paths of a range update.
+  @usableFromInline static var stackCapacity: Int { 130 }
+}
+
+// MARK: - Buckets
+
+extension DynamicLazySegTree {
+
+  @inlinable
+  static var nodeOffset: Int {
+    let a = MemoryLayout<Node>.alignment
+    return (MemoryLayout<Bucket>.stride &+ a &- 1) & ~(a &- 1)
+  }
+
+  @inlinable
+  static func nodes(of b: BucketPtr) -> NodePtr {
+    UnsafeMutableRawPointer(b).advanced(by: nodeOffset).assumingMemoryBound(to: Node.self)
+  }
+
+  @inlinable
+  static func createBucket(capacity: Int) -> BucketPtr {
+    let bytes = nodeOffset &+ MemoryLayout<Node>.stride &* capacity
+    let alignment = Swift.max(MemoryLayout<Bucket>.alignment, MemoryLayout<Node>.alignment)
+    let raw = UnsafeMutableRawPointer.allocate(byteCount: bytes, alignment: alignment)
+    let b = raw.bindMemory(to: Bucket.self, capacity: 1)
+    b.initialize(to: Bucket(capacity: capacity))
+    return b
+  }
+
+  @inlinable
+  static func destroyBucket(_ b: BucketPtr) {
+    nodes(of: b).deinitialize(count: b.pointee.count)
+    b.deinitialize(count: 1)
+    UnsafeMutableRawPointer(b).deallocate()
+  }
+
+  // (codex) Initializes the next node in `b`, which must have spare capacity.
+  @inlinable
+  static func place(_ b: BucketPtr, value: S) -> NodePtr {
+    let p = nodes(of: b) + b.pointee.count
+    p.initialize(to: Node(value: value))
+    b.pointee.count &+= 1
+    return p
+  }
+
+  @inlinable
+  mutating func makeNode(value: S) -> NodePtr {
+    if tail == nil || tail!.pointee.count == tail!.pointee.capacity {
+      let b = Self.createBucket(capacity: Swift.max(16, count))
+      if let t = tail { t.pointee.next = b } else { head = b }
+      tail = b
+    }
+    count &+= 1
+    return Self.place(tail!, value: value)
+  }
+}
+
+extension DynamicLazySegTree {
+
+  @inlinable @inline(__always)
+  func op(_ l: S, _ r: S) -> S { O.op(l, r) }
+
+  @inlinable @inline(__always)
+  func e() -> S { O.e }
+
+  @inlinable @inline(__always)
+  func mapping(_ f: F, _ x: S) -> S { O.mapping(f, x) }
+
+  @inlinable @inline(__always)
+  func composition(_ f: F, _ g: F) -> F { O.composition(f, g) }
+
+  @inlinable @inline(__always)
+  func id() -> F { O.id }
+
+  @inlinable @inline(__always)
+  func filled(_ k: Int) -> S { fill?(k) ?? O.e }
+}
+
+extension DynamicLazySegTree {
+
+  // (codex) For range addition with (sum, length) values, use `fill: { (0, $0) }` for a zero-filled array.
+  @inlinable
+  internal init(indices: Range<Int>, fill: ((Int) -> S)?, reservingCapacity reserve: Int = 0) {
+    lo = indices.lowerBound
+    hi = indices.upperBound
+    self.fill = fill
+    root = nil
+    count = 0
+    // (claude) Swift 6.1 は init 内で mutating メソッドを呼べないため static 関数のみ使う
+    if reserve > 0 {
+      let b = Self.createBucket(capacity: reserve)
+      head = b
+      tail = b
+    } else {
+      head = nil
+      tail = nil
+    }
+    stack = .allocate(capacity: Self.stackCapacity)
+    stackL = .allocate(capacity: Self.stackCapacity)
+    stackR = .allocate(capacity: Self.stackCapacity)
+  }
+
+  @inlinable
+  mutating func updatePoint(_ p: Int, _ change: (inout S) -> Void) {
+    assert(lo <= p && p < hi)
+    var ptr = rootNode()
+    var (nl, nr) = (lo, hi)
+    var depth = 0
+    while nr &- nl > 1 {
+      let (lc, rc) = push(ptr, nl, nr)
+      stack[depth] = ptr
+      depth &+= 1
+      let mid = nl &+ (nr &- nl) >> 1
+      if p < mid {
+        ptr = lc
+        nr = mid
+      } else {
+        ptr = rc
+        nl = mid
+      }
+    }
+    change(&ptr.pointee.value)
+    updateStack(depth)
+  }
 
   @inlinable
   mutating func rootNode() -> NodePtr {
@@ -492,7 +574,7 @@ extension DynamicLazySegTree {
     p.pointee.lazy = composition(f, p.pointee.lazy)
   }
 
-  /// 長さ 2 以上の区間 [nl, nr) のノードの遅延を子へ流す。子がなければ fill で作る
+  // (codex) Creates missing children and propagates pending updates to both children of a nonleaf node.
   @inlinable
   mutating func push(_ p: NodePtr, _ nl: Int, _ nr: Int) -> (NodePtr, NodePtr) {
     let mid = nl &+ (nr &- nl) >> 1
@@ -517,7 +599,6 @@ extension DynamicLazySegTree {
     return (lc, rc)
   }
 
-  /// push 済みのノードの値を子から集約し直す
   @inlinable
   func update(_ p: NodePtr) {
     guard let l = p.pointee.left, let r = p.pointee.right else { return }
@@ -533,7 +614,6 @@ extension DynamicLazySegTree {
     }
   }
 
-  /// 部分木 [nl, nr) のうち [l, nr) の積
   @inlinable
   mutating func _prodFrom(_ p: NodePtr, _ nl: Int, _ nr: Int, _ l: Int) -> S {
     var b = e()
@@ -554,7 +634,6 @@ extension DynamicLazySegTree {
     return op(ptr.pointee.value, b)
   }
 
-  /// 部分木 [nl, nr) のうち [nl, r) の積
   @inlinable
   mutating func _prodUntil(_ p: NodePtr, _ nl: Int, _ nr: Int, _ r: Int) -> S {
     var a = e()
@@ -575,7 +654,6 @@ extension DynamicLazySegTree {
     return op(a, ptr.pointee.value)
   }
 
-  /// 部分木 [nl, nr) 全体を acc の右に足す。g が偽になるならその位置を返す
   @inlinable
   mutating func _maxRightIn(
     _ t: NodePtr, _ nl: Int, _ nr: Int, _ acc: inout S, _ g: (S) -> Bool
@@ -603,7 +681,6 @@ extension DynamicLazySegTree {
     return nl
   }
 
-  /// 部分木 [nl, nr) 全体を acc の左に足す。g が偽になるならその位置 + 1 を返す
   @inlinable
   mutating func _minLeftIn(
     _ t: NodePtr, _ nl: Int, _ nr: Int, _ acc: inout S, _ g: (S) -> Bool
@@ -638,7 +715,7 @@ extension DynamicLazySegTree {
     self.init(indices: 0..<count, fill: nil, reservingCapacity: Swift.max(0, 2 &* count &- 1))
   }
 
-  /// f は添字の昇順に1回ずつ呼ばれる
+  // (codex) Calls `f` once per index in ascending order.
   @inlinable
   mutating func initialize(_ f: (Int) -> S) {
     if lo == hi { return }
@@ -658,11 +735,8 @@ extension DynamicLazySegTree {
   }
 }
 
-// MARK: - 複製
-
 extension DynamicLazySegTree {
 
-  /// src の部分木を塊 b に写し、写した根を返す
   @inlinable
   static func copyTree(_ src: NodePtr, into b: BucketPtr) -> NodePtr {
     let dst = place(b, value: src.pointee.value)
@@ -692,11 +766,4 @@ extension DynamicLazySegTree {
       root = nil
     }
   }
-
-  @inlinable
-  public func clone() -> Self {
-    return .init(other: self)
-  }
 }
-
-extension DynamicLazySegTree: @unchecked Sendable {}

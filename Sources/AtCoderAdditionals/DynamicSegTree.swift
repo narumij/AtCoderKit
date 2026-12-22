@@ -1,61 +1,23 @@
-// (claude) 試作: 動的セグメント木（コピペ用）
-// (claude) 木の形は seg_lib (MIT OR Apache-2.0) の DynamicSegmentTree を参考にした
-// (claude)   https://docs.rs/seg_lib/latest/src/seg_lib/dynamic.rs.html
-// (claude) - 各ノードは (index, element) を1組と、部分木全体の積 combined を持つ
-// (claude) - 区間の半分割りはセグ木と同じ。加えて「左部分木の添字 < 自分の添字 < 右部分木の添字」を保つ
-// (claude) - ノード数は set された相異なる位置の数だけ
-// (claude) - ノードは |Bucket|Node|Node|... の塊に置き、塊は連結リスト。増設時に既存ノードは動かない
-// (claude) - 子へのリンクは UnsafeMutablePointer<Node>?
-// (claude) - max_right / min_left は経路を1回降り、後回しの部分木を stack から順に見る（O(log 幅)）
-
 import AtCoder
 
+/// A sparse segment tree for point updates and range products.
+///
+/// Each node stores one index, its value, and the aggregate of its subtree.
+/// With the size-only initializer, untouched indices contribute the identity
+/// and use no nodes. Reading a value or a range never creates nodes.
+///
+/// Products combine elements in increasing index order. Time bounds assume
+/// constant-time operator calls and use n for the number of indices.
+///
+/// - Reference: [seg_lib](https://docs.rs/seg_lib/latest/src/seg_lib/dynamic.rs.html) (MIT OR Apache-2.0).
 @frozen
 public struct DynamicSegTree<_S_op_e_>: ~Copyable
 where _S_op_e_: SegTreeOperator {
 
+  /// The operator that defines how to combine values.
   public typealias O = _S_op_e_
+  /// The type of a stored value or range product.
   public typealias S = O.S
-
-  @usableFromInline typealias NodePtr = UnsafeMutablePointer<Node>
-  @usableFromInline typealias BucketPtr = UnsafeMutablePointer<Bucket>
-
-  @frozen
-  @usableFromInline
-  struct Node: ~Copyable {
-    @usableFromInline var left: NodePtr?
-    @usableFromInline var right: NodePtr?
-    @usableFromInline var index: Int
-    @usableFromInline var element: S
-    @usableFromInline var combined: S
-
-    @inlinable
-    init(index: Int, element: S) {
-      self.left = nil
-      self.right = nil
-      self.index = index
-      self.element = element
-      self.combined = element
-    }
-  }
-
-  /// 塊の先頭に置くヘッダ。直後（アライメント調整後）にノードが capacity 個並ぶ
-  @frozen
-  @usableFromInline
-  struct Bucket: ~Copyable {
-    @usableFromInline var next: BucketPtr?
-    @usableFromInline let capacity: Int
-    @usableFromInline var count: Int
-
-    @inlinable
-    init(capacity: Int) {
-      self.next = nil
-      self.capacity = capacity
-      self.count = 0
-    }
-  }
-
-  @usableFromInline static var stackCapacity: Int { 66 }
 
   @usableFromInline let lo: Int
   @usableFromInline let hi: Int
@@ -76,83 +38,44 @@ where _S_op_e_: SegTreeOperator {
   }
 }
 
-// MARK: - バケット
+extension DynamicSegTree: @unchecked Sendable {}
 
 extension DynamicSegTree {
 
+  /// The valid element indices, including positions without a node.
   @inlinable
-  static var nodeOffset: Int {
-    let a = MemoryLayout<Node>.alignment
-    return (MemoryLayout<Bucket>.stride &+ a &- 1) & ~(a &- 1)
-  }
+  public var indices: Range<Int> { lo..<hi }
 
+  /// The number of nodes in the tree.
+  ///
+  /// Setting an existing index to the identity leaves its node in place.
   @inlinable
-  static func nodes(of b: BucketPtr) -> NodePtr {
-    UnsafeMutableRawPointer(b).advanced(by: nodeOffset).assumingMemoryBound(to: Node.self)
-  }
-
-  @inlinable
-  static func createBucket(capacity: Int) -> BucketPtr {
-    let bytes = nodeOffset &+ MemoryLayout<Node>.stride &* capacity
-    let alignment = Swift.max(MemoryLayout<Bucket>.alignment, MemoryLayout<Node>.alignment)
-    let raw = UnsafeMutableRawPointer.allocate(byteCount: bytes, alignment: alignment)
-    let b = raw.bindMemory(to: Bucket.self, capacity: 1)
-    b.initialize(to: Bucket(capacity: capacity))
-    return b
-  }
-
-  @inlinable
-  static func destroyBucket(_ b: BucketPtr) {
-    nodes(of: b).deinitialize(count: b.pointee.count)
-    b.deinitialize(count: 1)
-    UnsafeMutableRawPointer(b).deallocate()
-  }
-
-  /// 塊 b の空きに1ノード置く（空きがあること）
-  @inlinable
-  static func place(_ b: BucketPtr, index: Int, element: S) -> NodePtr {
-    let p = nodes(of: b) + b.pointee.count
-    p.initialize(to: Node(index: index, element: element))
-    b.pointee.count &+= 1
-    return p
-  }
-
-  @inlinable
-  mutating func makeNode(index: Int, element: S) -> NodePtr {
-    if tail == nil || tail!.pointee.count == tail!.pointee.capacity {
-      let b = Self.createBucket(capacity: Swift.max(16, count))
-      if let t = tail { t.pointee.next = b } else { head = b }
-      tail = b
-    }
-    count &+= 1
-    return Self.place(tail!, index: index, element: element)
-  }
+  public var nodeCount: Int { count }
 }
 
-extension DynamicSegTree {
-
-  @inlinable @inline(__always)
-  func op(_ l: S, _ r: S) -> S { O.op(l, r) }
-
-  @inlinable @inline(__always)
-  func e() -> S { O.e }
-}
-
-// MARK: - イニシャライザ（SegTreeと共通）
+// MARK: - Initializers shared with SegTree
 
 extension DynamicSegTree {
 
+  /// Creates an empty tree.
   @inlinable
   public init() {
     self.init(0)
   }
 
+  /// Creates a tree of `n` identity elements without allocating any nodes.
+  ///
+  /// - Precondition: `n >= 0`.
+  /// - Complexity: O(1) time.
   @inlinable
   public init(_ n: Int) {
     assert(n >= 0)
     self.init(indices: 0..<n)
   }
 
+  /// Creates a zero-based tree from the elements of `v`.
+  ///
+  /// - Complexity: O(n) time.
   @inlinable
   public init(_ v: [S]) {
     self.init(_count: v.count)
@@ -161,6 +84,9 @@ extension DynamicSegTree {
     }
   }
 
+  /// Creates a zero-based tree from `v` in iteration order.
+  ///
+  /// - Complexity: O(n) time.
   @inlinable
   public init<C>(_ v: C) where C: Collection, C.Element == S {
     self.init(_count: v.count)
@@ -169,6 +95,10 @@ extension DynamicSegTree {
     initialize { _ in it.next()! }
   }
 
+  /// Creates a zero-based tree whose values are the elements of `range`.
+  ///
+  /// - Precondition: `range` is a `Range` or `ClosedRange`.
+  /// - Complexity: O(n) time.
   @inlinable
   public init<R>(_ range: __owned R)
   where R: RangeExpression, R: Collection, R.Element == S, S: Comparable {
@@ -178,12 +108,22 @@ extension DynamicSegTree {
     initialize { _ in it.next()! }
   }
 
+  /// Creates a tree by calling `f` once for each of `N` elements.
+  ///
+  /// - Precondition: `N >= 0`.
+  /// - Complexity: O(N) time plus the cost of the calls to `f`.
   @inlinable
   public init(_ N: Int, _ f: () -> S) {
     self.init(_count: N)
     initialize { _ in f() }
   }
 
+  /// Creates a tree with value `f(i)` at each index `i`.
+  ///
+  /// Calls `f` once per index in `0..<N`, in ascending order.
+  ///
+  /// - Precondition: `N >= 0`.
+  /// - Complexity: O(N) time plus the cost of the calls to `f`.
   @inlinable
   public init(_ N: Int, _ f: (Int) -> S) {
     self.init(_count: N)
@@ -191,36 +131,14 @@ extension DynamicSegTree {
   }
 }
 
-// MARK: - イニシャライザ（動的セグ木固有）
+// MARK: - Operations shared with SegTree
 
 extension DynamicSegTree {
 
-  /// 添字範囲 `indices`。全要素 e。公開は保留中
-  @inlinable
-  internal init(indices: Range<Int>, reservingCapacity reserve: Int = 0) {
-    lo = indices.lowerBound
-    hi = indices.upperBound
-    assert(hi.subtractingReportingOverflow(lo).overflow == false)
-    root = nil
-    count = 0
-    // (claude) Swift 6.1 は init 内で mutating メソッドを呼べないため static 関数のみ使う
-    let b: BucketPtr? = reserve > 0 ? Self.createBucket(capacity: reserve) : nil
-    head = b
-    tail = b
-    stack = .allocate(capacity: Self.stackCapacity)
-  }
-
-  @inlinable
-  public var indices: Range<Int> { lo..<hi }
-
-  @inlinable
-  public var nodeCount: Int { count }
-}
-
-// MARK: - 操作（SegTreeと共通）
-
-extension DynamicSegTree {
-
+  /// Replaces the value at index `p` with `x`.
+  ///
+  /// - Precondition: `p` is in `indices`.
+  /// - Complexity: O(log n) time.
   @inlinable
   public mutating func set(_ p: Int, _ x: S) {
     assert(lo <= p && p < hi)
@@ -274,6 +192,10 @@ extension DynamicSegTree {
     }
   }
 
+  /// Returns the value at index `p`.
+  ///
+  /// - Precondition: `p` is in `indices`.
+  /// - Complexity: O(log n) time.
   @inlinable
   public func get(_ p: Int) -> S {
     assert(lo <= p && p < hi)
@@ -293,6 +215,10 @@ extension DynamicSegTree {
     return e()
   }
 
+  /// Returns the product over `l..<r`, or the identity if the range is empty.
+  ///
+  /// - Precondition: `l..<r` lies within `indices`.
+  /// - Complexity: O(log n) time.
   @inlinable
   public func prod(_ l: Int, _ r: Int) -> S {
     assert(lo <= l && l <= r && r <= hi)
@@ -331,12 +257,20 @@ extension DynamicSegTree {
     return op(acc, suf)
   }
 
+  /// Returns the product of all elements, or the identity if the tree is empty.
+  ///
+  /// - Complexity: O(1) time.
   @inlinable
   public func all_prod() -> S {
     root?.pointee.combined ?? e()
   }
 
-  /// 添字の昇順に [l, …) の要素を見ていき、f が偽になる最初の位置を返す（なければ hi）
+  /// Returns the largest `r` for which `f(prod(l, r))` is true.
+  ///
+  /// - Precondition: `l` is a valid index or the upper bound of `indices`.
+  ///   `f` must accept the identity, be deterministic, and remain false
+  ///   once it fails as the range extends to the right.
+  /// - Complexity: O(log n) time for a constant-time predicate.
   @inlinable
   public func max_right(_ l: Int, _ f: (S) -> Bool) -> Int {
     assert(lo <= l && l <= hi)
@@ -380,7 +314,12 @@ extension DynamicSegTree {
     return hi
   }
 
-  /// 添字の降順に […, r) の要素を見ていき、f が偽になる最初の位置 + 1 を返す（なければ lo）
+  /// Returns the smallest `l` for which `f(prod(l, r))` is true.
+  ///
+  /// - Precondition: `r` is a valid index or the upper bound of `indices`.
+  ///   `f` must accept the identity, be deterministic, and remain false
+  ///   once it fails as the range extends to the left.
+  /// - Complexity: O(log n) time for a constant-time predicate.
   @inlinable
   public func min_left(_ r: Int, _ f: (S) -> Bool) -> Int {
     assert(lo <= r && r <= hi)
@@ -425,11 +364,142 @@ extension DynamicSegTree {
   }
 }
 
-// MARK: - 内部
+// MARK: - Cloning
 
 extension DynamicSegTree {
 
-  /// 部分木全体を acc の右に足す。f が偽になるならその位置を返す
+  /// Returns a copy with independent node storage.
+  ///
+  /// - Complexity: O(nodeCount) time.
+  @inlinable
+  public func clone() -> Self {
+    return .init(other: self)
+  }
+}
+
+// MARK: - Internals
+
+extension DynamicSegTree {
+
+  @usableFromInline typealias NodePtr = UnsafeMutablePointer<Node>
+  @usableFromInline typealias BucketPtr = UnsafeMutablePointer<Bucket>
+
+  @frozen
+  @usableFromInline
+  struct Node: ~Copyable {
+    @usableFromInline var left: NodePtr?
+    @usableFromInline var right: NodePtr?
+    @usableFromInline var index: Int
+    @usableFromInline var element: S
+    @usableFromInline var combined: S
+
+    @inlinable
+    init(index: Int, element: S) {
+      self.left = nil
+      self.right = nil
+      self.index = index
+      self.element = element
+      self.combined = element
+    }
+  }
+
+  /// The bucket header, followed by aligned storage for `capacity` nodes.
+  @frozen
+  @usableFromInline
+  struct Bucket: ~Copyable {
+    @usableFromInline var next: BucketPtr?
+    @usableFromInline let capacity: Int
+    @usableFromInline var count: Int
+
+    @inlinable
+    init(capacity: Int) {
+      self.next = nil
+      self.capacity = capacity
+      self.count = 0
+    }
+  }
+
+  @usableFromInline static var stackCapacity: Int { 66 }
+}
+
+// MARK: - Buckets
+
+extension DynamicSegTree {
+
+  @inlinable
+  static var nodeOffset: Int {
+    let a = MemoryLayout<Node>.alignment
+    return (MemoryLayout<Bucket>.stride &+ a &- 1) & ~(a &- 1)
+  }
+
+  @inlinable
+  static func nodes(of b: BucketPtr) -> NodePtr {
+    UnsafeMutableRawPointer(b).advanced(by: nodeOffset).assumingMemoryBound(to: Node.self)
+  }
+
+  @inlinable
+  static func createBucket(capacity: Int) -> BucketPtr {
+    let bytes = nodeOffset &+ MemoryLayout<Node>.stride &* capacity
+    let alignment = Swift.max(MemoryLayout<Bucket>.alignment, MemoryLayout<Node>.alignment)
+    let raw = UnsafeMutableRawPointer.allocate(byteCount: bytes, alignment: alignment)
+    let b = raw.bindMemory(to: Bucket.self, capacity: 1)
+    b.initialize(to: Bucket(capacity: capacity))
+    return b
+  }
+
+  @inlinable
+  static func destroyBucket(_ b: BucketPtr) {
+    nodes(of: b).deinitialize(count: b.pointee.count)
+    b.deinitialize(count: 1)
+    UnsafeMutableRawPointer(b).deallocate()
+  }
+
+  // (codex) Initializes the next node in `b`, which must have spare capacity.
+  @inlinable
+  static func place(_ b: BucketPtr, index: Int, element: S) -> NodePtr {
+    let p = nodes(of: b) + b.pointee.count
+    p.initialize(to: Node(index: index, element: element))
+    b.pointee.count &+= 1
+    return p
+  }
+
+  @inlinable
+  mutating func makeNode(index: Int, element: S) -> NodePtr {
+    if tail == nil || tail!.pointee.count == tail!.pointee.capacity {
+      let b = Self.createBucket(capacity: Swift.max(16, count))
+      if let t = tail { t.pointee.next = b } else { head = b }
+      tail = b
+    }
+    count &+= 1
+    return Self.place(tail!, index: index, element: element)
+  }
+}
+
+extension DynamicSegTree {
+
+  @inlinable @inline(__always)
+  func op(_ l: S, _ r: S) -> S { O.op(l, r) }
+
+  @inlinable @inline(__always)
+  func e() -> S { O.e }
+}
+
+extension DynamicSegTree {
+
+  @inlinable
+  internal init(indices: Range<Int>, reservingCapacity reserve: Int = 0) {
+    lo = indices.lowerBound
+    hi = indices.upperBound
+    assert(hi.subtractingReportingOverflow(lo).overflow == false)
+    root = nil
+    count = 0
+    // (claude) Swift 6.1 は init 内で mutating メソッドを呼べないため static 関数のみ使う
+    let b: BucketPtr? = reserve > 0 ? Self.createBucket(capacity: reserve) : nil
+    head = b
+    tail = b
+    stack = .allocate(capacity: Self.stackCapacity)
+  }
+
   @inlinable
   func _maxRightIn(_ t: NodePtr, _ acc: inout S, _ f: (S) -> Bool) -> Int? {
     let whole = op(acc, t.pointee.combined)
@@ -454,7 +524,6 @@ extension DynamicSegTree {
     }
   }
 
-  /// 部分木全体を acc の左に足す。f が偽になるならその位置 + 1 を返す
   @inlinable
   func _minLeftIn(_ t: NodePtr, _ acc: inout S, _ f: (S) -> Bool) -> Int? {
     let whole = op(t.pointee.combined, acc)
@@ -553,9 +622,7 @@ extension DynamicSegTree {
     root = _build(lo, hi, lo, hi, f)
   }
 
-  /// 範囲 [nl, nr) の部分木に、添字 [cl, cr)（範囲内）をすべて置く
-  ///
-  /// 左部分木 → 自身 → 右部分木の順に作るので、f は添字の昇順に1回ずつ呼ばれる
+  // (codex) In-order construction calls `f` once per index in ascending order.
   @inlinable
   mutating func _build(_ nl: Int, _ nr: Int, _ cl: Int, _ cr: Int, _ f: (Int) -> S) -> NodePtr? {
     if cl >= cr { return nil }
@@ -570,11 +637,8 @@ extension DynamicSegTree {
   }
 }
 
-// MARK: - 複製
-
 extension DynamicSegTree {
 
-  /// src の部分木を塊 b に写し、写した根を返す
   @inlinable
   static func copyTree(_ src: NodePtr, into b: BucketPtr) -> NodePtr {
     let dst = place(b, index: src.pointee.index, element: src.pointee.element)
@@ -601,11 +665,4 @@ extension DynamicSegTree {
       tail = nil
     }
   }
-
-  @inlinable
-  public func clone() -> Self {
-    return .init(other: self)
-  }
 }
-
-extension DynamicSegTree: @unchecked Sendable {}
