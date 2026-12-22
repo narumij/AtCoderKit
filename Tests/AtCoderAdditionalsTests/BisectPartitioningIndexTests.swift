@@ -4,7 +4,7 @@ import XCTest
 
 // AcFoundation の一括エクスポートから Bisect を外し、左右の境界探索は AtCoderAdditionals で提供する。
 // Swift Algorithms の partitioningIndex を使い、swift-ac-foundation には依存を追加しない。
-// 当初の移管案に含めた insortLeft・insortRight は未移管。
+// insortLeft・insortRight はそれぞれの境界に挿入する。
 final class BisectPartitioningIndexTests: XCTestCase {
 
   func test_boundariesMatchLinearSearchOnEverySlice() {
@@ -33,5 +33,34 @@ final class BisectPartitioningIndexTests: XCTestCase {
         XCTAssertEqual(hi, sa.firstIndex { key($0) > pattern } ?? sa.endIndex, pattern)
       }
     }
+  }
+
+  func testInsertAtEqualValues() {
+    struct Item: Comparable {
+      let value: Int
+      let id: Int
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.value == rhs.value }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.value < rhs.value }
+    }
+
+    var items = [Item(value: 2, id: 1), Item(value: 2, id: 2)]
+    items.insortLeft(Item(value: 2, id: 0))
+    items.insortRight(Item(value: 2, id: 3))
+    XCTAssertEqual(items.map(\.id), [0, 1, 2, 3])
+  }
+
+  func testInsertAtEqualKeysInSlice() {
+    var items = ["0", "1", "2a", "2b", "3"].dropFirst()
+    items.insortLeft("2L") { $0.prefix(1) }
+    items.insortRight("2R") { $0.prefix(1) }
+    XCTAssertEqual(items, ["1", "2L", "2a", "2b", "2R", "3"])
+  }
+
+  func testInsertWithStringIndex() {
+    var text = ""
+    text.insortRight("b")
+    text.insortLeft("a")
+    text.insortRight("c")
+    XCTAssertEqual(text, "abc")
   }
 }
