@@ -67,3 +67,111 @@ public extension Int {
     factorialExponent(ofPrime: p)
   }
 }
+
+public extension Int {
+  /// Counts ordered selections without replacement in O(k) time.
+  /// Requires a nonnegative receiver and a result representable by Int.
+  ///
+  /// ```swift
+  /// 5.permutationCount(2)  // 20
+  /// ```
+  @inlinable
+  func permutationCount(_ k: Int) -> Int {
+    precondition(self >= 0)
+    guard k >= 0 && k <= self else { return 0 }
+    return (0..<k).reduce(1) { $0 * (self - $1) }
+  }
+
+  /// 順序を区別し、重複を許さない順列の数
+  ///
+  /// 異なる n 個から k 個を順に選ぶ方法を ₙPₖ と書く。1 番目は n 通り、2 番目は n − 1 通りと、選ぶたびに候補が一つずつ減る。
+  /// 5 人から委員長と副委員長を 1 人ずつ選ぶ方法は 5 × 4 = 20 通りである。
+  ///
+  /// ```swift
+  /// 5.permutationCount(2)  // 20
+  /// ```
+  @available(*, deprecated, renamed: "permutationCount(_:)")
+  func 順列数(_ k: Int) -> Int {
+    permutationCount(k)
+  }
+
+  /// Returns the factorial of a nonnegative integer in O(n) time.
+  /// Requires a nonnegative receiver and a result representable by Int.
+  ///
+  /// ```swift
+  /// 5.factorial()  // 120
+  /// ```
+  @inlinable
+  func factorial() -> Int {
+    permutationCount(self)
+  }
+
+  /// 非負整数の階乗
+  ///
+  /// 1 から n までの整数の積を n! と書く。異なる n 個をすべて並べる順列の数に等しい。
+  /// 5! = 5 × 4 × 3 × 2 × 1 = 120 となる。何も並べない方法は 1 通りなので 0! = 1 と定める。
+  ///
+  /// ```swift
+  /// 5.factorial()  // 120
+  /// ```
+  @available(*, deprecated, renamed: "factorial()")
+  func 階乗() -> Int {
+    factorial()
+  }
+
+  /// Counts unordered selections with replacement in O(min(k, n)) time.
+  /// Requires a nonnegative receiver and a result representable by Int.
+  ///
+  /// ```swift
+  /// 5.multichoose(2)  // 15
+  /// ```
+  @inlinable
+  func multichoose(_ k: Int) -> Int {
+    precondition(self >= 0)
+    if k == 0 { return 1 }
+    guard self > 0 && k > 0 else { return 0 }
+    return (self - 1 + k).choose(k)
+  }
+
+  /// 重複を許す組合せの数
+  ///
+  /// n 種類から重複を許して k 個を選び、順序を区別しない場合の数を ₙHₖ と書く。
+  /// 選んだ k 個を丸で表し、種類の境目に n − 1 本の仕切りを置く。丸を置く k か所を選べば、各種類の個数が決まる。
+  /// 5 種類から 2 個を選ぶ場合は、丸 2 個と仕切り 4 本を並べるので ₆C₂ = 15 通りとなる。
+  ///
+  /// ```swift
+  /// 5.multichoose(2)  // 15
+  /// ```
+  @available(*, deprecated, renamed: "multichoose(_:)")
+  func 重複組合せ数(_ k: Int) -> Int {
+    multichoose(k)
+  }
+
+  /// Counts ordered selections with replacement in O(k) time.
+  /// Requires a nonnegative receiver and a result representable by Int.
+  ///
+  /// ```swift
+  /// 5.repeatedPermutationCount(2)  // 25
+  /// ```
+  @inlinable
+  func repeatedPermutationCount(_ k: Int) -> Int {
+    precondition(self >= 0)
+    guard k >= 0 else { return 0 }
+    if k == 0 { return 1 }
+    if self < 2 { return self }
+    return repeatElement(self, count: k).reduce(1, *)
+  }
+
+  /// 重複を許す順列の数
+  ///
+  /// n 種類から繰り返し選んで k 個を並べるとき、各位置で n 通りの選択がある。積の法則により全部で nᵏ 通りとなる。
+  /// 5 種類の文字で長さ 2 の列を作る方法は 5 × 5 = 25 通りである。長さ 0 の列は空列の 1 通りとする。
+  ///
+  /// ```swift
+  /// 5.repeatedPermutationCount(2)  // 25
+  /// ```
+  @available(*, deprecated, renamed: "repeatedPermutationCount(_:)")
+  func 重複順列数(_ k: Int) -> Int {
+    repeatedPermutationCount(k)
+  }
+}

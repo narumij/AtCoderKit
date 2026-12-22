@@ -503,3 +503,54 @@ public extension FixedWidthInteger {
     integerCubeRoot()
   }
 }
+
+public extension Int {
+  /// Counts the positive divisors of a positive integer in O(√n) time.
+  ///
+  /// ```swift
+  /// 72.divisorCount()  // 12
+  /// ```
+  @inlinable
+  func divisorCount() -> Int {
+    primeFactors().reduce(1) { $0 * ($1.exponent + 1) }
+  }
+
+  /// 正の約数の個数
+  ///
+  /// 素因数の指数が e なら、約数に含まれるその素因数の指数は 0 から e までの e + 1 通りある。
+  /// 72 = 2³ × 3² の正の約数は 2 の指数を 4 通り、3 の指数を 3 通りから選べるため、4 × 3 = 12 個となる。1 の正の約数は 1 だけである。
+  ///
+  /// ```swift
+  /// 72.divisorCount()  // 12
+  /// ```
+  @available(*, deprecated, renamed: "divisorCount()")
+  func 約数の個数() -> Int {
+    divisorCount()
+  }
+}
+
+public extension FixedWidthInteger {
+  /// Returns whether this value is the cube of an integer, including negative integers.
+  ///
+  /// ```swift
+  /// (-27).isPerfectCube  // true
+  /// ```
+  @inlinable
+  var isPerfectCube: Bool {
+    let root = magnitude.integerCubeRoot()
+    return root * root * root == magnitude
+  }
+
+  /// 立方数の判定
+  ///
+  /// ある整数を 3 乗して得られる数を立方数という。0³ = 0 であり、負の整数の 3 乗は負になる。
+  /// 例えば (−3)³ = −27 なので、−27 も立方数である。絶対値の立方根の整数部分を 3 乗し、元の絶対値と比較すれば判定できる。
+  ///
+  /// ```swift
+  /// (-27).isPerfectCube  // true
+  /// ```
+  @available(*, deprecated, renamed: "isPerfectCube")
+  var 立方数判定: Bool {
+    isPerfectCube
+  }
+}

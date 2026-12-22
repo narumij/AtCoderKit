@@ -1,3 +1,4 @@
+import AtCoderKit
 import CheatCoder
 import XCTest
 
@@ -27,5 +28,29 @@ final class CombinatoricsTests: XCTestCase {
       }
     }
     XCTAssertEqual(Int.max.factorialExponent(ofPrime: 2), Int.max - Int.max.nonzeroBitCount)
+  }
+}
+
+extension CombinatoricsTests {
+  func test_countsMatchEnumeration() {
+    for n in 0...5 {
+      let a = Array(0..<n)
+      XCTAssertEqual(n.factorial(), a.permutations().count)
+      for k in 0...5 {
+        XCTAssertEqual(n.choose(k), a.combinations(ofCount: k).count)
+        XCTAssertEqual(n.permutationCount(k), a.permutations(ofCount: k).count)
+        XCTAssertEqual(n.multichoose(k), Array(a.repeatedCombinations(ofCount: k)).count)
+        XCTAssertEqual(n.repeatedPermutationCount(k), Array(a.repeatedPermutations(ofCount: k)).count)
+      }
+    }
+  }
+
+  func test_countBoundaries() {
+    XCTAssertEqual(20.factorial(), 2_432_902_008_176_640_000)
+    XCTAssertEqual(2.multichoose(Int.max - 1), Int.max)
+    XCTAssertEqual(1.repeatedPermutationCount(Int.max), 1)
+    XCTAssertEqual(3.multichoose(-1), 0)
+    XCTAssertEqual(3.permutationCount(-1), 0)
+    XCTAssertEqual(3.repeatedPermutationCount(-1), 0)
   }
 }

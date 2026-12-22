@@ -122,3 +122,22 @@ final class ArithmeticTests: XCTestCase {
     XCTAssertEqual(1_000_000_000_000_000_000.integerCubeRoot(), 1_000_000)
   }
 }
+
+extension ArithmeticTests {
+  func test_divisorCount() {
+    for n in 1...256 {
+      XCTAssertEqual(n.divisorCount(), n.divisors().count)
+    }
+  }
+
+  func test_signedAndUnsignedCubes() {
+    let cubes = Set((-6...6).map { $0 * $0 * $0 })
+    for n in Int8.min...Int8.max {
+      XCTAssertEqual(n.isPerfectCube, cubes.contains(Int(n)))
+    }
+    XCTAssertTrue(Int.min.isPerfectCube)
+    XCTAssertFalse(Int.max.isPerfectCube)
+    XCTAssertTrue(UInt64(1_000_000_000_000_000_000).isPerfectCube)
+    XCTAssertFalse(UInt64.max.isPerfectCube)
+  }
+}
