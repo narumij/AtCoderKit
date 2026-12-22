@@ -16,11 +16,13 @@ extension Collection where Element: Comparable {
   /// - Returns: The index of the first element that is
   ///   greater than or equal to `x`, or `endIndex` if no such element exists.
   /// - Complexity: O(log n) time for random-access collections and O(n) time
-  ///   otherwise, assuming constant-time comparisons.
+  ///   otherwise, assuming constant-time comparisons. With assertions enabled,
+  ///   checking the sort order takes O(n) additional time.
   @inlinable
   @inline(__always)
   public func bisectLeft(_ x: Element) -> Index {
-    partitioningIndex { !($0 < x) }
+    assert(adjacentPairs().allSatisfy { $0 <= $1 }, "Expected elements in nondecreasing order")
+    return partitioningIndex { !($0 < x) }
   }
 
   /// Returns the upper bound of `x` in a collection sorted by value.
@@ -38,11 +40,13 @@ extension Collection where Element: Comparable {
   /// - Returns: The index of the first element that is
   ///   greater than `x`, or `endIndex` if no such element exists.
   /// - Complexity: O(log n) time for random-access collections and O(n) time
-  ///   otherwise, assuming constant-time comparisons.
+  ///   otherwise, assuming constant-time comparisons. With assertions enabled,
+  ///   checking the sort order takes O(n) additional time.
   @inlinable
   @inline(__always)
   public func bisectRight(_ x: Element) -> Index {
-    partitioningIndex { x < $0 }
+    assert(adjacentPairs().allSatisfy { $0 <= $1 }, "Expected elements in nondecreasing order")
+    return partitioningIndex { x < $0 }
   }
 }
 
