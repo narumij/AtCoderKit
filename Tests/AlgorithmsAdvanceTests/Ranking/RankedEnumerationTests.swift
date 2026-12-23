@@ -28,7 +28,7 @@ final class RankedEnumerationTests: XCTestCase {
 
   func test_cartesianProducts() throws {
     for widths in [[], [0], [2, 0, 3], [2, 3, 4], [3, 1, 2, 2]] {
-      check(try XCTUnwrap(rankedProduct(widths)), widths.map { 0..<$0 }.flatCollect())
+      check(try XCTUnwrap(rankedProduct(widths)), widths.map { 0..<$0 }._flatCollect())
     }
   }
 

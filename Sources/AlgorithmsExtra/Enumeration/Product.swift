@@ -21,9 +21,6 @@
 /// the sequence yields that collection's elements in order. With no arguments,
 /// it yields the empty tuple `()` once.
 ///
-/// When the number of collections is determined at runtime, use
-/// `flatCollect()` on a collection of collections.
-///
 /// - Parameter axes: The collections to draw from. Equal elements at distinct
 ///   positions contribute separate choices.
 /// - Returns: A sequence that produces one tuple at a time. The number of

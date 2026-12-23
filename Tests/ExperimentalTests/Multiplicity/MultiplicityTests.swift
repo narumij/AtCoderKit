@@ -24,7 +24,7 @@ final class MultiplicityTests: XCTestCase {
       for limits in (1...3).repeatedPermutations(ofCount: n) {
         var expected: [[Int]: Int] = [:]
         var total = 0
-        for values in limits.map({ 1...$0 }).flatCollect() {
+        for values in limits.map({ 1...$0 })._flatCollect() {
           expected[ranks(values), default: 0] += 1
           total += lis(values)
         }

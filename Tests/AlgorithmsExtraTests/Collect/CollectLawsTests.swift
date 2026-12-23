@@ -13,7 +13,7 @@ final class CollectLawsTests: XCTestCase {
   func testMapConcatenatesButCollectRequiresEveryPosition() {
     let parse: (String) -> Int? = { Int($0) }
     for n in 0...6 {
-      for xs in repeatElement(["1", "2", "x"], count: n).flatCollect() {
+      for xs in repeatElement(["1", "2", "x"], count: n)._flatCollect() {
         let axes = xs.map { choices(parse($0)) }
         XCTAssertEqual(xs.compactMap(parse), axes.flatMap { $0 })
         XCTAssertEqual(choices(xs.maybeCollect(parse)), Array(axes.lazy.flatCollect { $0 }))
@@ -30,11 +30,12 @@ final class CollectLawsTests: XCTestCase {
   func testFlatCollectEqualsFoldingIndependentChoices() {
     let options = [[], [1], [1, 1], [2, 1]]
     for n in 0...4 {
-      for axes in repeatElement(options, count: n).flatCollect() {
+      for axes in repeatElement(options, count: n)._flatCollect() {
         let expected = axes.reduce([[]] as [[Int]]) { prefixes, axis in
           prefixes.flatMap { prefix in axis.map { prefix + [$0] } }
         }
-        XCTAssertEqual(Array(axes.flatCollect()), expected)
+        XCTAssertEqual(axes._flatCollect(), expected)
+        XCTAssertEqual(Array(axes.lazy._flatCollect()), expected)
         XCTAssertEqual(axes.flatCollect { $0 }, expected)
         XCTAssertEqual(Array(axes.lazy.flatCollect { $0 }), expected)
         XCTAssertEqual(Array(axes.lazy.flatReduce([Int]()) { prefix, axis in
@@ -49,7 +50,7 @@ final class CollectLawsTests: XCTestCase {
       balance + delta < 0 ? nil : balance + delta
     }
     for n in 0...6 {
-      for xs in repeatElement([-1, 0, 1], count: n).flatCollect() {
+      for xs in repeatElement([-1, 0, 1], count: n)._flatCollect() {
         let end = xs.maybeReduce(0, step)
         let path = xs.maybeReductions(0, step)
         let ends = xs.lazy.flatReduce(0) { self.choices(step($0, $1)) }

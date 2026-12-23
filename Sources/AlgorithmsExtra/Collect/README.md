@@ -27,10 +27,8 @@ words.compactMap { Int($0) }              // [12, 34]
 let xs = [1, 2]
 let f = { (x: Int) in [x, -x] }
 xs.flatCollect(f)             // [[1, 2], [1, -2], [-1, 2], [-1, -2]]
-Array(xs.map(f).flatCollect()) // 同じ順序で同じ結果
+xs.map(f)._flatCollect()       // 同じ順序で同じ結果
 ```
-
-引数なしの [`flatCollect()`](FlatCollect.swift) は、リストの Applicative に特殊化した `sequenceA` に対応する。各列から一つずつ選ぶ直積を一組ずつ返す。上の例では `Array` で全組を取り出している。
 
 各位置の候補は、その位置の入力だけで決まる。前の位置でどの候補を選んだかを知る必要がないため、Applicative で表せる。
 

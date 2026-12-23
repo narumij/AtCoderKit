@@ -17,7 +17,7 @@ final class StateOutputSurveyTests: XCTestCase {
     }
     let choices = [-2 ... -1, -1 ... 2, 0 ... 0, 1 ... 2]
     for ranges in choices.repeatedPermutations(ofCount: 4) {
-      let possible = ranges.flatCollect().contains { $0.reduce(0, +) == 0 }
+      let possible = ranges.lazy._flatCollect().contains { $0.reduce(0, +) == 0 }
       let solution = solve(ranges)
       XCTAssertEqual(solution != nil, possible)
       if let solution {

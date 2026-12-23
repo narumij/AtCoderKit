@@ -7,7 +7,7 @@ final class ProductPrefixesTests: XCTestCase {
   func testEveryLowerBox() {
     for shape in [[], [1], [5], [2, 3], [3, 1, 4], [2, 3, 2, 5]] {
       let a = Array(1...shape.reduce(1, *))
-      let points = Array(shape.map { 0..<$0 }.flatCollect())
+      let points = Array(shape.map { 0..<$0 }._flatCollect())
       let ranks = rankedProduct(shape)!
       XCTAssertEqual(points.count, a.count)
       var result = a

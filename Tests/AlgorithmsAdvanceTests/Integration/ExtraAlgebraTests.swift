@@ -38,7 +38,7 @@ final class ExtraAlgebraTests: XCTestCase {
         for depth in 0...n {
           XCTAssertEqual(nodes.filter { $0.count == depth }, layers[depth])
         }
-        XCTAssertEqual(layers[n], Array(axes.flatCollect()))
+        XCTAssertEqual(layers[n], Array(axes._flatCollect()))
       }
     }
   }
@@ -75,7 +75,7 @@ final class ExtraAlgebraTests: XCTestCase {
       let xs = (0..<n).map { $0 % 2 }
       for k in 0...4 {
         let axes = Array(repeating: Array(xs.indices), count: k)
-        let rows = Array(axes.flatCollect())
+        let rows = Array(axes._flatCollect())
         func values(_ indices: [Int]) -> [Int] { indices.map { xs[$0] } }
         let ordered = rows.filter { $0 == $0.sorted() }
         let distinct = rows.filter { Set($0).count == k }
