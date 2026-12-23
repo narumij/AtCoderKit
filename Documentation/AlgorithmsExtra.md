@@ -1,40 +1,19 @@
-# AlgorithmsExtra — 直積で全探索する
+# AlgorithmsExtra
 
-複数の列からそれぞれ1個ずつ選び、全ての組を列挙する。何重のループになるかがコードを書く時点で分かるなら `product`、入力を読んで決まるなら `flatCollect(_:)` が使いやすい。
+`import AlgorithmsExtra` で使える操作を、必要な結果から選ぶ。各行のリンク先に、対応する演算と実装例をまとめた。
 
-| 場面 | 書き方 | ループで受け取る値 |
-|---|---|---|
-| 行と列を選ぶ | `product(0..<h, 0..<w)` | `(Int, Int)` |
-| 行と列と向きを選ぶ | `product(0..<h, 0..<w, directions)` | `(Int, Int, Character)` |
-| N 個の範囲から整数を1個ずつ選ぶ | `ranges.flatCollect({ $0 })` | 長さ N の `[Int]` |
-
-候補列を各要素から作る場合は、`xs.lazy.flatCollect { [$0, -$0] }` と書ける。候補列は先に作り、組み合わせは必要な分だけ取り出す。
-
-各メソッド名から実装を開ける。Collect は各要素を変換して集める。変換済みの値には `{ $0 }` を渡す。
-
-| 変換結果 | 集める | 最終状態 | 途中の状態 |
-|---|---|---|---|
-| Optional。最初の nil で打ち切る | [maybeCollect](../Sources/AlgorithmsExtra/Collect/MaybeCollect.swift) | [maybeReduce](../Sources/AlgorithmsExtra/Reduce/MaybeReduce.swift) | [maybeReductions](../Sources/AlgorithmsExtra/Reductions/MaybeReductions.swift) |
-| 候補列。各選択を列挙する | [flatCollect](../Sources/AlgorithmsExtra/Collect/FlatCollect.swift) | [flatReduce](../Sources/AlgorithmsExtra/Reduce/FlatReduce.swift) | [flatReductions](../Sources/AlgorithmsExtra/Reductions/FlatReductions.swift) |
-| Result。最初の失敗を返す | [resultCollect](../Sources/AlgorithmsExtra/Collect/ResultCollect.swift) | [resultReduce](../Sources/AlgorithmsExtra/Reduce/ResultReduce.swift) | [resultReductions](../Sources/AlgorithmsExtra/Reductions/ResultReductions.swift) |
-
-`maybeReductions` と `resultReductions` は成功すると初期値を含む履歴を返す。途中で失敗すると履歴を捨て、以降の入力を読まない。`flatReductions` は完走した各経路の履歴を返す。AlgorithmsAdvance の `flatten(tree:_:)` は分岐を含む全状態を[深さ優先の訪問順](AlgorithmsExtra+DFS.md)で返す。
-
-## 状態と出力から操作を選ぶ
-
-| 操作 | 通常 | Optional | 分岐 | Result |
+| 必要な結果 | 通常 | 失敗時に nil | 複数の候補 | 失敗理由を保持 |
 |---|---|---|---|---|
-| Reduce | `reduce` | [maybeReduce](../Sources/AlgorithmsExtra/Reduce/MaybeReduce.swift) | [flatReduce](../Sources/AlgorithmsExtra/Reduce/FlatReduce.swift) | [resultReduce](../Sources/AlgorithmsExtra/Reduce/ResultReduce.swift) |
-| Reductions | `reductions` | [maybeReductions](../Sources/AlgorithmsExtra/Reductions/MaybeReductions.swift) | [flatReductions](../Sources/AlgorithmsExtra/Reductions/FlatReductions.swift) | [resultReductions](../Sources/AlgorithmsExtra/Reductions/ResultReductions.swift) |
-| Transduce | [transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) | [maybeTransduce](../Sources/AlgorithmsExtra/Transduce/MaybeTransduce.swift) | [flatTransduce](../Sources/AlgorithmsExtra/Transduce/FlatTransduce.swift) | [resultTransduce](../Sources/AlgorithmsExtra/Transduce/ResultTransduce.swift) |
-
-- Reduce は最後の状態を返す。
-- Reductions は初期状態からの履歴を返す。分岐版は途中で途切れた枝を除き、同じ履歴が複数あればそのまま残す。
-- Transduce は次へ渡す状態と、各段で出力する値を分ける。分岐版では候補ごとに次の状態と出力を組にする。
+| [各要素を独立に変換した結果](../Sources/AlgorithmsExtra/Collect/README.md) | `collect`（`map` の別名） | `maybeCollect` | `flatCollect` | `resultCollect` |
+| [最後の状態](../Sources/AlgorithmsExtra/Reduce/README.md) | `reduce` | [maybeReduce](../Sources/AlgorithmsExtra/Reduce/MaybeReduce.swift) | [flatReduce](../Sources/AlgorithmsExtra/Reduce/FlatReduce.swift) | [resultReduce](../Sources/AlgorithmsExtra/Reduce/ResultReduce.swift) |
+| [状態の履歴](../Sources/AlgorithmsExtra/Reductions/README.md) | `reductions` | [maybeReductions](../Sources/AlgorithmsExtra/Reductions/MaybeReductions.swift) | [flatReductions](../Sources/AlgorithmsExtra/Reductions/FlatReductions.swift) | [resultReductions](../Sources/AlgorithmsExtra/Reductions/ResultReductions.swift) |
+| [最後の状態と各段の出力](../Sources/AlgorithmsExtra/Transduce/README.md) | [transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) | [maybeTransduce](../Sources/AlgorithmsExtra/Transduce/MaybeTransduce.swift) | [flatTransduce](../Sources/AlgorithmsExtra/Transduce/FlatTransduce.swift) | [resultTransduce](../Sources/AlgorithmsExtra/Transduce/ResultTransduce.swift) |
 
 通常の `reduce` は Swift 標準、`reductions` は Swift Algorithms が提供する。Optional と Result は最初の失敗で全体を打ち切る。分岐版で候補が空になると、その枝だけが止まる。
 
 `maybeCollect`、`maybeReduce`、`maybeReductions`、`maybeTransduce` は、クロージャが nil を返すと全体の結果を nil にする。エラーを投げるとそのまま呼び出し元に伝える。どちらも次の入力を読まない。
+
+候補が各入力だけで決まるときは直積を使う。それまでの選択で候補が変わるときは [固定深さの探索](AlgorithmsExtra+DFS.md) を参照。
 
 ### flat 系の即時評価と遅延評価
 
@@ -53,48 +32,20 @@
 入力と探索が有限で、候補が引数だけで決まるとき、両版は重複を含めて同じ順に結果を返す。[比較テスト](../Tests/ExperimentalTests/EagerTransduceTests.swift)では、枝が途中で消える場合と空入力も調べている。
 
 - `flatReduce`、`flatReductions`、`flatTransduce` の即時版は同じ深さの枝をまとめて進める。遅延版は一つの枝を深くたどる。クロージャが呼ばれる順番は異なる。
-- AlgorithmsAdvance の `xs.lazy.flatten(tree: s, step)` は深さ優先の行きがけ順で、途中で途切れた枝の状態も残す。終わりが決まっていない探索で先頭だけを使うなら `(0...).lazy.flatten(tree:_:)` を使う。
+
 - `flatCollect` は即時版ではすべての入力を変換する。遅延版では最初の空の候補列で入力の読み取りを止める。空の候補列がなければ、全入力を読み終えてから組み合わせを要求された分だけ作る。
 
-### transduce を reduce で書く
+## 直積を列挙する
 
-[transduce](../Sources/AlgorithmsExtra/Transduce/Transduce.swift) の即時版では、`#if false` 側に畳み込みの見本を、`#else` 側に使用中の実装を置いている。
+複数の列からそれぞれ1個ずつ選び、全ての組を列挙する。何重のループになるかがコードを書く時点で分かるなら `product`、入力を読んで決まるなら `flatCollect(_:)` が使いやすい。
 
-| 操作 | 畳み込む値 | 即時版で返すもの | 遅延版で一つずつ返すもの |
-|---|---|---|---|
-| `transduce` | 累積値とそれまでの出力列 | 最後の累積値と完成した出力列 | 追加した出力値 |
+| 場面 | 書き方 | ループで受け取る値 |
+|---|---|---|
+| 行と列を選ぶ | `product(0..<h, 0..<w)` | `(Int, Int)` |
+| 行と列と向きを選ぶ | `product(0..<h, 0..<w, directions)` | `(Int, Int, Character)` |
+| N 個の範囲から整数を1個ずつ選ぶ | `ranges.flatCollect({ $0 })` | 長さ N の `[Int]` |
 
-見本では毎回 `+ [value]` で配列を作る。`#else` 側では配列のコピーを減らす。遅延版の `transduce` は過去の出力を次の計算に使わないので、直近の出力だけを保持する。
-
-### 計算済みの配列を参照する
-
-親が子より先に現れる木では、親番号を添字にして計算済みの深さを引ける。−1 は根を表す。
-
-```swift
-let depths = [-1, 0, 0, 1, 3, 2].reduce(into: [Int]()) { prefix, parent in
-  prefix.append(parent == -1 ? 0 : prefix[parent] + 1)
-}
-// [0, 1, 1, 2, 3, 2]
-```
-
-[ABC274 C](https://atcoder.jp/contests/abc274/tasks/abc274_c) では子の番号から分裂の番号を求め、親の深さを参照する。[ABC309 E](https://atcoder.jp/contests/abc309/tasks/abc309_e) では親の保険があと何世代続くかを参照する。どちらも親が先に現れるので、隣接リストや探索用のキューを作らずに済む。[検算例](../Tests/ExperimentalTests/SelectionAndFrontierTests.swift)
-
-### 次の値を決めるのに、過去のどこまで読むか
-
-[Grundy 数](../Sources/CheatCoder/GameTheory/Grundy.swift)では、石が i 個のときに移れる状態を `next(i)` で列挙する。移動先がすべて i 未満なら、直前までに出力した配列がそのまま DP 表になる。
-
-```swift
-let g = (0...6).reduce(into: [Int]()) { g, i in
-  let moves = [i - 1, i - 2].filter { $0 >= 0 }
-  let seen = Set(moves.map { g[$0] })
-  g.append((0...).first { !seen.contains($0) }!)
-}
-// [0, 1, 2, 0, 1, 2, 0]
-```
-
-たとえば石が 4 個なら、3 個と 2 個のときの値は 0 と 2。どちらにも現れない最小の非負整数は 1 になる。CheatCoder ではこの計算を `next(i).map { g[$0] }.mex()` と書ける。移動先の総数を M とすると、各移動先を定数時間で生成できる場合の時間計算量は平均 O(n + 1 + M)。
-
-一方、[全方位木 DP](../Tests/AtCoderLecturesTests/GraphTheory/Candidates/TreeMessages.swift) で各隣接点の左側をまとめるときは、直前の集計値だけで次の値が決まる。`values.reductions(identity, merge)` の添字 j には j 番目の手前までの集計値が入る。右側は後ろから走査し、`merge(values[j], suffix)` の順で更新すると、文字列連結のように左右を交換できない演算でも元の並びを保てる。
+候補列を各要素から作る場合は、`xs.lazy.flatCollect { [$0, -$0] }` と書ける。候補列は先に作り、組み合わせは必要な分だけ取り出す。
 
 ## 候補数を足すか、掛けるか
 
@@ -114,7 +65,7 @@ scores.compactMap { Int($0) }      // [80, 90]
 scores.maybeCollect { Int($0) }  // nil
 ```
 
-`maybeCollect` は「欠席」で止まり、"90" を読まない。`scores.map { Int($0) }.maybeCollect { $0 }` も結果は nil だが、先に全員分を変換する。`flatCollect` は空の軸があっても、外側の入力を最後まで読む。
+`maybeCollect` は「欠席」で止まり、"90" を読まない。`scores.map { Int($0) }.maybeCollect { $0 }` も結果は nil だが、先に全員分を変換する。即時版の `flatCollect` は空の軸があっても、外側の入力を最後まで読む。
 
 [検算例](../Tests/AlgorithmsExtraTests/Collect/CollectLawsTests.swift)では同じ入力から得た結果と、各操作がどこまで入力を読むかを別々に確かめている。
 
@@ -199,23 +150,14 @@ for bits in axes.lazy.flatCollect({ $0 }).prefix(2) {
 - `[[Int]]().flatCollect({ $0 })` のように列自体が0個なら、空の配列を1回返す。
 - 同じ値が複数の位置にあれば、それぞれを別の候補として扱う。
 
-途中まで選んだ段階で条件を満たせないと分かる問題では、再帰や多重ループを使うと、その先の組をまとめて省ける。
-
-全探索の結果から第 K 解を取り出す方法や、DP で選択経路を復元する方法は [全探索から DP へ](AlgorithmsExtra+Search.md) を参照。
-
-## 直積を集計する
+## 直積と部分集合を集計する
 
 | 目的 | 書き方 | 結果 |
 |---|---|---|
 | 各桁の候補から数を作る | `[[1, 2], [3, 4]].reduceProduct(0) { $0 * 10 + $1 }` | [13, 14, 23, 24] |
+| 各部分集合の和を求める | `[2, 5, 9].reduceSubsets(0, +)` | [0, 2, 5, 7, 9, 11, 14, 16] |
 
-右の列を毎回作り直す場合は、AlgorithmsAdvance の [`product(_:restarting:)`](AlgorithmsAdvance.md#直積の右の列を作り直す) を使う。
-
-集計では、選び方の先頭が同じなら途中の計算結果を再利用する。`reduceProduct` は最後の段だけを配列で返す。途中の段も必要なら、AlgorithmsAdvance の [`productReductions`](AlgorithmsAdvance.md#直積を一段ずつ集計する) を使う。
-
-組合せ・順列の集計は [AlgorithmsAdvance](AlgorithmsAdvance.md#組合せ順列を集計する) を参照。
-
-途中で同じ状態に合流する場合は [AlgorithmsAdvance](AlgorithmsAdvance.md) も参照。
+[reduceProduct](../Sources/AlgorithmsExtra/EnumerationReduce/ReduceProduct.swift) は同じ接頭辞の集計結果を次の候補ごとに再利用する。[reduceSubsets](../Sources/AlgorithmsExtra/EnumerationReduce/ReduceSubsets.swift) は要素を一つ読むたびに、それを含まない部分集合の結果の後ろに、含む場合の結果を追加する。
 
 ## transduce — 累積値を更新しながら一つずつ出力する（暫定採用）
 
@@ -309,3 +251,33 @@ func restore(_ target: [Int]) -> [Int]? {
 | [ARC089 C](https://atcoder.jp/contests/arc089/tasks/arc089_a) | 隣り合う予定の間で距離か偶奇の条件を満たさない | `adjacentPairs().allSatisfy` |
 
 [検算コード](../Tests/ExperimentalTests/FailureSurveyTests.swift)。ABC379 C では最後に総数も確認する。例えば途中で石が余っても、右の空きマスに配れるうちは失敗と判定できない。
+
+### 計算済みの配列を参照する
+
+親が子より先に現れる木では、親番号を添字にして計算済みの深さを引ける。−1 は根を表す。
+
+```swift
+let depths = [-1, 0, 0, 1, 3, 2].reduce(into: [Int]()) { prefix, parent in
+  prefix.append(parent == -1 ? 0 : prefix[parent] + 1)
+}
+// [0, 1, 1, 2, 3, 2]
+```
+
+[ABC274 C](https://atcoder.jp/contests/abc274/tasks/abc274_c) では子の番号から分裂の番号を求め、親の深さを参照する。[ABC309 E](https://atcoder.jp/contests/abc309/tasks/abc309_e) では親の保険があと何世代続くかを参照する。どちらも親が先に現れるので、隣接リストや探索用のキューを作らずに済む。[検算例](../Tests/ExperimentalTests/SelectionAndFrontierTests.swift)
+
+### 次の値を決めるのに、過去のどこまで読むか
+
+[Grundy 数](../Sources/CheatCoder/GameTheory/Grundy.swift)では、石が i 個のときに移れる状態を `next(i)` で列挙する。移動先がすべて i 未満なら、直前までに出力した配列がそのまま DP 表になる。
+
+```swift
+let g = (0...6).reduce(into: [Int]()) { g, i in
+  let moves = [i - 1, i - 2].filter { $0 >= 0 }
+  let seen = Set(moves.map { g[$0] })
+  g.append((0...).first { !seen.contains($0) }!)
+}
+// [0, 1, 2, 0, 1, 2, 0]
+```
+
+たとえば石が 4 個なら、3 個と 2 個のときの値は 0 と 2。どちらにも現れない最小の非負整数は 1 になる。CheatCoder ではこの計算を `next(i).map { g[$0] }.mex()` と書ける。移動先の総数を M とすると、各移動先を定数時間で生成できる場合の時間計算量は平均 O(n + 1 + M)。
+
+一方、[全方位木 DP](../Tests/AtCoderLecturesTests/GraphTheory/Candidates/TreeMessages.swift) で各隣接点の左側をまとめるときは、直前の集計値だけで次の値が決まる。`values.reductions(identity, merge)` の添字 j には j 番目の手前までの集計値が入る。右側は後ろから走査し、`merge(values[j], suffix)` の順で更新すると、文字列連結のように左右を交換できない演算でも元の並びを保てる。
