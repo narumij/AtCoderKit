@@ -17,7 +17,7 @@ final class TransduceTests: XCTestCase {
       (sum + x, x == 0 ? nil : String(sum))
     }
     for n in 0...6 {
-      for input in repeatElement([0, 1], count: n)._sequenceA() {
+      for input in independentInputs([0, 1], length: n) {
         let expected = input.reduce((accumulator: 0, outputs: [String?]())) { path, x in
           let (next, output) = step(path.accumulator, x)
           return (accumulator: next, outputs: path.outputs + [output])
@@ -94,7 +94,7 @@ final class TransduceTests: XCTestCase {
       return (next, next < 0)
     }
     for length in 0...5 {
-      for xs in repeatElement([-1, 0, 1], count: length)._sequenceA() {
+      for xs in independentInputs([-1, 0, 1], length: length) {
         let whole = xs.transduce(0, step)
         for cut in 0...length {
           let left = xs.prefix(cut).transduce(0, step)

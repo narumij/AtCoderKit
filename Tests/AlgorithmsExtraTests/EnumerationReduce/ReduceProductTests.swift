@@ -19,6 +19,31 @@ final class ReduceProductTests: XCTestCase {
     XCTAssertEqual(calls, 2 + 2 + 4)
   }
 
+  func test_matchesEagerFlatReduce() {
+    let options = [[], [1, 2], [3, 3]]
+    for axes in independentInputs(options, length: 3) {
+      let actual = AnyIterator(axes.makeIterator())
+      let reference = AnyIterator(axes.makeIterator())
+      var calls: [Int] = []
+      var expectedCalls: [Int] = []
+      let values = actual.reduceProduct(0) { prefix, digit in
+        let value = prefix * 10 + digit
+        calls.append(value)
+        return value
+      }
+      let expected = reference.flatReduce(0) { prefix, axis in
+        axis.map { digit in
+          let value = prefix * 10 + digit
+          expectedCalls.append(value)
+          return value
+        }
+      }
+      XCTAssertEqual(values, expected)
+      XCTAssertEqual(calls, expectedCalls)
+      XCTAssertEqual(Array(actual), Array(reference))
+    }
+  }
+
   func test_emptyProductAndEmptyAxis() {
     XCTAssertEqual(Array([[Int]]().reduceProduct(1, *)), [1])
     let axes = AnyIterator([[1], [], [2]].makeIterator())
