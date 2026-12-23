@@ -10,9 +10,10 @@ extension Collection {
   ///   - step: Produces a finite sequence of (next accumulator, output) pairs.
   /// - Complexity: Each extension copies the output prefix in linear time,
   ///   in addition to candidate generation. Stores up to two levels of paths.
+  @_disfavoredOverload
   @inlinable
   public func flatTransduce<Accumulator, Output, Choices: Sequence>(
-    _ initial: Accumulator, _ step: (Accumulator, Element) -> Choices
+    _ initial: Accumulator, _ step: @escaping (Accumulator, Element) -> Choices
   ) -> [(accumulator: Accumulator, outputs: [Output])] where Choices.Element == (Accumulator, Output) {
     typealias Path = (accumulator: Accumulator, outputs: [Output])
     return flatReduce(Path(initial, [])) { path, element in

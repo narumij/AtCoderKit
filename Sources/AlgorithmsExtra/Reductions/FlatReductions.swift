@@ -16,9 +16,10 @@ extension Collection {
   ///   - step: Returns the successors of the last state for the current element.
   /// - Complexity: Each extension takes time linear in the prefix length,
   ///   excluding candidate generation. Stores up to two levels of histories.
+  @_disfavoredOverload
   @inlinable
   public func flatReductions<Result, Choices: Sequence>(
-    _ initial: Result, _ step: (Result, Element) -> Choices
+    _ initial: Result, _ step: @escaping (Result, Element) -> Choices
   ) -> [[Result]] where Choices.Element == Result {
     flatTransduce(initial) { state, element in
       step(state, element).lazy.map { ($0, $0) }
@@ -32,9 +33,10 @@ extension Collection {
   ///
   /// - Complexity: Each branch extension takes time linear in the history length,
   ///   excluding candidate generation.
+  @_disfavoredOverload
   @inlinable
   public func flatReductions<Choices: Sequence>(
-    _ step: (Element, Element) -> Choices
+    _ step: @escaping (Element, Element) -> Choices
   ) -> [[Element]] where Choices.Element == Element {
     guard let initial = first else { return [[]] }
     return dropFirst().flatReductions(initial, step)

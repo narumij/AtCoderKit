@@ -115,7 +115,7 @@ final class EagerTransduceTests: XCTestCase {
 
   func testCompletePaths() {
     for n in 0...4 {
-      for axes in [[], [1], [2, 1], [1, 1]].repeatedPermutations(ofCount: n) {
+      for axes in independentInputs([[], [1], [2, 1], [1, 1]], length: n) {
         func step(_ s: Int, _ axis: [Int]) -> [Int] { axis.map { s + $0 }.filter { $0 <= 4 } }
         func pair(_ s: Int, _ axis: [Int]) -> [(Int, Int)] { step(s, axis).map { ($0, $0 - s) } }
         func next(_ p: [Int], _ axis: [Int]) -> [Int] { step(p.last ?? 0, axis) }

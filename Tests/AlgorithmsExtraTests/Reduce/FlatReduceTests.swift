@@ -2,6 +2,20 @@ import AlgorithmsExtra
 import XCTest
 
 final class FlatReduceTests: XCTestCase {
+  func testEscapingStepVisitsOnlyFirstBranch() {
+    let input = [1, 2, 3]
+    func firstLazy(_ step: @escaping (Int, Int) -> [Int]) -> [Int] {
+      Array(input.lazy.flatReduce(0, step).prefix(1))
+    }
+    var calls = 0
+    func step(_ sum: Int, _ x: Int) -> [Int] {
+      calls += 1
+      return [sum + x, sum]
+    }
+    XCTAssertEqual(firstLazy(step), [6])
+    XCTAssertEqual(calls, 3)
+  }
+
   func testSinglePassStopsWhenAllBranchesEnd() {
     let input = AnyIterator([1, 2, 3].makeIterator())
     let values = input.flatReduce(0) { state, x in

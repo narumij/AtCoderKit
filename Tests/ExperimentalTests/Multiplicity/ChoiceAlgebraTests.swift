@@ -11,7 +11,7 @@ final class ChoiceAlgebraTests: XCTestCase {
   // 選択肢が独立なら先に列挙できる。集計は入力順のままにする。
   func testIndependentChoicesAndOrder() {
     for n in 0...4 {
-      for axes in [[], [1], [1, 1], [2, 1]].repeatedPermutations(ofCount: n) {
+      for axes in independentInputs([[], [1], [1, 1], [2, 1]], length: n) {
         func append(_ x: Int, _ y: Int) -> Int { x * 10 + y }
         let rows = Array(axes._sequenceA())
         let expected = rows.map { $0.reduce(0, append) }

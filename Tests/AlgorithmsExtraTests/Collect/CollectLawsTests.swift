@@ -94,4 +94,11 @@ final class CollectLawsTests: XCTestCase {
     XCTAssertTrue(Array(rows).isEmpty)
     XCTAssertEqual(visited, [0, 1, 2])
   }
+
+  func testLazySequenceAStopsAtEmptyAxis() {
+    let input = AnyIterator([[1], [], [3]].makeIterator())
+    let rows = input.lazy._sequenceA()
+    XCTAssertTrue(Array(rows).isEmpty)
+    XCTAssertEqual(input.next(), [3])
+  }
 }

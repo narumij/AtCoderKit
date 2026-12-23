@@ -16,7 +16,7 @@ extension Sequence {
   ///   generating and iterating choices. Stores two adjacent frontiers at most.
   @inlinable
   public func flatReduce<Result, Choices: Sequence>(
-    _ initial: Result, _ step: (Result, Element) throws -> Choices
+    _ initial: Result, _ step: @escaping (Result, Element) throws -> Choices
   ) rethrows -> [Result] where Choices.Element == Result {
     var states = [initial]
     for element in self {

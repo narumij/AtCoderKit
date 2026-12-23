@@ -8,7 +8,7 @@ extension Sequence {
   /// - Throws: The first error thrown by `transform`.
   /// - Complexity: O(n) time for a constant-time transform.
   @inlinable
-  public func collect<Output>(_ transform: (Element) throws -> Output) rethrows -> [Output] {
+  public func collect<Output>(_ transform: @escaping (Element) throws -> Output) rethrows -> [Output] {
     try map(transform)
   }
 }

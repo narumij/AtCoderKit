@@ -40,7 +40,7 @@ final class CollectSurveyTests: XCTestCase {
 
   // ABC367 C。候補が独立なら、状態に列を持たせずに済む。
   func testEnumerateSequences() {
-    for limits in (1...3).repeatedPermutations(ofCount: 3) {
+    for limits in independentInputs(Array(1...3), length: 3) {
       let rows = limits.lazy.flatCollect { 1...$0 }.filter { $0.reduce(0, +) % 3 == 0 }
       var expected = [[Int]]()
       for a in 1...limits[0] {
@@ -54,7 +54,7 @@ final class CollectSurveyTests: XCTestCase {
 
   // ABC233 C。枝だけを落とす場合と、直積を作ってから各行を検査する場合。
   func testExactProduct() {
-    for bags in [[1, 2, 2], [2, 3], [3, 4]].repeatedPermutations(ofCount: 3) {
+    for bags in independentInputs([[1, 2, 2], [2, 3], [3, 4]], length: 3) {
       let products = bags.reduceProduct(1, *)
       for target in 1...24 {
         let count = bags.lazy.flatCollect { $0 }.count { row in

@@ -24,7 +24,7 @@ extension Sequence {
   /// - Complexity: O(n) time for a constant-time step and O(n) output storage.
   @inlinable
   public func transduce<Accumulator, Output>(
-    _ initial: Accumulator, _ step: (Accumulator, Element) throws -> (Accumulator, Output)
+    _ initial: Accumulator, _ step: @escaping (Accumulator, Element) throws -> (Accumulator, Output)
   ) rethrows -> (accumulator: Accumulator, outputs: [Output]) {
     #if false
     typealias Path = (accumulator: Accumulator, outputs: [Output])

@@ -2,6 +2,7 @@ import Algorithms
 
 extension Sequence where Element: Collection {
 
+  #if true
   /// Folds one choice from each axis, with the last axis varying fastest.
   ///
   /// The outer sequence is consumed at most once. Each prefix contributes
@@ -21,19 +22,24 @@ extension Sequence where Element: Collection {
     _ initial: Result,
     _ combine: (Result, Element.Element) throws -> Result
   ) rethrows -> [Result] {
-    // (codex) The Cartesian product supplies the branches. As in reduce, combine
-    // (codex) returns one result per choice. A flatReduceProduct would let combine branch too.
-    #if false
-    return try flatReduce(initial) { value, axis in
-      try axis.map { try combine(value, $0) }
-    }
-    #else
     var results = [initial]
     for axis in self {
       if axis.isEmpty { return [] }
       results = try product(results, axis).map { try combine($0, $1) }
     }
     return results
-    #endif
   }
+  #else
+  // (codex) The Cartesian product supplies the branches. As in reduce, combine
+  // (codex) returns one result per choice. A flatReduceProduct would let combine branch too.
+  @inlinable
+  public func reduceProduct<Result>(
+    _ initial: Result,
+    _ combine: @escaping (Result, Element.Element) throws -> Result
+  ) rethrows -> [Result] {
+    return try flatReduce(initial) { value, axis in
+      try axis.map { try combine(value, $0) }
+    }
+  }
+  #endif
 }

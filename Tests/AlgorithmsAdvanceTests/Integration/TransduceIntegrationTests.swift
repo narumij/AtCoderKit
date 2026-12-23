@@ -15,7 +15,7 @@ final class TransduceIntegrationTests: XCTestCase {
 
   func testMixedRadix() {
     for n in 0...4 {
-      for widths in [1, 2, 3].repeatedPermutations(ofCount: n) {
+      for widths in independentInputs([1, 2, 3], length: n) {
         let rows = widths.lazy.flatCollect { 0..<$0 }
         for (rank, row) in rows.enumerated() {
           XCTAssertEqual(digits(widths, rank), row)

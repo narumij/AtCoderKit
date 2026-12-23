@@ -5,7 +5,7 @@ extension ShortestPaths {
   /// 経路数は Int、累積得点と途中の積・和は Int128 に収まること。
   /// 境界探索には、区間を広げて一度偽になると真に戻らない条件を使う。
   public func scoreSums(
-    _ score: (Vertex, Int, Vertex) -> Int
+    _ score: @escaping (Vertex, Int, Vertex) -> Int
   ) -> RankedPathReductions<(vertex: Vertex, prefix: Int128, size: Int), Int128>? {
     guard let count else { return nil }
     var suffix: [Vertex: Int128] = [goal: 0]

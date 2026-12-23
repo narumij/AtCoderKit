@@ -31,7 +31,7 @@ final class ExtraAlgebraTests: XCTestCase {
   // 同じ深さを集め直すと、DFS の途中経過は各段の直積と同じ順になる。
   func testDepthProjection() {
     for n in 0...4 {
-      for axes in [[], [1], [2, 1], [1, 1]].repeatedPermutations(ofCount: n) {
+      for axes in independentInputs([[], [1], [2, 1], [1, 1]], length: n) {
         let nodes = Array(axes.lazy.flatten(tree: [Int]()) { path, axis in axis.map { path + [$0] } })
         let layers = Array(axes.productReductions([Int]()) { $0 + [$1] })
         XCTAssertEqual(layers.count, n + 1)

@@ -9,7 +9,7 @@ extension Sequence {
   ///   constant-time transforms and index operations. Stores all output rows.
   @inlinable
   public func flatCollect<Choices: Collection>(
-    _ transform: (Element) -> Choices
+    _ transform: @escaping (Element) -> Choices
   ) -> [[Choices.Element]] {
     map(transform)._sequenceA()
   }
@@ -29,19 +29,9 @@ extension LazySequenceProtocol {
   ///   O(n) time per row for n axes.
   @inlinable
   public func flatCollect<Choices: Collection>(
-    _ transform: (Element) -> Choices
+    _ transform: @escaping (Element) -> Choices
   ) -> some Sequence<[Choices.Element]> & LazySequenceProtocol {
-    #if false
-    map(transform).lazy._sequenceA()
-    #else
-    var axes = [Choices]()
-    for element in self {
-      let axis = transform(element)
-      axes.append(axis)
-      if axis.isEmpty { break }
-    }
-    return axes.lazy._sequenceA()
-    #endif
+    map(transform)._sequenceA()
   }
 }
 
@@ -66,9 +56,13 @@ extension Sequence where Element: Collection {
 extension LazySequenceProtocol where Element: Collection {
   @inlinable
   public func _sequenceA() -> some Sequence<[Element.Element]> & LazySequenceProtocol {
-    let axes = Array(self)
+    var axes = [Element]()
+    for axis in self {
+      axes.append(axis)
+      if axis.isEmpty { break }
+    }
     let starts = axes.map(\.startIndex)
-    let empty = axes.contains(where: \.isEmpty)
+    let empty = axes.last?.isEmpty == true
 
     return sequence(state: (indices: starts, done: empty)) { state in
       guard !state.done else { return nil }
