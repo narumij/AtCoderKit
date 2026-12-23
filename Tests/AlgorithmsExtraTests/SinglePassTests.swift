@@ -22,7 +22,7 @@ final class SinglePassTests: XCTestCase {
     check(xs) { $0.maybeReductions(0, +) }
     check(xs) { $0.transduce(0) { ($0 + $1, $1) } }
     check(xs) { $0.maybeTransduce(0) { ($0 + $1, $1) } }
-    check(xs) { $0.subsetReduce(0, +) }
+    check(xs) { $0.reduceSubsets(0, +) }
 
     func success(_ n: Int) -> Result<Int, Never> { .success(n) }
     check(xs) { $0.resultCollect(success) }
@@ -33,7 +33,7 @@ final class SinglePassTests: XCTestCase {
     check(xs.map(Optional.some)) { $0.maybeCollect { $0 } }
 
     let axes = [[1], [2, 3]]
-    check(axes) { $0.productReduce(0, +) }
+    check(axes) { $0.reduceProduct(0, +) }
     check(axes) { $0._sequenceA() }
     check(axes) { Array($0.lazy._sequenceA()) }
     check(axes) { $0.flatCollect { $0 } }

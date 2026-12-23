@@ -10,13 +10,13 @@
 
 | 目的 | 書き方 | 結果 |
 |---|---|---|
-| 2 個選んで和を求める | `Array([1, 2, 4].combinationReduce(ofCount: 2, 0, +))` | [3, 5, 6] |
-| 異なる位置から 2 桁を選んで数を作る | `Array([1, 2, 3].permutationReduce(ofCount: 2, 0) { $0 * 10 + $1 })` | [12, 13, 21, 23, 31, 32] |
-| 同じ数字の並びを一度ずつ使う | `Array([1, 1, 2].uniquePermutationReduce(ofCount: 2, 0) { $0 * 10 + $1 })` | [11, 12, 21] |
+| 2 個選んで和を求める | `Array([1, 2, 4].reduceCombinations(ofCount: 2, 0, +))` | [3, 5, 6] |
+| 異なる位置から 2 桁を選んで数を作る | `Array([1, 2, 3].reducePermutations(ofCount: 2, 0) { $0 * 10 + $1 })` | [12, 13, 21, 23, 31, 32] |
+| 同じ数字の並びを一度ずつ使う | `Array([1, 1, 2].reduceUniquePermutations(ofCount: 2, 0) { $0 * 10 + $1 })` | [11, 12, 21] |
 
-`combinationReduce` と `permutationReduce` は要求された分を順に計算する。`permutationReduce` は `ofCount:` を省くと全要素を使う。同じ値でも位置が違えば別の選択として扱う。
+`reduceCombinations` と `reducePermutations` は要求された分を順に計算する。`reducePermutations` は `ofCount:` を省くと全要素を使う。同じ値でも位置が違えば別の選択として扱う。
 
-`uniquePermutationReduce` は値の初出順に候補を調べ、同じ値の並びを一度だけ集計する。異なる並びの集計結果が同じなら、結果には両方が残る。
+`reduceUniquePermutations` は値の初出順に候補を調べ、同じ値の並びを一度だけ集計する。異なる並びの集計結果が同じなら、結果には両方が残る。
 
 ## 直積の右の列を作り直す
 
@@ -38,7 +38,7 @@ let layers = digits.productReductions(0) { $0 * 10 + $1 }
 print(Array(layers))  // [[0], [1, 2], [13, 14, 23, 24]]
 ```
 
-最初の配列には初期値だけが入る。候補のない軸に出会うと、その段以降は空配列が続く。最後の段だけが必要なら AlgorithmsExtra の `productReduce` を使う。各経路の履歴を取り出す `flatReductions` では、最初の経路は `[0, 1, 13]` になる。
+最初の配列には初期値だけが入る。候補のない軸に出会うと、その段以降は空配列が続く。最後の段だけが必要なら AlgorithmsExtra の `reduceProduct` を使う。各経路の履歴を取り出す `flatReductions` では、最初の経路は `[0, 1, 13]` になる。
 
 ## 深さ優先探索の訪問順
 

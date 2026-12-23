@@ -13,7 +13,7 @@ final class ExtraSurveyTests: XCTestCase {
           return [(10 * x + d, y), (x, 10 * y + d)]
         }
         let actual = products.map { $0 * $1 }.max()
-        let numbers = a.sorted(by: >).subsetReduce(0) { 10 * $0 + $1 }
+        let numbers = a.sorted(by: >).reduceSubsets(0) { 10 * $0 + $1 }
         let paired = zip(numbers, numbers.reversed()).map(*).max()
         XCTAssertEqual(paired, actual)
         var expected = 0
@@ -33,7 +33,7 @@ final class ExtraSurveyTests: XCTestCase {
   func testWorkloadComplements() {
     for n in 1...6 {
       for times in [1, 2, 3].repeatedPermutations(ofCount: n) {
-        let sums = times.subsetReduce(0, +)
+        let sums = times.reduceSubsets(0, +)
         let best = zip(sums.prefix(sums.count / 2), sums.reversed()).map { max($0, $1) }.min()
         let total = times.reduce(0, +)
         XCTAssertEqual(best, sums.map { max($0, total - $0) }.min())
@@ -52,7 +52,7 @@ final class ExtraSurveyTests: XCTestCase {
       }
     }
     func pairs(_ half: [String]) -> [Pair] {
-      let words = half.subsetReduce("", +)
+      let words = half.reduceSubsets("", +)
       return zip(words, words.reversed()).map(Pair.init)
     }
     for n in 1...4 {
@@ -77,7 +77,7 @@ final class ExtraSurveyTests: XCTestCase {
   // ABC413 B、ABC307 B — 同じ二語の重複と、連結後の文字列の重複は異なる。
   func testTwoWords() {
     for words in [["a", "ab", "aa", "b"], ["a", "a", "b"], ["ab", "ab", "cd"], ["a"]] {
-      let joined = words.uniquePermutationReduce(ofCount: 2, "", +)
+      let joined = words.reduceUniquePermutations(ofCount: 2, "", +)
       var expected: [String] = []
       for i in words.indices {
         for j in words.indices where i != j { expected.append(words[i] + words[j]) }
@@ -86,14 +86,14 @@ final class ExtraSurveyTests: XCTestCase {
       XCTAssertEqual(joined.contains { $0.elementsEqual($0.reversed()) },
                      expected.contains { $0.elementsEqual($0.reversed()) })
     }
-    let joined = ["a", "ab", "aa", "b"].uniquePermutationReduce(ofCount: 2, "", +)
+    let joined = ["a", "ab", "aa", "b"].reduceUniquePermutations(ofCount: 2, "", +)
     XCTAssertEqual(joined.filter { $0 == "aab" }.count, 2)
   }
 
   // ARC146 A — 連結後の桁数は最大の3枚を選べば固定される。
   func testThreeCards() {
     for cards in [1, 9, 10, 91, 99].repeatedCombinations(ofCount: 5) {
-      let best = cards.max(count: 3).map(String.init).permutationReduce("", +).max()
+      let best = cards.max(count: 3).map(String.init).reducePermutations("", +).max()
       let expected = cards.permutations(ofCount: 3).map { Int($0.map(String.init).joined())! }.max()
       XCTAssertEqual(best.map { Int($0)! }, expected)
     }
@@ -106,7 +106,7 @@ final class ExtraSurveyTests: XCTestCase {
       for reels in candidates.repeatedPermutations(ofCount: 3) {
         let digits = reels.dropFirst().reduce(Set(reels[0])) { $0.intersection($1) }
         let best = digits.compactMap { digit in
-          reels.permutationReduce(-1) { t, reel in
+          reels.reducePermutations(-1) { t, reel in
             ((t + 1)...(t + m)).first { reel[$0 % m] == digit }!
           }.min()
         }.min()
@@ -126,7 +126,7 @@ final class ExtraSurveyTests: XCTestCase {
   // ABC321 C — 空集合と数字 0 はどちらも 0。先頭の空集合だけを除く。
   func testDecreasingDigits() {
     let digits = (0...9).reversed()
-    let numbers = digits.subsetReduce(0) { 10 * $0 + $1 }.dropFirst().sorted()
+    let numbers = digits.reduceSubsets(0) { 10 * $0 + $1 }.dropFirst().sorted()
     let expected = digits.combinations(ofCount: 1...).map { $0.reduce(0) { 10 * $0 + $1 } }.sorted()
     XCTAssertEqual(numbers, expected)
   }
@@ -135,7 +135,7 @@ final class ExtraSurveyTests: XCTestCase {
   func testNamesAndScores() {
     let scores = [5, 3, 3, 2, 1]
     let names = Array("ABCDE")
-    let entries = zip(names, scores).subsetReduce(("", 0)) { entry, item in
+    let entries = zip(names, scores).reduceSubsets(("", 0)) { entry, item in
       (entry.0 + String(item.0), entry.1 + item.1)
     }.dropFirst()
     XCTAssertEqual(entries.count, 31)
@@ -149,7 +149,7 @@ final class ExtraSurveyTests: XCTestCase {
   // ARC017 C — 集計値から添字を取り出すと、そのまま解のマスクになる。
   func testRecoverMasks() {
     for a in [0, 1, 2].repeatedPermutations(ofCount: 5) {
-      let sums = a.subsetReduce(0, +)
+      let sums = a.reduceSubsets(0, +)
       for target in 0...10 {
         let expected = (0..<32).filter { mask in
           a.indices.filter { mask & (1 << $0) != 0 }.reduce(0) { $0 + a[$1] } == target
@@ -158,7 +158,7 @@ final class ExtraSurveyTests: XCTestCase {
       }
       let right = Array(a.reversed().frontierReductions(0, unit: 1) { [$0, $0 + $1] }.reversed())
       for i in 0...a.count {
-        let counts = Dictionary(grouping: a[i...].subsetReduce(0, +), by: { $0 }).mapValues(\.count)
+        let counts = Dictionary(grouping: a[i...].reduceSubsets(0, +), by: { $0 }).mapValues(\.count)
         XCTAssertEqual(right[i], counts)
       }
     }

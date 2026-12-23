@@ -24,7 +24,7 @@ final class TwoSATTests: XCTestCase {
   func testAllTwoVariableFormulas() {
     let pairs = (0..<4).flatMap { a in (a..<4).map { (a, $0) } }
     let assignments = Array([false, true].repeatedPermutations(ofCount: 2))
-    let subsets = pairs.subsetReduce([(Int, Int)]()) { $0 + [$1] }
+    let subsets = pairs.reduceSubsets([(Int, Int)]()) { $0 + [$1] }
     for clauses in subsets {
       let valid = assignments.filter { values in
         func holds(_ x: Int) -> Bool { values[x / 2] == (x % 2 == 1) }

@@ -26,12 +26,12 @@ final class LayerReductionsTests: XCTestCase {
   func testSubsetAtEveryPrefix() {
     for n in 0...6 {
       for input in [0, 1, 2].repeatedPermutations(ofCount: n) {
-        let final = input.subsetReduce(0) { 10 * $0 + $1 }
+        let final = input.reduceSubsets(0) { 10 * $0 + $1 }
         let layers = Array(input.subsetReductions(0) { 10 * $0 + $1 })
         XCTAssertEqual(layers.count, n + 1)
         for (i, layer) in layers.enumerated() {
           XCTAssertEqual(layer, Array(final.prefix(1 << i)))
-          XCTAssertEqual(layer, input.prefix(i).subsetReduce(0) { 10 * $0 + $1 })
+          XCTAssertEqual(layer, input.prefix(i).reduceSubsets(0) { 10 * $0 + $1 })
         }
       }
     }

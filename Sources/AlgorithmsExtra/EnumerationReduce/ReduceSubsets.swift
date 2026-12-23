@@ -5,7 +5,7 @@ extension Sequence {
   /// Each subset is reduced in input order. Equal elements at different
   /// positions are separate choices.
   ///
-  ///     let sums = [2, 5, 9].subsetReduce(0, +)
+  ///     let sums = [2, 5, 9].reduceSubsets(0, +)
   ///     // [0, 2, 5, 7, 9, 11, 14, 16]
   ///     print(sums[0b101])  // 11, from 2 + 9
   ///
@@ -28,7 +28,7 @@ extension Sequence {
   /// - Complexity: One pass over the input and 2ⁿ − 1 calls to
   ///   `combine`. All 2ⁿ results are stored in memory.
   @inlinable
-  public func subsetReduce<Result>(
+  public func reduceSubsets<Result>(
     _ initial: Result,
     _ combine: (Result, Element) throws -> Result
   ) rethrows -> [Result] {

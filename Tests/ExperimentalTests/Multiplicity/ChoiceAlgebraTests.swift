@@ -15,24 +15,24 @@ final class ChoiceAlgebraTests: XCTestCase {
         func append(_ x: Int, _ y: Int) -> Int { x * 10 + y }
         let rows = Array(axes._sequenceA())
         let expected = rows.map { $0.reduce(0, append) }
-        XCTAssertEqual(axes.productReduce(0, append), expected)
+        XCTAssertEqual(axes.reduceProduct(0, append), expected)
         XCTAssertEqual(Array(axes.lazy.flatReduce(0) { x, axis in axis.map { append(x, $0) } }), expected)
         let swapped = axes.reversed()._sequenceA().map { $0.reversed().reduce(0, append) }
         XCTAssertEqual(counts(swapped), counts(expected))
       }
     }
     let axes = [[1, 2], [3, 4]]
-    let a = axes.productReduce(0) { 10 * $0 + $1 }
-    let b = axes.reversed().productReduce(0) { 10 * $0 + $1 }
+    let a = axes.reduceProduct(0) { 10 * $0 + $1 }
+    let b = axes.reversed().reduceProduct(0) { 10 * $0 + $1 }
     XCTAssertNotEqual(counts(a), counts(b))
   }
 
   func testSubsetAndProductDifferOnlyInIterationOrder() {
     for n in 0...6 {
       for input in [1, 2, 3].repeatedPermutations(ofCount: n) {
-        let masks = input.subsetReduce(0) { $0 * 10 + $1 }
+        let masks = input.reduceSubsets(0) { $0 * 10 + $1 }
         let choices = input.map { [Int?.none, $0] }
-        let rows = choices.productReduce(0) { s, x in x.map { 10 * s + $0 } ?? s }
+        let rows = choices.reduceProduct(0) { s, x in x.map { 10 * s + $0 } ?? s }
         let dfs = Array(input.lazy.flatReduce(0) { s, x in [s, 10 * s + x] })
         XCTAssertEqual(rows, dfs)
         for i in rows.indices {

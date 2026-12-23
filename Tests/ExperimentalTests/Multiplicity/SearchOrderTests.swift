@@ -139,10 +139,10 @@ final class SearchOrderTests: XCTestCase {
   func testAllOutputOrders() {
     // 出力順の先頭が最上位の選択。重さや目標値に依存しない。
     let orders = (0..<4).permutations().map { order in
-      (order, order.map { [0, 1 << $0] }.productReduce(0, |))
+      (order, order.map { [0, 1 << $0] }.reduceProduct(0, |))
     }
     for weights in (1...2).repeatedPermutations(ofCount: 4) {
-      let sums = weights.subsetReduce(0, +)
+      let sums = weights.reduceSubsets(0, +)
       let masksBySum = sums.indices.grouped { sums[$0] }
       for target in 1...9 {
         let answers = masksBySum[target, default: []]

@@ -52,7 +52,7 @@ final class KnapsackSplitTests: XCTestCase {
     for l in 0...items.count {
       for r in l...items.count {
         let slice = items[l..<r]
-        let totals = slice.subsetReduce((weight: 0, value: 0)) { total, item in
+        let totals = slice.reduceSubsets((weight: 0, value: 0)) { total, item in
           (total.weight + item.weight, total.value + item.value)
         }
         for capacity in 0...12 {

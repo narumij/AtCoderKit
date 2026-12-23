@@ -11,7 +11,7 @@ final class CheatCoderKitTests: XCTestCase {
     XCTAssertEqual(g.minimumSpanningTree()?.weight, 5)
     let d = WeightedDirectedGraph(vertexCount: 2, edges: [(0, 1, 0.5)])
     XCTAssertEqual(d.dijkstra(from: 1).distances, [nil, 0])
-    XCTAssertEqual([1, 2].subsetReduce(0, +), [0, 1, 2, 3])
+    XCTAssertEqual([1, 2].reduceSubsets(0, +), [0, 1, 2, 3])
   }
 
   func testGridAndGraph() {

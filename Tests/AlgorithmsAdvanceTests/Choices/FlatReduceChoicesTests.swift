@@ -36,7 +36,7 @@ final class FlatReduceChoicesTests: XCTestCase {
     let weights = [0, 2, 1, 2, 0, -1]
     func step(_ sum: Int, _ weight: Int) -> [Int] { [sum, sum + weight] }
     // DFS では最後の重みが最下位ビット。部分集合を独立に列挙して順位を照合する。
-    let sums = weights.reversed().subsetReduce(0, +)
+    let sums = weights.reversed().reduceSubsets(0, +)
     let masks = sums.indices.grouped { sums[$0] }
     for target in -2...6 {
       let matches = masks[target] ?? []

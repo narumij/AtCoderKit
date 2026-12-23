@@ -7,7 +7,7 @@ final class InverseTests: XCTestCase {
   private func layers(_ items: [Int], through k: Int) -> [[Int: Int]] {
     (0...k).map { size in
       var counts: [Int: Int] = [:]
-      for sum in items.combinationReduce(ofCount: size, 0, +) {
+      for sum in items.reduceCombinations(ofCount: size, 0, +) {
         counts[sum, default: 0] += 1
       }
       return counts
@@ -64,7 +64,7 @@ final class InverseTests: XCTestCase {
         func histogram(_ kinds: [(Int, Int)]) -> [Int] {
           var result = Array(repeating: 0, count: bound + 1)
           let weights = kinds.map { weight, limit in (0...limit).map { $0 * weight } }
-          for sum in weights.productReduce(0, +) where sum <= bound {
+          for sum in weights.reduceProduct(0, +) where sum <= bound {
             result[sum] += 1
           }
           return result

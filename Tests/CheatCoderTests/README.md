@@ -177,8 +177,8 @@ let tree = g.クラスカル法()  // 重み3、辺番号 [2, 1]
 | `a.組合せ(ofCount: 0...)` | `a.combinations(ofCount: 0...)` | 値の全部分集合を列挙する。空集合を除くなら `1...` |
 | `a.全ペア()` | `a.pairs()` | 異なる位置の2要素をタプルで返す |
 | `a.添字の組合せ(ofCount: k)` | `a.indexCombinations(ofCount: k)` | 同じ値を位置で区別する |
-| `a.部分集合集計(0, +)` | `a.subsetReduce(0, +)` | 各部分集合の和。選択した位置のビットマスクを添字にする |
-| `a.組合せ集計(ofCount: k, 0, +)` | `a.combinationReduce(ofCount: k, 0, +)` | k 個選んだ和を添字の辞書順に列挙する |
+| `a.部分集合集計(0, +)` | `a.reduceSubsets(0, +)` | 各部分集合の和。選択した位置のビットマスクを添字にする |
+| `a.組合せ集計(ofCount: k, 0, +)` | `a.reduceCombinations(ofCount: k, 0, +)` | k 個選んだ和を添字の辞書順に列挙する |
 | `a.全部分集合()` | `a.allSubsets()` | 空集合を含む添字の組 |
 | `a.ビット全探索()` | `a.bitMasks()` | 部分集合を整数で列挙する |
 | `mask.部分マスク列挙()` | `mask.submasks()` | mask自身から0まで |

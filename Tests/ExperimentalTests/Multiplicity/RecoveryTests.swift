@@ -9,7 +9,7 @@ final class RecoveryTests: XCTestCase {
     for cards in (1...3).repeatedPermutations(ofCount: 4) {
       let differences = cards.map { $0 - 2 }
       // 末尾のカードを最下位ビットに置き、空集合だけを除く。
-      let totals = cards.reversed().subsetReduce((sum: 0, count: 0)) { total, card in
+      let totals = cards.reversed().reduceSubsets((sum: 0, count: 0)) { total, card in
         (total.sum + card, total.count + 1)
       }
       let expected = totals.indices.dropFirst().filter { totals[$0].sum == 2 * totals[$0].count }
@@ -136,7 +136,7 @@ final class RecoveryTests: XCTestCase {
       for cut in n...(2 * n) {
         let halves = [0..<cut, cut..<values.count]
         let choices = halves.map { Array($0.combinations(ofCount: n)) }
-        for indices in choices.productReduce([Int](), +) where score(indices) == best {
+        for indices in choices.reduceProduct([Int](), +) where score(indices) == best {
           overlapping += 1
           if indices[n - 1] == cut - 1 { unique.append(indices) }
         }

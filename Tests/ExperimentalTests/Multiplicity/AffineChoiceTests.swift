@@ -34,7 +34,7 @@ final class AffineChoiceTests: XCTestCase {
         let tree = SegTree<Summary>(axes.map(summary))
         let whole = tree.prod(0, n)
         for x in [-2, 0, 1] {
-          let values = axes.productReduce(x) { v, f in f.a * v + f.b }
+          let values = axes.reduceProduct(x) { v, f in f.a * v + f.b }
           let sum = values.reduce(0, +)
           XCTAssertEqual(whole.count, values.count)
           XCTAssertEqual(whole.total(from: x), sum)

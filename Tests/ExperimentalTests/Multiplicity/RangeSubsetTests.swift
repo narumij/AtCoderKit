@@ -54,7 +54,7 @@ final class RangeSubsetTests: XCTestCase {
     for r in 0...weights.count {
       for l in 0...r {
         var expected = Array(repeating: 0, count: limit + 1)
-        for sum in weights[l..<r].subsetReduce(0, +) where sum <= limit {
+        for sum in weights[l..<r].reduceSubsets(0, +) where sum <= limit {
           expected[sum] += 1
         }
         for n in r...weights.count {

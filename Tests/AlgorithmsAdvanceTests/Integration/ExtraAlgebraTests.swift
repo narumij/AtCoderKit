@@ -11,21 +11,21 @@ final class ExtraAlgebraTests: XCTestCase {
     for n in 0...4 {
       for xs in [1, 2, 8].repeatedPermutations(ofCount: n) {
         let axes = xs.map { [$0, 3] }
-        XCTAssertEqual(axes.productReduce(9, append).map(mod), axes.productReduce(2, step))
-        XCTAssertEqual(xs.subsetReduce(9, append).map(mod), xs.subsetReduce(2, step))
+        XCTAssertEqual(axes.reduceProduct(9, append).map(mod), axes.reduceProduct(2, step))
+        XCTAssertEqual(xs.reduceSubsets(9, append).map(mod), xs.reduceSubsets(2, step))
         for k in 0...(n + 1) {
-          XCTAssertEqual(xs.combinationReduce(ofCount: k, 9, append).map(mod),
-                         Array(xs.combinationReduce(ofCount: k, 2, step)))
-          XCTAssertEqual(xs.permutationReduce(ofCount: k, 9, append).map(mod),
-                         Array(xs.permutationReduce(ofCount: k, 2, step)))
-          XCTAssertEqual(xs.uniquePermutationReduce(ofCount: k, 9, append).map(mod),
-                         Array(xs.uniquePermutationReduce(ofCount: k, 2, step)))
+          XCTAssertEqual(xs.reduceCombinations(ofCount: k, 9, append).map(mod),
+                         Array(xs.reduceCombinations(ofCount: k, 2, step)))
+          XCTAssertEqual(xs.reducePermutations(ofCount: k, 9, append).map(mod),
+                         Array(xs.reducePermutations(ofCount: k, 2, step)))
+          XCTAssertEqual(xs.reduceUniquePermutations(ofCount: k, 9, append).map(mod),
+                         Array(xs.reduceUniquePermutations(ofCount: k, 2, step)))
         }
       }
     }
     // 状態の変換と入力の変換は異なる。入力側で 1 と 8 を同一視すると経路が消える。
-    XCTAssertEqual(Array([1, 8].uniquePermutationReduce(0, step)), [4, 4])
-    XCTAssertEqual(Array([1, 8].map(mod).uniquePermutationReduce(0, step)), [4])
+    XCTAssertEqual(Array([1, 8].reduceUniquePermutations(0, step)), [4, 4])
+    XCTAssertEqual(Array([1, 8].map(mod).reduceUniquePermutations(0, step)), [4])
   }
 
   // 同じ深さを集め直すと、DFS の途中経過は各段の直積と同じ順になる。
@@ -83,8 +83,8 @@ final class ExtraAlgebraTests: XCTestCase {
         XCTAssertEqual(both, distinct.filter { $0 == $0.sorted() })
         XCTAssertEqual(rows.map(values), Array(xs.repeatedPermutations(ofCount: k)))
         XCTAssertEqual(ordered.map(values), Array(xs.repeatedCombinations(ofCount: k)))
-        let permutations = xs.permutationReduce(ofCount: k, [Int]()) { $0 + [$1] }
-        let combinations = xs.combinationReduce(ofCount: k, [Int]()) { $0 + [$1] }
+        let permutations = xs.reducePermutations(ofCount: k, [Int]()) { $0 + [$1] }
+        let combinations = xs.reduceCombinations(ofCount: k, [Int]()) { $0 + [$1] }
         XCTAssertEqual(distinct.map(values), Array(permutations))
         XCTAssertEqual(both.map(values), Array(combinations))
       }
@@ -112,9 +112,9 @@ final class ExtraAlgebraTests: XCTestCase {
     for n in 0...5 {
       for xs in [0, 1, 2].repeatedCombinations(ofCount: n) {
         for k in 0...n {
-          let words = xs.permutationReduce(ofCount: k, [Int]()) { $0 + [$1] }
+          let words = xs.reducePermutations(ofCount: k, [Int]()) { $0 + [$1] }
           let counts = Dictionary(grouping: words, by: { $0 }).mapValues { $0.count }
-          let unique = xs.uniquePermutationReduce(ofCount: k, [Int]()) { $0 + [$1] }
+          let unique = xs.reduceUniquePermutations(ofCount: k, [Int]()) { $0 + [$1] }
           var restored: [[Int]: Int] = [:]
           for word in unique {
             var remaining = Dictionary(grouping: xs, by: { $0 }).mapValues { $0.count }
@@ -130,7 +130,7 @@ final class ExtraAlgebraTests: XCTestCase {
         }
       }
     }
-    let pairs = [1, 1, 1, 2].permutationReduce(ofCount: 2, 0) { 10 * $0 + $1 }
+    let pairs = [1, 1, 1, 2].reducePermutations(ofCount: 2, 0) { 10 * $0 + $1 }
     XCTAssertEqual(Dictionary(grouping: pairs, by: { $0 }).mapValues { $0.count },
                    [11: 6, 12: 3, 21: 3])
   }

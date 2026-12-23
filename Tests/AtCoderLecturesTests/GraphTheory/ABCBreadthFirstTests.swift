@@ -72,7 +72,7 @@ final class ABCBreadthFirstTests: XCTestCase {
   func testCountsAgainstSimplePaths() {
     let vertices = 0..<4
     let graphs = vertices.lazy.flatCollect { v in
-      vertices.filter { $0 != v }.subsetReduce([Int]()) { $0 + [$1] }
+      vertices.filter { $0 != v }.reduceSubsets([Int]()) { $0 + [$1] }
     }
     for rows in graphs {
       var lengths = [[Int]](repeating: [], count: 4)

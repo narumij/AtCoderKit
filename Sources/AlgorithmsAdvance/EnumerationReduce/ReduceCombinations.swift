@@ -6,7 +6,7 @@ extension Collection {
   /// previously returned accumulators. Equal values at different positions
   /// are separate choices.
   ///
-  ///     Array([1, 2, 4].combinationReduce(ofCount: 2, 0, +)) // [3, 5, 6]
+  ///     Array([1, 2, 4].reduceCombinations(ofCount: 2, 0, +)) // [3, 5, 6]
   ///
   /// - Parameters:
   ///   - k: A nonnegative number of elements to select.
@@ -18,7 +18,7 @@ extension Collection {
   ///   O(k + 1) partial results and calls `combine` once per nonempty
   ///   selection prefix visited.
   @inlinable
-  public func combinationReduce<Result>(
+  public func reduceCombinations<Result>(
     ofCount k: Int,
     _ initial: Result,
     _ combine: @escaping (Result, Element) -> Result

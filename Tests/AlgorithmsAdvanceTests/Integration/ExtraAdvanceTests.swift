@@ -95,10 +95,10 @@ final class ExtraAdvanceTests: XCTestCase {
     }
   }
 
-  // subsetReduce のマスク順と flatReduceChoices の DFS 順を混ぜない。
+  // reduceSubsets のマスク順と flatReduceChoices の DFS 順を混ぜない。
   func testFilteredSubsetRanksDependOnTraversalOrder() throws {
     let weights = [1, 2, 3]
-    let sums = weights.subsetReduce(0, +)
+    let sums = weights.reduceSubsets(0, +)
     let masks = sums.indices.filter { sums[$0] == 3 }
     XCTAssertEqual(masks, [3, 4])
     let dfs = try (0..<2).map { rank in
@@ -114,8 +114,8 @@ extension ExtraAdvanceTests {
     for n in 0...6 {
       for k in 0...n {
         let xs = Array(0..<n)
-        let permutations = xs.permutationReduce(ofCount: k, [Int]()) { $0 + [$1] }
-        let combinations = xs.combinationReduce(ofCount: k, [Int]()) { $0 + [$1] }
+        let permutations = xs.reducePermutations(ofCount: k, [Int]()) { $0 + [$1] }
+        let combinations = xs.reduceCombinations(ofCount: k, [Int]()) { $0 + [$1] }
         for (rank, row) in permutations.enumerated() {
           XCTAssertEqual(unrankPermutation(of: n, taking: k, at: rank), row)
         }
@@ -143,6 +143,6 @@ extension ExtraAdvanceTests {
       Array(axes.frontierReductions(0, unit: 1) { x, axis in axis.map { x + $0 } })
     }
     XCTAssertEqual(layers(a), layers(b))
-    XCTAssertNotEqual(Array(a.productReduce(0, +)), Array(b.productReduce(0, +)))
+    XCTAssertNotEqual(Array(a.reduceProduct(0, +)), Array(b.reduceProduct(0, +)))
   }
 }

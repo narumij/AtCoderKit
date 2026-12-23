@@ -10,7 +10,7 @@ final class ProductReductionsTests: XCTestCase {
         let layers = Array(input.productReductions(0) { 10 * $0 + $1 })
         XCTAssertEqual(layers.count, n + 1)
         for (i, layer) in layers.enumerated() {
-          XCTAssertEqual(layer, input.prefix(i).productReduce(0) { 10 * $0 + $1 })
+          XCTAssertEqual(layer, input.prefix(i).reduceProduct(0) { 10 * $0 + $1 })
         }
       }
     }

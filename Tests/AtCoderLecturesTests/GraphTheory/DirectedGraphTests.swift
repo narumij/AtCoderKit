@@ -34,7 +34,7 @@ final class DirectedGraphTests: XCTestCase {
 
   func testThreeVertices() {
     let pairs = (0..<3).flatMap { u in (0..<3).map { (u, $0) } }
-    let subsets = pairs.subsetReduce([(Int, Int)]()) { $0 + [$1] }
+    let subsets = pairs.reduceSubsets([(Int, Int)]()) { $0 + [$1] }
     for edges in subsets {
       let g = DirectedGraph(vertexCount: 3, edges: edges)
       var reach = [[Bool]](repeating: [Bool](repeating: false, count: 3), count: 3)

@@ -4,6 +4,6 @@ import AlgorithmsExtra
 func fourVertexDirectedGraphs() -> some Sequence<[[Int]]> {
   let vertices = 0..<4
   return vertices.lazy.flatCollect { v in
-    vertices.filter { $0 != v }.subsetReduce([Int]()) { $0 + [$1] }
+    vertices.filter { $0 != v }.reduceSubsets([Int]()) { $0 + [$1] }
   }
 }

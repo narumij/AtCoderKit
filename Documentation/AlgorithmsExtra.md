@@ -205,11 +205,11 @@ for bits in axes.lazy.flatCollect({ $0 }).prefix(2) {
 
 | 目的 | 書き方 | 結果 |
 |---|---|---|
-| 各桁の候補から数を作る | `[[1, 2], [3, 4]].productReduce(0) { $0 * 10 + $1 }` | [13, 14, 23, 24] |
+| 各桁の候補から数を作る | `[[1, 2], [3, 4]].reduceProduct(0) { $0 * 10 + $1 }` | [13, 14, 23, 24] |
 
 右の列を毎回作り直す場合は、AlgorithmsAdvance の [`product(_:restarting:)`](AlgorithmsAdvance.md#直積の右の列を作り直す) を使う。
 
-集計では、選び方の先頭が同じなら途中の計算結果を再利用する。`productReduce` は最後の段だけを配列で返す。途中の段も必要なら、AlgorithmsAdvance の [`productReductions`](AlgorithmsAdvance.md#直積を一段ずつ集計する) を使う。
+集計では、選び方の先頭が同じなら途中の計算結果を再利用する。`reduceProduct` は最後の段だけを配列で返す。途中の段も必要なら、AlgorithmsAdvance の [`productReductions`](AlgorithmsAdvance.md#直積を一段ずつ集計する) を使う。
 
 組合せ・順列の集計は [AlgorithmsAdvance](AlgorithmsAdvance.md#組合せ順列を集計する) を参照。
 

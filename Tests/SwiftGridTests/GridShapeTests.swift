@@ -40,7 +40,7 @@ final class GridShapeTests: XCTestCase {
         piece.masked("#").placements(height: target.height, width: target.width)
           .filter { $0.isSubset(of: goal) }
       }
-      return choices.productReduce(Shape()) { $0.union($1) }.contains(goal)
+      return choices.reduceProduct(Shape()) { $0.union($1) }.contains(goal)
     }
     XCTAssertTrue(
       covers(

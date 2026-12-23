@@ -35,7 +35,7 @@ final class SelectionAndFrontierTests: XCTestCase {
         let layers = cards.frontierReductions(0, unit: 1) { sum, x in [sum, sum + x] }
         let counts = layers.reduce([:]) { _, layer in layer }
         let ways = counts[0, default: 0] - 1
-        XCTAssertEqual(ways, cards.subsetReduce(0, +).count { $0 == 0 } - 1)
+        XCTAssertEqual(ways, cards.reduceSubsets(0, +).count { $0 == 0 } - 1)
       }
     }
   }

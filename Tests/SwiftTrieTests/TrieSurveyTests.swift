@@ -34,7 +34,7 @@ final class TrieSurveyTests: XCTestCase {
     let leaves = Array(words.prefix(4))
     // ビット i は words[i] を選ぶ。先頭 i 語の全部分集合は先頭 2^i 件に一致する。
     let covers = words.map { word in Set(leaves.filter { $0.hasPrefix(word) }) }
-    let unions = covers.subsetReduce(Set<String>()) { $0.union($1) }
+    let unions = covers.reduceSubsets(Set<String>()) { $0.union($1) }
     var valid = 0
     for i in words.indices {
       let newMasks = (1 << i)..<(2 << i)

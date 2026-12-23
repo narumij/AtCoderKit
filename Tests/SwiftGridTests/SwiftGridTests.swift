@@ -140,7 +140,7 @@ extension SwiftGridTests {
     func adjacent(_ p: Cell, _ q: Cell) -> Bool {
       abs(p.row - q.row) + abs(p.column - q.column) == 1
     }
-    let selections = cells.subsetReduce(Set<Cell>()) { $0.union([$1]) }
+    let selections = cells.reduceSubsets(Set<Cell>()) { $0.union([$1]) }
     for (mask, chosen) in selections.enumerated() {
       var g = grid("...", "...", "...")
       for p in chosen { g[p] = "#" }

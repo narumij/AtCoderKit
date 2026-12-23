@@ -7,7 +7,7 @@ extension Sequence where Element: Collection {
   /// The outer sequence is consumed at most once. Each prefix contributes
   /// to all of its extensions, so `combine` must preserve earlier results.
   ///
-  ///     [[1, 2], [3, 4]].productReduce(0) { $0 * 10 + $1 } // [13, 14, 23, 24]
+  ///     [[1, 2], [3, 4]].reduceProduct(0) { $0 * 10 + $1 } // [13, 14, 23, 24]
   ///
   /// - Parameters:
   ///   - initial: The result before selecting any elements.
@@ -17,10 +17,12 @@ extension Sequence where Element: Collection {
   /// - Complexity: One call per nonempty prefix generated. Stores the
   ///   previous and current arrays of partial results during each step.
   @inlinable
-  public func productReduce<Result>(
+  public func reduceProduct<Result>(
     _ initial: Result,
     _ combine: (Result, Element.Element) throws -> Result
   ) rethrows -> [Result] {
+    // (codex) The Cartesian product supplies the branches. As in reduce, combine
+    // (codex) returns one result per choice. A flatReduceProduct would let combine branch too.
     #if false
     return try flatReduce(initial) { value, axis in
       try axis.map { try combine(value, $0) }

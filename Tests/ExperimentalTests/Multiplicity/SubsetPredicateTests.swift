@@ -17,8 +17,8 @@ final class SubsetPredicateTests: XCTestCase {
     let phi = (1...6).map { d in (1...d).count { gcd($0, d) == 1 } }
     for n in 0...5 {
       for xs in universe.repeatedPermutations(ofCount: n) {
-        let maxima = xs.subsetReduce(0, max).dropFirst()
-        let divisors = xs.subsetReduce(0, gcd).dropFirst()
+        let maxima = xs.reduceSubsets(0, max).dropFirst()
+        let divisors = xs.reduceSubsets(0, gcd).dropFirst()
         var previous = 0
         var maximumSum = 0
         var exact = Array(repeating: 0, count: 7)
@@ -48,6 +48,6 @@ final class SubsetPredicateTests: XCTestCase {
   func testSumThresholdIsNotElementwise() {
     let xs = [2, 2]
     XCTAssertEqual(ways(xs) { $0 <= 3 }, 3)
-    XCTAssertEqual(xs.subsetReduce(0, +).dropFirst().count { $0 <= 3 }, 2)
+    XCTAssertEqual(xs.reduceSubsets(0, +).dropFirst().count { $0 <= 3 }, 2)
   }
 }

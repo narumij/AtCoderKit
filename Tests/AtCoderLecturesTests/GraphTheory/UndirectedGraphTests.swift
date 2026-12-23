@@ -40,7 +40,7 @@ final class UndirectedGraphTests: XCTestCase {
     let n = 5
     let colorings = Array([false, true].repeatedPermutations(ofCount: n))
     let pairs = (0..<n).flatMap { u in ((u + 1)..<n).map { (u, $0) } }
-    let subsets = pairs.subsetReduce([(Int, Int)]()) { $0 + [$1] }
+    let subsets = pairs.reduceSubsets([(Int, Int)]()) { $0 + [$1] }
     for edges in subsets {
       let g = UndirectedGraph(vertexCount: n, edges: edges)
       func count(_ e: [(Int, Int)]) -> Int {
@@ -94,8 +94,8 @@ final class UndirectedGraphTests: XCTestCase {
     XCTAssertNil(path.eulerTrail(from: 1))
     XCTAssertEqual(path.eulerTrail(from: 2), [1, 0])
     let pairs = Array(product(0..<3, 0..<3))
-    let sides = (0..<3).subsetReduce(Set<Int>()) { $0.union([$1]) }
-    let subsets = pairs.subsetReduce([(Int, Int)]()) { $0 + [$1] }
+    let sides = (0..<3).reduceSubsets(Set<Int>()) { $0.union([$1]) }
+    let subsets = pairs.reduceSubsets([(Int, Int)]()) { $0 + [$1] }
     for edges in subsets {
       let g = BipartiteGraph(left: 3, right: 3, edges: edges)
       let m = g.maximumMatching()

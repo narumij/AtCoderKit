@@ -11,7 +11,7 @@
 | 状態と別に残す出力列（平行辺の番号など） | [flatTransduce](../Sources/AlgorithmsExtra/Transduce/FlatTransduce.swift) | AlgorithmsExtra |
 | それまでの選択に応じて候補が変わる組 | `flatReduce` の累積値に選択列を保持 | AlgorithmsExtra |
 | 組の名前を区別しない集合分割 | [partitionLabels](../Sources/AlgorithmsAdvance/Enumeration/PartitionLabels.swift) | AlgorithmsAdvance |
-| 各部分集合の合計など | [subsetReduce](../Sources/AlgorithmsExtra/EnumerationReduce/SubsetReduce.swift) | AlgorithmsExtra |
+| 各部分集合の合計など | [reduceSubsets](../Sources/AlgorithmsExtra/EnumerationReduce/ReduceSubsets.swift) | AlgorithmsExtra |
 | 入力を最後まで使った状態 | [flatReduce](AlgorithmsExtra+DFS.md) | AlgorithmsExtra |
 | 途中で途切れた枝を含む全状態の訪問順 | [flatten(tree:_:)](AlgorithmsExtra+DFS.md) | AlgorithmsAdvance |
 | ある解の順位範囲、ある順位の解 | [RankedPaths](../Sources/AlgorithmsAdvance/RankedPaths/RankedPaths.swift) | AlgorithmsAdvance |
@@ -216,7 +216,7 @@ $$
 
 ### 途中の長さで止める順列と、変わらない候補番号
 
-`baa` から 2 文字だけ選ぶとき、初出順を使う `uniquePermutationReduce` の列挙順は `ba, ab, aa`。値の辞書順にしたい場合は、最初に入力を整列する。
+`baa` から 2 文字だけ選ぶとき、初出順を使う `reduceUniquePermutations` の列挙順は `ba, ab, aa`。値の辞書順にしたい場合は、最初に入力を整列する。
 
 [部分順列の実験](../Tests/AlgorithmsAdvanceTests/Candidates/UniquePermutationRankTests.swift)では b を 0、a を 1 に固定する。最初に b を選ぶと次は a しか使えない。そこで b の枝を消して候補を詰めると、a の番号が 1 から 0 に変わる。b の枝を行き止まりとして残せば、a は何段目でも 1 のままになる。
 

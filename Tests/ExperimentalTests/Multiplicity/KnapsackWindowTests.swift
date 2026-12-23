@@ -76,7 +76,7 @@ final class KnapsackWindowTests: XCTestCase {
       var windows = (0...10).map { Window(capacity: $0) }
       for i in items.indices {
         let slice = items[max(0, i + 1 - width)...i]
-        let totals = slice.subsetReduce((weight: 0, value: 0)) { total, item in
+        let totals = slice.reduceSubsets((weight: 0, value: 0)) { total, item in
           (total.weight + item.weight, total.value + item.value)
         }
         for capacity in windows.indices {

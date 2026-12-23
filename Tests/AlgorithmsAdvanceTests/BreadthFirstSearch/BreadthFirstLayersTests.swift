@@ -64,7 +64,7 @@ final class BreadthFirstLayersTests: XCTestCase {
   func testComplementAgainstAllFiveVertexGraphs() {
     let pairs = (0..<5).flatMap { i in ((i + 1)..<5).map { (i, $0) } }
     let empty = Array(repeating: [Int](), count: 5)
-    let graphs = pairs.subsetReduce(empty) { graph, edge in
+    let graphs = pairs.reduceSubsets(empty) { graph, edge in
       let (v, w) = edge
       var next = graph
       next[v].append(w)

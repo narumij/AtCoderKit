@@ -1,17 +1,17 @@
 import AlgorithmsExtra
 import XCTest
 
-final class ProductReduceTests: XCTestCase {
+final class ReduceProductTests: XCTestCase {
   // ABC015 C — 各行から一つ選んで XOR が 0 になるか。
   func test_zeroXor() {
     let rows = [[1, 2], [3, 4], [2, 7]]
-    XCTAssertTrue(rows.productReduce(0, ^).contains(0))
-    XCTAssertFalse([[1], [2]].productReduce(0, ^).contains(0))
+    XCTAssertTrue(rows.reduceProduct(0, ^).contains(0))
+    XCTAssertFalse([[1], [2]].reduceProduct(0, ^).contains(0))
   }
 
   func test_orderAndSharedPrefixes() {
     var calls = 0
-    let values = [[1, 2], [3], [4, 5]].productReduce(0) { x, y in
+    let values = [[1, 2], [3], [4, 5]].reduceProduct(0) { x, y in
       calls += 1
       return x * 10 + y
     }
@@ -20,31 +20,31 @@ final class ProductReduceTests: XCTestCase {
   }
 
   func test_emptyProductAndEmptyAxis() {
-    XCTAssertEqual(Array([[Int]]().productReduce(1, *)), [1])
+    XCTAssertEqual(Array([[Int]]().reduceProduct(1, *)), [1])
     let axes = AnyIterator([[1], [], [2]].makeIterator())
-    XCTAssertEqual(axes.productReduce(1, *), [])
+    XCTAssertEqual(axes.reduceProduct(1, *), [])
     XCTAssertEqual(axes.next(), [2])
   }
 
   func test_singlePassAndThrowingInputs() {
     let axes = [[1, 2], [3, 4]]
-    XCTAssertEqual(AnyIterator(axes.makeIterator()).productReduce(0, +), [4, 5, 5, 6])
+    XCTAssertEqual(AnyIterator(axes.makeIterator()).reduceProduct(0, +), [4, 5, 5, 6])
     enum Failure: Error { case stop }
-    XCTAssertThrowsError(try axes.productReduce(0) { _, _ in throw Failure.stop })
+    XCTAssertThrowsError(try axes.reduceProduct(0) { _, _ in throw Failure.stop })
   }
 
   func test_lazyProductMatchesEagerOrder() {
     let inputs: [[[Int]]] = [[], [[1], [], [2]], [[1, 2], [3, 3, 4]]]
     for axes in inputs {
       let digits = { (prefix: Int, digit: Int) in prefix * 10 + digit }
-      XCTAssertEqual(Array(axes.lazyProductReduce(0, digits)), axes.productReduce(0, digits))
+      XCTAssertEqual(Array(axes.lazyReduceProduct(0, digits)), axes.reduceProduct(0, digits))
     }
   }
 
   func test_earlyExitWithFlatReduce() {
     let axes = [[1, 2], [3, 4]]
     var calls = 0
-    let sums = axes.lazyProductReduce(0) { sum, value in
+    let sums = axes.lazyReduceProduct(0) { sum, value in
       calls += 1
       return sum + value
     }
@@ -54,7 +54,7 @@ final class ProductReduceTests: XCTestCase {
 }
 
 private extension Collection where Element: Collection {
-  func lazyProductReduce<Result>(
+  func lazyReduceProduct<Result>(
     _ initial: Result,
     _ combine: @escaping (Result, Element.Element) -> Result
   ) -> some Sequence<Result> {

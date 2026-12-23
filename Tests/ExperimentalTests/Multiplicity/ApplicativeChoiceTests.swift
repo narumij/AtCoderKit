@@ -42,9 +42,9 @@ final class ApplicativeChoiceTests: XCTestCase {
         XCTAssertEqual(prefixes[depth], Array(states))
       }
       for cut in 0...n {
-        let left = axes.prefix(cut).productReduce(1) { x, f in f(x) }
+        let left = axes.prefix(cut).reduceProduct(1) { x, f in f(x) }
         let identity: Step = { $0 }
-        let right = axes.dropFirst(cut).productReduce(identity) { f, g in { x in g(f(x)) } }
+        let right = axes.dropFirst(cut).reduceProduct(identity) { f, g in { x in g(f(x)) } }
         let joined = product(left, right).map { x, f in f(x) }
         XCTAssertEqual(joined, prefixes[n])
       }
@@ -54,7 +54,7 @@ final class ApplicativeChoiceTests: XCTestCase {
   func testVariableBranchCount() {
     let states = (0..<2).lazy.flatReduce(2) { x, _ in x.isMultiple(of: 2) ? [x + 1, x * 2] : [x + 1] }
     XCTAssertEqual(Array(states), [4, 5, 8])
-    let padded = [[0, 1], [0, 1]].productReduce(2) { x, i in
+    let padded = [[0, 1], [0, 1]].reduceProduct(2) { x, i in
       i == 0 || !x.isMultiple(of: 2) ? x + 1 : x * 2
     }
     XCTAssertEqual(padded, [4, 4, 5, 8])

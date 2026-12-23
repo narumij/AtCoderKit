@@ -128,7 +128,7 @@ final class FlatReduceTests: XCTestCase {
   func testXorByChoosingOneValuePerRow() {
     let rows = [[1, 2], [3, 4], [2, 7]]
     let values = rows.lazy.flatReduce(0) { xor, row in row.lazy.map { xor ^ $0 } }
-    XCTAssertEqual(Array(values), AnyIterator(rows.makeIterator()).productReduce(0, ^))
+    XCTAssertEqual(Array(values), AnyIterator(rows.makeIterator()).reduceProduct(0, ^))
     XCTAssertTrue(values.contains(0))
   }
 }

@@ -5,7 +5,7 @@ extension Collection where Element: Hashable {
   /// choice with a limited number of uses. Distinct permutations can still
   /// produce equal results.
   ///
-  ///     let numbers = [1, 1, 2].uniquePermutationReduce(ofCount: 2, 0) { $0 * 10 + $1 }
+  ///     let numbers = [1, 1, 2].reduceUniquePermutations(ofCount: 2, 0) { $0 * 10 + $1 }
   ///     Array(numbers) // [11, 12, 21]
   ///
   /// - Parameters:
@@ -21,7 +21,7 @@ extension Collection where Element: Hashable {
   ///   stores O(d + k + 1) entries and calls `combine` once per nonempty
   ///   prefix visited.
   @inlinable
-  public func uniquePermutationReduce<Result>(
+  public func reduceUniquePermutations<Result>(
     ofCount k: Int? = nil,
     _ initial: Result,
     _ combine: @escaping (Result, Element) -> Result

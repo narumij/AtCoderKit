@@ -5,7 +5,7 @@ extension Collection {
   /// at different positions are separate choices. The last position varies
   /// fastest.
   ///
-  ///     let numbers = [1, 2, 3].permutationReduce(ofCount: 2, 0) { $0 * 10 + $1 }
+  ///     let numbers = [1, 2, 3].reducePermutations(ofCount: 2, 0) { $0 * 10 + $1 }
   ///     Array(numbers) // [12, 13, 21, 23, 31, 32]
   ///
   /// - Parameters:
@@ -19,7 +19,7 @@ extension Collection {
   ///   prefix scans at most n positions. Iteration calls `combine` once per
   ///   nonempty prefix visited and stores O(n) indices and partial results.
   @inlinable
-  public func permutationReduce<Result>(
+  public func reducePermutations<Result>(
     ofCount k: Int? = nil,
     _ initial: Result,
     _ combine: @escaping (Result, Element) -> Result

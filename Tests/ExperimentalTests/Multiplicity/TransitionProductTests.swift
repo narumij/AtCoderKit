@@ -48,7 +48,7 @@ final class TransitionProductTests: XCTestCase {
           for i in 0...n {
             let rows = (i...n).map { tree.prod(i, $0).rows }
             for start in 0..<3 {
-              let numbers = bits[i...].subsetReduce(start) { 2 * $0 + $1 }
+              let numbers = bits[i...].reduceSubsets(start) { 2 * $0 + $1 }
               let layers = bits[i...].frontierReductions(start, unit: 1) {
                 [$0, (2 * $0 + $1) % 3]
               }

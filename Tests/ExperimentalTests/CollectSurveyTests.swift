@@ -55,7 +55,7 @@ final class CollectSurveyTests: XCTestCase {
   // ABC233 C。枝だけを落とす場合と、直積を作ってから各行を検査する場合。
   func testExactProduct() {
     for bags in [[1, 2, 2], [2, 3], [3, 4]].repeatedPermutations(ofCount: 3) {
-      let products = bags.productReduce(1, *)
+      let products = bags.reduceProduct(1, *)
       for target in 1...24 {
         let rows = bags.lazy.flatCollect { $0 }.filter { row in
           row.maybeReduce(target) { rest, x in rest % x == 0 ? rest / x : nil } == 1

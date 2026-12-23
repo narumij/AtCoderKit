@@ -36,17 +36,17 @@ final class EnumerationPrefixTests: XCTestCase {
           return x * 10 + y
         }
         let combinations = fold(a.indices.combinations(ofCount: k), values: a)
-        XCTAssertEqual(Array(a.combinationReduce(ofCount: k, 0, append)), combinations.results)
+        XCTAssertEqual(Array(a.reduceCombinations(ofCount: k, 0, append)), combinations.results)
         XCTAssertEqual(calls, combinations.calls)
 
         calls = 0
         let permutations = fold(a.indices.permutations(ofCount: k), values: a)
-        XCTAssertEqual(Array(a.permutationReduce(ofCount: k, 0, append)), permutations.results)
+        XCTAssertEqual(Array(a.reducePermutations(ofCount: k, 0, append)), permutations.results)
         XCTAssertEqual(calls, permutations.calls)
 
         calls = 0
         let unique = fold(first.uniquePermutations(ofCount: k), values: a)
-        XCTAssertEqual(Array(a.uniquePermutationReduce(ofCount: k, 0, append)), unique.results)
+        XCTAssertEqual(Array(a.reduceUniquePermutations(ofCount: k, 0, append)), unique.results)
         XCTAssertEqual(calls, unique.calls)
       }
     }
@@ -57,7 +57,7 @@ final class EnumerationPrefixTests: XCTestCase {
     for axes in [[[0, 1], [2, 3]], [[0, 1], [], [2, 3]]] {
       let reference = fold(axes._sequenceA(), values: values)
       var calls = 0
-      let result = axes.productReduce(0) { x, i in
+      let result = axes.reduceProduct(0) { x, i in
         calls += 1
         return x * 10 + values[i]
       }
@@ -76,7 +76,7 @@ final class EnumerationPrefixTests: XCTestCase {
     let rows = (0..<8).map { mask in a.indices.filter { mask & (1 << $0) != 0 } }
     let reference = fold(rows, values: a)
     var calls = 0
-    let result = a.subsetReduce(0) { x, y in
+    let result = a.reduceSubsets(0) { x, y in
       calls += 1
       return x * 10 + y
     }

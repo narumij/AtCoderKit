@@ -78,7 +78,7 @@ final class MemoizedDFSTests: XCTestCase {
     let orders = (0..<4).permutations()
     let vertices = 0..<4
     let constraints = vertices.lazy.flatCollect { v in
-      vertices.filter { $0 != v }.subsetReduce(0) { $0 | (1 << $1) }
+      vertices.filter { $0 != v }.reduceSubsets(0) { $0 | (1 << $1) }
     }
     for required in constraints {
       let expected = orders.filter { order in

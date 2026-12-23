@@ -83,7 +83,7 @@ final class UniquePermutationRankTests: XCTestCase {
 }
 
 // 途中で打ち切るときは、残数の同じ接尾辞を共有する。
-// 文字の並びは uniquePermutationReduce と同じ初出順。辞書順にする場合は事前に整列する。
+// 文字の並びは reduceUniquePermutations と同じ初出順。辞書順にする場合は事前に整列する。
 private struct PartialWords {
   let alphabet: [Character]
   let indices: [Character: Int]
@@ -124,7 +124,7 @@ extension UniquePermutationRankTests {
     for input in ["", "a", "aaa", "aab", "baa", "cbacba", "banana"] {
       for k in 0...input.count {
         let table = try XCTUnwrap(PartialWords(input, taking: k))
-        let rows = input.uniquePermutationReduce(ofCount: k, "") { $0 + String($1) }
+        let rows = input.reduceUniquePermutations(ofCount: k, "") { $0 + String($1) }
         var count = 0
         for row in rows {
           XCTAssertEqual(table.word(at: count), row)

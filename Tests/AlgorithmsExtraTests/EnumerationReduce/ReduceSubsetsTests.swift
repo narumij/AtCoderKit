@@ -2,22 +2,22 @@ import Algorithms
 import AlgorithmsExtra
 import XCTest
 
-final class SubsetReduceTests: XCTestCase {
+final class ReduceSubsetsTests: XCTestCase {
 
   func test_maskSelectsElementsInInputOrder() {
-    let words = "abc".subsetReduce("") { $0 + String($1) }
+    let words = "abc".reduceSubsets("") { $0 + String($1) }
     XCTAssertEqual(words, ["", "a", "b", "ab", "c", "ac", "bc", "abc"])
     XCTAssertEqual(words[0b101], "ac")
   }
 
   func test_emptySubsetKeepsInitialValue() {
-    XCTAssertEqual([Int]().subsetReduce(1, *), [1])
-    XCTAssertEqual([2, 2].subsetReduce(1, *), [1, 2, 2, 4])
+    XCTAssertEqual([Int]().reduceSubsets(1, *), [1])
+    XCTAssertEqual([2, 2].reduceSubsets(1, *), [1, 2, 2, 4])
   }
 
   func test_oneOperationPerNonemptySubset() {
     var calls = 0
-    let sums = (1...8).subsetReduce(0) { sum, x in
+    let sums = (1...8).reduceSubsets(0) { sum, x in
       calls += 1
       return sum + x
     }
@@ -30,7 +30,7 @@ final class SubsetReduceTests: XCTestCase {
     let times = [3, 7, 2, 5]
     let total = times.reduce(0, +)
     #if true
-    let best = times.subsetReduce(0, +).map { max($0, total - $0) }.min()
+    let best = times.reduceSubsets(0, +).map { max($0, total - $0) }.min()
     #elseif true
     var best = total
     for group in times.combinations(ofCount: 0...) {
@@ -56,8 +56,8 @@ final class SubsetReduceTests: XCTestCase {
   func test_meetInTheMiddle() {
     let a = [3, 8, 5, 2]
     #if true
-    let left = a.prefix(2).subsetReduce(0, +)
-    let right = Set(a.dropFirst(2).subsetReduce(0, +))
+    let left = a.prefix(2).reduceSubsets(0, +)
+    let right = Set(a.dropFirst(2).reduceSubsets(0, +))
     XCTAssertTrue(left.contains { right.contains(13 - $0) })
     XCTAssertFalse(left.contains { right.contains(12 - $0) })
     #elseif true
@@ -119,7 +119,7 @@ final class SubsetReduceTests: XCTestCase {
 
   func test_singlePassInput() {
     let input = AnyIterator([3, 5, 6].makeIterator())
-    XCTAssertEqual(input.subsetReduce(0, ^), [0, 3, 5, 6, 6, 5, 3, 0])
+    XCTAssertEqual(input.reduceSubsets(0, ^), [0, 3, 5, 6, 6, 5, 3, 0])
   }
 
   // ABC246 F
@@ -128,7 +128,7 @@ final class SubsetReduceTests: XCTestCase {
       let masks = rows.map { row in
         row.utf8.reduce(0) { $0 | (1 << Int($1 - 97)) }
       }
-      let common = masks.subsetReduce((1 << 26) - 1, &)
+      let common = masks.reduceSubsets((1 << 26) - 1, &)
       var total = 0
       for subset in common.indices.dropFirst() {
         let letters = common[subset].nonzeroBitCount

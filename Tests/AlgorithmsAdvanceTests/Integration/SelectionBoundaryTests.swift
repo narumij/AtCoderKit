@@ -21,7 +21,7 @@ final class SelectionBoundaryTests: XCTestCase {
     let rows = Array(partitionLabels(ofCount: n))
     // i 行では i より後ろの人だけを選ぶ。各組を一度だけ決める。
     let graphs = (0..<n).lazy.flatCollect { i in
-      ((i + 1)..<n).subsetReduce(0) { $0 | (1 << $1) }
+      ((i + 1)..<n).reduceSubsets(0) { $0 | (1 << $1) }
     }
     var checked = 0
     for forbidden in graphs {
