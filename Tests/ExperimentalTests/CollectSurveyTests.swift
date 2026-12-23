@@ -48,7 +48,7 @@ final class CollectSurveyTests: XCTestCase {
           for c in 1...limits[2] where (a + b + c) % 3 == 0 { expected.append([a, b, c]) }
         }
       }
-      XCTAssertEqual(rows, expected)
+      XCTAssertEqual(Array(rows), expected)
     }
   }
 
@@ -57,14 +57,14 @@ final class CollectSurveyTests: XCTestCase {
     for bags in [[1, 2, 2], [2, 3], [3, 4]].repeatedPermutations(ofCount: 3) {
       let products = bags.reduceProduct(1, *)
       for target in 1...24 {
-        let rows = bags.lazy.flatCollect { $0 }.filter { row in
+        let count = bags.lazy.flatCollect { $0 }.count { row in
           row.maybeReduce(target) { rest, x in rest % x == 0 ? rest / x : nil } == 1
         }
         let leaves = bags.lazy.flatReduce(target) { rest, bag in
           bag.compactMap { x in rest % x == 0 ? rest / x : nil }
         }
         let expected = products.count { $0 == target }
-        XCTAssertEqual(rows.count, expected)
+        XCTAssertEqual(count, expected)
         XCTAssertEqual(leaves.count { $0 == 1 }, expected)
       }
     }

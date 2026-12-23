@@ -101,7 +101,7 @@ final class ExtraAlgebraTests: XCTestCase {
         for i in 0...n {
           let left = xs.prefix(i).lazy.flatReduce(0, next)
           let joined = left.flatMap { xs.dropFirst(i).lazy.flatReduce($0, next) }
-          XCTAssertEqual(joined, expected)
+          XCTAssertEqual(Array(joined), expected)
         }
       }
     }

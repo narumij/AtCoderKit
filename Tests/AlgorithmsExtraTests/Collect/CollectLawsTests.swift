@@ -10,10 +10,16 @@ final class CollectLawsTests: XCTestCase {
     value.map { [$0] } ?? []
   }
 
+  private func inputs<T>(_ options: [T], length: Int) -> [[T]] {
+    guard length > 0 else { return [[]] }
+    let tails = inputs(options, length: length - 1)
+    return options.flatMap { head in tails.map { [head] + $0 } }
+  }
+
   func testMapConcatenatesButCollectRequiresEveryPosition() {
     let parse: (String) -> Int? = { Int($0) }
     for n in 0...6 {
-      for xs in repeatElement(["1", "2", "x"], count: n)._sequenceA() {
+      for xs in inputs(["1", "2", "x"], length: n) {
         let axes = xs.map { choices(parse($0)) }
         XCTAssertEqual(xs.compactMap(parse), axes.flatMap { $0 })
         XCTAssertEqual(choices(xs.maybeCollect(parse)), Array(axes.lazy.flatCollect { $0 }))
@@ -30,7 +36,7 @@ final class CollectLawsTests: XCTestCase {
   func testFlatCollectEqualsFoldingIndependentChoices() {
     let options = [[], [1], [1, 1], [2, 1]]
     for n in 0...4 {
-      for axes in repeatElement(options, count: n)._sequenceA() {
+      for axes in inputs(options, length: n) {
         let expected = axes.reduce([[]] as [[Int]]) { prefixes, axis in
           prefixes.flatMap { prefix in axis.map { prefix + [$0] } }
         }
@@ -45,12 +51,12 @@ final class CollectLawsTests: XCTestCase {
     }
   }
 
-  func testFinalStatesAgreeButPartialHistoriesSurvivePruning() {
+  func testPruningDiscardsBothFinalStatesAndPartialHistories() {
     func step(_ balance: Int, _ delta: Int) -> Int? {
       balance + delta < 0 ? nil : balance + delta
     }
     for n in 0...6 {
-      for xs in repeatElement([-1, 0, 1], count: n)._sequenceA() {
+      for xs in inputs([-1, 0, 1], length: n) {
         let end = xs.maybeReduce(0, step)
         let path = xs.maybeReductions(0, step)
         let ends = xs.lazy.flatReduce(0) { self.choices(step($0, $1)) }
@@ -77,7 +83,15 @@ final class CollectLawsTests: XCTestCase {
 
     let axes = AnyIterator([[1], [], [3]].makeIterator())
     let product = axes.lazy.flatCollect { $0 }
-    XCTAssertNil(axes.next())
     XCTAssertTrue(Array(product).isEmpty)
+    XCTAssertEqual(axes.next(), [3])
+
+    var visited = [Int]()
+    let rows = (0..<10).lazy.flatCollect { i in
+      visited.append(i)
+      return i == 2 ? [] : [i]
+    }
+    XCTAssertTrue(Array(rows).isEmpty)
+    XCTAssertEqual(visited, [0, 1, 2])
   }
 }

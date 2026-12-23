@@ -71,7 +71,7 @@ final class TransduceVariantsTests: XCTestCase {
       let paths = layers.lazy.flatTransduce(0) { node, edges in
         edges[node].enumerated().map { ($0.element, $0.offset) }
       }
-      let keys = paths.filter { $0.accumulator == 1 }.map { $0.outputs }
+      let keys = Array(paths.filter { $0.accumulator == 1 }.map { $0.outputs })
       for rank in 0...keys.count {
         let result = try layers.flatReduceChoices(0, { v, edges in edges[v] },
                                                   at: rank, accepting: { $0 == 1 })
@@ -98,7 +98,7 @@ extension TransduceVariantsTests {
         let walks = (0..<paths.distance).lazy.flatTransduce(0) { v, _ -> [(Int, Output)] in
           graph[v].enumerated().map { i, w in (w, (i, score(v, i, w))) }
         }
-        let routes = walks.filter { $0.accumulator == goal }.map { $0.outputs }
+        let routes = Array(walks.filter { $0.accumulator == goal }.map { $0.outputs })
         XCTAssertEqual(routes.count, paths.count)
         let scores = routes.map { $0.reduce(0) { $0 + $1.gain } }
         let sums = try XCTUnwrap(paths.scoreSums(score))

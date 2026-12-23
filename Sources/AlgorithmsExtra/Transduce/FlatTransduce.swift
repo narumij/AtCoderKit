@@ -49,7 +49,7 @@ extension LazySequenceProtocol {
   @inlinable
   public func flatTransduce<Accumulator, Output, Choices: Sequence>(
     _ initial: Accumulator, _ step: @escaping (Accumulator, Element) -> Choices
-  ) -> some Sequence<(accumulator: Accumulator, outputs: [Output])> where Choices.Element == (Accumulator, Output) {
+  ) -> some Sequence<(accumulator: Accumulator, outputs: [Output])> & LazySequenceProtocol where Choices.Element == (Accumulator, Output) {
     #if false
     typealias Path = (accumulator: Accumulator, outputs: [Output])
     return self.flatReduce(Path(initial, [])) { path, element in
@@ -89,7 +89,7 @@ extension LazySequenceProtocol {
         search.frames[next].choices = children.makeIterator()
       }
       return nil
-    }
+    }.lazy
     #endif
   }
 }

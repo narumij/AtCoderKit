@@ -48,11 +48,13 @@
 | 候補列の直積 | `axes.flatCollect({ $0 })` | `axes.lazy.flatCollect({ $0 })` |
 | 独立した選択の直積 | `xs.flatCollect(f)` | `xs.lazy.flatCollect(f)` |
 
+遅延版に続けて `map` や `filter` を使うと、その処理も遅延できる。たとえば `.map(f).prefix(1)` では、遅延版の `map` が選ばれると `f` の呼び出しは高々1回になる。配列が必要なときは `Array(...)` で取り出す。
+
 入力と探索が有限で、候補が引数だけで決まるとき、両版は重複を含めて同じ順に結果を返す。[比較テスト](../Tests/ExperimentalTests/EagerTransduceTests.swift)では、枝が途中で消える場合と空入力も調べている。
 
 - `flatReduce`、`flatReductions`、`flatTransduce` の即時版は同じ深さの枝をまとめて進める。遅延版は一つの枝を深くたどる。クロージャが呼ばれる順番は異なる。
 - AlgorithmsAdvance の `xs.lazy.flatten(tree: s, step)` は深さ優先の行きがけ順で、途中で途切れた枝の状態も残す。終わりが決まっていない探索で先頭だけを使うなら `(0...).lazy.flatten(tree:_:)` を使う。
-- `flatCollect` は両版とも各入力を先に一度ずつ変換する。遅延版は組み合わせを要求された分だけ作る。
+- `flatCollect` は即時版ではすべての入力を変換する。遅延版では最初の空の候補列で入力の読み取りを止める。空の候補列がなければ、全入力を読み終えてから組み合わせを要求された分だけ作る。
 
 ### transduce を reduce で書く
 

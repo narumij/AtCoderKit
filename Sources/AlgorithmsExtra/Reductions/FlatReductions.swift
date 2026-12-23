@@ -58,7 +58,7 @@ extension LazySequenceProtocol {
   @inlinable
   public func flatReductions<Result, Choices: Sequence>(
     _ initial: Result, _ step: @escaping (Result, Element) -> Choices
-  ) -> some Sequence<[Result]> where Choices.Element == Result {
+  ) -> some Sequence<[Result]> & LazySequenceProtocol where Choices.Element == Result {
     flatTransduce(initial) { state, element in
       step(state, element).lazy.map { ($0, $0) }
     }.lazy.map { [initial] + $0.outputs }
@@ -74,7 +74,7 @@ extension LazySequenceProtocol {
   @inlinable
   public func flatReductions<Choices: Sequence>(
     _ step: @escaping (Element, Element) -> Choices
-  ) -> some Sequence<[Element]> where Choices.Element == Element {
+  ) -> some Sequence<[Element]> & LazySequenceProtocol where Choices.Element == Element {
     CollectionOfOne(()).lazy.flatMap { _ -> AnySequence<[Element]> in
       var iterator = self.makeIterator()
       guard let initial = iterator.next() else { return AnySequence([[]]) }

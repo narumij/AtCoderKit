@@ -64,4 +64,27 @@ final class SinglePassTests: XCTestCase {
     XCTAssertEqual(b.next(), 2)
     XCTAssertEqual(c.next(), 2)
   }
+
+  func testMapAfterLazyOperationsOnlyVisitsRequestedOutputs() {
+    let xs = [1, 2, 3].lazy
+    var calls = 0
+    func visit<T>(_ value: T) -> Int {
+      calls += 1
+      return calls
+    }
+    let a = xs.transduce(0) { ($0 + $1, $1) }.map(visit)
+    let b = xs.flatReduce(0) { [$0, $0 + $1] }.map(visit)
+    let c = xs.flatTransduce(0) { [($0, $1), ($0 + $1, $1)] }.map(visit)
+    let d = xs.flatReductions(0) { [$0, $0 + $1] }.map(visit)
+    let e = xs.flatReductions { [$0, $0 + $1] }.map(visit)
+    let f = xs.flatCollect { [0, $0] }.map(visit)
+    XCTAssertEqual(calls, 0)
+    XCTAssertEqual(Array(a.prefix(1)), [1])
+    XCTAssertEqual(Array(b.prefix(1)), [2])
+    XCTAssertEqual(Array(c.prefix(1)), [3])
+    XCTAssertEqual(Array(d.prefix(1)), [4])
+    XCTAssertEqual(Array(e.prefix(1)), [5])
+    XCTAssertEqual(Array(f.prefix(1)), [6])
+    XCTAssertEqual(calls, 6)
+  }
 }

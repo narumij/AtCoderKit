@@ -62,7 +62,7 @@ extension LazySequenceProtocol {
   public func transduce<Accumulator, Output>(
     _ initial: Accumulator,
     _ step: @escaping (consuming Accumulator, Element) -> (Accumulator, Output)
-  ) -> some Sequence<Output> {
+  ) -> some Sequence<Output> & LazySequenceProtocol {
     typealias Path = (accumulator: Accumulator, output: Output?)
     return _reduce(initial: Path(initial, nil)) { (path: consuming Path, element: Element) in
       let (next, output) = step(path.accumulator, element)

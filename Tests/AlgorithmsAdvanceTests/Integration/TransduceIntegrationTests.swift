@@ -34,10 +34,10 @@ final class TransduceIntegrationTests: XCTestCase {
     let graph = [[0, 1, 1, 2], [1, 3], [3], []]
     let paths = try XCTUnwrap(ShortestPaths(from: 0, to: 3) { graph[$0] })
     let steps = 0..<paths.distance
-    let routes = steps.lazy.flatTransduce(0) { v, _ in
+    let routes = Array(steps.lazy.flatTransduce(0) { v, _ in
       graph[v].enumerated().map { ($0.element, $0.offset) }
-    }.filter { $0.accumulator == 3 }
-    let histories = steps.lazy.flatReductions(0) { v, _ in graph[v] }.filter { $0.last == 3 }
+    }.filter { $0.accumulator == 3 })
+    let histories = Array(steps.lazy.flatReductions(0) { v, _ in graph[v] }.filter { $0.last == 3 })
     XCTAssertEqual(histories, [[0, 1, 3], [0, 1, 3], [0, 2, 3]])
     XCTAssertEqual(routes.count, 3)
     for (rank, route) in routes.enumerated() {

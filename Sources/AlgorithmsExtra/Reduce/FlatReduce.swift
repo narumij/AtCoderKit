@@ -71,7 +71,7 @@ extension LazySequenceProtocol {
   public func flatReduce<Result, Choices: Sequence>(
     _ initial: Result,
     _ step: @escaping (Result, Element) -> Choices
-  ) -> some Sequence<Result> where Choices.Element == Result {
+  ) -> some Sequence<Result> & LazySequenceProtocol where Choices.Element == Result {
     typealias Frame = (element: Element, choices: Choices.Iterator?)
     let start = (input: Iterator?.none, frames: [Frame](), depth: 0, root: Result?.some(initial))
     return sequence(state: start) { search -> Result? in
@@ -103,6 +103,6 @@ extension LazySequenceProtocol {
         search.frames[depth].choices = choices.makeIterator()
         search.depth += 1
       }
-    }
+    }.lazy
   }
 }
