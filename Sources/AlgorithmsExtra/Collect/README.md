@@ -27,7 +27,7 @@ words.compactMap { Int($0) }              // [12, 34]
 let xs = [1, 2]
 let f = { (x: Int) in [x, -x] }
 xs.flatCollect(f)             // [[1, 2], [1, -2], [-1, 2], [-1, -2]]
-xs.map(f)._flatCollect()       // 同じ順序で同じ結果
+xs.map(f)._sequenceA()       // 同じ順序で同じ結果
 ```
 
 各位置の候補は、その位置の入力だけで決まる。前の位置でどの候補を選んだかを知る必要がないため、Applicative で表せる。

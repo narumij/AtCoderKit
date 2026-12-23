@@ -55,7 +55,7 @@ final class EnumerationPrefixTests: XCTestCase {
   func testProductWithAndWithoutAnEmptyAxis() {
     let values = [1, 2, 3, 4]
     for axes in [[[0, 1], [2, 3]], [[0, 1], [], [2, 3]]] {
-      let reference = fold(axes._flatCollect(), values: values)
+      let reference = fold(axes._sequenceA(), values: values)
       var calls = 0
       let result = axes.productReduce(0) { x, i in
         calls += 1

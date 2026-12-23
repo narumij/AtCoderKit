@@ -1,14 +1,14 @@
 # AlgorithmsExtra — 直積で全探索する
 
-複数の列からそれぞれ1個ずつ選び、全ての組を列挙する。何重のループになるかがコードを書く時点で分かるなら `product`、入力を読んで決まるなら `_flatCollect()` が使いやすい。
+複数の列からそれぞれ1個ずつ選び、全ての組を列挙する。何重のループになるかがコードを書く時点で分かるなら `product`、入力を読んで決まるなら `flatCollect(_:)` が使いやすい。
 
 | 場面 | 書き方 | ループで受け取る値 |
 |---|---|---|
 | 行と列を選ぶ | `product(0..<h, 0..<w)` | `(Int, Int)` |
 | 行と列と向きを選ぶ | `product(0..<h, 0..<w, directions)` | `(Int, Int, Character)` |
-| N 個の範囲から整数を1個ずつ選ぶ | `ranges._flatCollect()` | 長さ N の `[Int]` |
+| N 個の範囲から整数を1個ずつ選ぶ | `ranges.flatCollect({ $0 })` | 長さ N の `[Int]` |
 
-候補列を各要素から作る場合は、`xs.lazy.flatCollect { [$0, -$0] }` と書ける。これは `xs.map { [$0, -$0] }.lazy._flatCollect()` と同じ順で列挙する。候補列は先に作り、組み合わせは必要な分だけ取り出す。
+候補列を各要素から作る場合は、`xs.lazy.flatCollect { [$0, -$0] }` と書ける。候補列は先に作り、組み合わせは必要な分だけ取り出す。
 
 各メソッド名から実装を開ける。Collect は各要素を変換して集める。変換済みの値には `{ $0 }` を渡す。
 
@@ -45,7 +45,7 @@
 | 各経路の最終状態 | `xs.flatReduce(s, step)` | `xs.lazy.flatReduce(s, step)` |
 | 各経路の状態履歴 | `xs.flatReductions(s, step)` | `xs.lazy.flatReductions(s, step)` |
 | 最終状態と出力列 | `xs.flatTransduce(s, step)` | `xs.lazy.flatTransduce(s, step)` |
-| 候補列の直積 | `axes._flatCollect()` | `axes.lazy._flatCollect()` |
+| 候補列の直積 | `axes.flatCollect({ $0 })` | `axes.lazy.flatCollect({ $0 })` |
 | 独立した選択の直積 | `xs.flatCollect(f)` | `xs.lazy.flatCollect(f)` |
 
 入力と探索が有限で、候補が引数だけで決まるとき、両版は重複を含めて同じ順に結果を返す。[比較テスト](../Tests/ExperimentalTests/EagerTransduceTests.swift)では、枝が途中で消える場合と空入力も調べている。
@@ -116,7 +116,7 @@ scores.maybeCollect { Int($0) }  // nil
 
 [検算例](../Tests/AlgorithmsExtraTests/Collect/CollectLawsTests.swift)では同じ入力から得た結果と、各操作がどこまで入力を読むかを別々に確かめている。
 
-以下の例は冒頭に `import Algorithms` と `import AlgorithmsExtra` を書くと使える。2引数の `product` は Swift Algorithms の実装が優先される。可変長引数の [product](../Sources/AlgorithmsExtra/Enumeration/Product.swift) と [_flatCollect()](../Sources/AlgorithmsExtra/Collect/FlatCollect.swift) は AlgorithmsExtra が提供する。
+以下の例は冒頭に `import Algorithms` と `import AlgorithmsExtra` を書くと使える。2引数の `product` は Swift Algorithms の実装が優先される。可変長引数の [product](../Sources/AlgorithmsExtra/Enumeration/Product.swift) と [flatCollect(_:)](../Sources/AlgorithmsExtra/Collect/FlatCollect.swift) は AlgorithmsExtra が提供する。
 
 ## product — 三重ループを1つのループで書く
 
@@ -145,7 +145,7 @@ for row in 0..<h {
 
 可変長引数版は各列の要素型を保ったタプルを返す。各列には `Collection` を渡す。各組を作るたびに先頭からの位置を指定して要素を読むため、長い文字列を繰り返し参照する場合は、先に `Array` に変換しておくと添字の移動が定数時間で済む。
 
-## _flatCollect() — 入力でループの深さが決まる場合
+## flatCollect(_:) — 入力でループの深さが決まる場合
 
 [ABC367 C](https://atcoder.jp/contests/abc367/tasks/abc367_c) では、第 i 項を 1 以上 Rᵢ 以下から選び、総和が K の倍数になる数列を辞書順に出力する。
 
@@ -154,7 +154,7 @@ let r = [2, 1, 3]
 let k = 3
 let ranges = r.map { 1...$0 }
 
-for a in ranges.lazy._flatCollect() where a.reduce(0, +) % k == 0 {
+for a in ranges.lazy.flatCollect({ $0 }) where a.reduce(0, +) % k == 0 {
   print(a.map(String.init).joined(separator: " "))
 }
 ```
@@ -175,7 +175,7 @@ for a in ranges.lazy._flatCollect() where a.reduce(0, +) % k == 0 {
 ```swift
 let n = 3
 let choices = Array(repeating: 0...2, count: n)
-for visits in choices.lazy._flatCollect() {
+for visits in choices.lazy.flatCollect({ $0 }) {
   print(visits)
 }
 ```
@@ -184,17 +184,17 @@ for visits in choices.lazy._flatCollect() {
 
 ## 列挙する組の数
 
-組の総数は各列の要素数の積になる。`_flatCollect()` は全組を配列にする。最初の数組だけを調べるなら、`product` や `lazy._flatCollect()` に `prefix` を使える。
+組の総数は各列の要素数の積になる。`flatCollect(_:)` は全組を配列にする。最初の数組だけを調べるなら、`product` や `lazy.flatCollect({ $0 })` に `prefix` を使える。
 
 ```swift
 let axes = Array(repeating: 0...1, count: 100)
-for bits in axes.lazy._flatCollect().prefix(2) {
+for bits in axes.lazy.flatCollect({ $0 }).prefix(2) {
   print(bits.suffix(3))  // [0, 0, 0]、[0, 0, 1]
 }
 ```
 
 - 空の列が1つでもあれば、選べる組は0個になる。
-- `[[Int]]()._flatCollect()` のように列自体が0個なら、空の配列を1回返す。
+- `[[Int]]().flatCollect({ $0 })` のように列自体が0個なら、空の配列を1回返す。
 - 同じ値が複数の位置にあれば、それぞれを別の候補として扱う。
 
 途中まで選んだ段階で条件を満たせないと分かる問題では、再帰や多重ループを使うと、その先の組をまとめて省ける。

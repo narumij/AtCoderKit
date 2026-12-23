@@ -34,8 +34,8 @@ final class SinglePassTests: XCTestCase {
 
     let axes = [[1], [2, 3]]
     check(axes) { $0.productReduce(0, +) }
-    check(axes) { $0._flatCollect() }
-    check(axes) { Array($0.lazy._flatCollect()) }
+    check(axes) { $0._sequenceA() }
+    check(axes) { Array($0.lazy._sequenceA()) }
     check(axes) { $0.flatCollect { $0 } }
     check(axes) { Array($0.lazy.flatCollect { $0 }) }
   }

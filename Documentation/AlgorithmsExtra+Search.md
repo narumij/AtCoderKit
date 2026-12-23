@@ -6,7 +6,7 @@
 
 | 欲しいもの | 使う操作 | 提供場所 |
 |---|---|---|
-| 各列から一つずつ選んだ組 | [product、_flatCollect()](AlgorithmsExtra.md) | AlgorithmsExtra |
+| 各列から一つずつ選んだ組 | [product、flatCollect(_:)](AlgorithmsExtra.md) | AlgorithmsExtra |
 | 初期値から完走までの状態の列 | [flatReductions](../Sources/AlgorithmsExtra/Reductions/FlatReductions.swift) | AlgorithmsExtra |
 | 状態と別に残す出力列（平行辺の番号など） | [flatTransduce](../Sources/AlgorithmsExtra/Transduce/FlatTransduce.swift) | AlgorithmsExtra |
 | それまでの選択に応じて候補が変わる組 | `flatReduce` の累積値に選択列を保持 | AlgorithmsExtra |

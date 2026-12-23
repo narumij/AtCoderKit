@@ -11,7 +11,7 @@ extension Sequence {
   public func flatCollect<Choices: Collection>(
     _ transform: (Element) -> Choices
   ) -> [[Choices.Element]] {
-    map(transform)._flatCollect()
+    map(transform)._sequenceA()
   }
 }
 
@@ -29,13 +29,13 @@ extension LazySequenceProtocol {
   public func flatCollect<Choices: Collection>(
     _ transform: (Element) -> Choices
   ) -> some Sequence<[Choices.Element]> {
-    map(transform).lazy._flatCollect()
+    map(transform).lazy._sequenceA()
   }
 }
 
 extension Sequence where Element: Collection {
   @inlinable
-  public func _flatCollect() -> [[Element.Element]] {
+  public func _sequenceA() -> [[Element.Element]] {
     let axes = Array(self)
     guard !axes.contains(where: \.isEmpty) else { return [] }
 
@@ -53,7 +53,7 @@ extension Sequence where Element: Collection {
 
 extension LazySequenceProtocol where Element: Collection {
   @inlinable
-  public func _flatCollect() -> some Sequence<[Element.Element]> {
+  public func _sequenceA() -> some Sequence<[Element.Element]> {
     let axes = Array(self)
     let starts = axes.map(\.startIndex)
     let empty = axes.contains(where: \.isEmpty)
