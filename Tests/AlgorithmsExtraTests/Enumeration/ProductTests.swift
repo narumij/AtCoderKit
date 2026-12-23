@@ -20,7 +20,7 @@ final class CartesianProductParameterPackTests: XCTestCase {
 
   func testOrderAndRepeatedIteration() {
     let rows = product(1...2, 3...4, 5...7)
-    let expected = Array([1...2, 3...4, 5...7].cartesianProduct())
+    let expected = Array([1...2, 3...4, 5...7].flatCollect())
     XCTAssertEqual(rows.map { [$0, $1, $2] }, expected)
     XCTAssertEqual(rows.map { [$0, $1, $2] }, expected)
   }

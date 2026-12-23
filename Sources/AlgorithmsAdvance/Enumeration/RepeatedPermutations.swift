@@ -28,6 +28,6 @@ extension Collection {
   ///   The sequence stores k copies of the collection and O(k) indices.
   @inlinable
   public func repeatedPermutations(ofCount k: Int) -> some Sequence<[Element]> {
-    repeatElement(self, count: k).cartesianProduct()
+    repeatElement(self, count: k).flatCollect()
   }
 }

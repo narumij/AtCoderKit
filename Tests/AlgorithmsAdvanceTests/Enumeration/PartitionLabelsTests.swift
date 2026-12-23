@@ -156,7 +156,7 @@ final class PartitionLabelsTests: XCTestCase {
 
     for limits in [[1], [2, 2], [1, 3, 2], [4, 2, 4, 3], [6, 6, 6, 6, 6, 6]] {
       var expected: [[Int]: Int] = [:]
-      for values in limits.map({ 1...$0 }).cartesianProduct() {
+      for values in limits.map({ 1...$0 }).flatCollect() {
         let sorted = Set(values).sorted()
         let ranks = values.map { sorted.firstIndex(of: $0)! }
         expected[ranks, default: 0] += 1

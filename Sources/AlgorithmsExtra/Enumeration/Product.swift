@@ -22,7 +22,7 @@
 /// it yields the empty tuple `()` once.
 ///
 /// When the number of collections is determined at runtime, use
-/// `cartesianProduct()` on a collection of collections.
+/// `flatCollect()` on a collection of collections.
 ///
 /// - Parameter axes: The collections to draw from. Equal elements at distinct
 ///   positions contribute separate choices.

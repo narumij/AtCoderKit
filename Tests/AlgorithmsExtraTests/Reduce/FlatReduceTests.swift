@@ -60,7 +60,7 @@ final class FlatReduceTests: XCTestCase {
     }
 
     for length in 0...5 {
-      for input in repeatElement([-1, 0, 1], count: length).cartesianProduct() {
+      for input in repeatElement([-1, 0, 1], count: length).flatCollect() {
         let whole = input.flatReduce(0, step)
         XCTAssertEqual(Array(input.lazy.flatReduce(0, step)), whole, "input: \(input)")
 

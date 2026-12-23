@@ -21,7 +21,7 @@ final class FailureSurveyTests: XCTestCase {
 
     for n in 1...5 {
       let choices = (1...n).map { 1...$0 }
-      let reachable = Set(choices.cartesianProduct().map(build))
+      let reachable = Set(choices.flatCollect().map(build))
       for target in (1...n).repeatedPermutations(ofCount: n) {
         let steps = restore(target)
         XCTAssertEqual(steps != nil, reachable.contains(target))

@@ -5,7 +5,7 @@
 
 | 問題 | 試作 | 行数 | 省ける処理 |
 |---|---|---:|---|
-| [ABC367 C](https://atcoder.jp/contests/abc367/tasks/abc367_c) | [cartesianProduct](../../Sources/AlgorithmsExtra/Enumeration/CartesianProduct.swift) | 13 → 4 | 再帰と配列の追加・取り消し |
+| [ABC367 C](https://atcoder.jp/contests/abc367/tasks/abc367_c) | [flatCollect()](../../Sources/AlgorithmsExtra/Collect/FlatCollect.swift) | 13 → 4 | 再帰と配列の追加・取り消し |
 | [ABC404 D](https://atcoder.jp/contests/abc404/tasks/abc404_d) | [repeatedPermutations](../../Sources/AlgorithmsAdvance/Enumeration/RepeatedPermutations.swift) | 8 → 1 | 列の総数の計算と三進数への変換 |
 | [鉄則 A04](https://atcoder.jp/contests/tessoku-book/tasks/tessoku_book_d) | [String](../../Sources/CheatCoder/Math/Digits.swift) | 2 → 1 | 先頭に足すゼロの個数の計算 |
 | [ABC324 D](https://atcoder.jp/contests/abc324/tasks/abc324_d) | `[Character]` | 3 → 2 | 平方数のゼロ埋めと比較用の文字列への変換 |
@@ -42,7 +42,7 @@ dfs()
 
 ```swift
 let ranges = r.map { 1...$0 }
-for a in ranges.cartesianProduct() where a.reduce(0, +) % x[1] == 0 {
+for a in ranges.flatCollect() where a.reduce(0, +) % x[1] == 0 {
   print(a.map(String.init).joined(separator: " "))
 }
 ```
@@ -79,7 +79,7 @@ for (i, label, flag) in product(1...2, ["A", "B"], [true, false]) {
 
 | 列の数をいつ決めるか | 呼び出し方 | 1組の型 |
 |---|---|---|
-| ABC367 C のように入力を読んで決める | `ranges.cartesianProduct()` | `[Int]` |
+| ABC367 C のように入力を読んで決める | `ranges.flatCollect()` | `[Int]` |
 | 上の例のようにコードを書く時点で決まっている | `product(numbers, labels, flags)` | `(Int, String, Bool)` |
 
 Swift Algorithms を一緒に使う場合、2引数の `product(a, b)` は既存の実装が優先される。試作側に `@_disfavoredOverload` を付けて、両方の候補が競合するのを避けている。

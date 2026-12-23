@@ -15,7 +15,7 @@ final class DirectRankTests: XCTestCase {
   func testProductOrder() {
     for count in 0...4 {
       for widths in (0...4).repeatedPermutations(ofCount: count) {
-        let rows = widths.map { 0..<$0 }.cartesianProduct()
+        let rows = widths.map { 0..<$0 }.flatCollect()
         for (rank, row) in rows.enumerated() {
           XCTAssertEqual(rankProduct(widths, positions: row), rank)
           XCTAssertEqual(unrankProduct(widths, at: rank), row)
